@@ -481,6 +481,12 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   the main session). Whether the companion's metadata file was replaced by the one of 2.1.1
   (the two new labels) is in `out/ha-deploy-log.md`.
 
+- *Outside (2026-12-13, owner's word):* answer on `aghulas/weishaupt-ebus#2` (an oil WTC-OB 35-B,
+  automat software 0520, no system manager): why the boiler files do not load for it, where its
+  readings agree with ours (four `50 22` IDs, `50 03`, the bits of `50 0a`; its H1 release and DHW
+  diverter bits fit the request reading of `boiler-status-demand-bits.md`), and four read-only
+  checks proposed. What comes back goes into a record of its own, marked as third-party data.
+
 ### Needs from the Home Assistant forum (2026-11-28)
 
 Review of past Weishaupt and eBUS discussions on `community.home-assistant.io` (topics `352824`,
