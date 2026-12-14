@@ -493,6 +493,21 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   for software 05.xx cannot be told (no `WH05370` table). Three register reads (P33, P36, P37) with
   their expected factory answers posted on the issue the same day; what comes back goes into a
   record of its own, marked as third-party data.
+  *2026-12-14, later:* the answers of 09:23 / 09:25 UTC are in
+  [wtc-ob-third-party-reads.md](../evidence/wtc-ob-third-party-reads.md) (third-party data):
+  `0x000d` = flow (i30, a week, median difference 0.0), `0x0016` = return (59.0 against 58.1 °C
+  on the pipe), `0x0199` / `0x019a` / `0x0286` answer `32 f0` / `00 80` / `70 fe`; in `50 0a`
+  byte 3, bit `02` = H1 release only, `40` / `80` = diverter, `20` never set. No raw answer of the
+  two temperature registers was quoted: no fixture. A first file `08.w.ob.HW5103` (flow and
+  return only, device `oil-boiler`, labels pending acceptance) is committed locally, not pushed,
+  on branch `wtc-ob-first-file` of the fork (worktree `out/wtc-ob-cfg`, `3baea9d` on
+  `origin/weishaupt`): steps 1–6 and the metadata check pass, injected scans load it for
+  hardware `5103` only, but step 7 fails, because `scripts/fixtures.py` loads every lot file with
+  `--scanconfig=off` and the new file repeats two IDs of `08.w.bc1.SW1104` (`duplicate ID`,
+  nothing loads; a user loading the release without `--scanconfig` would hit the same). Waits
+  for the owner's choice: the fixture run loads the files a scan loads together (a patch in the
+  session notes passes all readings), a scan condition instead of the file name, or hold. The answer of 11:05 UTC (eight oil-form
+  registers, the `50 00` block under `WH04370`) is not transcribed yet.
 
 ### Needs from the Home Assistant forum (2026-11-28)
 
