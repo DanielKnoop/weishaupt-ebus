@@ -592,7 +592,7 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   `CHANGELOG.md` "Unreleased (2.4.0 proposed)" and the notice drafted.
   *Pushed (2026-12-14, owner's word):* fork `weishaupt` `e0ec0f5..08c6573`,
   `wtc-ob-first-file` `aac0214` → `08c6573` (`--force-with-lease`), workbench `main`.
-  **Open (owner's word):** release 2.4.0 (tags, release page). What the consumers need to show
+  *Released as `weishaupt-2.4.0` (2026-12-14, Latest, owner's word):* see below. What the consumers need to show
   the oil boiler fully (not changed here, those repositories are separate): `part_of` is read by
   neither; `weishaupt2mqtt` reads fault histories for `BOILER_CIRCUITS` (`bc1`, `bc2`) only and
   skips the `fault_history` family in its regular poll, so no `ob` history reaches MQTT, and its
@@ -619,9 +619,12 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   ID and layout as at the test site; the oil meaning of its bytes is in the record and in the
   comment of the `ob` file. `integrate.sh` green after each fork commit, unit tests OK.
   The seven phase labels accepted by the owner on 2026-12-14 (`provisional` removed in the
-  fork, `f782d30`). **Open:** push of `weishaupt` (up to `f782d30`
-  on top of the pushed `08c6573`, with the Dutch commit `fbbc508` and `7f414b9` below it) and of
-  the workbench; release 2.4.0; history entry 6 (the W12 of 15:46 CET) to be read by the
+  fork, `f782d30`). *Released as `weishaupt-2.4.0`
+  (2026-12-14, Latest, on the owner's word):* fork `weishaupt` pushed (`08c6573..f782d30`, the
+  Dutch commit `fbbc508` included), annotated tags on `f782d30` and on the workbench; English,
+  French and German CSV identical to 2.3.0 apart from the new `08.w.ob.HW5103`; checksums of the
+  downloaded assets verified, stock ebusd 26.1 `--checkconfig` finds 1 184 messages in all four
+  archives (en, fr, de, nl). Not deployed. **Open:** history entry 6 (the W12 of 15:46 CET) to be read by the
   reporter.
   Still open on the boiler: a second P12 value, an F code in the history, whether `0x342`
   differs from the burner hours (after a service), and what phase 12 is beyond one W12.
@@ -878,7 +881,7 @@ Checked on 2026-12-01 against the repositories and their releases.
 
 | Repository | Branch / tag | Content |
 |---|---|---|
-| `aghulas/ebusd-configuration` | `weishaupt` (tip `e0ec0f5`, 167 commits on `upstream/master` `9c3ed3a`); released `weishaupt-2.3.0` (Latest, 2026-12-14: German comments, a `-de` archive), `weishaupt-2.2.0` (2026-12-02: units on six boiler fields), `weishaupt-2.1.1` (2026-12-01: comments of the boiler status bits and of the check byte, two labels), `weishaupt-2.1.0` (2026-12-01: clock of the room units, read only, 1 119 messages, 707 in metadata), `weishaupt-2.0.2` (2026-12-01: `SwitchOnRuntime`, 0 = off in the comment), `weishaupt-2.0.1` (2026-11-29, the one deployed), `weishaupt-2.0.0` kept as a pre-release, `weishaupt-1.6.0` the last 1.x | Unified `src/wolf/` definitions (`src/main.tsp`): 1 104 messages, 692 in metadata; `src/fr.yaml`, German keys in `src/de.yaml`, `metadata/weishaupt.toml` (linked bounds, `stored_only`, fault-history `pointer`, `specialist` menu, `shared_with`, vendor codes, fault code lists), library pin on `v0.31.0-weishaupt.2`. Breaking in 2.0: `SwitchOnRuntime` in minutes. On the test installation at `2.1.1`, bundled in the `weishaupt2mqtt` add-on 0.1.8 (`out/ha-deploy-log.md`) |
+| `aghulas/ebusd-configuration` | `weishaupt` (tip `f782d30`, on `upstream/master` `9c3ed3a`); released `weishaupt-2.4.0` (Latest, 2026-12-14: oil boiler WTC-OB read only, 1 184 messages; Dutch comments, a `-nl` archive), `weishaupt-2.3.0` (2026-12-14: German comments, a `-de` archive), `weishaupt-2.2.0` (2026-12-02: units on six boiler fields), `weishaupt-2.1.1` (2026-12-01: comments of the boiler status bits and of the check byte, two labels), `weishaupt-2.1.0` (2026-12-01: clock of the room units, read only, 1 119 messages, 707 in metadata), `weishaupt-2.0.2` (2026-12-01: `SwitchOnRuntime`, 0 = off in the comment), `weishaupt-2.0.1` (2026-11-29, the one deployed), `weishaupt-2.0.0` kept as a pre-release, `weishaupt-1.6.0` the last 1.x | Unified `src/wolf/` definitions (`src/main.tsp`): 1 104 messages, 692 in metadata; `src/fr.yaml`, `src/nl.yaml`, German keys in `src/de.yaml`, `metadata/weishaupt.toml` (linked bounds, `stored_only`, fault-history `pointer`, `specialist` menu, `shared_with`, vendor codes, fault code lists), library pin on `v0.31.0-weishaupt.2`. Breaking in 2.0: `SwitchOnRuntime` in minutes. On the test installation at `2.1.1`, bundled in the `weishaupt2mqtt` add-on 0.1.8 (`out/ha-deploy-log.md`) |
 | `aghulas/ebus-typespec` | `typespec-ext` (`v0.31.0-weishaupt.2`, pre-release); `wcrc-decorator` `75c7d58` (`v0.31.0-weishaupt.1`) | `@crc`, `@wcrc`, and `@fills` + message-level attributes (the `crc`/`fills` columns) |
 | `aghulas/ebusd` | `v26.1-weishaupt.2` (extension: computed checksum `crc`, composite reads `fills`, IDs > 7 bytes); `crc` `492867d9` (`v26.1-weishaupt.1`) | Run-time `[WCRC]` register checksum + the extension |
 | `aghulas/weishaupt2mqtt` | `v0.1.9` (Latest, 2026-12-02: regulation descriptor on `bridge/descriptor`, boiler fault memory most recent first; the add-on 0.1.8 still carries 0.1.5), `v0.1.5` (2026-11-29: reads the 2.x definitions) | All-in-one functional MQTT bridge (pure Python 3.11+, bundles ebusd with CRC and the definitions, guarded level-1/level-2 writes, program diffs, hourly on-demand settings/counters poll, native clock sync, HA Supervisor MQTT auto-auth). Deployed on the test installation as add-on 0.1.8 (`aghulas/ha-addons`, branch `weishaupt`), same bridge code as `v0.1.5` with definitions 2.1.1 |
