@@ -955,3 +955,25 @@ Alternative not taken for the labels, since what tells the two bits apart is not
 neutral pair, "Power request (1)" / « Demande de puissance (1) » and "Power request (2)" /
 « Demande de puissance (2) ». Or keep the present labels until a next major version renames
 the fields.
+
+## Value labels of the oil automat's operating phases (2026-12-14)
+
+Proposed, not yet accepted by the owner (unticked; `provisional = true` in `[values]` of the
+sidecar): the new entries of the WTC-OB phase list `_oilOperatingPhase` of `08.w.ob.HW5103`
+([wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md), section "Operating phase of the oil
+automat"). The French labels are the manual's terms (83314005, 1/2024-06, p. 45, info value i10);
+the English ones translate them. Phases 0, 1, 8 and 9 reuse `BurnerOff`, `StandbyCheckFan`,
+`PostPurge` and `ForcedVenting` and their accepted labels: the manual's terms for 1, 8 and 9 are
+those labels (1 « Ventilateur à l'arrêt » against the accepted « Contrôle du ventilateur à
+l'arrêt », the same check), and 0 is the idle state of both lists. Value lists carry no German
+or Dutch label (the sidecar has English and French only).
+
+| | ebusd name | Phase | English label | French label | Source |
+|---|---|---|---|---|---|
+| ☐ | `OilPreheating` | 2 | Oil preheating | Préchauffage fioul | 83314005 p. 45 |
+| ☐ | `PrepurgePreignition` | 3 | Prepurge / pre-ignition | Préventilation / Préallumage | 83314005 p. 45 |
+| ☐ | `SafetyTime` | 4 | Safety time | Temps de sécurité | 83314005 p. 45 |
+| ☐ | `PostIgnition` | 5 | Post-ignition | Post-allumage | 83314005 p. 45 |
+| ☐ | `FlameStabilisation` | 6 | Flame stabilisation | Stabilisation de flamme | 83314005 p. 45 |
+| ☐ | `ControlRelease` | 7 | Control release | Libération du régulateur | 83314005 p. 45 |
+| ☐ | `Cutoff` | 12 | Cutoff | Coupure | not in the manual: seen during one W12 cutoff, third-party |

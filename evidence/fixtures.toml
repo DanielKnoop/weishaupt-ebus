@@ -867,7 +867,7 @@ readings = [
   { message = "OperatingStatistics2", master = "ae 06 03 72 4a", slave = "00 26 12 00 d5 08 00 0b 00", expect = { firstbyte = 0, burnerstarts = 4646, operatinghours = 2261, poweroncount = 11 } },
   { message = "FaultCounters12", master = "c8 06 03 32 54", slave = "00 00 00 22 00", expect = { firstbyte = 0, fault = 0, warning = 34 } },
   { message = "FaultHistoryPointer", master = "10 06 02 02 bc", slave = "00 05", expect = { firstbyte = 0, value = 5 } },
-  { message = "FaultHistoryEntry5", master = "44 06 01 32 fc", slave = "00 0c 07 33 5d", expect = { firstbyte = 0, number = 12, kind = "warning", operatingphase = 7, load = 25.5, burnerruntime = 93 } },
+  { message = "FaultHistoryEntry5", master = "44 06 01 32 fc", slave = "00 0c 07 33 5d", expect = { firstbyte = 0, number = 12, kind = "warning", operatingphase = "ControlRelease", load = 25.5, burnerruntime = 93 } },
   { message = "FaultHistoryEntry5Values", master = "d0 06 02 b2 00", slave = "00 06 01 01 5e 40 0f 3f 1d 01 00 00 00", expect = { firstbyte = 0, combustionchamberpressure = 0.6, divertervalve = 1, solenoidvalves = 1, supplytemp = 94, fluegastemp = 64, outsidetemp = 15, dhwtemp = 63, combustionairtemp = 29, startssincelastfault = 1 } },
 ]
 
