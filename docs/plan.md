@@ -536,7 +536,12 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   `-de` archive by default (`RELEASE_LANGS="fr de"`), its notice counts the German provisional
   terms, and the metadata file gets `de` descriptions (`languages ["en", "fr", "de"]`, labels
   still `en` / `fr`). When the WTC-OB file of `wtc-ob-first-file` lands, its comments need German
-  keys too, or step 6 fails. Release on the owner's word.
+  keys too, or step 6 fails. *Integrate green again (2026-12-14):* the four
+  `InstallerParameters1`–`4` readings of `wtc-ob-third-party-reads` (block added by `77fdb53`,
+  P12 expectation by `ecc85ee`) cited messages that exist only on `wtc-ob-first-file`, so step 7
+  of `weishaupt` failed ("no such message"); the block now waits, unchanged, in
+  `evidence/fixtures-pending.toml` and moves back into `fixtures.toml` when that branch lands.
+  Release on the owner's word.
 
 ### Needs from the Home Assistant forum (2026-11-28)
 
