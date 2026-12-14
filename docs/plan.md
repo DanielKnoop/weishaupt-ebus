@@ -505,8 +505,10 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   hardware `5103` only, but step 7 fails, because `scripts/fixtures.py` loads every lot file with
   `--scanconfig=off` and the new file repeats two IDs of `08.w.bc1.SW1104` (`duplicate ID`,
   nothing loads; a user loading the release without `--scanconfig` would hit the same). Waits
-  for the owner's choice: the fixture run loads the files a scan loads together (a patch in the
-  session notes passes all readings), a scan condition instead of the file name, or hold. The answer of 11:05 UTC (eight oil-form
+  for the owner's choice. *Owner's choice (2026-12-14):* the fixture run loads the files a scan
+  loads together (`scripts/fixtures.py`, one ebusd run per set where an address has several
+  files); with it `scripts/integrate.sh` passes on `wtc-ob-first-file` (1052 readings, `ob` 0/2).
+  Open: raw answers of `28 0d 00` / `24 16 00` and a raw `50 0a` from the WTC-OB owner. The answer of 11:05 UTC (eight oil-form
   registers, the `50 00` block under `WH04370`) is not transcribed yet.
 
 ### Needs from the Home Assistant forum (2026-11-28)
