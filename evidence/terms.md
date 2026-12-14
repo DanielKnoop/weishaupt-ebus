@@ -410,6 +410,11 @@ hydraulische Weiche (the parameters); Betriebsstatistik, Fehlzündungen, Flammen
 Ölverbrauch, Feuerraumdruck, Umschaltventil, Öl-Magnetventile, Verbrennungslufttemperatur,
 Eintrag (statistics and fault history). When the branch lands, they become rows of the table
 above, status provisional.
+Since 2026-12-14 the patterned history entries of the oil boiler say that they are numbered in
+memory order ("entry {n}, in memory order": « entrée {n} dans l'ordre de la mémoire »,
+"Eintrag {n} in Speicherreihenfolge", "vermelding {n} in geheugenvolgorde"), and so does the
+comment of `FaultHistoryPointer`; the German and Dutch wording is provisional, the French follows
+the accepted « mémoire de défauts » and « entrée ».
 
 The 126 patterned vendor strings are the heating-program slots ("Heizphase", FSU-de p. 39). The
 hot-water and circulation slots use "Zeitfenster" and the fault-history slots "Speicherplatz",

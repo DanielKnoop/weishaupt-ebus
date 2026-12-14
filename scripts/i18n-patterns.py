@@ -31,8 +31,8 @@ PATTERNS = [
     (rf"circulation program stored in the room unit, {DAY} slot (?P<m>\d+)", "circ_stored"),
     (rf"{DAY} slot (?P<m>\d+)", "slot"),
     (r"fault history slot (?P<n>\d+)", "fault"),
-    (r"fault history entry (?P<n>\d+): fault, operating phase, load and burner run time", "oil_fault"),
-    (r"fault history entry (?P<n>\d+): pressure, valves, temperatures and burner starts", "oil_fault_values"),
+    (r"fault history entry (?P<n>\d+), in memory order: fault, operating phase, load and burner run time", "oil_fault"),
+    (r"fault history entry (?P<n>\d+), in memory order: pressure, valves, temperatures and burner starts", "oil_fault_values"),
 ]
 
 LANGS = {
@@ -46,8 +46,8 @@ LANGS = {
         "circ_stored": "programme de circulation ECS enregistré dans la commande à distance, {day}, plage horaire {m}",
         "slot": "{day}, plage horaire {m}",
         "fault": "mémoire de défauts, emplacement {n}",
-        "oil_fault": "mémoire de défauts, entrée {n} : défaut, phase de fonctionnement, puissance et durée de fonctionnement du brûleur",
-        "oil_fault_values": "mémoire de défauts, entrée {n} : pression, vannes, températures et démarrages brûleur",
+        "oil_fault": "mémoire de défauts, entrée {n} dans l'ordre de la mémoire : défaut, phase de fonctionnement, puissance et durée de fonctionnement du brûleur",
+        "oil_fault_values": "mémoire de défauts, entrée {n} dans l'ordre de la mémoire : pression, vannes, températures et démarrages brûleur",
     },
     # German: "Heizphase" is the vendor's word for a slot of a heating program (room unit user
     # manual 83277701 p. 39); "Zeitfenster" for the other programs is provisional.
@@ -61,8 +61,8 @@ LANGS = {
         "circ_stored": "Zirkulationsprogramm, in der Fernbedienstation gespeichert, {day}, Zeitfenster {m}",
         "slot": "{day}, Zeitfenster {m}",
         "fault": "Fehlerspeicher, Speicherplatz {n}",
-        "oil_fault": "Fehlerspeicher, Eintrag {n}: Fehler, Betriebsphase, Leistung und Brennerlaufzeit",
-        "oil_fault_values": "Fehlerspeicher, Eintrag {n}: Druck, Ventile, Temperaturen und Brennerstarts",
+        "oil_fault": "Fehlerspeicher, Eintrag {n} in Speicherreihenfolge: Fehler, Betriebsphase, Leistung und Brennerlaufzeit",
+        "oil_fault_values": "Fehlerspeicher, Eintrag {n} in Speicherreihenfolge: Druck, Ventile, Temperaturen und Brennerstarts",
     },
     # Dutch: "Stookprogramma" and "Verwarmingsfase" are the vendor's words for a heating program and
     # its slot (system manager manual 83258407 p. 46, room unit manuals 83277507 p. 31, 83277707
@@ -80,8 +80,8 @@ LANGS = {
         "circ_stored": "circulatieprogramma, opgeslagen in de afstandsbedieningseenheid, {day}, tijdvenster {m}",
         "slot": "{day}, tijdvenster {m}",
         "fault": "foutgeheugen, plaats {n}",
-        "oil_fault": "foutgeheugen, vermelding {n}: fout, bedrijfsfase, vermogen en branderlooptijd",
-        "oil_fault_values": "foutgeheugen, vermelding {n}: druk, ventielen, temperaturen en branderstarts",
+        "oil_fault": "foutgeheugen, vermelding {n} in geheugenvolgorde: fout, bedrijfsfase, vermogen en branderlooptijd",
+        "oil_fault_values": "foutgeheugen, vermelding {n} in geheugenvolgorde: druk, ventielen, temperaturen en branderstarts",
     },
 }
 
