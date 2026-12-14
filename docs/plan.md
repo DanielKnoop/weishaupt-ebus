@@ -513,8 +513,13 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   *The 11:05 UTC answer is transcribed* into the same record: the eight oil-form registers
   answer with the panel's values (decoded only), and the `50 00` block read from `0x3a` to `0x75`
   fits the `WH04370` layout for every P value known from the panel except P12 (`00`, panel 1).
-  Next, on the owner's word: definitions for these parameters (memory block and registers) in
-  `08.w.ob.HW5103`; raw register answers would give fixtures.
+  *Done (2026-12-14, owner's yes):* the parameters are in `08.w.ob.HW5103`, read only, on the
+  same local fork branch: eight registers (P33, P36, P37, P39, P62, P63, P77, P78) and
+  `InstallerParameters1`–`4` (EEPROM `0x3a`–`0x69`, the reporter's four reads, decoded by ebusd
+  to the recorded values in `fixtures.toml`). The labels of the parameters wait for the owner's
+  acceptance. Open: raw answers of the registers (fixtures); the reporter's offer of 11:18 UTC to
+  write an `08.w.bc1.SW0520` themself (circuit `bc1` cannot be used, see above) and his question
+  of 11:10 UTC (fault history, fault counters, i19 / i22 / i48 of the oil form) are unanswered.
 
 ### Needs from the Home Assistant forum (2026-11-28)
 
