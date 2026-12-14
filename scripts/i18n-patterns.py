@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes the patterned entries of a translation file: weekly-program slots and fault-history
-slots (of the WTC-GB and of the oil WTC-OB), which differ only by a weekday and numbers. Languages: fr, de.
+slots (of the WTC-GB and of the oil WTC-OB), which differ only by a weekday and numbers. Languages: fr, de,
+nl.
 
   scripts/i18n-patterns.py <english csv tree> <lang>                   print the entries
   scripts/i18n-patterns.py <english csv tree> <lang> <translation.yaml>  rewrite them in the file
@@ -62,6 +63,25 @@ LANGS = {
         "fault": "Fehlerspeicher, Speicherplatz {n}",
         "oil_fault": "Fehlerspeicher, Eintrag {n}: Fehler, Betriebsphase, Leistung und Brennerlaufzeit",
         "oil_fault_values": "Fehlerspeicher, Eintrag {n}: Druck, Ventile, Temperaturen und Brennerstarts",
+    },
+    # Dutch: "Stookprogramma" and "Verwarmingsfase" are the vendor's words for a heating program and
+    # its slot (system manager manual 83258407 p. 46, room unit manuals 83277507 p. 31, 83277707
+    # p. 40); "WW-programma" and "Circulatieprogramma" are printed (83258407 p. 63, 101);
+    # "Foutgeheugen" too (83251707 p. 84, 83314007 p. 100). Provisional: "tijdvenster" for the
+    # other slots, "plaats" and "vermelding" for the fault-history slots and entries, "opgeslagen
+    # in de afstandsbedieningseenheid".
+    "nl": {
+        "days": ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"],
+        "heating_shared": "stookprogramma {n}, {day}, verwarmingsfase {m}, alleen leesbaar: gezien als de verwarmingsfase van afstandsbedieningseenheid 1, geschreven via 35.w.fs1",
+        "heating": "stookprogramma {n}, {day}, verwarmingsfase {m}",
+        "dhw_stored_shared": "WW-programma, opgeslagen in de afstandsbedieningseenheid, {day}, tijdvenster {m}, alleen leesbaar: gezien als het tijdvenster van afstandsbedieningseenheid 1, geschreven via 35.w.fs1",
+        "dhw_stored": "WW-programma, opgeslagen in de afstandsbedieningseenheid, {day}, tijdvenster {m}",
+        "circ_stored_shared": "circulatieprogramma, opgeslagen in de afstandsbedieningseenheid, {day}, tijdvenster {m}, alleen leesbaar: gezien als het tijdvenster van afstandsbedieningseenheid 1, geschreven via 35.w.fs1",
+        "circ_stored": "circulatieprogramma, opgeslagen in de afstandsbedieningseenheid, {day}, tijdvenster {m}",
+        "slot": "{day}, tijdvenster {m}",
+        "fault": "foutgeheugen, plaats {n}",
+        "oil_fault": "foutgeheugen, vermelding {n}: fout, bedrijfsfase, vermogen en branderlooptijd",
+        "oil_fault_values": "foutgeheugen, vermelding {n}: druk, ventielen, temperaturen en branderstarts",
     },
 }
 
