@@ -287,6 +287,8 @@ What this settles, on this 05.20 automat:
 - **`0x342` (`EEA_H_WART_BON`, time since service) reads 340, as i45 shows**, and as the burner
   hours (`0x347`). The manual's "h × 10" for i45 would give 3400 h, more than the 2261 mains-on
   hours; so the unit of this counter is not established, and the value is kept raw.
+  *Corrected by the reporter at 15:27 UTC: the panel shows i45 = 34, the 340 was a sensor scaled
+  by 10; `0x342` is in hours (section "Status series and corrections").*
 - **The W12 counter is at `0x356`**: 34 warnings W12, no fault F12. The reporter's tuning of P45 /
   P50 against W12 on the hot-water side fits a warning count, not a check of its own.
 - **The history pointer is an entry number**: 5, and entry 5 (EEPROM `0x1bc` + 16 × 4 = `0x1fc`)
@@ -327,9 +329,133 @@ Read only. Added: `OperatingStatistics1` (`0x33e`, 12 bytes) and `OperatingStati
 5, bytes 0–3 (`FaultHistoryEntryN`) and 4–15 (`FaultHistoryEntryNValues`), 4 + 12 bytes, with
 the check bytes computed as above (they reproduce the two reads of entry 5). An entry crosses
 `0x200` only at entry 5, where the split falls on it. The phase of an entry is kept as a number
-(the oil automat's phase list is not checked against the WTC-GB names), `0x342` as a raw count.
+(the oil automat's phase list is not checked against the WTC-GB names), `0x342` as a raw count
+(both changed since, section "Status series and corrections").
 Not defined: `0x336`–`0x33d`, the other fault counters (addresses from the vendor table only, none
 read), and the separate 2-byte read of `0x340` (the same bytes as in `OperatingStatistics1`).
+
+## Status series and corrections (answers of 2026-12-14, 14:54, 15:15 and 15:27 UTC)
+
+Three more answers on the same issue. **Third-party data, read on another installation**, as
+above; nothing was sent from here.
+
+### Status broadcast `50 0a` through two tank charges and one radiator run
+
+From ebusd's raw log (`ebusctl raw`) of the reporter, 2026-12-14, times in CET as given. Every
+telegram is `f1 fe 50 0a 0d` followed by the 13 data bytes below and a checksum. The bytes are
+the data bytes as ebusd reads them: where the reporter's line carries the eBUS escape `a9 01`
+(`aa` in the data, 15:47:38 and 15:52:07) it is written as `aa`; at 16:08:04 the checksum `a9`
+was sent as `a9 00`. The checksums of all 24 lines were computed here over the transmitted
+bytes (eBUS CRC, polynomial `9b`, as ebusd computes it) and all match: the lines are transcribed
+as sent. Lines the reporter left out ("…") are not here; the reporter offers the full 25 lines of
+the second series.
+
+First series (from 15:42:39): H1 released, diverter on hot water throughout. The first charge
+ran into a **W12** (flow above its limit). The panel showed i10 7 at low fire, then 8, then 0,
+as byte 1. Raw logging started during the first burn, so its preheat and pre-purge are missing;
+the pre-purge of the second start fell between two telegrams. Second series (from 16:02:05): a
+radiator run from idle to idle, H1 released, diverter on the radiators; no preheat (the oil
+still warm from the run that ended ten minutes earlier), and phase 5 fell between two
+telegrams.
+
+| Time (CET) | Data bytes | Reported state |
+|---|---|---|
+| 15:42:39 | `01 07 18 82 4b 9e ff 74 00 09 cc 07 4b` | phase 7, flame + valve 1, load 75, flow 79 |
+| 15:43:09 | `01 07 18 82 4b a2 ff 74 00 09 cc 07 4b` |  |
+| 15:43:39 | `01 07 18 82 4a a6 ff 74 00 09 cc 07 4b` |  |
+| 15:44:09 | `01 07 18 82 4a ac ff 74 00 09 cc 07 4b` |  |
+| 15:44:39 | `01 07 18 82 4b b2 ff 74 00 09 cc 07 4b` |  |
+| 15:45:08 | `01 07 18 82 4a b6 ff 74 00 09 cc 07 4b` |  |
+| 15:45:38 | `01 07 18 82 4a ba ff 74 00 09 cc 07 4b` |  |
+| 15:46:08 | `01 0c 80 82 61 be ff 76 00 09 cc 07 4b` | phase 12, byte 2 `80` only, flow 95: W12 |
+| 15:46:38 | `01 0c 80 82 48 b8 ff 76 00 09 cc 07 4b` |  |
+| 15:47:08 | `01 0c 80 82 64 b0 ff 76 00 09 cc 07 4b` |  |
+| 15:47:38 | `01 09 00 82 64 aa ff 76 00 09 cc 07 4b` | phase 9; sent `a9 01` (escaped `aa`), flow 85 |
+| 15:48:08 | `01 02 00 82 00 a8 ff 78 00 09 cc 07 4b` | phase 2, oil preheat (every 30 s until 15:50:38, those lines not quoted) |
+| 15:51:07 | `01 05 38 82 66 98 ff 7c 00 09 cc 07 4b` | phase 5, flame + valves 1 and 2, load 102 |
+| 15:51:37 | `01 07 18 82 4b a2 ff 7e 00 09 cc 07 4b` | phase 7, stage 1 |
+| 15:52:07 | `01 08 00 82 46 aa ff 7e 00 09 cc 07 08` | phase 8; sent `a9 01` (escaped `aa`); last byte `4b` → `08` (hot-water setpoint lowered to 55, as reported) |
+| 15:52:37 | `01 00 00 82 00 a4 ff 7e 00 09 cc 07 08` | phase 0 |
+| 16:02:05 | `01 00 00 42 00 54 ff 82 00 09 cc 07 32` | phase 0 |
+| 16:02:35 | `01 03 00 42 64 4c ff 82 00 09 cc 07 32` | phase 3, load 100, no flame bit |
+| 16:03:05 | `01 07 38 42 5e 4a ff 82 00 09 cc 07 32` | phase 7, flame + valves 1 and 2, load 94 |
+| 16:03:35 | `01 07 18 42 4b 52 ff 82 00 09 cc 07 32` | phase 7, stage 1, load 75 (then every 30 s, flow 41 → 60; three of those lines quoted) |
+| 16:08:04 | `01 07 18 42 4a 72 ff 82 00 09 cc 07 32` | phase 7; checksum `a9` sent as `a9 00` |
+| 16:12:34 | `01 07 18 42 4a 78 ff 82 00 09 cc 07 32` |  |
+| 16:13:03 | `01 08 00 42 46 7a ff 82 00 09 cc 07 32` | phase 8 |
+| 16:13:33 | `01 00 00 42 00 76 ff 82 00 09 cc 07 32` | phase 0 |
+
+**The oil boiler's `50 0a`, as read from these telegrams** (the reporter's reading, which the
+table bears out; bytes counted from 0):
+
+| Byte | On the WTC-OB | `KaStatus` field (WTC-GB layout) |
+|---|---|---|
+| 1 | operating phase, as i10 on the panel (7, 8 and 0 compared); 12 during the W12 cutoff | `OperatingPhase` (gas names) |
+| 2 | `08` flame, `10` oil valve 1, `20` oil valve 2; `80` set during the cutoff (phase 12) and only then | `Flame`, `GasValve1`, `GasValve2`, `Error` |
+| 3 | `02` heating release H1, `40` diverter on the radiators, `80` diverter on hot water; no other bit set in 13 days | `BurnerStatus`, `CircPump`, `DHWPump` |
+| 4 | burner load, % (74 to 75 at stage 1, 94 to 102 at start) | `Load` |
+| 5 | flow temperature | `SupplyTemp` |
+| 12 | flow setpoint: `32` = 50 on the radiators, `4b` = 75 while charging the tank | `SupplySetTemp` |
+
+The flame bit went with valve 1; valve 2 came on top during a start (phase 5, and the first
+telegram of phase 7 at 16:03:05). Byte 2 `80` (`Error` in `KaStatus`) was set in the three
+telegrams of phase 12 only.
+
+**`KaStatus` is kept as it is.** The telegrams have the source (`f1`), target and ID of the
+WTC-GB status broadcast decoded at the test site (block `broadcast-kastatus` of
+`fixtures.toml`, also `qq = "f1"`), and the layout is the same: the same bytes carry the same
+kind of value, only the names of byte 3 and of the phases describe the WTC-GB under a manager.
+The smallest change that is correct is to leave the decode, and the gas installation's, as it
+is, and to record the oil reading here and in the comment of `08.w.ob.HW5103`. Every telegram
+above is a fixture of `KaStatus` (`fixtures.toml`), with what ebusd decodes it to: the gas name
+of the phase where the number has one (7 reads `GasValveCheck`, 2 `PrepurgeSpeedAchieved`), and
+the bare number 12 for the cutoff, which `_operatingPhase` does not list (ebusd v26.1-weishaupt.2,
+checked here on 2026-12-14); the two telegrams with an escaped `aa` decode like the others.
+
+### Operating phase of the oil automat (i10)
+
+The WTC-OB manual lists the phases of info value i10 (83314005, 1/2024-06, p. 45, French, read
+here with the vendor document connector on 2026-12-14; the reporter cites the Dutch edition
+83314007, p. 44, with the same list): 1 « Ventilateur à l'arrêt » (fan standstill check),
+2 « Préchauffage fioul » (marked H, heating), 3 « Préventilation / Préallumage », 4 « Temps de
+sécurité », 5 « Post-allumage », 6 « Stabilisation de flamme », 7 « Libération du régulateur »
+(control release: the burner runs under the controller), 8 « Post-ventilation », 9 « Ventilation
+forcée ». 0 is not in the list: the boiler sends it idle (telegrams above). 12 is not in the
+manual either: seen only in the three telegrams of the W12 cutoff above (flame off, byte 2
+`80`), followed by 9; from one installation and one fault, named a cutoff until another fault
+shows it.
+
+### Fault counters, i45, and the W12 of the first series
+
+- **W12 counter**: after the first series the reporter read `0x356` again: 34 → 35, answer as
+  reported `00 00 00 23 00` (W12 = `23 00` = 35). The request bytes were not quoted with it; not a
+  fixture.
+- **F22 / W22 at `0x372`**: answer as reported `00 00 00 00 00`, both 0. With i48 and `0x340` also
+  0, this does not tell i48 from the W22 counter yet. Not defined.
+- **i45 corrected by the reporter**: the "i45 340" of the 13:39 answer was the reporter's Home
+  Assistant sensor, which multiplies by 10. The panel shows i45 = **34**, as does the `50 22`
+  register `0x02bc` the reporter polls for it. The manual gives i45 in "h x 10" (83314005, p. 46).
+  So `0x342` = 340 is in **hours**, and the panel shows it divided by 10. On 2026-12-01 that
+  register `0x02bc` (panel value, tens of hours) read 25 with the burner hours at 259: the panel
+  value seems to truncate to tens. Whether `0x342` differs from the burner hours is still not
+  known: no service since installation, and both read 340.
+- **History entry 6** should now be this W12 (pointer 5 → 6); not read yet.
+
+### Checks of the branch file by the reporter (15:27 UTC)
+
+Against `08.w.ob.HW5103` of `wtc-ob-first-file` as of 14:06 UTC: every request ID passes the
+check-byte rule, the 32 history reads point at `0x1bc + 16 x (n - 1)` (bytes 0–3) and four
+bytes later (4–15), entry 5 decodes to the panel's values, the parameter fields and scaling
+match the panel, and the statistics sizes add up. One remark: `FaultHistoryEntry1` is the first
+entry in memory (`0x1bc`), not the panel's "fault 1"; the most recent is the one
+`FaultHistoryPointer` names (5 at 13:39 UTC).
+
+### What changes in `08.w.ob.HW5103` from this section
+
+`ServiceCounter` gets the unit hours, with a comment that it is not told apart from the burner
+hours. The phase byte of a history entry gets the oil phase list above (0 idle, 1 to 9 of the
+manual, 12 cutoff). The comments of the history say that entries are numbered in memory order
+and that the pointer names the most recent. `KaStatus` is unchanged.
 
 ## How it was established
 
@@ -356,7 +482,7 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 
 ## Date
 
-2026-12-14 (answers reported at 09:23, 09:25, 11:05 and 13:39 UTC; the flow and return reads at
+2026-12-14 (answers reported at 09:23, 09:25, 11:05, 13:39, 14:54, 15:15 and 15:27 UTC; the flow and return reads at
 13:32:27 UTC); the flow comparison covers the week before, the status log the 13 days before.
 
 ## Not verified
@@ -366,17 +492,18 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
   sets it is not known.
 - **Other hardware or software**: one automat, `0520` / `5103`. The file name selects by
   hardware only, so any automat answering `W` with hardware `5103` gets it, whatever its software.
-- **`KaStatus` on this boiler**: two raw telegrams decode (13:39 UTC answer), but the field names
-  and comments of `KaStatus` describe the WTC-GB under a manager (byte 3 bit `02` = power
-  request), not this boiler (H1 release); phase 3 with a load of 99 and no flame bit in the
-  "running" telegram is not explained, and the flame and valve bits of byte 2 were not seen set
-  in a raw telegram.
+- **`KaStatus` on this boiler**: 26 raw telegrams decode, but the field names and comments of
+  `KaStatus` describe the WTC-GB under a manager (byte 3 bit `02` = power request), not this
+  boiler (H1 release). Phase 3 with load 99 or 100 and no flame bit is the oil pre-purge (manual
+  p. 45, and the 16:02:35 telegram); the flame and valve bits of byte 2 were seen set (section
+  "Status series and corrections"). Byte 2 `80` seen with phase 12 only, from one fault.
 - **P12**: stored as panel value minus one, or another field; one boiler, one value (panel 1,
   byte `00`).
 - **The fault history beyond entry 5**: one entry compared, a warning; the meaning of bit 7 for a
   fault, the order of the entries (pointer = most recent, from one reading) and the phase list of
-  the oil automat. **i48 at `0x340`**: 0 = 0, not discriminated from the W22 counter. **The unit
-  of `0x342`** (340, as i45 and as the burner hours).
+  the oil automat beyond the manual's 1 to 9 (12 seen once, 10 and 11 never). **i48 at
+  `0x340`**: 0 = 0, and W22 at `0x372` 0 too: not discriminated. **`0x342` against the burner
+  hours**: in hours (i45 corrected to 34 on the panel), but both read 340.
 - **The other fault counters** of the vendor table and the statistics bytes `0x336`–`0x33d`:
   not read.
 - **Meaning of the A registers** and of the bytes of area 2 below `0x43`.
