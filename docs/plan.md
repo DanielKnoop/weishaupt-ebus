@@ -630,6 +630,20 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   verified, stock ebusd 26.1 `--checkconfig` finds 1 119 messages in all three archives. Not
   deployed: the add-on of the bridge keeps its definitions until its next rebuild.
 
+- *Dutch comments, prepared locally (2026-12-14, not pushed, not released):* `src/nl.yaml` on
+  `weishaupt` (`fbbc508`, on `7f414b9`) has a key for each of the 606 comment strings of the lot
+  files, WTC-OB included; upstream has no `nl.yaml`, so the file is the fork's own and is checked
+  strictly like `fr.yaml` (no change in `scripts/check.sh` was needed). Terms from the Dutch
+  editions of the WCM-KA, WCM-FS / WCM-EM (installer and user manuals), WTC-GB 120–300-A and
+  WTC-OB 20–35-B, public on the vendor's site (documents ending in `07`), in the section "Dutch
+  terms" of `evidence/terms.md` (359 strings vendor terms only, 247 with a provisional term; no
+  Dutch reader yet). `scripts/i18n-patterns.py` has a Dutch table; `scripts/release.sh` builds a
+  `-nl` archive by default (`RELEASE_LANGS="fr de nl"`) and counts the Dutch provisional terms
+  for the notice; the metadata file gets `nl` descriptions (`languages ["en", "fr", "de", "nl"]`,
+  labels still `en` / `fr`; schema unchanged, contract text updated). `scripts/integrate.sh`
+  green: `nl: found messages: 1184, as in English`. Remains: push and release on the owner's word;
+  a Dutch-speaking reader for the provisional terms; every new comment now needs an `nl` key too.
+
 ### Needs from the Home Assistant forum (2026-11-28)
 
 Review of past Weishaupt and eBUS discussions on `community.home-assistant.io` (topics `352824`,
@@ -957,9 +971,10 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   after editing workbench scripts or schemas.
 - **File names.** `ZZ.w.<circuit>.tsp`: slave address, scan identification (`W`), circuit. Imports
   in `src/main.tsp` are kept sorted by hand (`npm run maintsp` rewrites unrelated lines).
-- **Translations.** Every English comment added or changed needs its key in `src/fr.yaml` and in
-  `src/de.yaml` (patterned entries regenerated via `scripts/i18n-patterns.py ... fr|de`; terms
-  recorded in `evidence/terms.md`, German with its own source and status). Step 6 fails on a
+- **Translations.** Every English comment added or changed needs its key in `src/fr.yaml`,
+  `src/de.yaml` and `src/nl.yaml` (patterned entries regenerated via `scripts/i18n-patterns.py ...
+  fr|de|nl`; terms recorded in `evidence/terms.md`, German and Dutch with their own source and
+  status). Step 6 fails on a
   missing key. In `de.yaml`, upstream's file, keys are only added, at the end.
 - **Metadata & schemas.** `metadata/weishaupt.toml` lives on `weishaupt`; generated JSON assets
   are validated against `schemas/metadata.schema.json` (schema 1) and
