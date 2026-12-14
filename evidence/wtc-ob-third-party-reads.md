@@ -105,6 +105,20 @@ byte `00`, left out below. The bytes, as reported:
 6a: 00 00 10 00 00 00 00 01 00 00 b1 00
 ```
 
+The same four reads that hold parameters, as `InstallerParameters1` to `4` of
+`08.w.ob.HW5103` send them and with the answers as reported (status byte `00` first). The
+request is not quoted by the reporter: it is the one the definition sends for 12 bytes of
+EEPROM (`b2`) from the address, its first byte the check byte computed with the routine of
+`docs/ebus-protocol.md` (`scripts/register-survey.py`, `crc`), which gives `fe b2 3a` and
+`87 b2 43` as proposed in the vendor record. Decoded as the definition reads them:
+
+| Read | Request (`50 00` to `08`) | Answer | Decoded |
+|---|---|---|---|
+| `InstallerParameters1` | `fe b2 3a` | `00 00 00 ff 00 ff 00 00 00 00 00 00 00` | P11 0 |
+| `InstallerParameters2` | `82 b2 46` | `00 00 01 00 00 b1 00 04 01 04 00 00 3c` | P40 0, P71 1, P19 0, P10 177 (`b1`), P12 field 0, P13 4, P14 1, P15 4, P16 0, P17 0, P18 60 |
+| `InstallerParameters3` | `96 b2 52` | `00 fe 00 1e 05 08 4b 0a 01 05 00 00 05` | P20 −2, P21 0, P22 15.0, P23 5, P30 8, P31 75, P32 10, P46 1, P49 5, P34 0, P38 0, P41 5 |
+| `InstallerParameters4` | `9a b2 5e` | `00 3c 3c 04 14 3c 23 0a 05 32 0f 02 19` | P42 60, P43 60, P47 4, P48 20, P45 60, P44 35, P50 10, P51 5 (−5 K on the panel), P52 50, P53 15 (−15 K on the panel), P54 2, P70 2500 h (25 × 100) |
+
 Under the `WH04370` layout (table of section 5 of the vendor record), every P value the
 reporter knows from the panel matches: P11 0, P13 4, P14 1, P15 4, P16 0, P17 0, P20 −2, P21 0,
 P22 15.0, P23 5, P30 8, P31 75, P32 10, P34 0 (panel `---`), P38 0, P40 0, P41 5, P42 60, P43
