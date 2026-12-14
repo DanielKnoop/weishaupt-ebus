@@ -439,7 +439,8 @@ shows it.
   register `0x02bc` (panel value, tens of hours) read 25 with the burner hours at 259: the panel
   value seems to truncate to tens. Whether `0x342` differs from the burner hours is still not
   known: no service since installation, and both read 340.
-- **History entry 6** should now be this W12 (pointer 5 → 6); not read yet.
+- **History entry 6** should now be this W12 (pointer 5 → 6); read in the evening (section
+  "History entry 6").
 
 ### Checks of the branch file by the reporter (15:27 UTC)
 
@@ -456,6 +457,68 @@ entry in memory (`0x1bc`), not the panel's "fault 1"; the most recent is the one
 hours. The phase byte of a history entry gets the oil phase list above (0 idle, 1 to 9 of the
 manual, 12 cutoff). The comments of the history say that entries are numbered in memory order
 and that the pointer names the most recent. `KaStatus` is unchanged.
+
+## History entry 6 (answer of 2026-12-14, 20:08 UTC)
+
+**Third-party data, read on another installation**, as above; nothing was sent from here. The
+reporter read entry 6 (EEPROM `0x1bc` + 16 × 5 = `0x20c` to `0x21b`) in the evening with
+`ebusctl hex`, in two requests, and compared it with the panel's fault memory and with their own
+Home Assistant sensors. Requests and answers as reported (target, primary and secondary command,
+length, data; the answer's length byte left out):
+
+| Request | Reads | Answer |
+|---|---|---|
+| `08 50 00 05 dc 06 02 b2 0c` | `0x20c`, 12 bytes | `00 0c 07 33 ff 06 01 01 5e 36 0b 3b 1c` |
+| `08 50 00 05 38 06 02 32 18` | `0x218`, 4 bytes | `00 ff 00 00 00` |
+
+Both requests follow the request rule of the definitions (size and area byte `b2` = 12 bytes of
+EEPROM, `32` = 4 bytes; page `06 02`; low address byte); their check bytes `dc` and `38` are the
+ones the routine of the definitions computes for them (`scripts/register-survey.py`, `crc`).
+
+Entry 6, byte by byte (fields as for entry 5), against the reporter's reading of the W12 of
+15:46 CET, the cutoff of the first status series above:
+
+| Byte | Raw | Read as | Reported |
+|---|---|---|---|
+| 0 | `0c` | W12 (bit 7 clear) | W12 |
+| 1 | `07` | phase 7 | phase 7 |
+| 2 | `33` | 25.5 kW | 25.5 kW |
+| 3 | `ff` | not available | run time `ff`, although the burner had started at 15:41:49, about 4.5 min before |
+| 4 | `06` | 0.6 mbar | 0.6 mbar |
+| 5 | `01` | hot water | hot water |
+| 6 | `01` | 1 | valve 1 |
+| 7 | `5e` | 94 °C | flow 94 (Home Assistant: 95 at 15:46) |
+| 8 | `36` | 54 °C | flue gas 54 |
+| 9 | `0b` | 11 °C | outside 11 |
+| 10 | `3b` | 59 °C | hot water 59 (Home Assistant: 59 at 15:46) |
+| 11 | `1c` | 28 °C | air 28 |
+| 12 | `ff` | not available | starts since the previous fault `ff`, "presumably saturated": the previous W12 is many starts back |
+| 13–15 | `00 00 00` | reserve | – |
+
+The flow value fits the status broadcast of the same minute (byte 5 `be` = 95 at 15:46:08,
+`ba` = 93 at 15:45:38). That the W12 of the afternoon went to entry 6, after the pointer read 5
+at 13:39 UTC, fits a pointer that names the most recent entry; the pointer was not read again.
+
+**Split of the reads.** The reporter read entry 6 as 12 + 4 bytes; the definitions read every
+entry as 4 + 12 (`FaultHistoryEntry6` at `0x20c`, 4 bytes, `FaultHistoryEntry6Values` at
+`0x210`, 12 bytes), the split the reporter used for entry 5. The 16 bytes are the same
+contiguous EEPROM bytes either way, so this is no defect of the definitions, only another
+request. Because the two answers are contiguous, they split exactly at `0x210`: bytes
+`0c 07 33 ff` for `FaultHistoryEntry6` and `06 01 01 5e 36 0b 3b 1c ff 00 00 00` for
+`FaultHistoryEntry6Values`. These two readings are replayed in `fixtures.toml` with the
+definitions' own requests; the answers are reconstructed from the reporter's bytes (status byte
+`00` first), not answers to those requests:
+
+| Message | Request ID of the definitions | Answer, reconstructed | Decoded |
+|---|---|---|---|
+| `FaultHistoryEntry6` | `2c 06 02 32 0c` | `00 0c 07 33 ff` | W12, phase 7, 25.5 kW, run time `-` |
+| `FaultHistoryEntry6Values` | `c0 06 02 b2 10` | `00 06 01 01 5e 36 0b 3b 1c ff 00 00 00` | 0.6 mbar, hot water, valve 1, 94 / 54 / 11 / 59 / 28 °C, starts `-` |
+
+**`ff` in the run time and the starts.** Both fields are one byte, and ebusd shows `ff` as "not
+available" (`-`). Here the burner had run about 270 s before the cutoff, more than a byte of
+seconds holds, and the starts since the previous W12 are many. So `ff` looks like a saturation
+or "not available" marker, as the comment of `BurnerRunTime` already says ("not available from
+255 s"). This rests on one entry and is not established; the definitions are unchanged.
 
 ## How it was established
 
@@ -482,7 +545,7 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 
 ## Date
 
-2026-12-14 (answers reported at 09:23, 09:25, 11:05, 13:39, 14:54, 15:15 and 15:27 UTC; the flow and return reads at
+2026-12-14 (answers reported at 09:23, 09:25, 11:05, 13:39, 14:54, 15:15, 15:27 and 20:08 UTC; the flow and return reads at
 13:32:27 UTC); the flow comparison covers the week before, the status log the 13 days before.
 
 ## Not verified
@@ -499,11 +562,15 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
   "Status series and corrections"). Byte 2 `80` seen with phase 12 only, from one fault.
 - **P12**: stored as panel value minus one, or another field; one boiler, one value (panel 1,
   byte `00`).
-- **The fault history beyond entry 5**: one entry compared, a warning; the meaning of bit 7 for a
-  fault, the order of the entries (pointer = most recent, from one reading) and the phase list of
+- **The fault history beyond entries 5 and 6**: two entries compared, both W12 warnings; the
+  meaning of bit 7 for a fault, the order of the entries (pointer = most recent, from one
+  reading, and entry 6 written after it) and the phase list of
   the oil automat beyond the manual's 1 to 9 (12 seen once, 10 and 11 never). **i48 at
   `0x340`**: 0 = 0, and W22 at `0x372` 0 too: not discriminated. **`0x342` against the burner
   hours**: in hours (i45 corrected to 34 on the panel), but both read 340.
+- **`ff` in the run time and in the starts since the previous fault** (entry 6): saturation or
+  "not available", from one entry; how the automat writes a run time over 255 s or a start
+  count over 255 is not established.
 - **The other fault counters** of the vendor table and the statistics bytes `0x336`–`0x33d`:
   not read.
 - **Meaning of the A registers** and of the bytes of area 2 below `0x43`.

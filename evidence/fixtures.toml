@@ -871,6 +871,21 @@ readings = [
   { message = "FaultHistoryEntry5Values", master = "d0 06 02 b2 00", slave = "00 06 01 01 5e 40 0f 3f 1d 01 00 00 00", expect = { firstbyte = 0, combustionchamberpressure = 0.6, divertervalve = 1, solenoidvalves = 1, supplytemp = 94, fluegastemp = 64, outsidetemp = 15, dhwtemp = 63, combustionairtemp = 29, startssincelastfault = 1 } },
 ]
 
+# wtc-ob-third-party-reads: history entry 6 of an oil WTC-OB, third-party data (answer of 20:08
+# UTC on issue 2, ebusctl hex). The reporter read 0x20c (12 bytes) and 0x218 (4 bytes); the
+# definitions read 0x20c (4 bytes) and 0x210 (12 bytes). The 16 bytes are contiguous, so the
+# answers below are the reporter's bytes split at 0x210, behind the definitions' own requests:
+# reconstructed, not answers to these requests. ff in the run time and the starts: not available.
+[[block]]
+evidence = "wtc-ob-third-party-reads"
+date = "2026-12-14"
+circuit = "ob"
+where = "row"
+readings = [
+  { message = "FaultHistoryEntry6", master = "2c 06 02 32 0c", slave = "00 0c 07 33 ff", expect = { firstbyte = 0, number = 12, kind = "warning", operatingphase = "ControlRelease", load = 25.5, burnerruntime = "-" }, case = "not-available", note = "bytes 0-3 of the reporter's 12-byte read of 0x20c" },
+  { message = "FaultHistoryEntry6Values", master = "c0 06 02 b2 10", slave = "00 06 01 01 5e 36 0b 3b 1c ff 00 00 00", expect = { firstbyte = 0, combustionchamberpressure = 0.6, divertervalve = 1, solenoidvalves = 1, supplytemp = 94, fluegastemp = 54, outsidetemp = 11, dhwtemp = 59, combustionairtemp = 28, startssincelastfault = "-" }, case = "not-available", note = "bytes 4-11 of the read of 0x20c and the 4 bytes of the read of 0x218" },
+]
+
 # wtc-ob-third-party-reads: the status broadcast of an oil WTC-OB through two tank charges (one
 # with a W12 cutoff) and one radiator run, third-party data (the reporter's ebusctl raw log, times
 # CET). Decoded with KaStatus, the WTC-GB layout: the gas names of byte 1 and byte 3 describe a
