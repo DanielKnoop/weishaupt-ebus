@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the patterned entries of a translation file: weekly-program slots and fault-history
-slots, which differ only by a weekday and numbers. Languages: fr, de.
+slots (of the WTC-GB and of the oil WTC-OB), which differ only by a weekday and numbers. Languages: fr, de.
 
   scripts/i18n-patterns.py <english csv tree> <lang>                   print the entries
   scripts/i18n-patterns.py <english csv tree> <lang> <translation.yaml>  rewrite them in the file
@@ -30,6 +30,8 @@ PATTERNS = [
     (rf"circulation program stored in the room unit, {DAY} slot (?P<m>\d+)", "circ_stored"),
     (rf"{DAY} slot (?P<m>\d+)", "slot"),
     (r"fault history slot (?P<n>\d+)", "fault"),
+    (r"fault history entry (?P<n>\d+): fault, operating phase, load and burner run time", "oil_fault"),
+    (r"fault history entry (?P<n>\d+): pressure, valves, temperatures and burner starts", "oil_fault_values"),
 ]
 
 LANGS = {
@@ -43,6 +45,8 @@ LANGS = {
         "circ_stored": "programme de circulation ECS enregistré dans la commande à distance, {day}, plage horaire {m}",
         "slot": "{day}, plage horaire {m}",
         "fault": "mémoire de défauts, emplacement {n}",
+        "oil_fault": "mémoire de défauts, entrée {n} : défaut, phase de fonctionnement, puissance et durée de fonctionnement du brûleur",
+        "oil_fault_values": "mémoire de défauts, entrée {n} : pression, vannes, températures et démarrages brûleur",
     },
     # German: "Heizphase" is the vendor's word for a slot of a heating program (room unit user
     # manual 83277701 p. 39); "Zeitfenster" for the other programs is provisional.
@@ -56,6 +60,8 @@ LANGS = {
         "circ_stored": "Zirkulationsprogramm, in der Fernbedienstation gespeichert, {day}, Zeitfenster {m}",
         "slot": "{day}, Zeitfenster {m}",
         "fault": "Fehlerspeicher, Speicherplatz {n}",
+        "oil_fault": "Fehlerspeicher, Eintrag {n}: Fehler, Betriebsphase, Leistung und Brennerlaufzeit",
+        "oil_fault_values": "Fehlerspeicher, Eintrag {n}: Druck, Ventile, Temperaturen und Brennerstarts",
     },
 }
 

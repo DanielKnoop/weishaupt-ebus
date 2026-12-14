@@ -255,6 +255,16 @@ German.
 | Patterned (program slots, fault-history slots) | 237 | 126 | 111 |
 | All | 493 | 271 | 214 |
 
+On branch `wtc-ob-first-file` of the fork (2026-12-14, not on `weishaupt`), the oil boiler file
+`08.w.ob.HW5103` adds 80 hand-written keys and 32 patterned ones (fault-history entries), all
+provisional: the German manual of the WTC-OB was not read. Its terms are kept here, outside the
+table that `scripts/release.sh` counts, until the branch lands: Parameter der Fachmann-Ebene,
+Herstellerparameter, Brennerstufe, Gebläsedrehzahl Stufe 1 / 2, Nachspülzeit, Brenner-Taktsperre,
+hydraulische Weiche (the parameters); Betriebsstatistik, Fehlzündungen, Flammenausfälle,
+Ölverbrauch, Feuerraumdruck, Umschaltventil, Öl-Magnetventile, Verbrennungslufttemperatur,
+Eintrag (statistics and fault history). When the branch lands, they become rows of the table
+above, status provisional.
+
 The 126 patterned vendor strings are the heating-program slots ("Heizphase", FSU-de p. 39). The
 hot-water and circulation slots use "Zeitfenster" and the fault-history slots "Speicherplatz",
 both provisional. A provisional German term stays in the `-de` archive and is named in its
