@@ -26,7 +26,8 @@ check fails (exit 1) when a reading
 
 Decoding is done by ebusd itself, not by this script: the binary given with --ebusd (the
 release scripts/check.sh uses) is started without a bus, loaded with the lot files of the tree
-only, and each telegram is injected (--inject=stop) and read back from its cache (`read -v`,
+only (one run per set of files a scan loads together, where an address has several files),
+and each telegram is injected (--inject=stop) and read back from its cache (`read -v`,
 `find -w -d -v` for a write). ebusd says which message it took the telegram for and what every
 field reads; both are compared. Without --ebusd only the structure is checked and single
 16-bit registers are decoded by this script, which the output says; --require-ebusd makes the
@@ -38,6 +39,7 @@ build runs the same check and writes the fixtures file; format in docs/companion
 EVIDENCE_DIR  folder of the evidence records (default: evidence/ of the workbench)
 """
 import json
+import itertools
 import os
 import re
 import shutil
@@ -262,8 +264,9 @@ def agrees(want, got):
     return got == want
 
 
-def run_ebusd(binary, tree, args):
-    """Starts ebusd without a bus on the lot files of the tree and injects args. Returns its log."""
+def run_ebusd(binary, tree, args, exclude=()):
+    """Starts ebusd without a bus on the lot files of the tree, less exclude, and injects args.
+    Returns its log."""
     cfg = os.path.join(ROOT, "out", "cfg.fixtures")
     shutil.rmtree(cfg, ignore_errors=True)
     os.makedirs(os.path.join(cfg, md.LOT))
@@ -272,7 +275,7 @@ def run_ebusd(binary, tree, args):
             shutil.copy(os.path.join(tree, name), cfg)
     lot = os.path.join(tree, md.LOT)
     for name in os.listdir(lot):
-        if re.fullmatch(r"..\.w\..*\.csv|broadcast\.csv", name):
+        if re.fullmatch(r"..\.w\..*\.csv|broadcast\.csv", name) and name not in exclude:
             shutil.copy(os.path.join(lot, name), os.path.join(cfg, md.LOT))
     opts = ["-f", "--scanconfig=off", "-d", "/dev/null", "--inject=stop", "--log=all:notice"]
     binary = os.path.abspath(binary)
@@ -288,7 +291,38 @@ def run_ebusd(binary, tree, args):
     return out
 
 
+def file_sets(tree):
+    """The sets of lot files a scan can load together. ebusd loads one file per address after a
+    scan; with --scanconfig=off it loads them all and refuses two files of one address that
+    share an ID (08.w.bc1.SW1104 and 08.w.ob.HW5103, which select by the scan answer). Returns
+    [(excluded file names, circuits of the chosen files)], one entry per combination of the
+    addresses that have more than one file."""
+    lot = os.path.join(tree, md.LOT)
+    by_addr = {}
+    for name in sorted(os.listdir(lot)):
+        if re.fullmatch(r"..\.w\..*\.csv", name):
+            by_addr.setdefault(name[:2], []).append(name)
+    multi = [fs for fs in by_addr.values() if len(fs) > 1]
+    every = {n for fs in multi for n in fs}
+    out = []
+    for pick in itertools.product(*multi):
+        out.append((every - set(pick), {n.split(".")[2] for n in pick}))
+    return out, {n.split(".")[2] for n in every}
+
+
 def decode(items, binary, tree):
+    """Has ebusd decode every telegram, one run per set of files a scan loads together."""
+    sets, shared = file_sets(tree)
+    bad, left = [], list(items)
+    for exclude, chosen in sets:
+        group = [it for it in left if it["circuit"] not in shared or it["circuit"] in chosen]
+        left = [it for it in left if it not in group]
+        if group:
+            bad += decode_set(group, binary, tree, exclude)
+    return bad
+
+
+def decode_set(items, binary, tree, exclude):
     """Has ebusd decode every telegram. Fills decoded and text; returns problems."""
     args = []
     for it in items:
@@ -298,7 +332,7 @@ def decode(items, binary, tree):
             query = f"read -m 1000 -v -c {it['circuit']} {it['message']}"
         it["query"] = query
         args += [it["telegram"], query]
-    log = run_ebusd(binary, tree, args)
+    log = run_ebusd(binary, tree, args, exclude)
     bad, pos, seen = [], 0, None
     for line in log.splitlines():
         if pos >= len(items):
