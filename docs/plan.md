@@ -499,8 +499,9 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   on the pipe), `0x0199` / `0x019a` / `0x0286` answer `32 f0` / `00 80` / `70 fe`; in `50 0a`
   byte 3, bit `02` = H1 release only, `40` / `80` = diverter, `20` never set. No raw answer of the
   two temperature registers was quoted: no fixture. A first file `08.w.ob.HW5103` (flow and
-  return only, device `oil-boiler`, labels pending acceptance) is committed locally, not pushed,
-  on branch `wtc-ob-first-file` of the fork (worktree `out/wtc-ob-cfg`, `3baea9d` on
+  return only, device `oil-boiler`, labels accepted by the owner on 2026-12-14) is committed
+  locally, not pushed, on branch `wtc-ob-first-file` of the fork (worktree `out/wtc-ob-cfg`,
+  `a952b7d` on
   `origin/weishaupt`): steps 1–6 and the metadata check pass, injected scans load it for
   hardware `5103` only, but step 7 fails, because `scripts/fixtures.py` loads every lot file with
   `--scanconfig=off` and the new file repeats two IDs of `08.w.bc1.SW1104` (`duplicate ID`,
@@ -508,8 +509,12 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   for the owner's choice. *Owner's choice (2026-12-14):* the fixture run loads the files a scan
   loads together (`scripts/fixtures.py`, one ebusd run per set where an address has several
   files); with it `scripts/integrate.sh` passes on `wtc-ob-first-file` (1052 readings, `ob` 0/2).
-  Open: raw answers of `28 0d 00` / `24 16 00` and a raw `50 0a` from the WTC-OB owner. The answer of 11:05 UTC (eight oil-form
-  registers, the `50 00` block under `WH04370`) is not transcribed yet.
+  Open: raw answers of `28 0d 00` / `24 16 00` and a raw `50 0a` from the WTC-OB owner.
+  *The 11:05 UTC answer is transcribed* into the same record: the eight oil-form registers
+  answer with the panel's values (decoded only), and the `50 00` block read from `0x3a` to `0x75`
+  fits the `WH04370` layout for every P value known from the panel except P12 (`00`, panel 1).
+  Next, on the owner's word: definitions for these parameters (memory block and registers) in
+  `08.w.ob.HW5103`; raw register answers would give fixtures.
 
 ### Needs from the Home Assistant forum (2026-11-28)
 
