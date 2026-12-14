@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the patterned entries of a translation file: weekly-program slots and fault-history
-slots, which differ only by a weekday and numbers.
+slots, which differ only by a weekday and numbers. Languages: fr, de.
 
   scripts/i18n-patterns.py <english csv tree> <lang>                   print the entries
   scripts/i18n-patterns.py <english csv tree> <lang> <translation.yaml>  rewrite them in the file
@@ -24,7 +24,9 @@ DAY = "(?P<day>" + "|".join(DAYS) + ")"
 PATTERNS = [
     (rf"heating program (?P<n>\d+), {DAY} slot (?P<m>\d+), read only: seen to be the slot of room unit 1, written through 35\.w\.fs1", "heating_shared"),
     (rf"heating program (?P<n>\d+), {DAY} slot (?P<m>\d+)", "heating"),
+    (rf"hot-water program stored in the room unit, {DAY} slot (?P<m>\d+), read only: seen to be the slot of room unit 1, written through 35\.w\.fs1", "dhw_stored_shared"),
     (rf"hot-water program stored in the room unit, {DAY} slot (?P<m>\d+)", "dhw_stored"),
+    (rf"circulation program stored in the room unit, {DAY} slot (?P<m>\d+), read only: seen to be the slot of room unit 1, written through 35\.w\.fs1", "circ_stored_shared"),
     (rf"circulation program stored in the room unit, {DAY} slot (?P<m>\d+)", "circ_stored"),
     (rf"{DAY} slot (?P<m>\d+)", "slot"),
     (r"fault history slot (?P<n>\d+)", "fault"),
@@ -35,10 +37,25 @@ LANGS = {
         "days": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"],
         "heating_shared": "programme de chauffe {n}, {day}, plage horaire {m}, en lecture seule : vue comme la plage de la commande à distance 1, écrite via 35.w.fs1",
         "heating": "programme de chauffe {n}, {day}, plage horaire {m}",
+        "dhw_stored_shared": "programme ECS enregistré dans la commande à distance, {day}, plage horaire {m}, en lecture seule : vue comme la plage de la commande à distance 1, écrite via 35.w.fs1",
         "dhw_stored": "programme ECS enregistré dans la commande à distance, {day}, plage horaire {m}",
+        "circ_stored_shared": "programme de circulation ECS enregistré dans la commande à distance, {day}, plage horaire {m}, en lecture seule : vue comme la plage de la commande à distance 1, écrite via 35.w.fs1",
         "circ_stored": "programme de circulation ECS enregistré dans la commande à distance, {day}, plage horaire {m}",
         "slot": "{day}, plage horaire {m}",
         "fault": "mémoire de défauts, emplacement {n}",
+    },
+    # German: "Heizphase" is the vendor's word for a slot of a heating program (room unit user
+    # manual 83277701 p. 39); "Zeitfenster" for the other programs is provisional.
+    "de": {
+        "days": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
+        "heating_shared": "Heizprogramm {n}, {day}, Heizphase {m}, nur lesbar: beobachtet als Heizphase der Fernbedienstation 1, geschrieben über 35.w.fs1",
+        "heating": "Heizprogramm {n}, {day}, Heizphase {m}",
+        "dhw_stored_shared": "Warmwasserprogramm, in der Fernbedienstation gespeichert, {day}, Zeitfenster {m}, nur lesbar: beobachtet als Zeitfenster der Fernbedienstation 1, geschrieben über 35.w.fs1",
+        "dhw_stored": "Warmwasserprogramm, in der Fernbedienstation gespeichert, {day}, Zeitfenster {m}",
+        "circ_stored_shared": "Zirkulationsprogramm, in der Fernbedienstation gespeichert, {day}, Zeitfenster {m}, nur lesbar: beobachtet als Zeitfenster der Fernbedienstation 1, geschrieben über 35.w.fs1",
+        "circ_stored": "Zirkulationsprogramm, in der Fernbedienstation gespeichert, {day}, Zeitfenster {m}",
+        "slot": "{day}, Zeitfenster {m}",
+        "fault": "Fehlerspeicher, Speicherplatz {n}",
     },
 }
 
