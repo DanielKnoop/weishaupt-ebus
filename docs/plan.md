@@ -525,6 +525,19 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   write an `08.w.bc1.SW0520` themself (circuit `bc1` cannot be used, see above) and his question
   of 11:10 UTC (fault history, fault counters, i19 / i22 / i48 of the oil form) are unanswered.
 
+- *German comments (2026-12-14, prepared locally, not pushed, not released):* `src/de.yaml` on
+  `weishaupt` has a key for each of the 493 comment strings of the lot files: 8 upstream keys kept,
+  485 added in one block at the end of the file (`fec16da` moves the 42 French shared-slot
+  entries into the patterned block, values unchanged; `3c66fa8` adds the German). Terms from the
+  German manuals of the WCM-KA, WCM-FS / WCM-EM and WTC-GB 210–300-A, in the German columns of
+  `evidence/terms.md` (271 strings vendor terms only, 214 with a provisional term). The key
+  check now fails when a translated language lacks a key (`--complete`) and when a key the fork
+  added to upstream's `de.yaml` matches no comment (`--base`); `scripts/release.sh` builds a
+  `-de` archive by default (`RELEASE_LANGS="fr de"`), its notice counts the German provisional
+  terms, and the metadata file gets `de` descriptions (`languages ["en", "fr", "de"]`, labels
+  still `en` / `fr`). When the WTC-OB file of `wtc-ob-first-file` lands, its comments need German
+  keys too, or step 6 fails. Release on the owner's word.
+
 ### Needs from the Home Assistant forum (2026-11-28)
 
 Review of past Weishaupt and eBUS discussions on `community.home-assistant.io` (topics `352824`,
@@ -852,9 +865,10 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   after editing workbench scripts or schemas.
 - **File names.** `ZZ.w.<circuit>.tsp`: slave address, scan identification (`W`), circuit. Imports
   in `src/main.tsp` are kept sorted by hand (`npm run maintsp` rewrites unrelated lines).
-- **Translations.** Every English comment added or changed needs its key in `src/fr.yaml`
-  (patterned entries regenerated via `scripts/i18n-patterns.py`; terms recorded in
-  `evidence/terms.md`).
+- **Translations.** Every English comment added or changed needs its key in `src/fr.yaml` and in
+  `src/de.yaml` (patterned entries regenerated via `scripts/i18n-patterns.py ... fr|de`; terms
+  recorded in `evidence/terms.md`, German with its own source and status). Step 6 fails on a
+  missing key. In `de.yaml`, upstream's file, keys are only added, at the end.
 - **Metadata & schemas.** `metadata/weishaupt.toml` lives on `weishaupt`; generated JSON assets
   are validated against `schemas/metadata.schema.json` (schema 1) and
   `schemas/fixtures.schema.json` (schema 2) by `scripts/validate-schema.py` during
@@ -867,7 +881,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 - **Notice table.** The table "What can be written" of `docs/release-readme.md` is the output of
   `scripts/settings-table.py` on the release's metadata, pasted between its two markers: run it
   again when a write is added, removed or its range changes.
-- **Release.** `scripts/release.sh <version>` builds reproducible archives (`weishaupt-ebusd-config-<version>.tar.gz` and `-fr.tar.gz`), `weishaupt-metadata-<version>.json`,
+- **Release.** `scripts/release.sh <version>` builds reproducible archives (`weishaupt-ebusd-config-<version>.tar.gz`, `-fr.tar.gz` and `-de.tar.gz`), `weishaupt-metadata-<version>.json`,
   `weishaupt-fixtures-<version>.json` and `sha256sums-<version>.txt` under `out/release/`. On the
   owner's word: push `weishaupt`, tag both `ebusd-configuration` and `weishaupt-ebus` as
   `weishaupt-<version>`, publish the release (a normal release from 0.6.1 on, not a
