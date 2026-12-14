@@ -277,6 +277,22 @@ leesbaar: gezien als … van afstandsbedieningseenheid 1, geschreven via 35.w.fs
 wording about the fork's definitions, not a heating term, and makes no string provisional, as
 in the German count.
 
+**Review by a Dutch-speaking reader (2026-12-14).** The reporter of `aghulas/weishaupt-ebus#2`,
+a Dutch-speaking reader, compared the WTC-OB strings with OB-nl and proposed corrections in
+`aghulas/ebusd-configuration#2` (one commit, 24 strings of `src/nl.yaml`, not merged yet). The
+terms taken from the manual were checked here against the same public copy of OB-nl and
+are printed there as the pull request gives them: P 10 "Toestelconfiguratie" (p. 46), P 40
+"Pompwerkingsstand verwarming", "0: Pompnalooptijd", "1: Continue werking van de pomp" and P 41
+"Pompnalooptijd verwarming" (p. 48), P 49 "Traagheid verschiltemperatuurregeling" (p. 49),
+i 48 "Teller vlamuitval" (p. 45); the rows below give them. The other changes are wording:
+"de servicetool" (gender, 15 A-parameter strings), "vertrektemperatuur boven de grenswaarde",
+"het display toont de waarde negatief" (P 51, P 53); no manual prints them, so their rows keep
+their status, `provisional` where they were. The reader found the rest of the WTC-OB strings to use the
+manual's own terms, and left "ontstekingstoerental" (WTC-GB P 35, as WTC-nl prints it). The
+rows below already read as the pull request; the file on `weishaupt` keeps the old wording
+until it is merged. Only the WTC-OB strings were reviewed: no term of another file changes
+status.
+
 | English (as the lots write it) | Dutch | Dutch source | Dutch status |
 |---|---|---|---|
 | system manager (WCM-KA) | cascademanager | KA-nl p. 1, 18 | vendor |
@@ -298,7 +314,7 @@ in the German count.
 | flow temperature; actual; flow setpoint | vertrektemperatuur; actuele; gewenste vertrektemperatuur | KA-nl p. 39; FS-nl p. 27 | vendor |
 | maximum, minimum flow temperature | maximale, minimale vertrektemperatuur | KA-nl p. 54; WTC-nl p. 45 | vendor |
 | requested (flow setpoint, flow temperature) | gevraagde | none | provisional |
-| limit (maximum flow temperature limit) | begrenzing | none ("beperkt" KA-nl p. 54) | provisional |
+| limit (maximum flow temperature limit; flow temperature above its limit, F12 / W12) | begrenzing; boven de grenswaarde | none ("beperkt" KA-nl p. 54; the fault table of OB-nl p. 100 prints "> 95 °C") | provisional |
 | return temperature; flue gas temperature; boiler temperature | teruglooptemperatuur; rookgastemperatuur; keteltemperatuur | WTC-nl p. 42, 43; KA-nl p. 93 | vendor |
 | outside temperature; weighted over time; mixed; outside sensor | buitentemperatuur; gedempt; gemengd; buitenvoeler | KA-nl p. 32, 59; FS-nl p. 35 | vendor |
 | room temperature; normal, setback | ruimtetemperatuur; normale, verlaagde | KA-nl p. 38 | vendor |
@@ -329,8 +345,8 @@ in the German count.
 | info value | installatiewaarde | WTC-nl p. 42 | vendor |
 | heating-specialist parameters | parameters van het vakmanmenu | WTC-nl p. 41 | vendor |
 | the parameters of the WTC-GB (P 12 to P 70) | toesteladres, speciaal niveau verwarming, ontstekingstoerental, uitschakeltemperatuur rookgasweg, maximaal vermogen verwarming / warm water, pompnalooptijd, verschiltemperatuurregeling, temperatuurverhoging vertrek warmwaterlading, onderhoudsinterval | WTC-nl p. 44 to 47 | vendor |
-| the parameters of the WTC-OB (P 10 to P 78) | toestelconfiguratie, rookgasklep, functie variabele uitgang, functie ingang, gebouwtype, buitenvoeler-correctie, installatievorstbeveiliging, schakeldifferentieel vertrektemperatuur, uitstel van de branderstart, brandervermogen trap 1 / 2, werkingsmodus, minimale installatiedruk, continue werking van de pomp, pompvermogen, optimalisatie regeling evenwichtsfles, traagheid, verlaging warm water in verlaagde werking, nalooptijd circulatiepomp, tijd naventilatie, hysterese ontsteking, eBus-voeding, ventilatortoerental trap 1 / 2 | OB-nl p. 46 to 49 | vendor |
-| manufacturer parameter of the vendor tool | fabrikantparameter van het servicetool | none | provisional |
+| the parameters of the WTC-OB (P 10 to P 78) | toestelconfiguratie, rookgasklep, functie variabele uitgang, functie ingang, gebouwtype, buitenvoeler-correctie, installatievorstbeveiliging, schakeldifferentieel vertrektemperatuur, uitstel van de branderstart, brandervermogen trap 1 / 2, werkingsmodus, minimale installatiedruk, pompwerkingsstand verwarming (0 pompnalooptijd, 1 continue werking van de pomp), pompnalooptijd verwarming, pompvermogen, optimalisatie regeling evenwichtsfles, traagheid verschiltemperatuurregeling, verlaging warm water in verlaagde werking, nalooptijd circulatiepomp, tijd naventilatie, hysterese ontsteking, eBus-voeding, ventilatortoerental trap 1 / 2 | OB-nl p. 46 to 49 (P 10 p. 46; P 40, P 41 p. 48; P 49 p. 49) | vendor |
+| manufacturer parameter of the vendor tool | fabrikantparameter van de servicetool | none | provisional |
 | de-couple sensor B22; hydraulic separator | evenwichtsflesvoeler; evenwichtsfles | KA-nl p. 10; WTC-nl p. 43 (i 39) | vendor |
 | plate exchanger, secondary side (B22); primary sensor B24 | voeler platenwarmtewisselaar secundair; primair | KA-nl p. 14 | vendor |
 | de-couple excess (551); minimum, maximum temperature (552, 553) | temperatuurverhoging evenwichtsfles; minimale, maximale vertrektemperatuur (voeler B22) | KA-nl p. 85 to 87 | vendor |
@@ -364,7 +380,7 @@ in the German count.
 | firmware version; major, minor part | softwareversie; hoofddeel, subdeel | KA-nl p. 104; WTC-nl p. 43 / none | vendor / provisional |
 | configuration | configuratie | WTC-nl p. 44 (P 10) | vendor |
 | bytes, addresses, request state, modulation demand, power request, event counters, check byte, historical name | byte, adres, aanvraagstatus, modulatievraag, vermogensaanvraag, gebeurtenistellers, controlebyte, historische naam | not manual notions | provisional |
-| oil boiler info values: combustion-chamber pressure, diverter valve, oil solenoid valves, combustion air temperature, oil consumption, burner run time before the fault, burner starts since the previous fault, flame losses | vuurhaarddruk, drie-weg-ventiel, stookoliemagneetventiel, verbrandingsluchttemperatuur, stookolieteller, branderlooptijd tot storing, branderstart sinds laatste fout, vlamuitval | OB-nl p. 44, 45, 101 | vendor |
+| oil boiler info values: combustion-chamber pressure, diverter valve, oil solenoid valves, combustion air temperature, oil consumption, burner run time before the fault, burner starts since the previous fault, flame losses; counter of flame losses (i48) | vuurhaarddruk, drie-weg-ventiel, stookoliemagneetventiel, verbrandingsluchttemperatuur, stookolieteller, branderlooptijd tot storing, branderstart sinds laatste fout, vlamuitval; teller vlamuitval | OB-nl p. 44, 45 (i 48), 101 | vendor |
 | failed ignitions; operating statistics | mislukte ontstekingen; bedrijfsstatistiek | none | provisional |
 
 ## Coverage of `src/nl.yaml`
@@ -378,6 +394,13 @@ vendor terms too, unlike in German: the Dutch WTC-OB manual was read.
 | Written by hand | 337 | 233 | 104 |
 | Patterned (program slots, fault-history slots) | 269 | 126 | 143 |
 | All | 606 | 359 | 247 |
+
+Unchanged by the review of 2026-12-14 (`aghulas/ebusd-configuration#2`, pending): no string
+changes class. Of its 24 strings, the 7 that take the manual's terms (P 10, P 40, P 41, P 49,
+P 51, P 53, the flame-loss counter) change a vendor term for another or only the wording around
+it, and the 17 others (15 A parameters, the F12 / W12 counters, the first operating-statistics
+block) keep a provisional term (servicetool, grenswaarde, foutentellers, mislukte
+ontstekingen). Still 19 provisional term rows in "Dutch terms".
 
 The 126 patterned vendor strings are the heating-program slots ("verwarmingsfase"). The
 hot-water and circulation slots use "tijdvenster", the fault-history slots of the WTC-GB
