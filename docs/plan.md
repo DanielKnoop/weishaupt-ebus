@@ -500,7 +500,7 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   byte 3, bit `02` = H1 release only, `40` / `80` = diverter, `20` never set. No raw answer of the
   two temperature registers was quoted: no fixture. A first file `08.w.ob.HW5103` (flow and
   return only, device `oil-boiler`, labels accepted by the owner on 2026-12-14) is committed
-  locally, not pushed, on branch `wtc-ob-first-file` of the fork (worktree `out/wtc-ob-cfg`,
+  on branch `wtc-ob-first-file` of the fork (worktree `out/wtc-ob-cfg`,
   `a952b7d` on
   `origin/weishaupt`): steps 1–6 and the metadata check pass, injected scans load it for
   hardware `5103` only, but step 7 fails, because `scripts/fixtures.py` loads every lot file with
@@ -514,16 +514,23 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   answer with the panel's values (decoded only), and the `50 00` block read from `0x3a` to `0x75`
   fits the `WH04370` layout for every P value known from the panel except P12 (`00`, panel 1).
   *Done (2026-12-14, owner's yes):* the parameters are in `08.w.ob.HW5103`, read only, on the
-  same local fork branch: eight registers (P33, P36, P37, P39, P62, P63, P77, P78) and
+  same fork branch: eight registers (P33, P36, P37, P39, P62, P63, P77, P78) and
   `InstallerParameters1`–`4` (EEPROM `0x3a`–`0x69`, the reporter's four reads, decoded by ebusd
   to the recorded values in `fixtures.toml`) and the fifteen A registers as raw values; P12 left
   out (reads 0, panel 1). The labels of the parameters wait for the owner's acceptance.
-  **Next to ask the WTC-OB owner:** raw, dated `ebusctl hex` answers of a few P registers
-  (P33, P36, P37 at least) and of the flow / return registers, for fixtures, and P12 read again
-  after a change of its value on the panel (or its value compared with the panel's). Open too:
-  the reporter's offer of 11:18 UTC to
-  write an `08.w.bc1.SW0520` themself (circuit `bc1` cannot be used, see above) and his question
-  of 11:10 UTC (fault history, fault counters, i19 / i22 / i48 of the oil form) are unanswered.
+  *Pushed (2026-12-14, 11:26 UTC):* `wtc-ob-first-file` is on the fork (`a952b7d`, `766857a`,
+  two commits on `27749ea`, behind the local `weishaupt`), linked from the issue; not on
+  `weishaupt`, not released.
+  *Answered on the issue (2026-12-14):* at 11:27 UTC, the record and the branch file linked,
+  finalising together before a release proposed, and asked for raw, dated `ebusctl hex` answers
+  of the flow / return registers and the eight oil-form registers, a few raw `50 0a` (burner
+  off and running, with the H1 state), and what P12 shows and does on the panel (read only, no
+  change); at 11:36 UTC, on the 11:10 question: `WH04370` has `EEA_FC_*` and `EEA_HIST_*`
+  symbols, addresses, entry format and the i19 / i22 / i48 registers not worked out yet, to be
+  posted there. The 11:18 offer to write an `08.w.bc1.SW0520` themself got no explicit answer on
+  naming (circuit `bc1` cannot be used, see above; the file is `08.w.ob.HW5103`) or metadata.
+  **Open:** the reporter's raw answers; the static analysis promised at 11:36 (`EEA_FC_*`,
+  `EEA_HIST_*`, i19 / i22 / i48 of the oil form, vendor files only).
 
 - *German comments (2026-12-14, prepared locally, not pushed, not released):* `src/de.yaml` on
   `weishaupt` has a key for each of the 493 comment strings of the lot files: 8 upstream keys kept,
