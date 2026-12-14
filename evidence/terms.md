@@ -396,11 +396,12 @@ vendor terms too, unlike in German: the Dutch WTC-OB manual was read.
 | All | 606 | 359 | 247 |
 
 Unchanged by the review of 2026-12-14 (`aghulas/ebusd-configuration#2`, pending): no string
-changes class. Of its 24 strings, the 7 that take the manual's terms (P 10, P 40, P 41, P 49,
-P 51, P 53, the flame-loss counter) change a vendor term for another or only the wording around
-it, and the 17 others (15 A parameters, the F12 / W12 counters, the first operating-statistics
-block) keep a provisional term (servicetool, grenswaarde, foutentellers, mislukte
-ontstekingen). Still 19 provisional term rows in "Dutch terms".
+changes class. Of its 24 strings, 6 take the manual's terms (P 10, P 40, P 41, P 49, the
+flame-loss counter, the first operating-statistics block) and 18 change only the wording (P 51,
+P 53, the 15 A parameters, the F12 / W12 counters). The 5 with a vendor term before keep only
+vendor terms; the others keep a provisional term (servicetool, grenswaarde, foutentellers,
+mislukte ontstekingen in the operating-statistics block). Still 19 provisional term rows in
+"Dutch terms".
 
 The 126 patterned vendor strings are the heating-program slots ("verwarmingsfase"). The
 hot-water and circulation slots use "tijdvenster", the fault-history slots of the WTC-GB

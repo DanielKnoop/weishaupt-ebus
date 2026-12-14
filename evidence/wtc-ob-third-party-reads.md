@@ -499,8 +499,9 @@ The flow value fits the status broadcast of the same minute (byte 5 `be` = 95 at
 `ba` = 93 at 15:45:38). That the W12 of the afternoon went to entry 6, after the pointer read 5
 at 13:39 UTC, fits a pointer that names the most recent entry; the pointer was not read again.
 
-**Split of the reads.** The reporter read entry 6 as 12 + 4 bytes; the definitions read every
-entry as 4 + 12 (`FaultHistoryEntry6` at `0x20c`, 4 bytes, `FaultHistoryEntry6Values` at
+**Split of the reads.** The reporter read entry 6 as 12 + 4 bytes, the split proposed for an
+entry that does not cross `0x200` ([wtc-ob-history-statistics.md](wtc-ob-history-statistics.md),
+row 6); the definitions read every entry as 4 + 12 (`FaultHistoryEntry6` at `0x20c`, 4 bytes, `FaultHistoryEntry6Values` at
 `0x210`, 12 bytes), the split the reporter used for entry 5. The 16 bytes are the same
 contiguous EEPROM bytes either way, so this is no defect of the definitions, only another
 request. Because the two answers are contiguous, they split exactly at `0x210`: bytes
