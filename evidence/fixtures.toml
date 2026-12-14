@@ -816,6 +816,20 @@ readings = [
   { message = "KaStatus", master = "01 00 40 00 ff 50 ff 33 00 0b cd 0c 24", expect = { operatingphase = "BurnerOff", load = "-", supplytemp = 40.0, dhwtemp = 25.5, outsidetemp = 11.0, outsideweightedtemp = 12.8, supplysettemp = 36 }, case = "not-available" },
 ]
 
+# wtc-ob-third-party-reads: the status broadcast of an oil WTC-OB without system manager,
+# third-party data (two raw telegrams from the reporter's ebusctl grab, burner off and running)
+[[block]]
+evidence = "wtc-ob-third-party-reads"
+date = "2026-12-14"
+circuit = "broadcast"
+type = "passive"
+qq = "f1"
+where = "row"
+readings = [
+  { message = "KaStatus", master = "01 00 00 42 00 54 ff 6c 00 09 b3 07 33", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", burnerstatus = "on", circpump = "on", dhwpump = "off", load = 0, supplytemp = 42.0, fluegastemp = "-", dhwtemp = 54.0, outsidetemp = 9.0, outsideweightedtemp = 7.7, supplysettemp = 51 }, case = "not-available", note = "oil boiler WTC-OB: burner status follows the H1 release, circulation pump the diverter valve on the radiator side" },
+  { message = "KaStatus", master = "01 03 00 42 63 48 ff 6c 00 09 b3 07 33", expect = { status1 = 1, operatingphase = "Prepurge", flame = "off", burnerstatus = "on", circpump = "on", load = 99, supplytemp = 36.0, fluegastemp = "-", dhwtemp = 54.0, outsidetemp = 9.0, outsideweightedtemp = 7.7, supplysettemp = 51 }, case = "not-available", note = "oil boiler WTC-OB, reported as burner running: phase 3 and no flame bit, time not given" },
+]
+
 # em-hcmode: exchange of the first circuit; no flow sensor on this device
 [[block]]
 evidence = "em-hcmode"

@@ -16,6 +16,16 @@ table of software 05.xx (`WH05370`) is not shipped. The third-party read of the 
 on a 05.20 automat matched `WH04370` exactly ([wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md)),
 which makes the same layout likely for the areas below, but does not prove it.
 
+**Checked since on a 05.20 automat, by the reporter (third-party data, not read here):** on
+2026-12-14 (answer of 13:39 UTC) the reporter sent the reads proposed at the end of this record,
+burner off, with the panel values noted first. The statistics (`0x33e`–`0x351`), the F12 / W12
+counters, the history pointer and history entry 5 answered with the `WH04370` layout: every
+counter with a panel value matched it, the pointer read 5, entry 5 matched the panel's fault
+memory 1 byte for byte, and its code byte read `0c` for a W12 (bit 7 clear = W, as read from the
+tool's code below). The page item and the split read across `0x200` both worked. Raw answers and
+what they leave open: [wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md), section "Raw
+answers". The sections below are unchanged: they remain the static reading of the vendor files.
+
 Short answer:
 
 - **Fault history:** 16 entries of 16 bytes in EEPROM `0x1bc`–`0x2bb`, plus a one-byte pointer at
@@ -285,18 +295,62 @@ did for the parameter block, and the history and counter addresses become likely
 
 2026-12-14.
 
+### Second proposal (2026-12-14, after the reporter's answer of 13:39 UTC)
+
+A proposal for the third party, not sent. Read-only, same conditions as above. The reads of the
+first proposal answered (see the top of this record); two questions remain that a read can
+settle:
+
+| # | What | Command | Compare with |
+|---|---|---|---|
+| 7 | F22 and W22 counters (flame lost in operation), `0x372`–`0x375` | `ebusctl hex 08500005ee06033272` | bytes 0–1 = F22 count, bytes 2–3 = W22 count; if both are 0 as i48 and `0x340`, the read does not separate them, and a later read after a flame loss would |
+| 8 | the status broadcast through one burner run | `ebusctl grab result all` (or ebusd's log of `50 0a`), with the time of each telegram | the phase (byte 1) and the flame / valve bits (byte 2) from the start to the end of a run; the panel's i10 at the same moments |
+
+The check byte `ee` comes from the same routine (`06 03 32 72`); it reproduces `e0` of read 1.
+
+## Reads of the definitions
+
+`08.w.ob.HW5103` reads every history entry in two parts, bytes 0–3 and bytes 4–15, the split the
+reporter used for entry 5 (the only entry read), rather than the 12 + 4 split of the proposal
+above. Check bytes computed with `scripts/register-survey.py` (`crc`); entry 5 gives the two
+requests the reporter sent.
+
+| Entry | Address | Bytes 0–3 (`50 00` to `08`) | Bytes 4–15 |
+|---|---|---|---|
+| 1 | `0x1bc` | `04 06 01 32 bc` | `88 06 01 b2 c0` |
+| 2 | `0x1cc` | `74 06 01 32 cc` | `98 06 01 b2 d0` |
+| 3 | `0x1dc` | `64 06 01 32 dc` | `a8 06 01 b2 e0` |
+| 4 | `0x1ec` | `54 06 01 32 ec` | `b8 06 01 b2 f0` |
+| 5 | `0x1fc` | `44 06 01 32 fc` | `d0 06 02 b2 00` |
+| 6 | `0x20c` | `2c 06 02 32 0c` | `c0 06 02 b2 10` |
+| 7 | `0x21c` | `3c 06 02 32 1c` | `f0 06 02 b2 20` |
+| 8 | `0x22c` | `0c 06 02 32 2c` | `e0 06 02 b2 30` |
+| 9 | `0x23c` | `1c 06 02 32 3c` | `90 06 02 b2 40` |
+| 10 | `0x24c` | `6c 06 02 32 4c` | `80 06 02 b2 50` |
+| 11 | `0x25c` | `7c 06 02 32 5c` | `b0 06 02 b2 60` |
+| 12 | `0x26c` | `4c 06 02 32 6c` | `a0 06 02 b2 70` |
+| 13 | `0x27c` | `5c 06 02 32 7c` | `50 06 02 b2 80` |
+| 14 | `0x28c` | `ac 06 02 32 8c` | `40 06 02 b2 90` |
+| 15 | `0x29c` | `bc 06 02 32 9c` | `70 06 02 b2 a0` |
+| 16 | `0x2ac` | `8c 06 02 32 ac` | `60 06 02 b2 b0` |
+
+Only the requests of entry 5 were sent on a bus (by the reporter); the others are computed.
+
 ## Not verified
 
-- **Anything on a bus.** No read of any WTC-OB backs this record.
-- **Software 05.20:** all addresses are those of `WH04370`; the 05.xx table is not shipped.
-- **The `06 <high>` page item on the oil automat** (first use in read 1), and reads that cross
-  `0x200`.
-- **The meaning of bit 7 of the history code** (read from the tool's display code, opposite to
-  the gas automat; no oil history byte seen).
-- **The order of the history** (first column = most recent, inferred from the gas form) and the
-  meaning of the pointer when no fault was ever stored.
+- **Anything on a bus here.** No read of any WTC-OB was made from this project; the reporter's
+  reads of 13:39 UTC (third-party data) cover the statistics `0x33e`–`0x351`, the F12 / W12
+  counters, the pointer and entry 5 only.
+- **Software 05.20:** all addresses are those of `WH04370`; the 05.xx table is not shipped. The
+  reporter's reads confirm the areas they cover; every other address (the other fault counters,
+  `0x336`–`0x33d`) rests on the 04.xx table only.
+- **The meaning of bit 7 of the history code for a fault** (a W12 read `0c`, bit 7 clear; no F
+  code seen).
+- **The order of the history** (first column = most recent: one reading, pointer 5 = the panel's
+  fault 1) and the meaning of the pointer when no fault was ever stored.
 - **How the oil form packs its byte items into requests** (inferred from the gas form's 10-byte
   requests).
-- **i48 = `EEA_N_FLAUSFALL`** (from meaning only), the unit of `EEA_H_WART_BON`, and which of the
-  two i22 items the form shows.
+- **i48 = `EEA_N_FLAUSFALL`** (from meaning; the reporter's read gives 0 against i48 0, which does
+  not tell it from the W22 counter), the unit of `EEA_H_WART_BON` (340, equal to i45 and to the
+  burner hours, so not "h × 10"), and which of the two i22 items the form shows.
 - **Any `50 22` number for i19, i22, i48**, and how the oil XRAM is addressed by a `50 00` read.

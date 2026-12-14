@@ -17,7 +17,8 @@ from here.
 | Register `0x0286` | `66 86 02` | `70 fe` | −40.0 °C: no sensor fitted, a single boiler without hydraulic separator | `HydraulicSeparatorTemp`; `70 fe` is "sensor not fitted" in the register survey here |
 
 Only the three answers in code marks were quoted as bytes; for `28 0d 00` and `24 16 00` the
-reporter gave the decoded values only.
+reporter gave the decoded values only at first, and the raw answers later (section "Raw
+answers").
 
 ### Status broadcast `50 0a`
 
@@ -38,7 +39,8 @@ Byte 3, logged over 13 days, about 590 burner starts:
 
 Byte 2, from the same write-up: bit 3 flame, bit 4 oil valve of stage 1, bit 5 oil valve of
 stage 2, as `Flame`, `GasValve1`, `GasValve2` here; bit 6 (`Pump`) stays 0 while the boiler pump
-runs. No raw `50 0a` telegram of this boiler was quoted.
+runs. No raw `50 0a` telegram of this boiler was quoted in that write-up; two came later
+(section "Raw answers").
 
 On the WTC-GB under a system manager, bits `02` and `20` both follow the power request of the
 manager ([boiler-status-demand-bits.md](boiler-status-demand-bits.md)). On this boiler without a
@@ -46,8 +48,8 @@ manager, `02` follows the H1 release and `20` never sets. Either `20` appears on
 manager, or the oil firmware does not use it; one installation of each cannot tell which.
 
 The broadcast goes to `fe` from the automat's master address. By its ID it matches `KaStatus` of
-the common file `broadcast.csv`, which ebusd loads whatever the scan says; no telegram of this
-boiler was decoded with these definitions (see "Not verified").
+the common file `broadcast.csv`, which ebusd loads whatever the scan says; the two raw telegrams
+of 13:39 UTC decode with these definitions (section "Raw answers"; see "Not verified").
 
 ## Loading of the first WTC-OB file
 
@@ -78,8 +80,8 @@ burner running; "nothing odd" reported.
 
 ### The eight registers of the oil form
 
-All answered, and each matched the panel. **Decoded third-party values only: no raw answer
-(frame) was reported**, so these registers have no fixture yet.
+All answered, and each matched the panel. Decoded third-party values only in this answer; the
+raw answers came at 13:39 UTC, burner off, with the same values (section "Raw answers").
 Request IDs as proposed in [oil-series-vendor-table.md](oil-series-vendor-table.md), "Proposal: reads the WTC-OB owner could try".
 
 | P | Register | Request ID (`50 22` to `08`) | Reported value |
@@ -172,12 +174,170 @@ cannot be told from one reading; the byte is skipped until a second reading (ano
 the panel) settles it. Not defined either: the bytes of area 2 below `0x43` other than P11, and
 the tail `0x6a`–`0x75` (the end of the block and the start of its second copy).
 
+## Raw answers (answer of 2026-12-14, 13:39 UTC)
+
+Third answer on the same issue, to the reads asked for on 2026-12-14 at 11:27 UTC and to the
+statistics and history reads proposed in [wtc-ob-history-statistics.md](wtc-ob-history-statistics.md).
+**Third-party data, read on another installation**: every request was sent by the reporter with
+`ebusctl hex` (enabled for the purpose), on 2026-12-14, one request at a time, a few seconds
+apart; the reporter noted the panel value before each read. Answers as ebusd prints them,
+length byte first; below, the length byte is left out and the bytes are spaced, so that each
+row holds the request ID (data bytes after `NN`) and the answer as `fixtures.toml` cites them.
+Nothing was sent from here.
+
+### Flow and return temperature
+
+14:32:27 CET (13:32:27 UTC), the burner just off after a run from 14:29 to 14:31 CET; panel i30
+65 °C and changing, i36 37 °C.
+
+| Register | Request ID (`50 22` to `08`) | Answer | Decoded (`UIN`, tenths) | Panel |
+|---|---|---|---|---|
+| `0x000d` flow | `28 0d 00` | `76 02` | 63.0 °C | i30 65, changing |
+| `0x0016` return | `24 16 00` | `72 01` | 37.0 °C | i36 37 |
+
+**`0x0016` is i36**: the panel showed i36 this time and the value matches exactly. The flow
+differs by 2 K from a panel value that was changing after the burner stopped.
+
+### The eight registers of the oil form, raw
+
+Burner off (the decoded values of 11:05 UTC were read with the burner running). Each answer is
+the value the reporter gave at 11:05 UTC.
+
+| P | Register | Request ID (`50 22` to `08`) | Answer | Decoded | Panel |
+|---|---|---|---|---|---|
+| P33 | `0x1003` | `f4 03 10` | `b0 04` | 120.0 | 120 |
+| P36 | `0x1033` | `78 33 10` | `ff 00` | 25.5 | 25.5 |
+| P37 | `0x1034` | `b0 34 10` | `5e 01` | 35.0 | 35.0 |
+| P39 | `0x0033` | `68 33 00` | `0a 00` | 1.0 | 1.0 |
+| P62 | `0x0c48` | `2c 48 0c` | `1e 00` | 30 | 30 |
+| P63 | `0x102d` | `04 2d 10` | `46 00` | 70 | 70 |
+| P77 | `0x1036` | `08 36 10` | `b0 00` | 176 | 702 (3500 + 20 × 176 = 7020 rpm) |
+| P78 | `0x1037` | `54 37 10` | `78 00` | 120 | 510 (2700 + 20 × 120 = 5100 rpm) |
+
+### Status broadcast `50 0a`, raw
+
+From `ebusctl grab result all`, as the reporter gave them (source `f1`, target `fe`, then
+`50 0a`, the length `0d` and 13 data bytes). H1 released all day, diverter valve on the radiator
+side. The time of each telegram was not given; the burner ran from 14:29 to 14:31 CET.
+
+| Telegram | Seen | Reported state |
+|---|---|---|
+| `f1 fe 50 0a 0d 01 00 00 42 00 54 ff 6c 00 09 b3 07 33` | 17 times | burner off |
+| `f1 fe 50 0a 0d 01 03 00 42 63 48 ff 6c 00 09 b3 07 33` | once | burner running |
+
+Decoded with `KaStatus` of the broadcast file (the WTC-GB layout), by ebusd v26.1-weishaupt.2
+through `scripts/fixtures.py` (the data bytes are cited in `fixtures.toml`):
+
+| Byte | Field | Burner off | Burner running |
+|---|---|---|---|
+| 0 | `Status1` | 1 | 1 |
+| 1 | `OperatingPhase` | `00` BurnerOff | `03` Prepurge (the WTC-GB name of phase 3) |
+| 2 | `Flame`, `GasValve1`, `GasValve2`, `Pump`, … | all off | all off |
+| 3 | `42`: `BurnerStatus` (bit `02`) on, `CircPump` (bit `40`) on | same | same |
+| 4 | `Load` | 0 | 99 |
+| 5 | `SupplyTemp` | 42.0 | 36.0 |
+| 6 | `FlueGasTemp` | `ff`, not available | `ff`, not available |
+| 7 | `DHWTemp` | 54.0 | 54.0 |
+| 8–9 | `OutsideTemp` | 9.0 | 9.0 |
+| 10–11 | `OutsideWeightedTemp` | 7.70 | 7.70 |
+| 12 | `SupplySetTemp` | 51 | 51 |
+
+Byte 3 agrees with the reporter's 13-day log (bit `02` = H1 release, bit `40` = diverter on the
+radiator side). **The "running" telegram has phase 3 and no flame bit (byte 2 `00`)**, with a
+load byte of 99: it was most likely sent before the flame was established, in what the WTC-GB
+calls prepurge, but its time was not given, and the meaning of phase 3 and of byte 4 on the oil
+automat is not checked against its manual. It does not confirm the flame and valve bits of
+byte 2 of the reporter's write-up. The flue-gas byte is `ff` in both, as on a WTC-GB with no
+flue-gas value.
+
+### P12
+
+The panel shows 1: the device address, single boiler, nothing else on the bus; per the manual
+this setting also switches on the eBUS supply. Not changed by the reporter. EEPROM `0x4b` reads
+`00` (11:05 UTC) and register `0x0178` reads 0. **One value only**: "stored as the panel value
+minus one" stays a hypothesis, and P12 stays undefined.
+
+### Operating statistics, fault counters and fault history (`50 00`, EEPROM)
+
+Burner off, the panel values noted first, the reads proposed in
+[wtc-ob-history-statistics.md](wtc-ob-history-statistics.md) sent as proposed. Request IDs:
+check byte, then `06 <page>`, the size and area byte (high nibble = number of bytes − 1, low
+nibble 2 = EEPROM), the low address byte. Answers: status byte `00` first, then the data.
+
+| What | Request ID (`50 00` to `08`) | Answer | Read as | Panel |
+|---|---|---|---|---|
+| `0x340`, 2 bytes | `e0 06 03 12 40` | `00 00 00` | 0 | i48 0 |
+| `0x33e`–`0x349`, 12 bytes | `52 06 03 b2 3e` | `00 00 00 00 00 54 01 e6 03 00 54 01 00` | `0x33e` failed ignitions 0; `0x340` 0; `0x342` 340; `0x344` 998 (3 bytes); `0x347` 340 (3 bytes) | i48 0; i45 340; i46 / i47 0 / 998 (oil, litres); i42 / i43 0 / 340 (burner hours) |
+| `0x34a`–`0x351`, 8 bytes | `ae 06 03 72 4a` | `00 26 12 00 d5 08 00 0b 00` | `0x34a` 4646 (3 bytes); `0x34d` 2261 (3 bytes); `0x350` 11 | i40 / i41 4 / 646 (burner starts); mains-on hours and count have no panel value (2261 h is about 94 days, the reporter's time since installation) |
+| `0x354`–`0x357`, 4 bytes | `c8 06 03 32 54` | `00 00 00 22 00` | F12 counter 0, W12 counter 34 | – |
+| `0x2bc`, 1 byte | `10 06 02 02 bc` | `00 05` | 5 | – |
+| entry 5, `0x1fc`–`0x1ff` | `44 06 01 32 fc` | `00 0c 07 33 5d` | code `0c`, phase 7, load `33`, run time `5d` | fault memory 1: W12, i10 7, i11 25.5, i14 93 s |
+| entry 5, `0x200`–`0x20b` | `d0 06 02 b2 00` | `00 06 01 01 5e 40 0f 3f 1d 01 00 00 00` | see below | see below |
+
+What this settles, on this 05.20 automat:
+
+- **The page item `06 <high>` works** for addresses above `0xff` (`0x2bc` to `0x357`), and the two
+  reads of entry 5 on either side of `0x200` both answer.
+- **The statistics layout of `WH04370` holds**: every counter with a panel value matches it
+  (`0x342` = i45, `0x344` = i46 / i47, `0x347` = i42 / i43, `0x34a` = i40 / i41, all 3-byte
+  counters low byte first).
+- **`0x340` = i48 is not discriminated**: both read 0, and the W22 counter (`0x374`, the
+  alternative of the vendor record) was not read. The field keeps the vendor symbol's meaning
+  (flame losses, `EEA_N_FLAUSFALL`).
+- **`0x342` (`EEA_H_WART_BON`, time since service) reads 340, as i45 shows**, and as the burner
+  hours (`0x347`). The manual's "h × 10" for i45 would give 3400 h, more than the 2261 mains-on
+  hours; so the unit of this counter is not established, and the value is kept raw.
+- **The W12 counter is at `0x356`**: 34 warnings W12, no fault F12. The reporter's tuning of P45 /
+  P50 against W12 on the hot-water side fits a warning count, not a check of its own.
+- **The history pointer is an entry number**: 5, and entry 5 (EEPROM `0x1bc` + 16 × 4 = `0x1fc`)
+  is the panel's fault memory 1, byte for byte. That the pointer names the most recent entry
+  rests on this one reading (fault 1 of the panel is the most recent).
+- **Bit 7 of the code is clear for a warning**: W12 reads `0c`, the opposite of the WTC-GB
+  (`8c` for W12, [bc-fault-history.md](bc-fault-history.md)), as the vendor record read from the
+  tool's code. No F code was read, so "bit 7 set = F" is still inferred.
+
+Entry 5, byte by byte against the panel's fault memory 1 (fields of `history_info_st`,
+[wtc-ob-history-statistics.md](wtc-ob-history-statistics.md), section 2):
+
+| Byte | Raw | Read as | Panel |
+|---|---|---|---|
+| 0 | `0c` | W12 | W12 |
+| 1 | `07` | phase 7 | i10 7 |
+| 2 | `33` | 51 × 0.5 = 25.5 kW | i11 25.5 |
+| 3 | `5d` | 93 s | i14 93 s |
+| 4 | `06` | 0.6 mbar | i16 0.6 |
+| 5 | `01` | hot water | i20 hot water |
+| 6 | `01` | 1 | i21 1 |
+| 7 | `5e` | 94 °C | i30 94 |
+| 8 | `40` | 64 °C | i31 64 |
+| 9 | `0f` | 15 °C | i33 15 |
+| 10 | `3f` | 63 °C | i34 63 |
+| 11 | `1d` | 29 °C | i37 29 |
+| 12 | `01` | 1 | 1 start since the previous fault |
+| 13–15 | `00 00 00` | reserve | – |
+
+Not read: the statistics bytes `0x336`–`0x33d` (`EEA_N_SHUT_OFF1` / `2`, `EEA_N_WARMSTART`,
+`EEA_N_KALTSTART`), every other fault counter, and the other 15 history entries.
+
+### What `08.w.ob.HW5103` defines from this section, and what not
+
+Read only. Added: `OperatingStatistics1` (`0x33e`, 12 bytes) and `OperatingStatistics2`
+(`0x34a`, 8 bytes) as read above; `FaultCounters12` (`0x354`, F12 and W12); `FaultHistoryPointer`
+(`0x2bc`); and the 16 history entries, each in two reads at the split the reporter used for entry
+5, bytes 0–3 (`FaultHistoryEntryN`) and 4–15 (`FaultHistoryEntryNValues`), 4 + 12 bytes, with
+the check bytes computed as above (they reproduce the two reads of entry 5). An entry crosses
+`0x200` only at entry 5, where the split falls on it. The phase of an entry is kept as a number
+(the oil automat's phase list is not checked against the WTC-GB names), `0x342` as a raw count.
+Not defined: `0x336`–`0x33d`, the other fault counters (addresses from the vendor table only, none
+read), and the separate 2-byte read of `0x340` (the same bytes as in `OperatingStatistics1`).
+
 ## How it was established
 
 By the reporter, on their installation, with a stock ebusd 26.1 and an eBUS adapter (source
 `31`), read-only, burner off or running, one request at a time; answers posted on
-`aghulas/weishaupt-ebus#2` on 2026-12-14 (09:23 and 09:25 UTC). The four checks were proposed
-there on 2026-12-13. Compared here with the definitions and records of the WTC-GB only; no
+`aghulas/weishaupt-ebus#2` on 2026-12-14 (09:23 and 09:25 UTC; the parameters at 11:05 UTC
+with the reporter's own definitions; the raw answers at 13:39 UTC with `ebusctl hex`). The four
+checks were proposed there on 2026-12-13. Compared here with the definitions and records of the WTC-GB only; no
 read of this record was repeated here.
 
 Manual references (WTC-OB 20 … 35-B installation manual 83314005, 1/2024-06): info values pp.
@@ -196,23 +356,27 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 
 ## Date
 
-2026-12-14 (answers reported at 09:23, 09:25 and 11:05 UTC); the flow comparison covers the
-week before, the status log the 13 days before.
+2026-12-14 (answers reported at 09:23, 09:25, 11:05 and 13:39 UTC; the flow and return reads at
+13:32:27 UTC); the flow comparison covers the week before, the status log the 13 days before.
 
 ## Not verified
 
-- **Raw answers of `28 0d 00` and `24 16 00`**: only decoded values were reported, so there is
-  no telegram to transcribe into `fixtures.toml`.
-- **Whether i36 is the return sensor read by `0x0016`**: the panel does not show i36 on this
-  boiler; the pipe sensor is the only comparison.
 - **What `0x0199` holds on software 05.20** (`32 f0` = 13 042 as a 16-bit value, low byte first).
 - **Bit `20` of byte 3**: absent on a boiler without manager; whether a WTC-OB under a manager
   sets it is not known.
 - **Other hardware or software**: one automat, `0520` / `5103`. The file name selects by
   hardware only, so any automat answering `W` with hardware `5103` gets it, whatever its software.
-- **`KaStatus` on this boiler**: no raw `50 0a` telegram of it was quoted, so its decoding with
-  these definitions is not checked; the field names and comments of `KaStatus` describe the
-  WTC-GB under a manager (byte 3 bit `02` = power request), not this boiler (H1 release).
-- **Raw answers of the eight oil-form registers**: decoded values only; no fixture possible.
-- **P12**: stored as panel value minus one, or another field; one boiler, one value.
+- **`KaStatus` on this boiler**: two raw telegrams decode (13:39 UTC answer), but the field names
+  and comments of `KaStatus` describe the WTC-GB under a manager (byte 3 bit `02` = power
+  request), not this boiler (H1 release); phase 3 with a load of 99 and no flame bit in the
+  "running" telegram is not explained, and the flame and valve bits of byte 2 were not seen set
+  in a raw telegram.
+- **P12**: stored as panel value minus one, or another field; one boiler, one value (panel 1,
+  byte `00`).
+- **The fault history beyond entry 5**: one entry compared, a warning; the meaning of bit 7 for a
+  fault, the order of the entries (pointer = most recent, from one reading) and the phase list of
+  the oil automat. **i48 at `0x340`**: 0 = 0, not discriminated from the W22 counter. **The unit
+  of `0x342`** (340, as i45 and as the burner hours).
+- **The other fault counters** of the vendor table and the statistics bytes `0x336`–`0x33d`:
+  not read.
 - **Meaning of the A registers** and of the bytes of area 2 below `0x43`.
