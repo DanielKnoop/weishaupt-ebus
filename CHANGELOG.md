@@ -54,6 +54,14 @@ new device type below was accepted by the owner on 2026-12-14.
   most recent, the pointer names it. The boiler's status broadcast decodes with `KaStatus`,
   unchanged: the names of its phase and of byte 3 describe the WTC-GB under a manager; the oil
   meaning of each byte is in the record.
+- **Dutch comments, a new archive `-nl`.** Besides `-fr` and `-de`, the release carries a
+  third archive with Dutch comments (`src/nl.yaml` of the fork, `fbbc508`, on the owner's word;
+  the release script builds `fr de nl` by default). Every comment string of the lot files has a
+  key, the WTC-OB file included. 359 strings use only terms printed in the vendor's Belgian
+  Dutch editions (83258407, 83277507, 83277707, 83251707, 83314007); 247 contain at least one
+  provisional term (19 rows of the glossary, [terms](evidence/terms.md), section "Dutch
+  terms"): no Dutch-speaking reader has checked them. Definitions and names are the same in
+  all archives.
 - **Metadata:** the oil boiler is a device of a new type, `oil_boiler`, with its own menus
   (the boiler menus' labels, the pages of its manual), because consumers name an entity by
   device type and message and the oil automat gives the same names other info values

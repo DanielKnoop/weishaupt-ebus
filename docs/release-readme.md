@@ -459,7 +459,9 @@ one line of `broadcast.csv`, a few lines of `kromschroeder/broadcast.csv` and of
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
-- **New in 2.4.0, compatible with 2.3.0:** a read-only file for the oil boiler WTC-OB,
+- **New in 2.4.0, compatible with 2.3.0:** an archive with Dutch comments (`-nl`), besides the
+  French and German ones: the terms of the vendor's Belgian Dutch manuals where they print one,
+  provisional elsewhere (in 247 of the 606 strings). And a read-only file for the oil boiler WTC-OB,
   `08.w.ob.HW5103` (65 messages: flow and return temperature, heating-specialist and
   manufacturer parameters, statistics, F12 / W12 counters, fault history), on third-party data
   (see "Known limits"). No existing message changes. The metadata file gives the oil boiler a

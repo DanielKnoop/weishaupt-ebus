@@ -360,6 +360,7 @@ in the German count.
 | fault history (boiler); fault log (system manager); device that raised a fault | foutgeheugen; foutenhistoriek; foutbron | WTC-nl p. 84; OB-nl p. 100; KA-nl p. 104 | vendor |
 | slot, entry (of the fault history); selected entry | plaats, vermelding; geselecteerde vermelding | none | provisional |
 | fault number; fault type; fault counters | foutnummer; fouttype; foutentellers | none | provisional |
+| in memory order (fault-history entries of the WTC-OB, 2026-12-14) | in geheugenvolgorde | none | provisional |
 | firmware version; major, minor part | softwareversie; hoofddeel, subdeel | KA-nl p. 104; WTC-nl p. 43 / none | vendor / provisional |
 | configuration | configuratie | WTC-nl p. 44 (P 10) | vendor |
 | bytes, addresses, request state, modulation demand, power request, event counters, check byte, historical name | byte, adres, aanvraagstatus, modulatievraag, vermogensaanvraag, gebeurtenistellers, controlebyte, historische naam | not manual notions | provisional |
