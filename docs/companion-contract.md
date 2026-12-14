@@ -83,8 +83,8 @@ One per controller, not per bus address: `manager` has the circuits `ka` (addres
 `em1` (address `50`), which are one device. `type` selects the menu tree: `boiler`,
 `oil_boiler` (from 2.4.0, the oil automat WTC-OB, circuit `ob`), `manager`, `module`, `room`,
 `system`. A device whose address is absent from the scan of ebusd gets no device in the
-interface. A consumer that does not know a type shows its device with no type-specific
-handling; the oil boiler has no write line.
+interface. A consumer should show the device of a type it does not know with no type-specific
+handling rather than refuse the file; the oil boiler has no write line.
 
 Devices of one type share their names: a message name (and a field name in it) has one label
 on every device of a type, and so has a group id. A consumer may build a name key from the

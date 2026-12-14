@@ -452,8 +452,9 @@ The history of every release is in
   manufacturer parameters, statistics, F12 / W12 counters, fault history), on third-party data
   (see "Known limits"). No existing message changes. The metadata file gives the oil boiler a
   device type of its own, `oil_boiler`, and adds one optional key, `part_of` (the second message
-  of a fault-history entry); a client that does not know them shows the oil boiler without
-  type-specific handling and its history entries without their stored values.
+  of a fault-history entry). The current code of the Home Assistant integration and of the MQTT
+  bridge loads this metadata file; neither reads `part_of` yet, so a history entry shows without
+  the values stored with it, and the bridge reads the fault history of `bc1` and `bc2` only.
 - **Since 2.3.0, compatible with 2.2.0:** an archive with German comments, ending in `-de`.
   The English and French archives are unchanged apart from their notice: same files, lines,
   names, types, units and values. German terms follow the vendor's German manuals where they

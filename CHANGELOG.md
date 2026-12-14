@@ -54,7 +54,9 @@ on the new device type below.
   history pointer of `ob` gives the newest entry by its number (`base` 0, `step` 1). The
   contract's pointer formula loses a `+ 1` that neither the evidence nor the consumers
   followed; what `bc1` and `bc2` publish does not change. Schema stays 1; 772 messages
-  (707 in 2.3.0).
+  (707 in 2.3.0). The model code of `ha-weishaupt` and of `weishaupt2mqtt` (current heads)
+  loads the file, and refused the first draft of the branch (two labels under one name); neither
+  reads `part_of` yet.
 - **Fixtures:** 1 074 readings (20 of the WTC-OB: parameter blocks, statistics, counters,
   pointer, entry 5).
 - **Checks (workbench):** `scripts/metadata.py check` fails when one name key (device type and
