@@ -1,4 +1,4 @@
-# Terms of the comments — English, French, German
+# Terms of the comments — English, French, German, Dutch
 
 ## What
 
@@ -24,6 +24,10 @@ vocabulary and has not been read by a German-speaking reader. No German term is 
 terms used by `src/de.yaml` that have no row in the glossary are listed in "German terms without
 a row above".
 
+Dutch (2026-12-14) has a section of its own, "Dutch terms", with its own source and status: no
+French or German status says anything about a Dutch term, and the release script counts the
+Dutch provisional terms there.
+
 ## How it was established
 
 Read on 2026-11-17 in the operator's copies of the vendor manuals, French editions, with the
@@ -45,12 +49,22 @@ The page is the number printed in the footer.
 | FS-de | room unit WCM-FS, heating module WCM-EM | Montage- und Betriebsanleitung, Fernbedienstation WCM-FS 2.0 und Erweiterungsmodul WCM-EM 2.1 | 83277501 | 3/2012-10, 107 pages | German |
 | FSU-de | room unit WCM-FS, user manual | Bedienungsanleitung, Fernbedienstation WCM-FS 2.0 | 83277701 | 1/2012-04, 43 pages | German |
 | WTC-de | boiler WTC-GB | Montage- und Betriebsanleitung, Gas-Brennwertkessel WTC-GB 210 … 300-A | 83251701 | 1/2025-01, 116 pages | German |
+| KA-nl | system manager WCM-KA | Montage- en bedieningsrichtlijnen, Cascademanager WCM-KA 3.0 | 83258407 | 1/2013-04, 118 pages | Dutch |
+| FS-nl | room unit WCM-FS, heating module WCM-EM | Montage- en bedieningsrichtlijnen, Afstandsbedieningseenheid WCM-FS 2.0 en uitbreidingsmodule WCM-EM 2.1 | 83277507 | 3/2012-10, 107 pages | Dutch |
+| FSU-nl | room unit WCM-FS, user manual | Bedieningsrichtlijnen, Afstandsbedieningseenheid WCM-FS 2.0 | 83277707 | 1/2012-04, 46 pages | Dutch |
+| WTC-nl | boiler WTC-GB | Montage- en bedieningsrichtlijnen, Gascondensatieketel WTC-GB 120 … 300-A | 83251707 | 1/2020-08, 124 pages | Dutch |
+| OB-nl | oil boiler WTC-OB | Montage- en bedieningsrichtlijnen, Stookoliecondensatieketel WTC-OB 20 … 35-B | 83314007 | 1/2020-08, 148 pages | Dutch |
 
 The four German editions (refs ending in `-de`) were read on 2026-12-14 in the public copies
 on the vendor's web site, for the German column only. KA-de and FS-de are the same editions as
 KA and FS, with other page numbers. WTC-de is a later edition than WTC and covers the WTC-GB
 210 … 300-A only, not the 120 … 170 sizes; the parameter and information-value numbers it
 prints are the ones the lots use. The German manual of the WTC-OB (83314001) was not read.
+
+The five Dutch editions (refs ending in `-nl`) were read on 2026-12-14 in the public copies on
+the vendor's web site, for the section "Dutch terms" only; KA-nl, FS-nl and FSU-nl are the same
+editions as KA, FS and FSU-en, WTC-nl the same as WTC. Page numbers are the printed footer
+numbers.
 
 By its number, KA is the French edition of the German manual 83258401 that
 `settings-writes.md` cites; there is no English edition of it at hand. The French user manual of the WCM-FS 2.0 (French edition
@@ -238,6 +252,138 @@ names of parameters and values, or are needed only by the German phrasing).
 | holiday registers read in one telegram, distributed to … | in einem Telegramm gelesen, verteilt auf … | not a manual notion | provisional |
 | historical name | der Name ist historisch | not a manual notion | provisional |
 | power request (of the cascade manager) | Leistungsanforderung | no German term ("Leistungssollwert (Kaskadenbetrieb)" WTC-de p. 44) | provisional |
+
+## Dutch terms
+
+Glossary of `src/nl.yaml` (2026-12-14): one row per term, apart from the French and German
+columns above, so that no status there says anything about a Dutch term. Dutch status `vendor`:
+the term is printed in a Dutch edition of a vendor manual (refs ending in `-nl`, cited by
+printed page). Dutch status `provisional`: no Dutch manual at hand gives the term; the proposal
+is ordinary Dutch heating or computing vocabulary and has not been read by a Dutch-speaking
+reader. No Dutch term is `owner`: the owner does not read Dutch.
+
+The five Dutch editions were read on 2026-12-14 in the public copies on the vendor's web site
+(the Dutch documents end in `07`). They are written in the vendor's Belgian Dutch:
+"vertrektemperatuur" and "teruglooptemperatuur" (not "aanvoer-" and "retourtemperatuur"),
+"stookkring" (not "cv-groep"), "evenwichtsfles" for the hydraulic separator, "condensatieketel"
+for a boiler of the cascade. The file follows the manuals. Lines with translation debris in
+the manuals (German left in KA-nl p. 66, misspelt menu words such as "Caskade" or "Staandard",
+the abbreviation "Ketel-MK verk." beside "verh.") were not used; a term is taken from a section
+heading or a parameter table. One inconsistency: KA-nl p. 59 names B22 the primary and B24 the
+secondary sensor of the plate exchanger, against the drawings and legends of KA-nl p. 14 to 16
+(B22 secondary, B24 primary, as in the German and French editions); the file follows p. 14.
+The note "read only: seen to be the … of room unit 1, written through 35.w.fs1" ("alleen
+leesbaar: gezien als … van afstandsbedieningseenheid 1, geschreven via 35.w.fs1") is plain
+wording about the fork's definitions, not a heating term, and makes no string provisional, as
+in the German count.
+
+| English (as the lots write it) | Dutch | Dutch source | Dutch status |
+|---|---|---|---|
+| system manager (WCM-KA) | cascademanager | KA-nl p. 1, 18 | vendor |
+| room unit (WCM-FS) | afstandsbedieningseenheid | FS-nl p. 1; FSU-nl p. 1 | vendor |
+| heating module (WCM-EM) | uitbreidingsmodule | FS-nl p. 1; KA-nl p. 10 | vendor |
+| boiler; WTC (in the cascade) | ketel; condensatieketel | KA-nl p. 18, 76; WTC-nl p. 44 (P 12) | vendor |
+| first boiler, second boiler | eerste, tweede condensatieketel | KA-nl p. 18; WTC-nl p. 44 ("1ste toestel bij cascade") | vendor |
+| cascade | cascade | KA-nl p. 18 | vendor |
+| boiler sequence; running time of the change-over | ketelvolgorde; wisseltijd, looptijd | KA-nl p. 62, 76 to 78 (531 to 534) | vendor |
+| power controller; factor 1/P; factor I | vermogenregelaar; 1/P-factor; I-factor | KA-nl p. 84, 85 | vendor |
+| upper, lower limit of the optimal operating range (535, 536) | bovenste, onderste modulatiegrens | KA-nl p. 79, 80 | vendor |
+| modulation differential (538) | regeldifferentieel | KA-nl p. 18, 82 | vendor |
+| blocking time (537) | spertijd | KA-nl p. 18, 81 | vendor |
+| heat source | warmtegenerator | WTC-nl p. 45 (heading of P 30 to P 38) | vendor |
+| heating circuit; heating circuit type | stookkring; stookkringtype | KA-nl p. 10, 52; FS-nl p. 46 | vendor |
+| heat demand | warmtevraag | WTC-nl p. 42; KA-nl p. 54 | vendor |
+| temperature; temperature difference | temperatuur; temperatuurverschil | OB-nl p. 47 (P 35) | vendor |
+| setpoint | gewenste waarde; gewenste … temperatuur | WTC-nl p. 40; KA-nl p. 38, 39 | vendor |
+| flow temperature; actual; flow setpoint | vertrektemperatuur; actuele; gewenste vertrektemperatuur | KA-nl p. 39; FS-nl p. 27 | vendor |
+| maximum, minimum flow temperature | maximale, minimale vertrektemperatuur | KA-nl p. 54; WTC-nl p. 45 | vendor |
+| requested (flow setpoint, flow temperature) | gevraagde | none | provisional |
+| limit (maximum flow temperature limit) | begrenzing | none ("beperkt" KA-nl p. 54) | provisional |
+| return temperature; flue gas temperature; boiler temperature | teruglooptemperatuur; rookgastemperatuur; keteltemperatuur | WTC-nl p. 42, 43; KA-nl p. 93 | vendor |
+| outside temperature; weighted over time; mixed; outside sensor | buitentemperatuur; gedempt; gemengd; buitenvoeler | KA-nl p. 32, 59; FS-nl p. 35 | vendor |
+| room temperature; normal, setback | ruimtetemperatuur; normale, verlaagde | KA-nl p. 38 | vendor |
+| frost protection; its room setpoint; outside limit | vorstbeveiliging; ruimtevorsttemperatuur; vorstgrens | KA-nl p. 42, 56; WTC-nl p. 45 | vendor |
+| summer / winter changeover | zomer/winter-omschakeling | KA-nl p. 43 | vendor |
+| steepness of the heating curve | steilheid van de stookcurve | KA-nl p. 40; OB-nl p. 47 (P 22) | vendor |
+| optimised switch-on; its lead time | aanschakeloptimalisatie; voorprogrammering | KA-nl p. 57 | vendor |
+| boiler boost offset | ketel-mengkringverhoging | FS-nl p. 57 | vendor |
+| control variation (315): constant flow temperature, outside temperature | regelvariante: constante, weersafhankelijke regeling | FS-nl p. 48 | vendor |
+| mixer parameter; mixer-circuit pump | mengkraanparameter; mengkraan-stookkringpomp | FS-nl p. 58, 98 | vendor |
+| input H1; room thermostat; floor drying | ingang H1; ruimtethermostaat; dekvloer | KA-nl p. 62; FS-nl p. 79, 66 | vendor |
+| floor-drying sensor, temperature | dekvloervoeler, dekvloertemperatuur | none | provisional |
+| system setpoint | gewenste systeemtemperatuur | KA-nl p. 59, 82 | vendor |
+| room setpoint in effect | actuele gewenste ruimtetemperatuur | none | provisional |
+| operating mode; operating phase | werkingsstand; bedrijfsfase | KA-nl p. 37; WTC-nl p. 42 (i 10) | vendor |
+| status (of a boiler); status byte; configuration status | status; statusbyte; configuratiestatus | none | provisional |
+| state (of a pump, an input) | toestand | KA-nl p. 59 | vendor |
+| broadcast by; exchange (room unit / heating module) | verzonden door; gegevensuitwisseling | none | provisional |
+| burner load; current; minimum, maximum | brandervermogen, vermogen; actueel; minimaal, maximaal | WTC-nl p. 42 (i 11), 45 (P 36, 37), 54 | vendor |
+| current burner modulation | actuele modulatiegraad | KA-nl p. 18 | vendor |
+| ionisation signal | ionisatiesignaal | WTC-nl p. 42 (i 32) | vendor |
+| pump with speed control; set speed; pump speed | pomp met toerentalregeling; gewenst toerental; pomptoerental | WTC-nl p. 46, 85 (i 22); FS-nl p. 36, 45 ("PWM-pomp") | vendor |
+| fan speed | ventilatortoerental | WTC-nl p. 42 (i 23) | vendor |
+| set fan speed; fan PWM drive | gewenst ventilatortoerental; PWM-sturing van de ventilator | none ("Start ventilatorregelaar PWM" WTC-nl p. 58) | provisional |
+| burner operating hours; burner starts | werkingsuren brander; branderstarts | WTC-nl p. 43 (i 42, 43) | vendor |
+| since the last service | tijd sinds het laatste onderhoud | WTC-nl p. 43 (i 46); OB-nl p. 45 (i 45) | vendor |
+| maintenance counter; hours with mains on | onderhoudsteller; uren onder netspanning | none | provisional |
+| info value | installatiewaarde | WTC-nl p. 42 | vendor |
+| heating-specialist parameters | parameters van het vakmanmenu | WTC-nl p. 41 | vendor |
+| the parameters of the WTC-GB (P 12 to P 70) | toesteladres, speciaal niveau verwarming, ontstekingstoerental, uitschakeltemperatuur rookgasweg, maximaal vermogen verwarming / warm water, pompnalooptijd, verschiltemperatuurregeling, temperatuurverhoging vertrek warmwaterlading, onderhoudsinterval | WTC-nl p. 44 to 47 | vendor |
+| the parameters of the WTC-OB (P 10 to P 78) | toestelconfiguratie, rookgasklep, functie variabele uitgang, functie ingang, gebouwtype, buitenvoeler-correctie, installatievorstbeveiliging, schakeldifferentieel vertrektemperatuur, uitstel van de branderstart, brandervermogen trap 1 / 2, werkingsmodus, minimale installatiedruk, continue werking van de pomp, pompvermogen, optimalisatie regeling evenwichtsfles, traagheid, verlaging warm water in verlaagde werking, nalooptijd circulatiepomp, tijd naventilatie, hysterese ontsteking, eBus-voeding, ventilatortoerental trap 1 / 2 | OB-nl p. 46 to 49 | vendor |
+| manufacturer parameter of the vendor tool | fabrikantparameter van het servicetool | none | provisional |
+| de-couple sensor B22; hydraulic separator | evenwichtsflesvoeler; evenwichtsfles | KA-nl p. 10; WTC-nl p. 43 (i 39) | vendor |
+| plate exchanger, secondary side (B22); primary sensor B24 | voeler platenwarmtewisselaar secundair; primair | KA-nl p. 14 | vendor |
+| de-couple excess (551); minimum, maximum temperature (552, 553) | temperatuurverhoging evenwichtsfles; minimale, maximale vertrektemperatuur (voeler B22) | KA-nl p. 85 to 87 | vendor |
+| calorifier excess (561); switching differential of the calorifier (562) | temperatuurverhoging buffervat; bufferschakeldifferentieel | KA-nl p. 88 | vendor |
+| domestic hot water; sensor B3; setpoint; configured | warm water (WW); warmwatervoeler B3; gewenste warmwatertemperatuur; ingestelde | KA-nl p. 10, 90; WTC-nl p. 40 | vendor |
+| reduced hot-water setpoint (573); maximum hot-water temperature (574) | verlaagde gewenste warmwatertemperatuur; maximale warmwatertemperatuur | KA-nl p. 90, 91 | vendor |
+| priority of the hot water loading; with priority, in parallel, sliding | prioriteit warmwaterlading; voorrang, parallel, glijdend | FS-nl p. 56 | vendor |
+| hot water exceed temperature | warmwaterverhoging | KA-nl p. 93 | vendor |
+| switching differential | schakeldifferentieel | KA-nl p. 92; WTC-nl p. 46 (P 51) | vendor |
+| maximum hot water loading time | maximale warmwaterlaadtijd | KA-nl p. 94 | vendor |
+| legionella protection; its setpoint; start time; day | legionellenbeschermingsfunctie; gewenste antilegionellen-temperatuur; legionellen tijdstip; weekdag | KA-nl p. 96, 97 | vendor |
+| circulation pump; its running time; circulation return temperature | circulatiepomp; looptijd; teruglooptemperatuur circulatie | KA-nl p. 98, 99; FS-nl p. 92 | vendor |
+| heating program; slot of a heating program | stookprogramma; verwarmingsfase | FS-nl p. 31; KA-nl p. 46; FSU-nl p. 40 | vendor |
+| hot-water program; circulation program | WW-programma; circulatieprogramma | KA-nl p. 63, 101 | vendor |
+| slot (hot-water and circulation programs, bare slots) | tijdvenster | none | provisional |
+| stored in the room unit | opgeslagen in de afstandsbedieningseenheid | none | provisional |
+| Monday … Sunday | maandag … zondag | KA-nl p. 45, 63 | vendor |
+| holiday period; temperature level | vakantieperiode; vakantie-temperatuurniveau | KA-nl p. 43, 44 | vendor |
+| date; time; day of the week; summer time, start and end | datum; tijdstip; weekdag; zomertijd start, einde | KA-nl p. 29, 63 | vendor |
+| day of the month; month; year; hour, minute, second | dag van de maand; maand; jaar; uur, minuut, seconde | none | provisional |
+| clock (of the room unit) | klok | none | provisional |
+| percent | procent | none | provisional |
+| off, on | uit, aan | KA-nl p. 60, 62 | vendor |
+| fault; warning; fault code | fout; waarschuwing; foutcode | WTC-nl p. 12, 84, 86 to 89 | vendor |
+| the fault texts of the WTC-GB (F11 to W57) | as printed in the fault table | WTC-nl p. 86 to 89 | vendor |
+| safety temperature limiter (eSTL) | veiligheidstemperatuurbegrenzer (eSTB) | WTC-nl p. 42 (i 30), 88 (F30) | vendor |
+| fault history (boiler); fault log (system manager); device that raised a fault | foutgeheugen; foutenhistoriek; foutbron | WTC-nl p. 84; OB-nl p. 100; KA-nl p. 104 | vendor |
+| slot, entry (of the fault history); selected entry | plaats, vermelding; geselecteerde vermelding | none | provisional |
+| fault number; fault type; fault counters | foutnummer; fouttype; foutentellers | none | provisional |
+| firmware version; major, minor part | softwareversie; hoofddeel, subdeel | KA-nl p. 104; WTC-nl p. 43 / none | vendor / provisional |
+| configuration | configuratie | WTC-nl p. 44 (P 10) | vendor |
+| bytes, addresses, request state, modulation demand, power request, event counters, check byte, historical name | byte, adres, aanvraagstatus, modulatievraag, vermogensaanvraag, gebeurtenistellers, controlebyte, historische naam | not manual notions | provisional |
+| oil boiler info values: combustion-chamber pressure, diverter valve, oil solenoid valves, combustion air temperature, oil consumption, burner run time before the fault, burner starts since the previous fault, flame losses | vuurhaarddruk, drie-weg-ventiel, stookoliemagneetventiel, verbrandingsluchttemperatuur, stookolieteller, branderlooptijd tot storing, branderstart sinds laatste fout, vlamuitval | OB-nl p. 44, 45, 101 | vendor |
+| failed ignitions; operating statistics | mislukte ontstekingen; bedrijfsstatistiek | none | provisional |
+
+## Coverage of `src/nl.yaml`
+
+At `weishaupt` (local, 2026-12-14): 606 comment strings of the lot files, all with a key, none
+left over (the key check runs strictly: upstream has no `nl.yaml`). The oil boiler file has
+vendor terms too, unlike in German: the Dutch WTC-OB manual was read.
+
+| Kind | Strings | Vendor terms only | Provisional |
+|---|---|---|---|
+| Written by hand | 337 | 233 | 104 |
+| Patterned (program slots, fault-history slots) | 269 | 126 | 143 |
+| All | 606 | 359 | 247 |
+
+The 126 patterned vendor strings are the heating-program slots ("verwarmingsfase"). The
+hot-water and circulation slots use "tijdvenster", the fault-history slots of the WTC-GB
+"plaats" and the 32 entries of the WTC-OB "vermelding", all provisional. Keys are global and
+upstream has no Dutch file: every key of `nl.yaml` that equals a comment of another file
+translates it in the `-nl` archive (counted in `docs/i18n.md`, section 10).
+
 
 ## Coverage of `src/de.yaml`
 
