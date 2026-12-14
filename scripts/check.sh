@@ -18,7 +18,9 @@
 #
 # Translations (step 6): every src/<lang>.yaml other than en.yaml is compared with the comment
 # strings of the lot files (scripts/i18n-keys.py). A file the base ref does not have is the
-# fork's own: a key that matches no comment fails. A file with keys of the lot files is compiled
+# fork's own: a key that matches no comment fails. In a file the base ref has, the same holds for
+# the keys the fork added. A file with keys of the lot files must have one for every string
+# (a comment written without its translations fails), and is compiled
 # to out/csv.<lang>, compared with the English CSV (only comments may differ) and loaded with
 # --checkconfig (same message count).
 #
@@ -226,7 +228,7 @@ if checkconfig "$csv" checkconfig; then
 else echo "FAIL: see out/checkconfig.log"; tail -5 "$OUT/checkconfig.log" 2>/dev/null; fail=1; fi
 
 echo "== 6/7 translations"
-rm -rf "$OUT"/csv.?? "$OUT"/cfg.?? "$OUT"/checkconfig.??.log
+rm -rf "$OUT"/csv.?? "$OUT"/cfg.?? "$OUT"/checkconfig.??.log "$OUT"/base.??.yaml
 found=0
 for y in src/??.yaml; do
   [ -f "$y" ] || continue
@@ -234,9 +236,14 @@ for y in src/??.yaml; do
   [ "$lang" = en ] && continue
   found=1
   # A translation file the base ref does not have belongs to the fork: its keys must all match.
-  strict=--strict
-  [ -n "$base" ] && git cat-file -e "$base:$y" 2>/dev/null && strict=""
-  rep=$(python3 "$ROOT/scripts/i18n-keys.py" "$csv" check "$y" $strict) || { echo "$rep"; fail=1; continue; }
+  # One the base has (de.yaml of upstream): the keys the fork added must match, upstream's are
+  # only counted. Either way, a language with keys of the lot files must have them all.
+  opt=--strict
+  if [ -n "$base" ] && git cat-file -e "$base:$y" 2>/dev/null; then
+    git show "$base:$y" >"$OUT/base.$lang.yaml"
+    opt="--base=$OUT/base.$lang.yaml"
+  fi
+  rep=$(python3 "$ROOT/scripts/i18n-keys.py" "$csv" check "$y" $opt --complete) || { echo "$rep"; fail=1; continue; }
   echo "$rep"
   case "$rep" in *" keys, 0 for the "*) continue ;; esac
   if ! { npx tsp compile src/main.tsp --emit @ebusd/ebus-typespec \

@@ -2,7 +2,8 @@
 """Lists the comment strings of the lot files and compares them with a translation file.
 
   scripts/i18n-keys.py <english csv tree> list
-  scripts/i18n-keys.py <english csv tree> check <translation.yaml> [--strict] [--missing]
+  scripts/i18n-keys.py <english csv tree> check <translation.yaml> [--strict] [--complete]
+                       [--base=<translation.yaml of the base ref>] [--missing]
   scripts/i18n-keys.py <english csv tree> compare <translated csv tree>
 
 <english csv tree> is the folder a compile without translations wrote, the one that holds
@@ -19,6 +20,10 @@ check prints the coverage (strings with a key, strings without) and the keys of 
 match no comment of the whole tree. With --strict, such a key is an error (exit 1): it is a
 comment that changed or went away. Without it, keys that match another file of the tree are
 reported apart: keys are global, a shared translation file may hold them (de.yaml of upstream).
+With --base=<file>, the same file as the base ref has it (upstream's): only the keys the base
+lacks, the ones the fork added, must match a comment, and the base's own keys are counted, not
+checked. With --complete, a comment string of the lot files without a key is an error, unless
+the file has no key of the lot files at all (a language the fork does not translate).
 
 compare checks that a tree compiled with a translation file differs from the English one only
 in the comments: same files, same lines, every other column identical, the "[WCRC] " marker
@@ -154,7 +159,8 @@ def with_stop(strings):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    flags = {a for a in sys.argv[1:] if a.startswith("--") and "=" not in a}
+    opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
     if len(args) < 2 or args[1] not in ("list", "check", "compare") or (args[1] != "list" and len(args) < 3):
         sys.exit(__doc__)
     tree = args[0]
@@ -182,6 +188,8 @@ def main():
     missing = [s for s in distinct if s not in have]
     inlot = [k for k in seen if k in set(distinct) or k + "." in set(distinct)]
     nowhere = sorted(k for k in seen if k not in everything and k + "." not in everything)
+    base = {k for k, _, _ in keys(opts["base"])} if "base" in opts else None
+    added = [k for k in nowhere if base is not None and k not in base]
     elsewhere = len(seen) - len(inlot) - len(nowhere)
     print(f"{name}: {len(seen)} keys, {len(inlot)} for the {len(distinct)} comment strings of "
           f"the lot files, {len(missing)} strings without a key"
@@ -190,6 +198,10 @@ def main():
         for s in missing:
             print(f"  no key: {s}")
     bad = 0
+    if missing and inlot and "--complete" in flags:
+        print(f"{name}: FAIL, {len(missing)} comment strings of the lot files without a key"); bad = 1
+        for s in missing[:20]:
+            print(f"  no key: {s}")
     if dup:
         print(f"{name}: FAIL, {len(dup)} duplicate keys"); bad = 1
         for d in dup:
@@ -198,8 +210,13 @@ def main():
         print(f"{name}: FAIL, {len(nowhere)} keys match no comment"); bad = 1
         for k in nowhere:
             print(f"  {k}")
-    elif nowhere:
-        print(f"{name}: {len(nowhere)} keys match no comment of the tree (not checked: shared file)")
+    elif added:
+        print(f"{name}: FAIL, {len(added)} keys added to the base's file match no comment"); bad = 1
+        for k in added:
+            print(f"  {k}")
+    if nowhere and "--strict" not in flags and len(nowhere) > len(added):
+        print(f"{name}: {len(nowhere) - len(added)} keys match no comment of the tree "
+              f"(not checked: {'keys of the base' if base is not None else 'shared file'})")
     sys.exit(bad)
 
 

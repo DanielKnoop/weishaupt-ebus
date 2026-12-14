@@ -277,6 +277,54 @@ class TestI18nKeys(unittest.TestCase):
         )
         self.assertNotEqual(r.returncode, 0)
 
+    # check: the lot strings of SAMPLE_CSV_KA are "burner lock-out time", "minimum lock-out",
+    # "pump", "pump status".
+    ALL = ("burner lock-out time: Sperrzeit\nminimum lock-out: Mindestsperre\n"
+           "pump: Pumpe\npump status: Pumpenstatus\n")
+
+    def _yaml(self, name, text):
+        path = os.path.join(self.tmp.name, name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        return path
+
+    def _check(self, path, *opts):
+        return subprocess.run(
+            [sys.executable, os.path.join(SCRIPTS, "i18n-keys.py"), self.en_tree, "check", path, *opts],
+            capture_output=True, text=True,
+        )
+
+    def test_complete_passes_with_every_key(self):
+        r = self._check(self._yaml("de.yaml", self.ALL), "--strict", "--complete")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_complete_fails_on_a_string_without_key(self):
+        r = self._check(self._yaml("de.yaml", self.ALL.replace("pump: Pumpe\n", "")), "--complete")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no key: pump", r.stdout)
+
+    def test_complete_ignores_a_language_without_lot_keys(self):
+        r = self._check(self._yaml("nl.yaml", "other comment: andere\n"), "--complete")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_base_keeps_upstream_unmatched_keys(self):
+        base = self._yaml("base.yaml", "upstream comment: Kommentar\n")
+        r = self._check(self._yaml("de.yaml", "upstream comment: Kommentar\n" + self.ALL),
+                        "--complete", f"--base={base}")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("not checked: keys of the base", r.stdout)
+
+    def test_base_fails_on_an_added_key_that_matches_nothing(self):
+        base = self._yaml("base.yaml", "upstream comment: Kommentar\n")
+        r = self._check(self._yaml("de.yaml", "upstream comment: Kommentar\n" + self.ALL
+                                   + "gone comment: weg\n"), "--complete", f"--base={base}")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("gone comment", r.stdout)
+
+    def test_check_script_requires_complete_keys(self):
+        with open(os.path.join(SCRIPTS, "check.sh"), encoding="utf-8") as f:
+            self.assertIn("--complete", f.read())
+
 
 class TestSchemas(unittest.TestCase):
     def test_schemas_are_valid_json(self):
