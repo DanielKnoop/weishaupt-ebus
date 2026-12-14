@@ -573,8 +573,8 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   `InstallerParameters4.pumploaddhw` P45 / P46, `FaultHistoryPointer`). `scripts/metadata.py
   check` did not see it; it now fails on such a name (`shared_names`). Settled on the branch,
   each fix folded into the commit it belongs to: the oil boiler is a device of its own type,
-  `oil_boiler`, with its own menus (labels of the boiler menus, pages of 83314005) — **a
-  proposal waiting for the owner's word**, as a new type and new menus; the 16
+  `oil_boiler`, with its own menus (labels of the boiler menus, pages of 83314005),
+  accepted by the owner on 2026-12-14 as proposed (new type and its five menus); the 16
   `FaultHistoryEntry<n>Values` carry `family`, `group`, `position` and a new optional key
   `part_of` naming entry n, and are not members (both consumers treat every member as a slot
   and would rotate 32 of them); `pointer` of `ob` is `base = 0, step = 1` (the pointer reads 5
@@ -590,7 +590,7 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   `scripts/integrate.sh` green on `weishaupt` (1 184 messages, metadata 772, `ob` 20/65) and on
   each commit alone (1 121 and 1 148 messages, with the fixtures before the move).
   `CHANGELOG.md` "Unreleased (2.4.0 proposed)" and the notice drafted.
-  **Open (owner's word):** the type `oil_boiler` and its menus; push `weishaupt` and
+  **Open (owner's word):** push `weishaupt` and
   `wtc-ob-first-file` (`--force-with-lease`), release 2.4.0. What the consumers need to show
   the oil boiler fully (not changed here, those repositories are separate): `part_of` is read by
   neither; `weishaupt2mqtt` reads fault histories for `BOILER_CIRCUITS` (`bc1`, `bc2`) only and

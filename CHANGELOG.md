@@ -27,8 +27,8 @@ that accept definitions 3.x.
 
 Draft, not pushed, not tagged. On `weishaupt` of the local clone (`b729c13`, `2896733`,
 `08c6573` on top of 2.3.0). Compatible on top of 2.3.0: 65 messages added in one new file, no
-existing message, field, type or value changes. Waits for the owner's word on the release and
-on the new device type below.
+existing message, field, type or value changes. Waits for the owner's word on the release; the
+new device type below was accepted by the owner on 2026-12-14.
 
 - **Oil boiler WTC-OB, read only, `08.w.ob.HW5103`.** A first file for the oil automat WTC-OB
   (hardware `5103`; ebusd loads it for that hardware only, and the WTC-GB keeps
