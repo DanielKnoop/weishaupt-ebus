@@ -490,8 +490,9 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   [oil-series-vendor-table.md](../evidence/oil-series-vendor-table.md) (vendor files only): the
   oil form of the tool serves P33, P36, P37, P39, P62, P63, P77, P78 as `50 22` registers
   (`0x1003`, `0x1033`, `0x1034`, …); P12, P42–P45 and the rest are an EEPROM block whose address
-  for software 05.xx cannot be told (no `WH05370` table). Three register reads proposed for the
-  reply, with their expected factory answers.
+  for software 05.xx cannot be told (no `WH05370` table). Three register reads (P33, P36, P37) with
+  their expected factory answers posted on the issue the same day; what comes back goes into a
+  record of its own, marked as third-party data.
 
 ### Needs from the Home Assistant forum (2026-11-28)
 
