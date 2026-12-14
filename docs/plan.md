@@ -590,8 +590,9 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   `scripts/integrate.sh` green on `weishaupt` (1 184 messages, metadata 772, `ob` 20/65) and on
   each commit alone (1 121 and 1 148 messages, with the fixtures before the move).
   `CHANGELOG.md` "Unreleased (2.4.0 proposed)" and the notice drafted.
-  **Open (owner's word):** push `weishaupt` and
-  `wtc-ob-first-file` (`--force-with-lease`), release 2.4.0. What the consumers need to show
+  *Pushed (2026-12-14, owner's word):* fork `weishaupt` `e0ec0f5..08c6573`,
+  `wtc-ob-first-file` `aac0214` → `08c6573` (`--force-with-lease`), workbench `main`.
+  **Open (owner's word):** release 2.4.0 (tags, release page). What the consumers need to show
   the oil boiler fully (not changed here, those repositories are separate): `part_of` is read by
   neither; `weishaupt2mqtt` reads fault histories for `BOILER_CIRCUITS` (`bc1`, `bc2`) only and
   skips the `fault_history` family in its regular poll, so no `ob` history reaches MQTT, and its
