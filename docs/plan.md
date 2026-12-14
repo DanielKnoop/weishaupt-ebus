@@ -516,8 +516,12 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   *Done (2026-12-14, owner's yes):* the parameters are in `08.w.ob.HW5103`, read only, on the
   same local fork branch: eight registers (P33, P36, P37, P39, P62, P63, P77, P78) and
   `InstallerParameters1`–`4` (EEPROM `0x3a`–`0x69`, the reporter's four reads, decoded by ebusd
-  to the recorded values in `fixtures.toml`). The labels of the parameters wait for the owner's
-  acceptance. Open: raw answers of the registers (fixtures); the reporter's offer of 11:18 UTC to
+  to the recorded values in `fixtures.toml`) and the fifteen A registers as raw values; P12 left
+  out (reads 0, panel 1). The labels of the parameters wait for the owner's acceptance.
+  **Next to ask the WTC-OB owner:** raw, dated `ebusctl hex` answers of a few P registers
+  (P33, P36, P37 at least) and of the flow / return registers, for fixtures, and P12 read again
+  after a change of its value on the panel (or its value compared with the panel's). Open too:
+  the reporter's offer of 11:18 UTC to
   write an `08.w.bc1.SW0520` themself (circuit `bc1` cannot be used, see above) and his question
   of 11:10 UTC (fault history, fault counters, i19 / i22 / i48 of the oil form) are unanswered.
 
