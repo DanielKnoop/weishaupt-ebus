@@ -592,8 +592,18 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   `CHANGELOG.md` "Unreleased (2.4.0 proposed)" and the notice drafted.
   **Open (owner's word):** the type `oil_boiler` and its menus; push `weishaupt` and
   `wtc-ob-first-file` (`--force-with-lease`), release 2.4.0. What the consumers need to show
-  the oil boiler fully is in the report of the session: `part_of` is read by neither, and the
-  bridge reads fault histories of `bc1` / `bc2` only.
+  the oil boiler fully (not changed here, those repositories are separate): `part_of` is read by
+  neither; `weishaupt2mqtt` reads fault histories for `BOILER_CIRCUITS` (`bc1`, `bc2`) only and
+  skips the `fault_history` family in its regular poll, so no `ob` history reaches MQTT, and its
+  `poll_faults` filters on `"fault_counters"` and `"FaultPointer"` where the metadata says
+  `fault_counter` and `FaultHistoryPointer` (pre-existing, to check: the pointer and counters of
+  `bc1` / `bc2` may never be read there); `BOILER_CIRCUITS` and `BOILER_DEVICE_TYPE` (writes
+  refused on boilers) do not cover `ob` / `oil_boiler`, moot while the file has no write line.
+  `ha-weishaupt` names `oil_boiler_*` entities from the metadata labels (no shipped translation)
+  and has no `absent` value for that type. Dry build `scripts/release.sh 2.4.0` (local
+  `out/release/`, nothing published): notice rendered, metadata and fixtures match their
+  schemas, both models load the metadata. `next-300` (local) must be rebased on the new
+  `weishaupt` before 3.0.0.
   Still open on the boiler: a second P12 value, an F code in the history, the phase list of the
   oil automat, and a raw `50 0a` with the flame on.
 
