@@ -528,7 +528,7 @@ action 0, does not cover that). Display readings against the bus, nothing writte
 - *German comments (2026-12-14, prepared locally, not pushed, not released):* `src/de.yaml` on
   `weishaupt` has a key for each of the 493 comment strings of the lot files: 8 upstream keys kept,
   485 added in one block at the end of the file (`fec16da` moves the 42 French shared-slot
-  entries into the patterned block, values unchanged; `3c66fa8` adds the German). Terms from the
+  entries into the patterned block, values unchanged; `e0ec0f5` adds the German). Terms from the
   German manuals of the WCM-KA, WCM-FS / WCM-EM and WTC-GB 210–300-A, in the German columns of
   `evidence/terms.md` (271 strings vendor terms only, 214 with a provisional term). The key
   check now fails when a translated language lacks a key (`--complete`) and when a key the fork

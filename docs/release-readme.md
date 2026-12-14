@@ -398,7 +398,7 @@ name ending in `-fr` with French comments, ending in `-de` with German comments.
 MQTT topics and automations work the same with any of them. French and German terms follow the
 vendor's manuals in that language where they print one.@PROVISIONAL_SENTENCE@ Wolf messages and
 the general files carry the comments of the official configuration: English in `-fr`, German in
-`-de` where the official configuration has a German translation.
+`-de` where its German translation file has a key for them.
 
 ## Glossary
 

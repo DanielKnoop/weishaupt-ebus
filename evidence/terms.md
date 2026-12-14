@@ -244,7 +244,9 @@ names of parameters and values, or are needed only by the German phrasing).
 At `weishaupt` (local, 2026-12-14): 493 comment strings of the lots, all with a key. Eight keys
 were already in the upstream file (date, hour, hours, minutes, outside temperature, seconds,
 temperature, time); their upstream values are kept. The fork adds 485 keys at the end of the
-file, none of which matches a comment of another manufacturer.
+file. Keys are global: three of them also match comments of other files, "return temperature"
+and "room temperature" (Vaillant files) and "percent" (`wolf/08..hc.csv`), which get the same
+German.
 
 | Kind | Strings | Vendor terms only | Provisional |
 |---|---|---|---|
