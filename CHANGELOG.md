@@ -23,6 +23,27 @@ that accept definitions 3.x.
   display with 2 or 3 set; what tells 2 from 3 in regulation. To do at release: the notice
   (`docs/release-readme.md`) still says the values have no established meaning.
 
+## 2.3.0 (2026-12-14)
+
+Compatible on top of 2.2.0: same 1 119 messages, same CSV apart from comments; the English and
+French archives do not change apart from their notice.
+
+- **German comments, `weishaupt-ebusd-config-2.3.0-de`.** Every comment of the Weishaupt and
+  Kromschröder messages has a German translation: 485 keys added at the end of `src/de.yaml` of
+  the fork, no existing entry of the official file changed (its 8 keys that the lots already
+  used keep their values). Terms from the vendor's German manuals (system manager 83258401,
+  room unit and heating module 83277501 and 83277701, gas boiler 83251701), cited by document
+  and page in [`evidence/terms.md`](evidence/terms.md); 271 strings use printed terms only,
+  214 hold a provisional term (among them `Zeitfenster` for the hot-water and circulation slots
+  and `Speicherplatz` for the fault history), not read by a German speaker yet. Wolf messages
+  and the general files carry the German of the official translation file where it has a key;
+  three keys added here (`percent`, `return temperature`, `room temperature`) also translate
+  matching comments of other manufacturers.
+- **Metadata:** German descriptions, `languages` `["en", "fr", "de"]`; labels stay English and
+  French. Backward compatible with the contract of 2.x.
+- **Checks (workbench):** a translated language must have a key for every lot comment, and a
+  key the fork adds to the official German file must match a comment.
+
 ## 2.2.0 (2026-12-02)
 
 Compatible on top of 2.1.1: same 1 119 messages and 707 in metadata; no name, type, ID, divisor,

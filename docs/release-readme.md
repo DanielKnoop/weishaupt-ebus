@@ -430,7 +430,12 @@ the general files carry the comments of the official configuration: English in `
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
-- **New in 2.2.0, compatible with 2.1.1:** units on six boiler fields of `bc1` and `bc2`, no
+- **New in 2.3.0, compatible with 2.2.0:** an archive with German comments, ending in `-de`.
+  The English and French archives are unchanged apart from their notice: same files, lines,
+  names, types, units and values. German terms follow the vendor's German manuals where they
+  print one; the others are provisional (see "Languages"). The metadata file adds German
+  descriptions (`de`); its labels stay English and French.
+- **Since 2.2.0, compatible with 2.1.1:** units on six boiler fields of `bc1` and `bc2`, no
   message, name, type, divisor or value changes. `Operation.ionisation` is in `µA`;
   `FanOperation.fanspeedset` and `FanOperation.fanspeedactual` are in `1/s`. The set speed rests
   on its equality with the actual speed and on the vendor tool, not on a display. Take the CSV
