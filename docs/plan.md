@@ -529,8 +529,13 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   symbols, addresses, entry format and the i19 / i22 / i48 registers not worked out yet, to be
   posted there. The 11:18 offer to write an `08.w.bc1.SW0520` themself got no explicit answer on
   naming (circuit `bc1` cannot be used, see above; the file is `08.w.ob.HW5103`) or metadata.
-  **Open:** the reporter's raw answers; the static analysis promised at 11:36 (`EEA_FC_*`,
-  `EEA_HIST_*`, i19 / i22 / i48 of the oil form, vendor files only).
+  *Static answer (2026-12-14, vendor files only):* [wtc-ob-history-statistics.md](../evidence/wtc-ob-history-statistics.md):
+  history 16 × 16 bytes at EEPROM `0x1bc`, pointer (entry number) at `0x2bc`, code bit 7 = F on
+  the oil form (opposite to the gas automat); one counter per W and per F, W12 at `0x356`;
+  statistics `0x336`–`0x351` (i48 likely `0x340`, from meaning); the oil form reads i19 / i22 from
+  XRAM, so no `50 22` number for them comes from the tool. Read-only `50 00` reads proposed for
+  the owner (statistics first, as a check of the layout on 05.20); reply drafted, not posted.
+  **Open:** the reporter's raw answers; posting the static answer on the issue (owner's word).
 
 - *German comments, released as `weishaupt-2.3.0` (2026-12-14, Latest, on the owner's word):* `src/de.yaml` on
   `weishaupt` has a key for each of the 493 comment strings of the lot files: 8 upstream keys kept,

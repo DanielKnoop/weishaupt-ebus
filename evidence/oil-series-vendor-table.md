@@ -248,6 +248,12 @@ the read `ebusctl hex 085000039fb25b` (12 bytes from `0x5b`), or nine lower
 `ebusctl hex 0850000396b252`. For 05.20 these addresses are a
 guess from the nearest table, not a finding.
 
+## Fault history, fault counters, info values
+
+The same oil form and table give the fault history (EEPROM `0x1bc`–`0x2bc`), the fault counters
+(W12 at `0x356`), the operating statistics (i40–i48) and show that the form reads no info value
+as a `50 22` register: [wtc-ob-history-statistics.md](wtc-ob-history-statistics.md).
+
 ## Equipment
 
 - Third party: one oil boiler WTC-OB 35-B, automat scan `W`, software `0520`, hardware `5103`.
