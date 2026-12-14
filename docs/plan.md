@@ -630,8 +630,27 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   its tests pass with it); `bridge/info` reports `definitions_version 2.4.0`, 10 circuits (`ob`
   waiting only, no hardware 5103 here), health ok, writes off. Companion v1.6.0 moved from the
   metadata of 2.1.0 to 2.4.0 (« In use 2.4.0 », entities unchanged, no repair). Log in
-  `out/ha-deploy-log.md`. **Open:** history entry 6 (the W12 of 15:46 CET) to be read by the
-  reporter.
+  `out/ha-deploy-log.md`.
+  *Entry 6 recorded (2026-12-14, reporter's answer of 20:08 UTC, workbench `9a0b73b`, local):*
+  the W12 of 15:46 CET, read as 12 + 4 bytes (`0x20c`, `0x218`); the definitions read 4 + 12,
+  same contiguous bytes, no defect. Split at `0x210` into two replayed readings of
+  `FaultHistoryEntry6` / `FaultHistoryEntry6Values` (fixtures 1 100, reconstructed answers);
+  `ff` in run time and starts since the previous fault noted as saturation or "not available",
+  from one entry, not established. Definitions unchanged.
+  *Dutch review, `aghulas/ebusd-configuration#2` (2026-12-14, checked, not merged):* one commit
+  of the reporter (`52fbf89`, 24 strings of `src/nl.yaml`) directly on `weishaupt` `f782d30`,
+  no rebase needed. `scripts/integrate.sh` on it: steps 2 to 7 pass (fr / de / nl 606 / 606
+  keys, the quoted P40 key still matches its English comment, 1 184 messages), step 1 fails only
+  on the identity check (author and committer are the reporter, not the fork's identity). The
+  manual's terms it uses were found in 83314007 (P 10 p. 46, P 40 / P 41 p. 48, P 49 p. 49, i 48
+  p. 45) and are in `evidence/terms.md` (`848ef1b`); no string changes class (359 / 247).
+  **Open:** how an outside commit lands on `weishaupt` (the identity check of `scripts/check.sh`
+  accepts only the fork's identity), then merge on the owner's word; the Dutch corrections ship
+  in the next release.
+  *Planned, no date (another session):* the oil boiler in the companion and in the bridge it
+  reads (`ob` fault history and counters in `weishaupt2mqtt`, `oil_boiler` in `BOILER_CIRCUITS`
+  and in `ha-weishaupt`, see the gaps listed above); the reporter of issue 2 offers to test it
+  beside their own sensors, to be told on the issue when a version is ready.
   Still open on the boiler: a second P12 value, an F code in the history, whether `0x342`
   differs from the burner hours (after a service), and what phase 12 is beyond one W12.
 
@@ -669,7 +688,8 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   for the notice; the metadata file gets `nl` descriptions (`languages ["en", "fr", "de", "nl"]`,
   labels still `en` / `fr`; schema unchanged, contract text updated). `scripts/integrate.sh`
   green: `nl: found messages: 1184, as in English`. Remains: push and release on the owner's word;
-  a Dutch-speaking reader for the provisional terms; every new comment now needs an `nl` key too.
+  a Dutch-speaking reader for the provisional terms (the WTC-OB strings reviewed by the reporter
+  of issue 2, `aghulas/ebusd-configuration#2`, see the WTC-OB paragraph); every new comment now needs an `nl` key too.
 
 ### Needs from the Home Assistant forum (2026-11-28)
 
