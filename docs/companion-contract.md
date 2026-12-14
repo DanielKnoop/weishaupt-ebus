@@ -81,8 +81,16 @@ unaffected; one that wants German labels falls back to `en`.
 
 One per controller, not per bus address: `manager` has the circuits `ka` (address `15`) and
 `em1` (address `50`), which are one device. `type` selects the menu tree: `boiler`,
-`manager`, `module`, `room`, `system`. A device whose address is absent from the scan of
-ebusd gets no device in the interface.
+`oil_boiler` (from 2.4.0, the oil automat WTC-OB, circuit `ob`), `manager`, `module`, `room`,
+`system`. A device whose address is absent from the scan of ebusd gets no device in the
+interface. A consumer that does not know a type shows its device with no type-specific
+handling; the oil boiler has no write line.
+
+Devices of one type share their names: a message name (and a field name in it) has one label
+on every device of a type, and so has a group id. A consumer may build a name key from the
+device type and the message (`boiler_supplytemp`); `scripts/metadata.py check` fails when a
+key would get two labels. Where one automat gives a message name another meaning, its device
+gets a type of its own: the WTC-OB reads info value i30 as `SupplyTemp`, the WTC-GB i35.
 
 ### Menu
 
@@ -106,6 +114,7 @@ menu of the vendor manual or the tab of the vendor service tool the grouping fol
 | `same_as` | key of a message of the same device that reads the same register |
 | `shared_with` | (from 0.5.15) key (`<circuit>/<name>`) of the message on another device that keeps the value: this device answers the message from that device's store, a write there is read here within seconds and a write here is not kept. Set on each member of a family, not on the group; only where an evidence record shows a write on the other device read back here with no telegram in between. A message carrying it has no `write`: the value is written on the message it names, even where the CSV keeps a write line for it (the device accepts that write; an interface does not offer it). Cases: `fs2/HCProgram1<day><slot>`, `fs2/HCProgram2<day><slot>`, `fs2/DHWProgram<day><slot>` and `fs2/CircProgram<day><slot>` → the same names on `fs1` (84 slots, no write line); `fs2/RoomSetbackTemp`, `fs2/RoomFrostProtectionTemp` → the same names on `fs1` (write line kept in the CSV). Seen on one installation; a consumer may check that both read the same before relying on it |
 | `family`, `group`, `position` | for a message of a family, see "Families" |
+| `part_of` | (from 2.4.0) key of the member of a family this message continues, see "Families" |
 | `compose` | for a message with several fields, see "Fields" |
 | `vendor_codes` | (from 1.4.0) the numbers a vendor manual prints for this value, see "Vendor codes". Absent where none is established, and on a message whose codes sit on its fields |
 | `renamed_from` | former key (`<circuit>/<name>`), when a release renames a message. Kept in later releases. First case: `ka/DHWLoadingPriority`, `ka/DHWOperationMode` up to 0.4.3; second: `ka/DHWExcessTemp`, `ka/DHWExceeded` up to 0.5.15 |
@@ -227,9 +236,28 @@ From 0.8.0, a group object in `groups` may carry two optional family-specific ke
   but the installation does not follow it (the room units' stored `DHWProgram` and
   `CircProgram`, `dhw_stored` and `circulation_stored` on `fs1`, `fs2`, `fs3`, whereas hot water
   and circulation follow `em1`).
-- `pointer: { "message": "FaultHistoryPointer", "field": "value", "base": 513, "step": 8 }`
-  (on `fault_history` groups, `bc1` and `bc2`): how to resolve which ring-buffer slot holds the
-  most recent fault from the pointer message on the same circuit (`slot = ((value - base) / step) + 1`).
+- `pointer: { "message", "field", "base", "step" }` (on `fault_history` groups): which member
+  holds the most recent fault, from the pointer message on the same circuit:
+  `slot = (value - base) / step`, the `n` of the member's `position`, when the division is exact
+  and the slot is between 1 and the number of members; otherwise the order is unknown. Members
+  older than the most recent one follow downwards, wrapping from 1 to the last.
+  - `bc1`, `bc2`: `{ "message": "FaultHistoryPointer", "field": "value", "base": 513, "step": 8 }`.
+    The pointer is the address of the last byte written; slot n ends at `0x0201 + 8 n` (`0x0209`,
+    521, is slot 1).
+  - `ob` (from 2.4.0): `{ "message": "FaultHistoryPointer", "field": "value", "base": 0, "step": 1 }`.
+    The pointer is the number of the most recent entry, 1 to 16.
+
+  Up to 2.3.0 this text gave `((value - base) / step) + 1`, one slot too far for the values of
+  `bc1` and `bc2`: the formula above is the one the evidence and the consumers follow, and what
+  `bc1` and `bc2` publish does not change.
+
+From 2.4.0, a member may be continued by other messages, when one entry of a history is read in
+two telegrams (an `ob` entry of 16 bytes is read as 4 + 12, the split read on the bus). Such a message carries
+`part_of`, the key of the member, and the member's `family`, `group` and `position`; it is not in
+the group's `members`. An interface shows its fields with the entry of that member: the
+`FaultHistoryEntry<n>Values` of `ob` hold the values the automat stored with entry n (pressure,
+temperatures, starts since the previous fault). A consumer that ignores `part_of` loses only
+these values: the members, the order and the pointer are as before.
 
 ### Vendor codes
 

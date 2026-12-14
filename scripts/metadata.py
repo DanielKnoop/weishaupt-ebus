@@ -609,6 +609,10 @@ def resolve(side, msgs):
         if "stored_only" in e:
             if not isinstance(e["stored_only"], bool) or e.get("family") != "program":
                 bad.append(f"{where}: stored_only is a boolean for program families only")
+        if "part_of" in e and (not isinstance(e["part_of"], str) or not e.get("family")
+                               or "pointer" in e or "stored_only" in e or "group_label" in e):
+            bad.append(f"{where}: part_of is a message name (template on the groups of the pattern) "
+                       "on an entry with a family, without pointer, stored_only or group_label")
         if "pointer" in e:
             p = e["pointer"]
             if (not isinstance(p, dict) or e.get("family") != "fault_history"
@@ -650,7 +654,9 @@ def resolve(side, msgs):
                     if "group_label" in e:
                         r["group_label"] = fmt(e["group_label"], groups, days)
                     r["group_id"] = e.get("group_id", e.get("family", "")).format(**groups)
-                except ValueError as err:
+                    if isinstance(e.get("part_of"), str):
+                        r["part_of"] = f"{c}/{e['part_of'].format(**groups)}"
+                except (ValueError, KeyError) as err:
                     bad.append(f"{where}: {err}"); continue
                 resolved[key] = r
                 # write conditions follow the CSV, both ways
@@ -716,6 +722,16 @@ def resolve(side, msgs):
     for key in msgs:
         if key not in resolved:
             bad.append(f"{key}: no metadata")
+    # a part continues a member of a family: same circuit, family, group and position
+    for key, r in resolved.items():
+        if "part_of" not in r:
+            continue
+        t, rt = r["part_of"], resolved.get(r["part_of"])
+        if rt is None or t == key:
+            bad.append(f"{key}: part_of {t} is not another message with metadata"); continue
+        if "part_of" in rt or rt["e"].get("family") != r["e"].get("family") or rt["group_id"] != r["group_id"] \
+                or rt["groups"] != r["groups"]:
+            bad.append(f"{key}: part_of {t} must name a member of the same family, group and position")
     for where, a in [(f"entry {n}", e.get("absent")) for n, e in enumerate(side.get("entry", []), 1)] + [
             (f"fields.{fs}.{k}", f.get("absent")) for fs, t in fieldsets.items() for k, f in t.items()]:
         if a is not None and (isinstance(a, bool) or not isinstance(a, (int, float))):
@@ -820,6 +836,9 @@ def assemble(side, msgs, resolved, langs):
             o["group"] = r["group_id"]
             if r["groups"]:
                 o["position"] = group_values(r["groups"], days)
+        if "part_of" in r:  # continues a member: not a member itself
+            o["part_of"] = r["part_of"]
+        elif e.get("family"):
             g = groups.setdefault((e["family"], m["circuit"], r["group_id"]), {
                 "family": e["family"], "circuit": m["circuit"], "device": r["device"],
                 "id": r["group_id"], "label": r.get("group_label", r["label"]), "members": []})
@@ -880,6 +899,42 @@ def assemble(side, msgs, resolved, langs):
     return out
 
 
+def shared_names(data):
+    """Names that devices of one type share. An interface names an entity by device type and message
+    (`boiler_supplytemp`, `boiler_installerparameters4_pumploaddhw`) or by device type and group
+    (`boiler_fault_history`; `program_<id>` for every type): one key must give one label. Checked on
+    the values an interface shows (no same_as, not a program slot or history entry, read or passive)
+    and on the groups, fault counters left out. Stricter than needed where a label is composed."""
+    bad, seen = [], {}
+    types = {dev: d["type"] for dev, d in data["devices"].items()}
+
+    def note(key, label, what):
+        known = seen.setdefault(key, (label, what))
+        if known[0] != label:
+            bad.append(f"{what}: name {key} is {label.get('en')!r} here and {known[0].get('en')!r} on {known[1]}"
+                       " (devices of one type share it; give this device its own type or the same label)")
+
+    for key, m in data["messages"].items():
+        if m.get("same_as") or m.get("family") in ("program", "fault_history") or not (m["read"] or m["passive"]):
+            continue
+        shown = [f for f in m["fields"] if not f.get("skip") and not f.get("guard")]
+        typ = types[m["device"]]
+        for f in shown:
+            if len(shown) == 1:
+                note(f"{typ}_{m['name'].lower()}", m["label"], key)
+            else:
+                label = dict(f.get("label") or m["label"])
+                if m.get("compose"):
+                    label = {lang: f"{m['label'].get(lang)} / {t}" for lang, t in label.items()}
+                note(f"{typ}_{m['name'].lower()}_{f['name'].lower()}", label, f"{key}.{f['name']}")
+    for g in data["groups"]:
+        if g["family"] == "fault_counter":
+            continue
+        prefix = "program" if g["family"] == "program" else types[g["device"]]
+        note(f"{prefix}_{g['id']}", g["label"], f"group {g['circuit']}/{g['id']}")
+    return bad
+
+
 def counts(data):
     by_kind, by_device, by_poll = {}, {}, {}
     for m in data["messages"].values():
@@ -928,6 +983,12 @@ def main():
             sys.exit(f"{lang}: the tree {tree} does not hold the same messages as the English one")
         langs[lang] = other
     data = assemble(side, msgs, resolved, langs)
+    clash = shared_names(data)
+    if clash:
+        print(f"{name}: FAIL, {len(clash)} problems")
+        for b in clash[:40]:
+            print(f"  {b}")
+        sys.exit(1)
     by_kind, by_device, by_poll = counts(data)
     written = sum(1 for m in data["messages"].values() if "write" in m)
     st = side["status"]
