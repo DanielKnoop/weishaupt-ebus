@@ -16,9 +16,13 @@ manual gives a term and the proposal has not been read; to be replaced or accept
 found later in a manual or on the display of a device replaces an `owner` or `provisional`
 one.
 
-The German column is filled only where a source in this repository gives the term; no record
-does yet, so it is empty. It is kept for the German entries of the lots (`docs/i18n.md`,
-option B).
+The German column (2026-12-14) has its own source and status columns, at the end of the
+table: a French status says nothing about the German term. German status `vendor`: the term is
+printed in a German edition of a vendor manual (refs ending in `-de`, below). German status
+`provisional`: no German manual at hand gives the term; the proposal is ordinary German heating
+vocabulary and has not been read by a German-speaking reader. No German term is `owner`. German
+terms used by `src/de.yaml` that have no row in the glossary are listed in "German terms without
+a row above".
 
 ## How it was established
 
@@ -37,6 +41,16 @@ The page is the number printed in the footer.
 | WTC | boiler WTC-GB | Notice de montage et de mise en service, Chaudière à condensation gaz WTC-GB 120 … 300-A | 83251704 | 1/2020-08, 128 pages | French |
 | WTC-en | the same | Installation and operating instruction, Gas condensing boiler WTC-GB 120 … 300-A | 83251702 | 1/2011-02, 106 pages | English |
 | SEP | hydraulic separation of a boiler cascade | Notice de montage et de mise en service, Système de séparation hydraulique pour cascade de WTC-GB 120 … 300-A | 83310404 | 1/2020-10, 36 pages | French |
+| KA-de | system manager WCM-KA | Montage- und Betriebsanleitung, Kaskadenmanager WCM-KA 3.0 | 83258401 | 1/2013-04, 119 pages | German |
+| FS-de | room unit WCM-FS, heating module WCM-EM | Montage- und Betriebsanleitung, Fernbedienstation WCM-FS 2.0 und Erweiterungsmodul WCM-EM 2.1 | 83277501 | 3/2012-10, 107 pages | German |
+| FSU-de | room unit WCM-FS, user manual | Bedienungsanleitung, Fernbedienstation WCM-FS 2.0 | 83277701 | 1/2012-04, 43 pages | German |
+| WTC-de | boiler WTC-GB | Montage- und Betriebsanleitung, Gas-Brennwertkessel WTC-GB 210 … 300-A | 83251701 | 1/2025-01, 116 pages | German |
+
+The four German editions (refs ending in `-de`) were read on 2026-12-14 in the public copies
+on the vendor's web site, for the German column only. KA-de and FS-de are the same editions as
+KA and FS, with other page numbers. WTC-de is a later edition than WTC and covers the WTC-GB
+210 … 300-A only, not the 120 … 170 sizes; the parameter and information-value numbers it
+prints are the ones the lots use. The German manual of the WTC-OB (83314001) was not read.
 
 By its number, KA is the French edition of the German manual 83258401 that
 `settings-writes.md` cites; there is no English edition of it at hand. The French user manual of the WCM-FS 2.0 (French edition
@@ -55,124 +69,194 @@ certain), `ChangeOverTime` = 532 (factory 50 h as read on the installation; the 
 
 ## Glossary
 
-| English (as the lots write it) | French | German | Source | Status |
-|---|---|---|---|---|
-| system manager (WCM-KA) | manager de cascade | | KA p. 1, 8; WTC p. 60 | vendor |
-| room unit (WCM-FS) | commande à distance | | FS p. 1, 8; WTC p. 42 | vendor |
-| heating module (WCM-EM) | module d'extension | | FS p. 1, 8; WTC p. 91 | vendor |
-| boiler; WTC | chaudière; chaudière WTC | | KA p. 8, 18; FS p. 7 | vendor |
-| first boiler, second boiler | première chaudière, seconde chaudière | | KA p. 18, 93 | vendor |
-| cascade | cascade | | KA p. 12, 18 | vendor |
-| boiler sequence (of the cascade) | ordre d'enclenchement des chaudières | | KA p. 82 | vendor |
-| power controller (of the cascade); factor 1/P; factor I | régulateur de puissance; facteur 1/P; facteur I | | KA p. 89, 90 (539, 540) | vendor |
-| running time | temps de marche; temps de fonctionnement | | KA p. 81; FS p. 94 | vendor |
-| heat source | générateur de chaleur | | FS p. 46 | vendor |
-| heating circuit | circuit de chauffage | | FS p. 7, 9; KA p. 10 | vendor |
-| heat demand | demande de chaleur | | KA p. 57, 91; WTC p. 16 | vendor |
-| temperature | température | | all manuals | vendor |
-| temperature difference | différentiel de température | | KA p. 87; WTC p. 14 (also "écart de température", KA p. 97) | vendor |
-| setpoint | consigne; consigne de température | | WTC p. 44, 46; KA p. 30 | vendor |
-| flow temperature | température de départ | | WTC p. 42; FS p. 28; KA p. 43 | vendor |
-| actual (flow temperature) | instantanée | | FS p. 28; WTC p. 55 | vendor |
-| flow setpoint | consigne de température départ | | WTC p. 14, 46 (i 13); FS p. 65, 78 | vendor |
-| requested (flow setpoint, flow temperature) | demandée | | no vendor term; nearest labels "Temp Cons syst" (FS p. 36), "Demande de chaleur maximale" (WTC p. 46) | owner |
-| maximum, minimum flow temperature | température de départ maximale, minimale | | FS p. 57, 58; WTC p. 49; KA p. 57 | vendor |
-| limit (maximum flow temperature limit) | limite | | no vendor term; the manuals have no separate term | owner |
-| return temperature | température retour | | WTC p. 47 (i 37) | vendor |
-| flue gas temperature | température des fumées | | WTC p. 21, 90 (i 31) | vendor |
-| boiler temperature | température chaudière | | WTC p. 20; FS p. 59 | vendor |
-| outside temperature | température extérieure | | WTC p. 46 (i 33); FS p. 14; KA p. 34 | vendor |
-| outside temperature, weighted over time | température extérieure pondérée | | WTC p. 46 (i 12); FS p. 36; KA p. 62 | vendor |
-| outside sensor B1 | sonde extérieure B1 | | KA p. 10; FS p. 9; WTC p. 39 | vendor |
-| room temperature | température ambiante | | FS p. 28; KA p. 43 | vendor |
-| normal (room temperature setpoint) | normale | | KA p. 39 (112); FS p. 32 (P112) | vendor |
-| setback (room temperature setpoint) | réduite | | KA p. 40 (113); FS p. 32 (P113) | vendor |
-| frost protection | protection hors-gel; hors-gel | | KA p. 45, 58; WTC p. 59 | vendor |
-| outside temperature below which the frost protection starts | température limite hors-gel | | FS p. 79 (P502); KA p. 59 (382) | vendor |
-| summer / winter changeover | commutation été/hiver | | KA p. 46 (118); FS p. 32 (P119) | vendor |
-| steepness of the heating curve | pente de la courbe de chauffe | | FB p. 24; KA p. 43, 44 (116); FS p. 83, 84 | vendor |
-| optimised switch-on | optimisation au démarrage | | FS p. 80 (P503); KA p. 60 (383) | vendor |
-| lead time (of the optimised switch-on) | durée d'anticipation | | FS p. 80; KA p. 60 | vendor |
-| boiler boost offset | surélévation de température chaudière avec circuit mélangé | | FS p. 60 (P424) | vendor |
-| operating mode | mode de fonctionnement | | FS p. 28; KA p. 29; WTC p. 43 | vendor |
-| operating phase | phase de fonctionnement | | WTC p. 46, 89 (i 10) | vendor |
-| status (of a boiler) | état | | WTC p. 42, 88 | vendor |
-| status byte | octet d'état | | no vendor term | owner |
-| broadcast by | diffusé par | | no vendor term | owner |
-| exchange (room unit / heating module) | échange | | no vendor term | owner |
-| burner | brûleur | | WTC p. 14 | vendor |
-| burner load | puissance du brûleur | | WTC p. 14, 46 (i 11), 58 | vendor |
-| current (burner load) | actuelle | | KA p. 109; WTC p. 55 | vendor |
-| minimum, maximum burner load | puissance minimale, maximale | | WTC p. 50 (P 36, P 37) | vendor |
-| current burner modulation | degré de modulation instantané | | KA p. 109 (603) | vendor |
-| ionisation signal | signal d'ionisation | | WTC p. 46, 89 (i 32) | vendor |
-| pump (of the boiler) | circulateur | | WTC p. 46, 58 | vendor |
-| set speed of the PWM pump | consigne de vitesse du circulateur PWM | | WTC p. 89 (i 22), p. 62 (A32); "pompe PWM" FS p. 63 | vendor |
-| burner operating hours | heures de fonctionnement du brûleur | | WTC p. 47 (i 43) | vendor |
-| burner starts | démarrages brûleur | | WTC p. 47 (i 42) | vendor |
-| operating hours (counter other than the burner hours) | heures de fonctionnement | | no vendor term; the manuals have the burner counter only | owner |
-| hours with mains on | heures sous tension | | no vendor term | owner |
-| since the last service; maintenance counter | depuis le dernier entretien; compteur d'entretien | | WTC p. 47 (i 46), p. 77 | vendor |
-| info value (the WTC Info-menu values, i codes) | valeur d'information | | the menu is "Info" and its values "valeurs de l'installation (i)" (WTC p. 46); the per-value wording "valeur d'information iNN" is not in a manual, accepted by the owner on 2026-11-18 | owner |
-| blocking time (before a further boiler of the cascade is switched on) | temps de blocage | | KA p. 18, 86 (537) | vendor |
-| de-couple sensor B22; hydraulic separator | sonde de bouteille casse-pression (B22); bouteille casse-pression | | KA p. 10 to 13, 70, 91; FS p. 9, 66 | vendor |
-| plate exchanger, secondary side (sensor B22) | échangeur à plaques, côté secondaire | | KA p. 14 to 16; SEP p. 10, 31 | vendor |
-| domestic hot water; hot water | ECS (eau chaude sanitaire) | | FS p. 28, 89; KA p. 30; WTC p. 43 | vendor |
-| domestic hot water sensor B3 | sonde ECS B3 | | KA p. 10; FS p. 9; WTC p. 39 | vendor |
-| hot water setpoint; configured | consigne de température ECS; réglée | | KA p. 28, 30; WTC p. 44 | vendor |
-| priority of the hot water loading (over the heating circuit); parameter "DHW operation" | priorité de la charge ECS; paramètre "Service ECS" | | FS p. 59 (P423, P463), FS-en p. 55; KA p. 99 | vendor |
-| (hot water loading) with priority, in parallel, sliding | prioritaire, en parallèle, mobile | | FS p. 59, FS-en p. 55 | vendor |
-| hot water exceed temperature | surélévation de température ECS | | KA p. 98 (576); FS p. 87 (P603) | vendor |
-| switching differential | différentiel de commutation | | KA p. 97 (575); FS p. 86 (P602); WTC p. 51 (P 51) | vendor |
-| calorifier | stock tampon | | no sure vendor term: paired through WTC-en p. 25 and WTC p. 30 only; KA p. 93 (562) is the nearest parameter | owner |
-| maximum hot water loading time | temps de charge maximal pour l'ECS | | KA p. 99 (577); FS p. 88 (P604) | vendor |
-| legionella protection; its setpoint | fonction anti-légionelle; consigne de température anti-légionelle | | KA p. 101, 102 (579, 580); FS p. 89, 91 | vendor |
-| circulation pump; circulation | pompe de circulation ECS; circulation ECS | | FS p. 10, 93, 94; KA p. 104 (583) | vendor |
-| heating program 1 to 3 | programme de chauffe 1 … 3 | | FS p. 27, 78; KA p. 31, 49; FB p. 11 | vendor |
-| hot-water program | programme ECS | | FS p. 32, 97; KA p. 106 | vendor |
-| circulation program | programme de circulation ECS | | FS p. 95; KA p. 106 | vendor |
-| holiday period; temperature level (of a holiday period) | vacances; niveau de température | | FS p. 32 (P141, P142) | vendor |
-| date; time | date; heure | | FS p. 32 (P151, P152) | vendor |
-| slot (of a weekly program) | plage horaire | | KA p. 48, 106; FB p. 7, 11 | vendor |
-| stored in the room unit | enregistré dans la commande à distance | | no vendor term ("stored"); device name FS p. 1 | owner |
-| Monday … Sunday | lundi … dimanche | | KA p. 48, 66, 101; FS p. 39, 89; abbreviations FB p. 13 | vendor |
-| day of the week; day of the month; month; year | jour de la semaine; jour du mois; mois; année | | KA p. 48; FB p. 15 | vendor |
-| hour, minute, second; hours, minutes, seconds | heure, minute, seconde; heures, minutes, secondes | | FB p. 15; KA p. 27, 105, 110 | vendor |
-| percent | pour cent | | no vendor term; the manuals print the sign only | owner |
-| fault | défaut | | WTC p. 86; KA p. 31; FS p. 53 | vendor |
-| warning | alarme | | WTC p. 86, 87, 90; FB p. 23 | vendor |
-| fault counters (of the boiler automat) | compteurs de défauts | | no vendor term; the manuals list the codes, not the counters | owner |
-| first answer byte (of a memory read); number of bytes asked for | premier octet de la réponse; nombre d'octets demandés | | no vendor term; not a manual notion | owner |
-| safety temperature limiter (eSTL) | thermostat de sécurité (limiteur) | | WTC p. 89 (i 30), 90, 92 | vendor |
-| flow sensor; return sensor; flue gas sensor; defective | sonde de départ; sonde de retour; sonde de fumées; défectueuse | | WTC p. 90, 92 | vendor |
-| no flame at burner start; flame lost during operation; flame signal without a flame | pas de formation de flamme au démarrage du brûleur; perte de flamme en fonctionnement; flamme parasite | | WTC p. 90, 92 | vendor |
-| air pressure switch; flue gas pressure switch; rest position | pressostat d'air; pressostat fumées; position de repos | | WTC p. 76, 92, 93 | vendor |
-| fan; fan speed not reached; fan standstill check | ventilateur; vitesse du ventilateur non atteinte; contrôle à l'arrêt du ventilateur | | WTC p. 92, 93 | vendor |
-| gas valve leaking; gas pressure too low | multibloc gaz non étanche; pression gaz trop faible | | WTC p. 90, 92 | vendor |
-| water pressure too low | pression installation trop faible | | WTC p. 92 | vendor |
-| flue gas damper, run time exceeded | clapet de fumées, durée d'enclenchement maximale dépassée | | WTC p. 90, 93 | vendor |
-| input H2; lockout input; condensate lifting unit | entrée H2; verrouillage brûleur; dispositif de relevage des condensats | | WTC p. 90, 93 | vendor |
-| data record error (boiler, burner); supply out of tolerance; reset too often | erreur de transmission des données (chaudière, brûleur); alimentation électrique hors tolérances; déverrouillée trop fréquemment | | WTC p. 93 | vendor |
-| automat; operating unit (of the boiler) | électronique chaudière (WCM-CPU); tableau de commande chaudière (WCM-CUI) | | WTC p. 91, 93 | vendor |
-| fault history (boiler) | mémoire de défauts | | WTC p. 45, 88 | vendor |
-| fault log (system manager) | historique des défauts | | KA p. 110 (608); FS p. 53 (P338) | vendor |
-| fault code | code défaut | | KA p. 110; FS p. 53; WTC p. 88 | vendor |
-| device that raised (a fault) | origine | | KA p. 109, 110; FS p. 53 | vendor |
-| slot (of the fault history) | emplacement | | no vendor term; the display numbers the faults 1 to 6 by age (WTC p. 88), a slot is a place in memory | owner |
-| selected entry (of the fault log) | entrée sélectionnée | | no vendor term; the manual says "indication de défaut 01" (KA p. 110) | owner |
-| fault number | numéro de défaut | | no vendor term | owner |
-| fault type | type de défaut | | no vendor term | owner |
-| address of the last byte written | adresse du dernier octet écrit | | no vendor term | owner |
-| error status | code défaut | | no vendor term for the value; "code défaut", and code 00 for a cleared fault, KA p. 110 | owner |
-| firmware version | version du logiciel | | KA p. 109 (609); FS p. 52; WTC p. 47 (i 44) | vendor |
-| major part, minor part (of the version) | partie majeure, partie mineure | | no vendor term | owner |
-| configuration | configuration | | KA p. 65; FS p. 36; WTC p. 48 | vendor |
-| configuration status | état de la configuration | | no vendor term ("status") | owner |
+| English (as the lots write it) | French | German | Source | Status | German source | German status |
+|---|---|---|---|---|---|---|
+| system manager (WCM-KA) | manager de cascade | Kaskadenmanager | KA p. 1, 8; WTC p. 60 | vendor | KA-de p. 1, 18 | vendor |
+| room unit (WCM-FS) | commande à distance | Fernbedienstation | FS p. 1, 8; WTC p. 42 | vendor | FS-de p. 1; FSU-de p. 1 | vendor |
+| heating module (WCM-EM) | module d'extension | Erweiterungsmodul | FS p. 1, 8; WTC p. 91 | vendor | FS-de p. 1, 96 | vendor |
+| boiler; WTC | chaudière; chaudière WTC | Kessel; Brennwertkessel; Brennwertgerät (in the cascade) | KA p. 8, 18; FS p. 7 | vendor | WTC-de p. 1, 20 (Kesseltemperatur); KA-de p. 8, 18 | vendor |
+| first boiler, second boiler | première chaudière, seconde chaudière | erstes, zweites Brennwertgerät | KA p. 18, 93 | vendor | KA-de p. 18 (Brennwertgerät); WTC-de p. 46 ("1. Gerät bei Kaskade") | vendor |
+| cascade | cascade | Kaskade | KA p. 12, 18 | vendor | KA-de p. 18; WTC-de p. 46 | vendor |
+| boiler sequence (of the cascade) | ordre d'enclenchement des chaudières | Kesselfolge; Folgewechsel | KA p. 82 | vendor | KA-de p. 76, 78 (531, 533, 534) | vendor |
+| power controller (of the cascade); factor 1/P; factor I | régulateur de puissance; facteur 1/P; facteur I | Leistungsregler; 1/P-Faktor; I-Faktor | KA p. 89, 90 (539, 540) | vendor | KA-de p. 18, 84, 85 (539, 540) | vendor |
+| running time | temps de marche; temps de fonctionnement | Laufzeit; Folgewechselzeit | KA p. 81; FS p. 94 | vendor | KA-de p. 77 (532); WTC-de p. 82 (W48) | vendor |
+| heat source | générateur de chaleur | Wärmeerzeuger | FS p. 46 | vendor | FS-de p. 44 | vendor |
+| heating circuit | circuit de chauffage | Heizkreis | FS p. 7, 9; KA p. 10 | vendor | KA-de p. 36; FS-de p. 46 | vendor |
+| heat demand | demande de chaleur | Wärmeanforderung | KA p. 57, 91; WTC p. 16 | vendor | KA-de p. 54, 81; WTC-de p. 44 (i 13) | vendor |
+| temperature | température | Temperatur | all manuals | vendor | all manuals; upstream key kept | vendor |
+| temperature difference | différentiel de température | Differenztemperatur | KA p. 87; WTC p. 14 (also "écart de température", KA p. 97) | vendor | WTC-de p. 14, 48 (P 48) | vendor |
+| setpoint | consigne; consigne de température | Sollwert; Solltemperatur | WTC p. 44, 46; KA p. 30 | vendor | WTC-de p. 44 (i 13); KA-de p. 89 | vendor |
+| flow temperature | température de départ | Vorlauftemperatur | WTC p. 42; FS p. 28; KA p. 43 | vendor | WTC-de p. 44 (i 35); KA-de p. 54 | vendor |
+| actual (flow temperature) | instantanée | aktuell | FS p. 28; WTC p. 55 | vendor | FS-de p. 35 (P331), 96 (P523) | vendor |
+| flow setpoint | consigne de température départ | Vorlaufsollwert; Vorlaufsolltemperatur | WTC p. 14, 46 (i 13); FS p. 65, 78 | vendor | WTC-de p. 44 (i 13); KA-de p. 39 | vendor |
+| requested (flow setpoint, flow temperature) | demandée | angefordert | no vendor term; nearest labels "Temp Cons syst" (FS p. 36), "Demande de chaleur maximale" (WTC p. 46) | owner | no German term; nearest "Wärmeanforderung" (KA-de p. 54) | provisional |
+| maximum, minimum flow temperature | température de départ maximale, minimale | maximale, minimale Vorlauftemperatur | FS p. 57, 58; WTC p. 49; KA p. 57 | vendor | KA-de p. 54; WTC-de p. 47 (P 30, P 31) | vendor |
+| limit (maximum flow temperature limit) | limite | Begrenzung | no vendor term; the manuals have no separate term | owner | no German term | provisional |
+| return temperature | température retour | Rücklauftemperatur | WTC p. 47 (i 37) | vendor | WTC-de p. 45 (i 37) | vendor |
+| flue gas temperature | température des fumées | Abgastemperatur | WTC p. 21, 90 (i 31) | vendor | WTC-de p. 44 (i 31) | vendor |
+| boiler temperature | température chaudière | Kesseltemperatur | WTC p. 20; FS p. 59 | vendor | WTC-de p. 20, 85 | vendor |
+| outside temperature | température extérieure | Außentemperatur | WTC p. 46 (i 33); FS p. 14; KA p. 34 | vendor | WTC-de p. 44 (i 33); upstream key kept | vendor |
+| outside temperature, weighted over time | température extérieure pondérée | gedämpfte Außentemperatur | WTC p. 46 (i 12); FS p. 36; KA p. 62 | vendor | KA-de p. 59; FS-de p. 35 (P331); WTC-de p. 44 has "gemittelte" (i 12) | vendor |
+| outside sensor B1 | sonde extérieure B1 | Außenfühler B1 | KA p. 10; FS p. 9; WTC p. 39 | vendor | WTC-de p. 47 (P 20), 82 (W33) | vendor |
+| room temperature | température ambiante | Raumtemperatur | FS p. 28; KA p. 43 | vendor | KA-de p. 38; FS-de p. 40 (P522) | vendor |
+| normal (room temperature setpoint) | normale | Normal Raumtemperatur | KA p. 39 (112); FS p. 32 (P112) | vendor | KA-de p. 38 (112); FS-de p. 31 (P112) | vendor |
+| setback (room temperature setpoint) | réduite | Absenk Raumtemperatur | KA p. 40 (113); FS p. 32 (P113) | vendor | KA-de p. 38 (113); FS-de p. 31 (P113) | vendor |
+| frost protection | protection hors-gel; hors-gel | Frostschutz; Raumfrosttemperatur | KA p. 45, 58; WTC p. 59 | vendor | KA-de p. 32, 42 (117) | vendor |
+| outside temperature below which the frost protection starts | température limite hors-gel | Frostgrenze | FS p. 79 (P502); KA p. 59 (382) | vendor | KA-de p. 56 (382); FS-de p. 76 (P502) | vendor |
+| summer / winter changeover | commutation été/hiver | Sommer/Winter Umschaltung | KA p. 46 (118); FS p. 32 (P119) | vendor | KA-de p. 43 (118); FSU-de p. 33 | vendor |
+| steepness of the heating curve | pente de la courbe de chauffe | Steilheit der Heizkennlinie | FB p. 24; KA p. 43, 44 (116); FS p. 83, 84 | vendor | KA-de p. 40 (116); FSU-de p. 31 | vendor |
+| optimised switch-on | optimisation au démarrage | Einschaltoptimierung | FS p. 80 (P503); KA p. 60 (383) | vendor | KA-de p. 57 (383); FS-de p. 77 (P503) | vendor |
+| lead time (of the optimised switch-on) | durée d'anticipation | Vorverlegung | FS p. 80; KA p. 60 | vendor | KA-de p. 57 | vendor |
+| boiler boost offset | surélévation de température chaudière avec circuit mélangé | Kessel-Mischerkreisüberhöhung | FS p. 60 (P424) | vendor | FS-de p. 57 (P424) | vendor |
+| operating mode | mode de fonctionnement | Betriebsart | FS p. 28; KA p. 29; WTC p. 43 | vendor | KA-de p. 37 (111); WTC-de p. 44 (i 20) | vendor |
+| operating phase | phase de fonctionnement | Betriebsphase | WTC p. 46, 89 (i 10) | vendor | WTC-de p. 44 (i 10) | vendor |
+| status (of a boiler) | état | Status | WTC p. 42, 88 | vendor | KA-de p. 59 | vendor |
+| status byte | octet d'état | Statusbyte | no vendor term | owner | no German term | provisional |
+| broadcast by | diffusé par | gesendet von | no vendor term | owner | no German term | provisional |
+| exchange (room unit / heating module) | échange | Datenaustausch | no vendor term | owner | no German term | provisional |
+| burner | brûleur | Brenner | WTC p. 14 | vendor | WTC-de p. 13, 44 | vendor |
+| burner load | puissance du brûleur | Brennerleistung; Leistung | WTC p. 14, 46 (i 11), 58 | vendor | WTC-de p. 14, 44 (i 11) | vendor |
+| current (burner load) | actuelle | aktuell | KA p. 109; WTC p. 55 | vendor | FS-de p. 35 (P331) | vendor |
+| minimum, maximum burner load | puissance minimale, maximale | minimale, maximale Leistung | WTC p. 50 (P 36, P 37) | vendor | WTC-de p. 47 (P 36, P 37) | vendor |
+| current burner modulation | degré de modulation instantané | aktueller Modulationsgrad | KA p. 109 (603) | vendor | KA-de p. 18 (Modulationsgrad), 64 (603) | vendor |
+| ionisation signal | signal d'ionisation | Ionisationssignal | WTC p. 46, 89 (i 32) | vendor | WTC-de p. 44 (i 32) | vendor |
+| pump (of the boiler) | circulateur | Pumpe; drehzahlgeregelte Pumpe | WTC p. 46, 58 | vendor | WTC-de p. 44 (i 22), 48 (P 43 to P 46) | vendor |
+| set speed of the PWM pump | consigne de vitesse du circulateur PWM | Solldrehzahl der PWM-Pumpe | WTC p. 89 (i 22), p. 62 (A32); "pompe PWM" FS p. 63 | vendor | WTC-de p. 81 (i 22 "Solldrehzahl Pumpe"); FS-de p. 45 (PWM-Pumpe) | vendor |
+| burner operating hours | heures de fonctionnement du brûleur | Betriebsstunden Brenner | WTC p. 47 (i 43) | vendor | WTC-de p. 45 (i 43) | vendor |
+| burner starts | démarrages brûleur | Brennerstarts | WTC p. 47 (i 42) | vendor | WTC-de p. 45 (i 42) | vendor |
+| operating hours (counter other than the burner hours) | heures de fonctionnement | Betriebsstunden | no vendor term; the manuals have the burner counter only | owner | WTC-de p. 45 (i 43, of the burner only) | vendor |
+| hours with mains on | heures sous tension | Stunden unter Netzspannung | no vendor term | owner | no German term | provisional |
+| since the last service; maintenance counter | depuis le dernier entretien; compteur d'entretien | seit der letzten Wartung; Wartungszähler | WTC p. 47 (i 46), p. 77 | vendor | WTC-de p. 45 (i 46); "Wartungszähler" is not printed | provisional |
+| info value (the WTC Info-menu values, i codes) | valeur d'information | Anlagenwert | the menu is "Info" and its values "valeurs de l'installation (i)" (WTC p. 46); the per-value wording "valeur d'information iNN" is not in a manual, accepted by the owner on 2026-11-18 | owner | WTC-de p. 44 ("Anlagenwerte (i)") | vendor |
+| blocking time (before a further boiler of the cascade is switched on) | temps de blocage | Sperrzeit | KA p. 18, 86 (537) | vendor | KA-de p. 18, 81 (537) | vendor |
+| de-couple sensor B22; hydraulic separator | sonde de bouteille casse-pression (B22); bouteille casse-pression | Weichenfühler B22; Weiche | KA p. 10 to 13, 70, 91; FS p. 9, 66 | vendor | KA-de p. 10, 63; WTC-de p. 45 (i 39) | vendor |
+| plate exchanger, secondary side (sensor B22) | échangeur à plaques, côté secondaire | Plattenwärmetauscher sekundär | KA p. 14 to 16; SEP p. 10, 31 | vendor | KA-de p. 14 | vendor |
+| domestic hot water; hot water | ECS (eau chaude sanitaire) | Warmwasser (WW) | FS p. 28, 89; KA p. 30; WTC p. 43 | vendor | KA-de p. 63, 89; WTC-de p. 44 | vendor |
+| domestic hot water sensor B3 | sonde ECS B3 | Warmwasserfühler B3 | KA p. 10; FS p. 9; WTC p. 39 | vendor | KA-de p. 10; FS-de p. 9 | vendor |
+| hot water setpoint; configured | consigne de température ECS; réglée | Warmwasser-Solltemperatur; eingestellt | KA p. 28, 30; WTC p. 44 | vendor | KA-de p. 89 (572) | vendor |
+| priority of the hot water loading (over the heating circuit); parameter "DHW operation" | priorité de la charge ECS; paramètre "Service ECS" | Priorität Warmwasser-Ladung; Parameter WW-Betrieb | FS p. 59 (P423, P463), FS-en p. 55; KA p. 99 | vendor | FS-de p. 36 (P423), 56 | vendor |
+| (hot water loading) with priority, in parallel, sliding | prioritaire, en parallèle, mobile | Vorrang, parallel, gleitend | FS p. 59, FS-en p. 55 | vendor | FS-de p. 56 | vendor |
+| hot water exceed temperature | surélévation de température ECS | Warmwasser-Überhöhung | KA p. 98 (576); FS p. 87 (P603) | vendor | KA-de p. 91 (576); FS-de p. 84 (P603) | vendor |
+| switching differential | différentiel de commutation | Schaltdifferenz | KA p. 97 (575); FS p. 86 (P602); WTC p. 51 (P 51) | vendor | KA-de p. 87, 91 (575); WTC-de p. 48 (P 51) | vendor |
+| calorifier | stock tampon | Puffer | no sure vendor term: paired through WTC-en p. 25 and WTC p. 30 only; KA p. 93 (562) is the nearest parameter | owner | KA-de p. 87 (561, 562 "Pufferüberhöhung", "Pufferschaltdifferenz"); which parameter the register is stays a lead | vendor |
+| maximum hot water loading time | temps de charge maximal pour l'ECS | maximale Warmwasser-Ladezeit | KA p. 99 (577); FS p. 88 (P604) | vendor | KA-de p. 92 (577); FS-de p. 85 (P604) | vendor |
+| legionella protection; its setpoint | fonction anti-légionelle; consigne de température anti-légionelle | Legionellenschutzfunktion; Antilegionellen Solltemperatur | KA p. 101, 102 (579, 580); FS p. 89, 91 | vendor | KA-de p. 94, 95 (579, 580) | vendor |
+| circulation pump; circulation | pompe de circulation ECS; circulation ECS | Zirkulationspumpe; Zirkulation | FS p. 10, 93, 94; KA p. 104 (583) | vendor | KA-de p. 10, 96, 97 (582, 583) | vendor |
+| heating program 1 to 3 | programme de chauffe 1 … 3 | Heizprogramm 1 … 3 | FS p. 27, 78; KA p. 31, 49; FB p. 11 | vendor | KA-de p. 36; FSU-de p. 39 | vendor |
+| hot-water program | programme ECS | Warmwasserprogramm | FS p. 32, 97; KA p. 106 | vendor | KA-de p. 30, 33 | vendor |
+| circulation program | programme de circulation ECS | Zirkulationsprogramm | FS p. 95; KA p. 106 | vendor | KA-de p. 99 | vendor |
+| holiday period; temperature level (of a holiday period) | vacances; niveau de température | Urlaubszeitraum; Temperaturniveau | FS p. 32 (P141, P142) | vendor | KA-de p. 43, 44 (141, 142); FSU-de p. 35, 36 | vendor |
+| date; time | date; heure | Datum; Uhrzeit | FS p. 32 (P151, P152) | vendor | KA-de p. 98 (591, 592); upstream keys kept | vendor |
+| slot (of a weekly program) | plage horaire | Heizphase (heating programs); Zeitfenster (hot-water and circulation programs, bare slots) | KA p. 48, 106; FB p. 7, 11 | vendor | FSU-de p. 39 ("Heizphase 1", heating program only); "Zeitfenster" is not printed, it is the word of upstream de.yaml | provisional |
+| stored in the room unit | enregistré dans la commande à distance | in der Fernbedienstation gespeichert | no vendor term ("stored"); device name FS p. 1 | owner | no German term ("gespeichert"); device name FS-de p. 1 | provisional |
+| Monday … Sunday | lundi … dimanche | Montag … Sonntag | KA p. 48, 66, 101; FS p. 39, 89; abbreviations FB p. 13 | vendor | KA-de p. 45, 63 (579); FSU-de p. 39 | vendor |
+| day of the week; day of the month; month; year | jour de la semaine; jour du mois; mois; année | Wochentag; Tag des Monats; Monat; Jahr | KA p. 48; FB p. 15 | vendor | KA-de p. 29 (Wochentag); the others not printed | provisional |
+| hour, minute, second; hours, minutes, seconds | heure, minute, seconde; heures, minutes, secondes | Stunde, Minute, Sekunde; Stunden, Minuten, Sekunden | FB p. 15; KA p. 27, 105, 110 | vendor | upstream de.yaml keys (hour, hours, minutes, seconds) kept; minute, second not printed | provisional |
+| percent | pour cent | Prozent | no vendor term; the manuals print the sign only | owner | no German term; the manuals print the sign only | provisional |
+| fault | défaut | Fehler | WTC p. 86; KA p. 31; FS p. 53 | vendor | WTC-de p. 84 (Fehlercode); KA-de p. 102 | vendor |
+| warning | alarme | Warnung | WTC p. 86, 87, 90; FB p. 23 | vendor | WTC-de p. 82 (Warncode) | vendor |
+| fault counters (of the boiler automat) | compteurs de défauts | Fehlerzähler | no vendor term; the manuals list the codes, not the counters | owner | no German term | provisional |
+| first answer byte (of a memory read); number of bytes asked for | premier octet de la réponse; nombre d'octets demandés | erstes Antwortbyte; Anzahl der angefragten Bytes | no vendor term; not a manual notion | owner | no German term; not a manual notion | provisional |
+| safety temperature limiter (eSTL) | thermostat de sécurité (limiteur) | Sicherheitstemperaturbegrenzer eSTB | WTC p. 89 (i 30), 90, 92 | vendor | WTC-de p. 13, 84 (F30) | vendor |
+| flow sensor; return sensor; flue gas sensor; defective | sonde de départ; sonde de retour; sonde de fumées; défectueuse | Vorlauffühler; Rücklauffühler; Abgasfühler; defekt | WTC p. 90, 92 | vendor | WTC-de p. 84 (F31, F35, F37); "defekt" is not printed, the table names the sensor only | provisional |
+| no flame at burner start; flame lost during operation; flame signal without a flame | pas de formation de flamme au démarrage du brûleur; perte de flamme en fonctionnement; flamme parasite | keine Flammenbildung beim Brennerstart; Flammenausfall im Betrieb; Flammenvortäuschung | WTC p. 90, 92 | vendor | WTC-de p. 82, 84 (W21, W22, F23) | vendor |
+| air pressure switch; flue gas pressure switch; rest position | pressostat d'air; pressostat fumées; position de repos | Luftdruckwächter; Abgasdruckwächter; Ruhestellung | WTC p. 76, 92, 93 | vendor | WTC-de p. 84 (F32, F38, F45) | vendor |
+| fan; fan speed not reached; fan standstill check | ventilateur; vitesse du ventilateur non atteinte; contrôle à l'arrêt du ventilateur | Gebläse; Gebläsedrehzahl wird nicht erreicht; Stillstandskontrolle Gebläse | WTC p. 92, 93 | vendor | WTC-de p. 84 (F38, F43, F44) | vendor |
+| gas valve leaking; gas pressure too low | multibloc gaz non étanche; pression gaz trop faible | Gasventil undicht; Gasdruck zu gering | WTC p. 90, 92 | vendor | WTC-de p. 82, 84 (W47, F41) | vendor |
+| water pressure too low | pression installation trop faible | Anlagendruck zu niedrig | WTC p. 92 | vendor | WTC-de p. 84 (F36) | vendor |
+| flue gas damper, run time exceeded | clapet de fumées, durée d'enclenchement maximale dépassée | maximale Laufzeit der Abgasklappe überschritten | WTC p. 90, 93 | vendor | WTC-de p. 82, 85 (W48, F48) | vendor |
+| input H2; lockout input; condensate lifting unit | entrée H2; verrouillage brûleur; dispositif de relevage des condensats | Eingang H2; Brennersperr-Funktion; Kondensathebeeinrichtung | WTC p. 90, 93 | vendor | WTC-de p. 47 (P 17), 82, 85 (W24, F49) | vendor |
+| data record error (boiler, burner); supply out of tolerance; reset too often | erreur de transmission des données (chaudière, brûleur); alimentation électrique hors tolérances; déverrouillée trop fréquemment | Datensatz-Fehler (Brennwertkessel, Brenner); Spannungsversorgung außerhalb Toleranz; zu oft entriegelt | WTC p. 93 | vendor | WTC-de p. 85 (F51 to F55) | vendor |
+| automat; operating unit (of the boiler) | électronique chaudière (WCM-CPU); tableau de commande chaudière (WCM-CUI) | Kesselelektronik WCM-CPU; Kesselschaltfeld WCM-CUI | WTC p. 91, 93 | vendor | WTC-de p. 13, 82 (W57) | vendor |
+| fault history (boiler) | mémoire de défauts | Fehlerspeicher | WTC p. 45, 88 | vendor | WTC-de p. 80 | vendor |
+| fault log (system manager) | historique des défauts | Fehlerhistorie | KA p. 110 (608); FS p. 53 (P338) | vendor | KA-de p. 64, 103 (608); FS-de p. 49 (P338) | vendor |
+| fault code | code défaut | Fehlercode | KA p. 110; FS p. 53; WTC p. 88 | vendor | KA-de p. 102; WTC-de p. 84 | vendor |
+| device that raised (a fault) | origine | Fehlerquelle | KA p. 109, 110; FS p. 53 | vendor | KA-de p. 102; FS-de p. 49 | vendor |
+| slot (of the fault history) | emplacement | Speicherplatz | no vendor term; the display numbers the faults 1 to 6 by age (WTC p. 88), a slot is a place in memory | owner | no German term; the boiler keeps the last 6 faults (WTC-de p. 80) | provisional |
+| selected entry (of the fault log) | entrée sélectionnée | ausgewählter Eintrag | no vendor term; the manual says "indication de défaut 01" (KA p. 110) | owner | "Einträge" KA-de p. 102; "ausgewählt" not printed | provisional |
+| fault number | numéro de défaut | Fehlernummer | no vendor term | owner | no German term | provisional |
+| fault type | type de défaut | Fehlerart | no vendor term | owner | no German term | provisional |
+| address of the last byte written | adresse du dernier octet écrit | Adresse des zuletzt geschriebenen Bytes | no vendor term | owner | no German term | provisional |
+| error status | code défaut | Fehlercode | no vendor term for the value; "code défaut", and code 00 for a cleared fault, KA p. 110 | owner | no German term for the value; "Fehlercode" and code 00 for a cleared fault, KA-de p. 103 | provisional |
+| firmware version | version du logiciel | Softwareversion | KA p. 109 (609); FS p. 52; WTC p. 47 (i 44) | vendor | WTC-de p. 45 (i 44, i 45); KA-de p. 64 (609 "Version WCM-KA") | vendor |
+| major part, minor part (of the version) | partie majeure, partie mineure | Hauptteil, Nebenteil | no vendor term | owner | no German term | provisional |
+| configuration | configuration | Konfiguration | KA p. 65; FS p. 36; WTC p. 48 | vendor | KA-de p. 66, 67 | vendor |
+| configuration status | état de la configuration | Konfigurationsstatus | no vendor term ("status") | owner | no German term | provisional |
 
 The 24 comments of the Wolf messages that share `wolf/broadcast` with the lots (room controller
 target values and operational data, control commands, network messages) come from the official
 configuration, not from the lots. They have no row here and no vendor source, and since
 2026-11-18 no entry in `src/fr.yaml`: on the owner's decision they stay in English.
+
+## German terms without a row above
+
+Terms of `src/de.yaml` for which the glossary has no row (they come from the German manuals' own
+names of parameters and values, or are needed only by the German phrasing).
+
+| English | German | German source | German status |
+|---|---|---|---|
+| heating-specialist parameters | Parameter der Fachmann-Ebene | WTC-de p. 43 | vendor |
+| special level in heating operation (P18) | Sonderniveau Heizbetrieb | WTC-de p. 47 (P 18) | vendor |
+| service interval (P70) | Wartungsintervall | WTC-de p. 48 (P 70) | vendor |
+| ignition rating (P35) | Zünddrehzahl | WTC-de p. 47 (P 35; the German names a fan speed) | vendor |
+| flue gas switch-off temperature (P33) | Abschalttemperatur Abgasweg | WTC-de p. 47 (P 33) | vendor |
+| maximum rating in heating, in hot-water operation (P37, P38) | maximale Leistung Heizbetrieb, Warmwasserbetrieb | WTC-de p. 47 | vendor |
+| pump rating, minimum, maximum (P44, P45, P46) | Leistung drehzahlgeregelte Pumpe, minimale, maximale | WTC-de p. 48 | vendor |
+| pump run-on time (P41, P42) | Pumpennachlaufzeit | WTC-de p. 47 | vendor |
+| flow to return difference of the pump control (P48) | Differenztemperaturregelung Vorlauf-/Rücklauftemperatur | WTC-de p. 48 | vendor |
+| flow temperature excess while the hot water is loaded (P50) | Vorlaufüberhöhung bei Warmwasserladung | WTC-de p. 48 (P 50) | vendor |
+| address of the boiler (P12) | Geräteadresse | WTC-de p. 46 (P 12) | vendor |
+| fan speed; set fan speed | Gebläsedrehzahl; Gebläse-Solldrehzahl | WTC-de p. 44 (i 23); "Solldrehzahl" of the fan not printed | provisional |
+| fan PWM drive | PWM-Ansteuerung des Gebläses | no German term; WTC-de p. 59 has "Gebläseregler-Start PWM" | provisional |
+| control variation (315): constant flow temperature, outside temperature | Regelvariante (Regeltyp): konstante Vorlauftemperatur, außentemperaturgeführt | FS-de p. 48 ("Konst Vorl", "Außen gef" written out) | vendor |
+| heating circuit type | Heizkreistyp | FS-de p. 46 | vendor |
+| mixer parameter | Mischerparameter | FS-de p. 58 (P425) | vendor |
+| mixer-circuit pump | Mischer-Heizkreispumpe | FS-de p. 98 | vendor |
+| H1 digital input | Eingang H1 | FS-de p. 51 | vendor |
+| floor drying; its sensor | Estrich; Estrichfühler | FS-de p. 66 (Estrichprogramm); "Estrichfühler" not printed | provisional |
+| room thermostat | Raumthermostat | FS-de p. 79 | vendor |
+| outside temperature, mixed | Außentemperatur gemischt | FS-de p. 35 (P331) | vendor |
+| system setpoint | Solltemperatur System | KA-de p. 59 (602); FS-de p. 35 (P337) | vendor |
+| room setpoint in effect | aktuelle Raumsolltemperatur | "Raumsolltemperatur" FS-de p. 48; "in effect" not printed | provisional |
+| upper, lower limit of the optimal operating range (535, 536) | obere, untere Modulationsgrenze | KA-de p. 79, 80 | vendor |
+| modulation differential (538) | Abregeldifferenz | KA-de p. 82 | vendor |
+| de-couple excess (551); de-couple minimum, maximum temperature (552, 553) | Weichenüberhöhung; minimale, maximale Vorlauftemperatur (Fühler B22) | KA-de p. 85, 86 | vendor |
+| calorifier (buffer storage) excess (561) | Pufferüberhöhung | KA-de p. 87 | vendor |
+| primary sensor B24 of the plate exchanger | Fühler Plattenwärmetauscher primär B24 | KA-de p. 14 | vendor |
+| summer time, start and end (593, 594) | Sommerzeit Start, Ende | KA-de p. 63, 98 | vendor |
+| reduced hot-water setpoint (573) | Absenk Warmwasser-Solltemperatur | KA-de p. 89 | vendor |
+| maximum hot-water temperature (574) | maximale Warmwassertemperatur | KA-de p. 90 | vendor |
+| start time and day of the legionella protection (579, 581) | Legionellen Zeitpunkt; Legionellenschutzfunktion (Wochentag) | KA-de p. 94, 95 | vendor |
+| circulation return temperature setpoint | Rücklauftemperatur Zirkulation | FS-de p. 92 (P610) | vendor |
+| heat demand released (from a room unit) | Heizkreis-Freigabe | WTC-de p. 47 (P 16) | vendor |
+| event counters; ignitions; mains switch-ons; resets; shut-offs | Ereigniszähler; Zündungen; Netz-Einschaltungen; Resets; Abschaltungen | no German term; firmware counters, not a manual notion | provisional |
+| clock (of the room unit) | Uhr | no German term ("Uhrzeit" KA-de p. 98) | provisional |
+| request state; modulation demand | Anforderungsstatus; Modulationsanforderung | no German term; the telegram is not described | provisional |
+| byte n, meaning not established | n. Byte, Bedeutung nicht ermittelt | not a manual notion | provisional |
+| read only: seen to be the setting of room unit 1, written through 35.w.fs1 | nur lesbar: beobachtet als Einstellung der Fernbedienstation 1, geschrieben über 35.w.fs1 | not a manual notion | provisional |
+| check byte of the block (EEPROM) | Prüfbyte des Blocks | not a manual notion | provisional |
+| holiday registers read in one telegram, distributed to … | in einem Telegramm gelesen, verteilt auf … | not a manual notion | provisional |
+| historical name | der Name ist historisch | not a manual notion | provisional |
+| power request (of the cascade manager) | Leistungsanforderung | no German term ("Leistungssollwert (Kaskadenbetrieb)" WTC-de p. 44) | provisional |
+
+## Coverage of `src/de.yaml`
+
+At `weishaupt` (local, 2026-12-14): 493 comment strings of the lots, all with a key. Eight keys
+were already in the upstream file (date, hour, hours, minutes, outside temperature, seconds,
+temperature, time); their upstream values are kept. The fork adds 485 keys at the end of the
+file, none of which matches a comment of another manufacturer.
+
+| Kind | Strings | Vendor terms only | Provisional |
+|---|---|---|---|
+| Upstream keys kept | 8 | | |
+| Written by hand | 248 | 145 | 103 |
+| Patterned (program slots, fault-history slots) | 237 | 126 | 111 |
+| All | 493 | 271 | 214 |
+
+The 126 patterned vendor strings are the heating-program slots ("Heizphase", FSU-de p. 39). The
+hot-water and circulation slots use "Zeitfenster" and the fault-history slots "Speicherplatz",
+both provisional. A provisional German term stays in the `-de` archive and is named in its
+notice, as the French ones were.
 
 ## Coverage of `src/fr.yaml`
 
