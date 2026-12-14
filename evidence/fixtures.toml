@@ -2409,7 +2409,7 @@ circuit = "ob"
 where = "row"
 readings = [
   { message = "InstallerParameters1", master = "fe b2 3a", slave = "00 00 00 ff 00 ff 00 00 00 00 00 00 00", expect = { firstbyte = 0, fluegasdamper = 0 } },
-  { message = "InstallerParameters2", master = "82 b2 46", slave = "00 00 01 00 00 b1 00 04 01 04 00 00 3c", expect = { firstbyte = 0, pumpcontinuous = 0, ebussupply = 1, dhwpumpafterseparator = 0, configuration = 177, boileraddress = 0, functionmfa1 = 4, functionmfa2 = 1, functionva1 = 4, functionh1 = 0, functionh2 = 0, specialleveltemp = 60 } },
+  { message = "InstallerParameters2", master = "82 b2 46", slave = "00 00 01 00 00 b1 00 04 01 04 00 00 3c", expect = { firstbyte = 0, pumpcontinuous = 0, ebussupply = 1, dhwpumpafterseparator = 0, configuration = 177, functionmfa1 = 4, functionmfa2 = 1, functionva1 = 4, functionh1 = 0, functionh2 = 0, specialleveltemp = 60 } },
   { message = "InstallerParameters3", master = "96 b2 52", slave = "00 fe 00 1e 05 08 4b 0a 01 05 00 00 05", expect = { firstbyte = 0, outsidetempcorrection = -2, buildingtype = 0, gradientcurve = 15.0, frostprotectiontemp = 5, supplymintemp = 8, supplymaxtemp = 75, supplyswitchdiff = 10, pumpcontrolmode = 1, pumpcontrolinertia = 5, burnerblockingtime = 0, burnerstagemode = 0, pumprunonheating = 5 } },
   { message = "InstallerParameters4", master = "9a b2 5e", slave = "00 3c 3c 04 14 3c 23 0a 05 32 0f 02 19", expect = { firstbyte = 0, pumploadstage1 = 60, pumploadstage2 = 60, separatorcontroldiff = 4, flowreturndifftemp = 20, pumploaddhw = 60, pumploadburneroff = 35, dhwboosttemp = 10, dhwswitchdiff = 5, dhwloadtimemax = 50, dhwsetbackreduction = 15, circulationpumprunon = 2, serviceinterval = 2500 } },
 ]

@@ -78,7 +78,8 @@ burner running; "nothing odd" reported.
 
 ### The eight registers of the oil form
 
-All answered, and each matched the panel. Only decoded values were reported, no raw answer.
+All answered, and each matched the panel. **Decoded third-party values only: no raw answer
+(frame) was reported**, so these registers have no fixture yet.
 Request IDs as proposed in [oil-series-vendor-table.md](oil-series-vendor-table.md), "Proposal: reads the WTC-OB owner could try".
 
 | P | Register | Request ID (`50 22` to `08`) | Reported value |
@@ -115,7 +116,7 @@ EEPROM (`b2`) from the address, its first byte the check byte computed with the 
 | Read | Request (`50 00` to `08`) | Answer | Decoded |
 |---|---|---|---|
 | `InstallerParameters1` | `fe b2 3a` | `00 00 00 ff 00 ff 00 00 00 00 00 00 00` | P11 0 |
-| `InstallerParameters2` | `82 b2 46` | `00 00 01 00 00 b1 00 04 01 04 00 00 3c` | P40 0, P71 1, P19 0, P10 177 (`b1`), P12 field 0, P13 4, P14 1, P15 4, P16 0, P17 0, P18 60 |
+| `InstallerParameters2` | `82 b2 46` | `00 00 01 00 00 b1 00 04 01 04 00 00 3c` | P40 0, P71 1, P19 0, P10 177 (`b1`), P12 byte 0 (not defined, see below), P13 4, P14 1, P15 4, P16 0, P17 0, P18 60 |
 | `InstallerParameters3` | `96 b2 52` | `00 fe 00 1e 05 08 4b 0a 01 05 00 00 05` | P20 −2, P21 0, P22 15.0, P23 5, P30 8, P31 75, P32 10, P46 1, P49 5, P34 0, P38 0, P41 5 |
 | `InstallerParameters4` | `9a b2 5e` | `00 3c 3c 04 14 3c 23 0a 05 32 0f 02 19` | P42 60, P43 60, P47 4, P48 20, P45 60, P44 35, P50 10, P51 5 (−5 K on the panel), P52 50, P53 15 (−15 K on the panel), P54 2, P70 2500 h (25 × 100) |
 
@@ -137,9 +138,39 @@ byte, as `0x51` on the WTC-GB, is not established.
 
 ### The fifteen A registers
 
-All answered (raw values, no panel comparison): A17 1000, A23 2, A24 0, A25 0, A26 1000, A27
-2, A28 100, A32 1000, A35 650, A36 600, A37 40, A38 4, A39 8, A41 700, A43 25. Register numbers
-in [oil-series-vendor-table.md](oil-series-vendor-table.md), section 5.
+All answered; values as reported, decoded third-party values with no raw frame and no panel
+comparison. Register numbers from [oil-series-vendor-table.md](oil-series-vendor-table.md),
+section 5; the request ID is the definition's (check byte computed as above).
+
+| A | Register | Request ID (`50 22` to `08`) | Reported value |
+|---|---|---|---|
+| A17 | `0x1043` | `8c 43 10` | 1000 |
+| A23 | `0x1044` | `44 44 10` | 2 |
+| A24 | `0x1045` | `18 45 10` | 0 |
+| A25 | `0x1046` | `fc 46 10` | 0 |
+| A26 | `0x026c` | `32 6c 02` | 1000 |
+| A27 | `0x1047` | `a0 47 10` | 2 |
+| A28 | `0x0208` | `5a 08 02` | 100 |
+| A32 | `0x1048` | `30 48 10` | 1000 |
+| A35 | `0x1049` | `6c 49 10` | 650 |
+| A36 | `0x104a` | `88 4a 10` | 600 |
+| A37 | `0x104b` | `d4 4b 10` | 40 |
+| A38 | `0x104c` | `1c 4c 10` | 4 |
+| A39 | `0x104d` | `40 4d 10` | 8 |
+| A41 | `0x104e` | `a4 4e 10` | 700 |
+| A43 | `0x104f` | `f8 4f 10` | 25 |
+
+Their meaning and scaling are not in the vendor tool's code: `08.w.ob.HW5103` defines them as
+raw 16-bit values (`ParameterA17` …), read only.
+
+### What `08.w.ob.HW5103` defines from this section, and what not
+
+Read only, no write message (nothing was written to an oil boiler). Defined: the eight
+registers, `InstallerParameters1` to `4` (the four reads above), the fifteen A registers.
+**Not defined: P12** (EEPROM `0x4b`): it reads `00` where the panel shows 1, and how it is stored
+cannot be told from one reading; the byte is skipped until a second reading (another value on
+the panel) settles it. Not defined either: the bytes of area 2 below `0x43` other than P11, and
+the tail `0x6a`–`0x75` (the end of the block and the start of its second copy).
 
 ## How it was established
 
