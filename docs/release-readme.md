@@ -80,7 +80,7 @@ or with ebusd's own MQTT or `ebusctl`.
 ### Read with a plain ebusd
 
 1. Download `@BASE@.tar.gz` (English comments) or the same name ending in `-fr` (French comments)
-   or `-de` (German comments) and `sha256sums-@VERSION@.txt` from the release page, check and unpack (this notice uses
+   or `-de` (German comments) or `-nl` (Dutch comments) and `sha256sums-@VERSION@.txt` from the release page, check and unpack (this notice uses
    `@NAME@`, the archive it came in):
 
    ```sh
@@ -323,7 +323,7 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   meaning; the phase of a history entry and the service counter stay raw; the other history
   entries share the layout of entry 5 but no F code was read yet. Nothing is written, and no
   write of an oil boiler was captured. The German comments of this file are provisional (the
-  German manual of the WTC-OB was not read). A WTC-OB with another hardware gets no file from
+  German manual of the WTC-OB was not read); the Dutch ones follow the Dutch WTC-OB manual. A WTC-OB with another hardware gets no file from
   this folder: report it (see "Report a problem").
 - **Device identification.** The files are named after the identification the devices answer to
   the scan: address, `W`, name (`15.w.ka`), and for the boiler automats the software
@@ -411,11 +411,16 @@ telegrams with their decoded values), and `sha256sums-@VERSION@.txt`. ebusd need
 
 One archive per language, with the same files, message, field and circuit names, value-list
 entries (e.g. `BurnerInOperation`) and units: `@BASE@.tar.gz` with English comments, the same
-name ending in `-fr` with French comments, ending in `-de` with German comments. `read`, `write`,
-MQTT topics and automations work the same with any of them. French and German terms follow the
-vendor's manuals in that language where they print one.@PROVISIONAL_SENTENCE@ Wolf messages and
-the general files carry the comments of the official configuration: English in `-fr`, German in
-`-de` where its German translation file has a key for them.
+name ending in `-fr` with French comments, `-de` with German comments, `-nl` with Dutch
+comments. `read`, `write`, MQTT topics and automations work the same with any of them. French,
+German and Dutch terms follow the vendor's manuals in that language where they print one; the
+Dutch ones are those of the vendor's Belgian Dutch editions ("vertrektemperatuur",
+"stookkring").@PROVISIONAL_SENTENCE@ Wolf messages and the general files carry the comments of
+the official configuration: English in `-fr`, German in `-de` where its German translation file
+has a key for them, English in `-nl` except where a key of the Dutch file equals their
+comment ("temperature", "date", "time", "hours", "minutes", "outside temperature", "percent":
+one line of `broadcast.csv`, a few lines of `kromschroeder/broadcast.csv` and of
+`kromschroeder/08..hc.csv`).
 
 ## Glossary
 

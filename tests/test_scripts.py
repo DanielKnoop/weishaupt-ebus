@@ -422,3 +422,84 @@ class TestSettingsTable(unittest.TestCase):
         self.assertIn("| ka | `CircWithLegionella` | off, on |  |  | `ff` |", text)
         self.assertIn("| em2 | `SupplyMaxTemp` | 8 to 82 | 0.5 | °C | `31` |", text)
         self.assertNotIn("HCProgram", text)
+
+
+class TestI18nPatternLanguages(unittest.TestCase):
+    def test_every_language_has_every_phrase_and_seven_days(self):
+        pat = load_module("i18n_patterns", "i18n-patterns.py")
+        names = {name for _, name in pat.PATTERNS}
+        self.assertTrue({"fr", "de", "nl"} <= set(pat.LANGS))
+        for lang, table in pat.LANGS.items():
+            self.assertEqual(len(table["days"]), 7, lang)
+            self.assertEqual(names - set(table), set(), lang)
+
+    def test_check_script_covers_every_translation_file(self):
+        # nl.yaml is checked like fr.yaml: the loop takes every src/<lang>.yaml, and a file the
+        # base ref lacks is the fork's own (--strict).
+        with open(os.path.join(SCRIPTS, "check.sh"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("for y in src/??.yaml; do", text)
+        self.assertIn("--strict", text)
+
+
+class TestReleaseProvisional(unittest.TestCase):
+    """The per-language count of provisional terms of scripts/release.sh, run on a small glossary:
+    French by name (column 6), German by count (column 8, and its own section), Dutch by count
+    (its own section, column 5), each section counted for its language only."""
+
+    TERMS = """# Terms
+## Glossary
+
+| English | French | German | Source | Status | German source | German status |
+|---|---|---|---|---|---|---|
+| a | fa | da | s | provisional | ds | provisional |
+| b | fb | db | s | vendor | ds | vendor |
+
+## German terms without a row above
+
+| English | German | German source | German status |
+|---|---|---|---|
+| c | dc | none | provisional |
+
+## Dutch terms
+
+| English | Dutch | Dutch source | Dutch status |
+|---|---|---|---|
+| a | na | none | provisional |
+| b | nb | KA-nl p. 1 | vendor |
+| c | nc | none | provisional |
+| d | nd | none | provisional |
+
+## Coverage
+
+| Kind | Strings | Vendor terms only | Provisional |
+|---|---|---|---|
+| x | 1 | 0 | provisional |
+"""
+
+    def _run(self, langs):
+        with open(os.path.join(SCRIPTS, "release.sh"), encoding="utf-8") as f:
+            text = f.read()
+        start = text.index('provisional=""')
+        end = text.index("\ndone\n", start) + len("\ndone\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            terms = os.path.join(tmp, "terms.md")
+            with open(terms, "w", encoding="utf-8") as f:
+                f.write(self.TERMS)
+            script = f'TERMS="{terms}"; LANGS="{langs}"\n' + text[start:end] + 'printf "%s" "$provisional"\n'
+            r = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_default_languages_include_dutch(self):
+        with open(os.path.join(SCRIPTS, "release.sh"), encoding="utf-8") as f:
+            self.assertIn('LANGS="${RELEASE_LANGS-fr de nl}"', f.read())
+
+    def test_each_language_counts_its_own_section(self):
+        out = self._run("fr de nl")
+        self.assertEqual(out, "French: a; German: 2 terms that no German vendor manual prints, listed in "
+                         "evidence/terms.md of the workbench; Dutch: 3 terms that no Dutch vendor "
+                         "manual prints, listed in evidence/terms.md of the workbench")
+
+    def test_dutch_alone(self):
+        self.assertTrue(self._run("nl").startswith("Dutch: 3 terms"))

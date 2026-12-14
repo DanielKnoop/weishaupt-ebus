@@ -14,7 +14,7 @@
 # evidence/fixtures.toml, each decoded by ebusd on the same CSV (scripts/fixtures.py);
 # sha256sums-<version>.txt, the checksums of all of them.
 #
-# RELEASE_LANGS  languages with an archive of their own (default: fr de; empty: English only)
+# RELEASE_LANGS  languages with an archive of their own (default: fr de nl; empty: English only)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -24,7 +24,7 @@ BRANCH="${INTEGRATION:-weishaupt}"
 EBUSD="${EBUSD_RELEASE:-v26.1-weishaupt.2}"
 NAME="weishaupt-ebusd-config-$VERSION"
 REL="$ROOT/out/release"
-LANGS="${RELEASE_LANGS-fr de}"
+LANGS="${RELEASE_LANGS-fr de nl}"
 TERMS="$ROOT/evidence/terms.md"
 
 # The scripts that build the release are tested first: no archive from a broken workbench.
@@ -40,7 +40,8 @@ touch_ts=$(date -u -r "$epoch" +%Y%m%d%H%M.%S 2>/dev/null || date -u -d "@$epoch
 lib=$(node -p "require('$ROOT/out/integration/node_modules/@ebusd/ebus-typespec/package.json').version")
 # Terms of the glossary that no vendor document gives yet, for the notice, per language released:
 # French by name (status column 6 of the glossary); German by count (German status, column 8 of
-# the glossary, and the section of German terms without a row), the list being in the glossary.
+# the glossary, and the section of German terms without a row), the list being in the glossary;
+# Dutch by count too (status column 5 of the section "Dutch terms").
 provisional=""
 for lang in $LANGS; do
   case "$lang" in
@@ -49,6 +50,8 @@ for lang in $LANGS; do
     de) n=$(awk -F' *[|] *' '/^## /{s = ($0 == "## German terms without a row above")}
             $8 == "provisional" || (s && $5 == "provisional") {n++} END {print n + 0}' "$TERMS")
         [ "$n" = 0 ] || provisional="${provisional:+$provisional; }German: $n terms that no German vendor manual prints, listed in evidence/terms.md of the workbench" ;;
+    nl) n=$(awk -F' *[|] *' '/^## /{s = ($0 == "## Dutch terms")} s && $5 == "provisional" {n++} END {print n + 0}' "$TERMS")
+        [ "$n" = 0 ] || provisional="${provisional:+$provisional; }Dutch: $n terms that no Dutch vendor manual prints, listed in evidence/terms.md of the workbench" ;;
   esac
 done
 
