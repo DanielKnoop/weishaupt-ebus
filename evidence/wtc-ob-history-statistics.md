@@ -19,7 +19,10 @@ which makes the same layout likely for the areas below, but does not prove it.
 Short answer:
 
 - **Fault history:** 16 entries of 16 bytes in EEPROM `0x1bc`–`0x2bb`, plus a one-byte pointer at
-  EEPROM `0x2bc` that holds the number (1 … 16) of the most recent entry. Read with `50 00`, area 2.
+  EEPROM `0x2bc` that the tool uses as an entry number (1 … 16); that it is the most recent entry
+  is inferred. Read with `50 00`, area 2. **The oil form shows a code byte above `0x80` as a fault
+  (F) and the others as warnings (W), the opposite of the gas automat** (read from the tool's
+  display code, not seen on a bus): a W12 should read `0c`.
 - **Fault counters:** one 16-bit counter (low byte first) per fault or warning **name**, not per
   number, in EEPROM `0x352`–`0x3c9`. **W12 is at `0x356`**, F12 at `0x354`.
 - **Operating statistics** (burner starts and hours, oil counter, flame losses, hours since
@@ -54,6 +57,8 @@ fault-history tab, each with a read button. Read from the code of the two button
 
 ### 2. The history entry
 
+All rows: vendor files only, not read on a bus.
+
 `WH04370` names the entries `EEA_HIST_ENTRY_00` (`0x1bc`) … `EEA_HIST_ENTRY_15` (`0x2ac`), 16 bytes
 apart, and an XRAM structure `history_info_st` of 16 bytes (`0xe36e`–`0xe37d`) whose fields are the
 entry's. The form sets the entry length to 16 (`mov [form+0x2240], 0x10`) and fills a grid of 16
@@ -85,11 +90,15 @@ oil history should read `0c` in byte 0, an F12 `8c`. **Read from the code; not s
 
 **Order.** The pointer byte at `0x2bc` is used as a number, not an address: entry number *p*
 (1-based, `EEA_HIST_ENTRY_{p−1}`) goes to the first column, labelled 1, entry *p* − 1 to the
-second, and so on, wrapping from entry 1 to entry 16. **Inferred:** that the first column is the
-most recent fault, as on the gas form, where this was seen. The symbol `EEA_HIST_RELEASE`
+second, and so on, wrapping from entry 1 to entry 16. A pointer above 16 is replaced by 1.
+**Inferred:** that the first column is the most recent fault, as on the gas form, where this was
+seen. The manual agrees in shape (83314005, p. 104, fault memory): the panel keeps the last 16
+faults with the state of the installation when each occurred, and shows the latest as fault 1. The symbol `EEA_HIST_RELEASE`
 (`0x2bd`) follows the pointer; the form does not read it.
 
 ### 3. The fault counters
+
+All rows: vendor files only, not read on a bus.
 
 The statistics tab has a list of 53 fault rows and 8 counter rows. The form binds each counter
 symbol to one row of that list (items 334–395 of the oil form in the decoded item list), type 7
@@ -156,6 +165,8 @@ Not on the form but in the table, in the same area: `EEA_FC_4_20MA_ERR` (`0x3b8`
 
 ### 4. Operating statistics and the info values i40–i48
 
+All rows: vendor files only, not read on a bus.
+
 The last eight rows of the statistics list are bound to the symbols below (row index counted from
 the end of the list, read from the code); types from the items (7 = 16-bit, 8 = 24-bit, low byte
 first). Two more symbols of the area are not on the form.
@@ -185,7 +196,8 @@ the panel's i48 decides it.
 The oil form creates 202 items. **24 are `50 22` register items: the eight P registers, the
 fifteen A registers ([oil-series-vendor-table.md](oil-series-vendor-table.md)) and register 4157
 (`0x103d`, the variant group). None of them is an info value.** Every info value of the form is a
-symbol item, and every one of those symbols is in the XRAM list of `WH04370`:
+symbol item, and every one of those symbols is in the XRAM list of `WH04370`. All rows: vendor
+files only, not read on a bus.
 
 | i (form caption) | Symbol | XRAM (`WH04370`) | Type, factor |
 |---|---|---|---|
@@ -232,9 +244,9 @@ below `0x100`). The first command is therefore a 2-byte read; if it does not ans
 | 1 | flame-loss counter, `0x340`, 2 bytes | `ebusctl hex 08500005e006031240` | panel i48: the two bytes, low first, should equal it |
 | 2 | statistics `0x33e`–`0x349`, 12 bytes | `ebusctl hex 08500005520603b23e` | bytes 2–3 = i48 again; bytes 6–8 = oil counter (i46 × 1000 + i47 litres); bytes 9–11 = burner hours (i42 × 1000 + i43); bytes 4–5 = hours since service (against i45) |
 | 3 | statistics `0x34a`–`0x351`, 8 bytes | `ebusctl hex 08500005ae0603724a` | bytes 0–2 = burner starts (i40 × 1000 + i41); then mains-on hours (3 bytes) and mains-on count (2 bytes), no panel value |
-| 4 | F12 and W12 counters, `0x354`–`0x357` | `ebusctl hex 08500005c806033254` | bytes 0–1 = F12 count, bytes 2–3 = W12 count; W12 has occurred if the panel's history shows it |
-| 5 | history pointer, `0x2bc`, 1 byte | `ebusctl hex 0850000510060202bc` | a number 1 … 16 (*p*) |
-| 6 | newest history entry, entry *p*, 12 + 4 bytes | the two commands of row *p* below | byte 0 = code (W12 expected as `0c`, an F code as `80` + number), byte 1 = phase, byte 2 = load × 0.5 kW, bytes 7–11 = flow, flue gas, outside, hot water, combustion air (signed °C) |
+| 4 | F12 and W12 counters, `0x354`–`0x357` | `ebusctl hex 08500005c806033254` | bytes 0–1 = F12 count, bytes 2–3 = W12 count; at least the number of W12 / F12 in the panel's fault memory (p. 104) |
+| 5 | history pointer, `0x2bc`, 1 byte | `ebusctl hex 0850000510060202bc` | a number 1 … 16 (*p*); outside that range, stop and report the byte: the layout differs |
+| 6 | newest history entry, entry *p*, 12 + 4 bytes | the two commands of row *p* below | the panel's fault memory, fault 1: byte 0 = code (W12 expected as `0c`, an F code as `80` + number; `00` = empty entry, stop there), byte 1 = phase, byte 2 = load × 0.5 kW, bytes 7–11 = flow, flue gas, outside, hot water, combustion air (signed °C) |
 
 Commands for row 6 (entry *p* at `0x1bc` + 16 × (*p* − 1)); entry 5 crosses `0x200` and is split
 at the boundary into 4 + 12 bytes, a split not tried on this automat:
