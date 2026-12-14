@@ -23,12 +23,11 @@ that accept definitions 3.x.
   display with 2 or 3 set; what tells 2 from 3 in regulation. To do at release: the notice
   (`docs/release-readme.md`) still says the values have no established meaning.
 
-## Unreleased (2.4.0 proposed)
+## 2.4.0 (2026-12-14)
 
-Draft, not tagged. On `weishaupt` (`b729c13`, `2896733`, `08c6573` on top of 2.3.0, pushed on
-2026-12-14; `7f414b9`, `2dffbe4`, `555f292`, `f782d30` local, with the Dutch comments `fbbc508`). Compatible on top of 2.3.0: 65 messages added in one new file, no
-existing message, field, type or value changes. Waits for the owner's word on the release; the
-new device type below was accepted by the owner on 2026-12-14.
+Compatible on top of 2.3.0: 65 messages added in one new file, no existing message, field,
+type or value changes; a Dutch archive besides the French and German ones. The new device type
+below was accepted by the owner on 2026-12-14.
 
 - **Oil boiler WTC-OB, read only, `08.w.ob.HW5103`.** A first file for the oil automat WTC-OB
   (hardware `5103`; ebusd loads it for that hardware only, and the WTC-GB keeps
