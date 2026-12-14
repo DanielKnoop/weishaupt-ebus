@@ -25,8 +25,8 @@ that accept definitions 3.x.
 
 ## Unreleased (2.4.0 proposed)
 
-Draft, not pushed, not tagged. On `weishaupt` of the local clone (`b729c13`, `2896733`,
-`08c6573` on top of 2.3.0). Compatible on top of 2.3.0: 65 messages added in one new file, no
+Draft, not tagged. On `weishaupt` (`b729c13`, `2896733`, `08c6573` on top of 2.3.0, pushed on
+2026-12-14; `7f414b9`, `2dffbe4`, `555f292` local, with the Dutch comments `fbbc508`). Compatible on top of 2.3.0: 65 messages added in one new file, no
 existing message, field, type or value changes. Waits for the owner's word on the release; the
 new device type below was accepted by the owner on 2026-12-14.
 
@@ -45,7 +45,15 @@ new device type below was accepted by the owner on 2026-12-14.
   ([history and statistics](evidence/wtc-ob-history-statistics.md),
   [parameters](evidence/oil-series-vendor-table.md)); this project has no oil boiler. Labels
   accepted by the owner on 2026-12-14. The German comments of this file are provisional (the
-  German manual of the WTC-OB, 83314001, was not read).
+  German manual of the WTC-OB, 83314001, was not read). The service counter is in hours (the
+  reporter corrected the panel value of i45 to 34, tens of hours, against 340 in memory); it is
+  not yet told apart from the burner hours. The phase byte of a history entry reads the oil
+  automat's list of i10 (`_oilOperatingPhase`: 1 to 9 from the manual 83314005 p. 45, 0 idle, 12
+  the cutoff of a W12 seen in the status broadcast; seven new value labels, proposed, not yet
+  accepted). The comments say that the entries are numbered in memory order: entry 1 is not the
+  most recent, the pointer names it. The boiler's status broadcast decodes with `KaStatus`,
+  unchanged: the names of its phase and of byte 3 describe the WTC-GB under a manager; the oil
+  meaning of each byte is in the record.
 - **Metadata:** the oil boiler is a device of a new type, `oil_boiler`, with its own menus
   (the boiler menus' labels, the pages of its manual), because consumers name an entity by
   device type and message and the oil automat gives the same names other info values
@@ -57,8 +65,8 @@ new device type below was accepted by the owner on 2026-12-14.
   (707 in 2.3.0). The model code of `ha-weishaupt` and of `weishaupt2mqtt` (current heads)
   loads the file, and refused the first draft of the branch (two labels under one name); neither
   reads `part_of` yet.
-- **Fixtures:** 1 074 readings (20 of the WTC-OB: parameter blocks, statistics, counters,
-  pointer, entry 5).
+- **Fixtures:** 1 098 readings (44 of the WTC-OB: parameter blocks, statistics, counters,
+  pointer, entry 5, and 24 status broadcasts through a W12 cutoff and a radiator run, third-party).
 - **Checks (workbench):** `scripts/metadata.py check` fails when one name key (device type and
   message, or field, or group id) would get two labels, which both consumers refuse; and checks
   `part_of` (same circuit, family, group and position as the member it names).

@@ -320,8 +320,15 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   parameters (P12 left out: it read 0 where the panel showed 1), the statistics, the F12 / W12
   counters, the history pointer and one history entry (entry 5, a W12, equal to the panel's
   fault memory 1). The fifteen manufacturer parameters are raw values without an established
-  meaning; the phase of a history entry and the service counter stay raw; the other history
-  entries share the layout of entry 5 but no F code was read yet. Nothing is written, and no
+  meaning. The phase of a history entry reads the oil automat's list (1 to 9 from its manual, 0
+  idle, 12 seen once during a W12 cutoff; the labels of the new names are proposed); the service
+  counter is in hours, not yet told apart from the burner hours. History entries are numbered
+  in memory order: the most recent is the one `FaultHistoryPointer` names, not entry 1. The
+  other history entries share the layout of entry 5 but no F code was read yet. The status this
+  boiler broadcasts decodes with `KaStatus`, whose names describe a WTC-GB under a system
+  manager: on the oil boiler `burnerstatus` is the heating release of input H1, `circpump` and
+  `dhwpump` the diverter valve on heating and on hot water, `gasvalve1` / `gasvalve2` the oil
+  valves, and the phase 12 of a cutoff shows as a number. Nothing is written, and no
   write of an oil boiler was captured. The German comments of this file are provisional (the
   German manual of the WTC-OB was not read); the Dutch ones follow the Dutch WTC-OB manual. A WTC-OB with another hardware gets no file from
   this folder: report it (see "Report a problem").

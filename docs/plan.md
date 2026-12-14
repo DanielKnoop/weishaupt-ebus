@@ -605,8 +605,25 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   `out/release/`, nothing published): notice rendered, metadata and fixtures match their
   schemas, both models load the metadata. `next-300` (local) must be rebased on the new
   `weishaupt` before 3.0.0.
-  Still open on the boiler: a second P12 value, an F code in the history, the phase list of the
-  oil automat, and a raw `50 0a` with the flame on.
+  *Folded in (2026-12-14, three comments of the reporter at 14:54, 15:15 and 15:27 UTC, owner's
+  word via the main session; local, not pushed):* record `wtc-ob-third-party-reads` gains 24 raw
+  `50 0a` telegrams (checksums recomputed, all match) through a W12 cutoff and a radiator run,
+  the reporter's reading of each byte, the i45 correction (34 on the panel, `0x342` in hours),
+  F22 / W22 = 0, W12 34 → 35, and the phase list of i10 (83314005 p. 45). Fixtures 1 098 (24
+  `KaStatus` readings of the oil boiler; phase 12 decodes as the bare number). Fork on
+  `weishaupt`, above the Dutch commit `fbbc508`: `7f414b9` `ServiceCounter` in hours,
+  `2dffbe4` oil phase list `_oilOperatingPhase` for the history's phase byte (0, 1, 8, 9 share
+  the gas names; seven new labels `provisional`, glossary rows unticked), `555f292` history
+  comments "in memory order" (entry 1 is the first slot, the pointer names the newest; patterns
+  in `scripts/i18n-patterns.py` for fr / de / nl). `KaStatus` is unchanged: same source `f1`,
+  ID and layout as at the test site; the oil meaning of its bytes is in the record and in the
+  comment of the `ob` file. `integrate.sh` green after each fork commit, unit tests OK.
+  **Open:** the owner's word on the seven phase labels; push of `weishaupt` (`fbbc508..555f292`
+  on top of the pushed `08c6573`, with the Dutch commit `fbbc508` and `7f414b9` below it) and of
+  the workbench; release 2.4.0; history entry 6 (the W12 of 15:46 CET) to be read by the
+  reporter.
+  Still open on the boiler: a second P12 value, an F code in the history, whether `0x342`
+  differs from the burner hours (after a service), and what phase 12 is beyond one W12.
 
 - *German comments, released as `weishaupt-2.3.0` (2026-12-14, Latest, on the owner's word):* `src/de.yaml` on
   `weishaupt` has a key for each of the 493 comment strings of the lot files: 8 upstream keys kept,
