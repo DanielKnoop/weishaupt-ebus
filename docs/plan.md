@@ -563,9 +563,37 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   (`aac0214`, comment markers only; the German keys stay provisional; the labels of the
   parameters, `31fb0a9`, are still pending); `wtc-ob-first-file` pushed with
   `--force-with-lease` (`integrate.sh` green on it); reply posted on the issue.
-  **Open (owner's word):** the labels of the parameters; land the branch on `weishaupt` and
-  move the pending block back into `fixtures.toml`, after settling the family of the 16
-  `FaultHistoryEntryNValues` and `pointer` for `ob` in `docs/companion-contract.md`.
+  *Labels of the parameters accepted (2026-12-14, owner's word),* folded into the parameter
+  commit (now `2896733`, local; the copy on GitHub stays `aac0214`).
+  *Landed locally (2026-12-14), not pushed, not released:* building the metadata of the branch
+  and loading it with the model code of `ha-weishaupt` and of `weishaupt2mqtt` showed that both
+  refuse it (`ValueError` in `Model.from_dict`, so a release would stop the integration on every
+  installation): they name an entity by device type and message, and four names of the `ob`
+  file got a second label under type `boiler` (`SupplyTemp` i30 / i35, `ReturnTemp` i36 / i37,
+  `InstallerParameters4.pumploaddhw` P45 / P46, `FaultHistoryPointer`). `scripts/metadata.py
+  check` did not see it; it now fails on such a name (`shared_names`). Settled on the branch,
+  each fix folded into the commit it belongs to: the oil boiler is a device of its own type,
+  `oil_boiler`, with its own menus (labels of the boiler menus, pages of 83314005) — **a
+  proposal waiting for the owner's word**, as a new type and new menus; the 16
+  `FaultHistoryEntry<n>Values` carry `family`, `group`, `position` and a new optional key
+  `part_of` naming entry n, and are not members (both consumers treat every member as a slot
+  and would rotate 32 of them); `pointer` of `ob` is `base = 0, step = 1` (the pointer reads 5
+  for entry 5; the consumers compute `slot = (value - base) / step`, and the contract's
+  `+ 1` was wrong for `bc1` / `bc2` too: 521 is slot 1 — corrected in the contract, nothing
+  that `bc1` / `bc2` publish changes). Schema stays 1 (`oil_boiler` in the type list,
+  `part_of` optional), tests in `tests/test_shared_names_parts.py`. With these, both models
+  load the file (0 collisions, the `Values` messages no longer shown as 144 loose values), and
+  `faults.history` of the companion puts entry 5 first for pointer 5. Fork: `weishaupt`
+  fast-forwarded to `08c6573` (`b729c13` first file, `2896733` parameters, `08c6573` statistics
+  and history, on `e0ec0f5`); `wtc-ob-first-file` is the same commit. Workbench: the 20 pending
+  readings moved into `fixtures.toml` (1 074), `fixtures-pending.toml` removed.
+  `scripts/integrate.sh` green on `weishaupt` (1 184 messages, metadata 772, `ob` 20/65) and on
+  each commit alone (1 121 and 1 148 messages, with the fixtures before the move).
+  `CHANGELOG.md` "Unreleased (2.4.0 proposed)" and the notice drafted.
+  **Open (owner's word):** the type `oil_boiler` and its menus; push `weishaupt` and
+  `wtc-ob-first-file` (`--force-with-lease`), release 2.4.0. What the consumers need to show
+  the oil boiler fully is in the report of the session: `part_of` is read by neither, and the
+  bridge reads fault histories of `bc1` / `bc2` only.
   Still open on the boiler: a second P12 value, an F code in the history, the phase list of the
   oil automat, and a raw `50 0a` with the flame on.
 

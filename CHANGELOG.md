@@ -23,6 +23,44 @@ that accept definitions 3.x.
   display with 2 or 3 set; what tells 2 from 3 in regulation. To do at release: the notice
   (`docs/release-readme.md`) still says the values have no established meaning.
 
+## Unreleased (2.4.0 proposed)
+
+Draft, not pushed, not tagged. On `weishaupt` of the local clone (`b729c13`, `2896733`,
+`08c6573` on top of 2.3.0). Compatible on top of 2.3.0: 65 messages added in one new file, no
+existing message, field, type or value changes. Waits for the owner's word on the release and
+on the new device type below.
+
+- **Oil boiler WTC-OB, read only, `08.w.ob.HW5103`.** A first file for the oil automat WTC-OB
+  (hardware `5103`; ebusd loads it for that hardware only, and the WTC-GB keeps
+  `08.w.bc1.SW1104`): flow and return temperature (registers `0x000d`, `0x0016`); the eight
+  heating-specialist parameters the vendor tool reads as registers (P33, P36, P37, P39, P62,
+  P63, P77, P78) and the four memory blocks of the other P values (`InstallerParameters1` to
+  `4`, P12 left out), the fifteen manufacturer parameters as raw values; the statistics
+  (burner starts and hours, oil consumption, service counter, mains hours and switch-ons), the
+  F12 / W12 counters, the history pointer and the 16 fault-history entries, each read in two
+  messages (`FaultHistoryEntry<n>`, `FaultHistoryEntry<n>Values`). Nothing is written. **All of
+  it is third-party data:** the reads of one WTC-OB 35-B with automat software 05.20 reported on
+  [issue 2](https://github.com/aghulas/weishaupt-ebus/issues/2), compared with its panel
+  ([record](evidence/wtc-ob-third-party-reads.md)), and the vendor tool's oil tables
+  ([history and statistics](evidence/wtc-ob-history-statistics.md),
+  [parameters](evidence/oil-series-vendor-table.md)); this project has no oil boiler. Labels
+  accepted by the owner on 2026-12-14. The German comments of this file are provisional (the
+  German manual of the WTC-OB, 83314001, was not read).
+- **Metadata:** the oil boiler is a device of a new type, `oil_boiler`, with its own menus
+  (the boiler menus' labels, the pages of its manual), because consumers name an entity by
+  device type and message and the oil automat gives the same names other info values
+  (`SupplyTemp` is i30, i35 on the WTC-GB). New optional message key `part_of`: a
+  `FaultHistoryEntry<n>Values` is part of entry n, not a member of the history group. The
+  history pointer of `ob` gives the newest entry by its number (`base` 0, `step` 1). The
+  contract's pointer formula loses a `+ 1` that neither the evidence nor the consumers
+  followed; what `bc1` and `bc2` publish does not change. Schema stays 1; 772 messages
+  (707 in 2.3.0).
+- **Fixtures:** 1 074 readings (20 of the WTC-OB: parameter blocks, statistics, counters,
+  pointer, entry 5).
+- **Checks (workbench):** `scripts/metadata.py check` fails when one name key (device type and
+  message, or field, or group id) would get two labels, which both consumers refuse; and checks
+  `part_of` (same circuit, family, group and position as the member it names).
+
 ## 2.3.0 (2026-12-14)
 
 Compatible on top of 2.2.0: same 1 119 messages, same CSV apart from comments; the English and

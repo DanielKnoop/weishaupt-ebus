@@ -17,7 +17,9 @@ the 2.x definitions from its version 0.1.6. 2.0 changes one value, `SwitchOnRunt
 **Checked on one installation:** two Weishaupt WTC-GB 250 condensing boilers in cascade
 (automat software 11.04), a WCM-KA 3.0 system manager, two WCM-EM heating modules and two WCM-FS
 room units, one of them addressed for heating circuits 1 and 2; three heating circuits. Other
-equipment may answer differently.
+equipment may answer differently. The file of the oil boiler WTC-OB (`08.w.ob.HW5103`, from
+2.4.0, read only) rests on third-party data: the reads one owner of a WTC-OB 35-B reported, see
+"Known limits".
 
 **Your responsibility.** Reading changes nothing. Writing changes the settings of a gas heating
 appliance: do it only if you understand the setting, note its value first, and expect no help
@@ -309,6 +311,20 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   this automat generation; 10.xx differs in three live values of `Operation` and `FanOperation`;
   earlier versions also in the first fault counters and two temperatures; a WTC 25-A uses another
   layout altogether. Registers (`50 22`) are not covered by those tables.
+- **Oil boiler WTC-OB (`08.w.ob.HW5103`), read only, third-party data.** This project has no
+  oil boiler. The file rests on the reads that the owner of one WTC-OB 35-B (automat software
+  05.20, hardware 5103, single boiler without system manager) reported on
+  https://github.com/aghulas/weishaupt-ebus/issues/2 and compared with the boiler's panel, and on
+  the oil tables of the vendor service tool (static analysis). ebusd loads it for hardware
+  `5103` only. Established that way: flow and return temperature, the heating-specialist
+  parameters (P12 left out: it read 0 where the panel showed 1), the statistics, the F12 / W12
+  counters, the history pointer and one history entry (entry 5, a W12, equal to the panel's
+  fault memory 1). The fifteen manufacturer parameters are raw values without an established
+  meaning; the phase of a history entry and the service counter stay raw; the other history
+  entries share the layout of entry 5 but no F code was read yet. Nothing is written, and no
+  write of an oil boiler was captured. The German comments of this file are provisional (the
+  German manual of the WTC-OB was not read). A WTC-OB with another hardware gets no file from
+  this folder: report it (see "Report a problem").
 - **Device identification.** The files are named after the identification the devices answer to
   the scan: address, `W`, name (`15.w.ka`), and for the boiler automats the software
   (`08.w.bc1.SW1104`). A device that answers another identification gets no
@@ -361,7 +377,8 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
 ## Content and counts
 
 - `kromschroeder/` — one file per device address: `08.w.bc1.SW1104`, `18.w.bc2.SW1104` (boiler
-  automats 1 and 2, software 1104), `15.w.ka` (system manager), `50.w.em1` (heating circuit 1, the system manager's own direct
+  automats 1 and 2, software 1104), `08.w.ob.HW5103` (oil boiler automat WTC-OB, hardware 5103,
+  read only, from 2.4.0), `15.w.ka` (system manager), `50.w.em1` (heating circuit 1, the system manager's own direct
   circuit), `51.w.em2`, `52.w.em3` (heating modules EM#2 and EM#3, circuits 2 and 3), `35.w.fs1`,
   `75.w.fs2`, `f5.w.fs3` (the room-unit addresses of circuits 1, 2 and 3), and `broadcast.csv`.
   The numbers are the vendor's circuit numbers. The folder also holds the upstream Wolf files that
@@ -430,7 +447,14 @@ the general files carry the comments of the official configuration: English in `
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
-- **New in 2.3.0, compatible with 2.2.0:** an archive with German comments, ending in `-de`.
+- **New in 2.4.0, compatible with 2.3.0:** a read-only file for the oil boiler WTC-OB,
+  `08.w.ob.HW5103` (65 messages: flow and return temperature, heating-specialist and
+  manufacturer parameters, statistics, F12 / W12 counters, fault history), on third-party data
+  (see "Known limits"). No existing message changes. The metadata file gives the oil boiler a
+  device type of its own, `oil_boiler`, and adds one optional key, `part_of` (the second message
+  of a fault-history entry); a client that does not know them shows the oil boiler without
+  type-specific handling and its history entries without their stored values.
+- **Since 2.3.0, compatible with 2.2.0:** an archive with German comments, ending in `-de`.
   The English and French archives are unchanged apart from their notice: same files, lines,
   names, types, units and values. German terms follow the vendor's German manuals where they
   print one; the others are provisional (see "Languages"). The metadata file adds German
