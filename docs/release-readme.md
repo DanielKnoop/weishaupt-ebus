@@ -321,7 +321,7 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   counters, the history pointer and one history entry (entry 5, a W12, equal to the panel's
   fault memory 1). The fifteen manufacturer parameters are raw values without an established
   meaning. The phase of a history entry reads the oil automat's list (1 to 9 from its manual, 0
-  idle, 12 seen once during a W12 cutoff; the labels of the new names are proposed); the service
+  idle, 12 seen once during a W12 cutoff; the labels of the new names follow the manual); the service
   counter is in hours, not yet told apart from the burner hours. History entries are numbered
   in memory order: the most recent is the one `FaultHistoryPointer` names, not entry 1. The
   other history entries share the layout of entry 5 but no F code was read yet. The status this

@@ -26,7 +26,7 @@ that accept definitions 3.x.
 ## Unreleased (2.4.0 proposed)
 
 Draft, not tagged. On `weishaupt` (`b729c13`, `2896733`, `08c6573` on top of 2.3.0, pushed on
-2026-12-14; `7f414b9`, `2dffbe4`, `555f292` local, with the Dutch comments `fbbc508`). Compatible on top of 2.3.0: 65 messages added in one new file, no
+2026-12-14; `7f414b9`, `2dffbe4`, `555f292`, `f782d30` local, with the Dutch comments `fbbc508`). Compatible on top of 2.3.0: 65 messages added in one new file, no
 existing message, field, type or value changes. Waits for the owner's word on the release; the
 new device type below was accepted by the owner on 2026-12-14.
 
@@ -49,8 +49,8 @@ new device type below was accepted by the owner on 2026-12-14.
   reporter corrected the panel value of i45 to 34, tens of hours, against 340 in memory); it is
   not yet told apart from the burner hours. The phase byte of a history entry reads the oil
   automat's list of i10 (`_oilOperatingPhase`: 1 to 9 from the manual 83314005 p. 45, 0 idle, 12
-  the cutoff of a W12 seen in the status broadcast; seven new value labels, proposed, not yet
-  accepted). The comments say that the entries are numbered in memory order: entry 1 is not the
+  the cutoff of a W12 seen in the status broadcast; seven new value labels,
+  accepted by the owner on 2026-12-14). The comments say that the entries are numbered in memory order: entry 1 is not the
   most recent, the pointer names it. The boiler's status broadcast decodes with `KaStatus`,
   unchanged: the names of its phase and of byte 3 describe the WTC-GB under a manager; the oil
   meaning of each byte is in the record.

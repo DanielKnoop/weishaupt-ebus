@@ -618,7 +618,8 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   in `scripts/i18n-patterns.py` for fr / de / nl). `KaStatus` is unchanged: same source `f1`,
   ID and layout as at the test site; the oil meaning of its bytes is in the record and in the
   comment of the `ob` file. `integrate.sh` green after each fork commit, unit tests OK.
-  **Open:** the owner's word on the seven phase labels; push of `weishaupt` (`fbbc508..555f292`
+  The seven phase labels accepted by the owner on 2026-12-14 (`provisional` removed in the
+  fork, `f782d30`). **Open:** push of `weishaupt` (up to `f782d30`
   on top of the pushed `08c6573`, with the Dutch commit `fbbc508` and `7f414b9` below it) and of
   the workbench; release 2.4.0; history entry 6 (the W12 of 15:46 CET) to be read by the
   reporter.
