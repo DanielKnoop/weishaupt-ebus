@@ -69,6 +69,64 @@ read the same two registers. The upstream `vaillant/` folder is refused the same
 (`15.vai.csv: duplicate ID`), and ebusd uses `--scanconfig` by default only when no
 `--configpath` is given.
 
+## Heating-specialist parameters (answer of 2026-12-14, 11:05 UTC)
+
+Second answer on the same issue, to the reads proposed from
+[oil-series-vendor-table.md](oil-series-vendor-table.md). Third-party data, read on another
+installation, with the reporter's own definitions, one request at a time, a few seconds apart,
+burner running; "nothing odd" reported.
+
+### The eight registers of the oil form
+
+All answered, and each matched the panel. Only decoded values were reported, no raw answer.
+Request IDs as proposed in [oil-series-vendor-table.md](oil-series-vendor-table.md), "Proposal: reads the WTC-OB owner could try".
+
+| P | Register | Request ID (`50 22` to `08`) | Reported value |
+|---|---|---|---|
+| P33 | `0x1003` | `f4 03 10` | 120.0 (°C) |
+| P36 | `0x1033` | `78 33 10` | 25.5 (kW) |
+| P37 | `0x1034` | `b0 34 10` | 35.0 (kW) |
+| P39 | `0x0033` | `68 33 00` | 1.0 (bar) |
+| P62 | `0x0c48` | `2c 48 0c` | 30 (s) |
+| P63 | `0x102d` | `04 2d 10` | 70 |
+| P77 | `0x1036` | `08 36 10` | raw 176; 3500 + 20 × 176 = 7020 rpm, 702 on the panel (tens of rpm) |
+| P78 | `0x1037` | `54 37 10` | raw 120; 2700 + 20 × 120 = 5100 rpm, 510 on the panel |
+
+### The parameter block, `50 00` area 2
+
+Read from EEPROM `0x3a` to `0x75`, 12 bytes per read; each answer started with the status
+byte `00`, left out below. The bytes, as reported:
+
+```
+3a: 00 00 ff 00 ff 00 00 00 00 00 00 00
+46: 00 01 00 00 b1 00 04 01 04 00 00 3c
+52: fe 00 1e 05 08 4b 0a 01 05 00 00 05
+5e: 3c 3c 04 14 3c 23 0a 05 32 0f 02 19
+6a: 00 00 10 00 00 00 00 01 00 00 b1 00
+```
+
+Under the `WH04370` layout (table of section 5 of the vendor record), every P value the
+reporter knows from the panel matches: P11 0, P13 4, P14 1, P15 4, P16 0, P17 0, P20 −2, P21 0,
+P22 15.0, P23 5, P30 8, P31 75, P32 10, P34 0 (panel `---`), P38 0, P40 0, P41 5, P42 60, P43
+60, P44 35, P45 60, P46 1, P50 10, P51 −5, P52 50, P70 25 (panel 250, tens of hours). P20, P42,
+P43 and P50 had been changed by the reporter in the weeks before, so the block is the live one.
+P10 reads `b1` (panel `wap`). **One mismatch: P12 at `0x4b` reads `00` where the panel shows 1**,
+the same 0 as register `0x0178`; it may be stored as the panel value minus one. Read but not on
+the reporter's panel list: P18 60, P19 0, P47 4, P48 20, P49 5, P53 −15, P54 2, P71 1. The
+layout of the older oil tables, nine bytes lower, does not fit.
+
+Checked here against the bytes above (2026-12-14): each of those values is the byte the
+vendor record gives for its field (P51 and P53 with factor −1, P22 with 0.5, P20 signed), and
+the nine bytes from `0x6d` repeat those from `0x43` (`00 00 00 00 01 00 00 b1 00`), the
+reporter's "second copy". The last byte of the block, `0x6c`, reads `10`; whether it is a check
+byte, as `0x51` on the WTC-GB, is not established.
+
+### The fifteen A registers
+
+All answered (raw values, no panel comparison): A17 1000, A23 2, A24 0, A25 0, A26 1000, A27
+2, A28 100, A32 1000, A35 650, A36 600, A37 40, A38 4, A39 8, A41 700, A43 25. Register numbers
+in [oil-series-vendor-table.md](oil-series-vendor-table.md), section 5.
+
 ## How it was established
 
 By the reporter, on their installation, with a stock ebusd 26.1 and an eBUS adapter (source
@@ -93,8 +151,8 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 
 ## Date
 
-2026-12-14 (answers reported); the flow comparison covers the week before, the status log the
-13 days before.
+2026-12-14 (answers reported at 09:23, 09:25 and 11:05 UTC); the flow comparison covers the
+week before, the status log the 13 days before.
 
 ## Not verified
 
@@ -110,6 +168,6 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 - **`KaStatus` on this boiler**: no raw `50 0a` telegram of it was quoted, so its decoding with
   these definitions is not checked; the field names and comments of `KaStatus` describe the
   WTC-GB under a manager (byte 3 bit `02` = power request), not this boiler (H1 release).
-- A later answer on the same issue (2026-12-14, 11:05 UTC) reports the eight oil-form registers
-  (P33, P36, P37, P39, P62, P63, P77, P78) and the `50 00` parameter block; it is not part of
-  this record.
+- **Raw answers of the eight oil-form registers**: decoded values only; no fixture possible.
+- **P12**: stored as panel value minus one, or another field; one boiler, one value.
+- **Meaning of the A registers** and of the bytes of area 2 below `0x43`.
