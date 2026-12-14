@@ -55,7 +55,7 @@ schema         1
 definitions    version, commit of the integration branch, messages (528), csv_lines (545),
                loaded_by_ebusd (605: with the files of the official configuration that the
                archive also holds, which have no metadata), sidecar_sha256
-languages      ["en", "fr"]
+languages      ["en", "fr"], or ["en", "fr", "de"] from the first release with German comments
 status         { menus, labels, values }: "proposed" or "accepted", and the date of the
                acceptance (all three accepted by the owner of the project on 2026-11-18;
                `values`, the labels of the value-list entries, from release 0.5.0 on)
@@ -73,7 +73,9 @@ open           { poll, range, step }: keys of the messages that lack one (see "L
                established yet
 ```
 
-`label` and `description` are always `{ "en": …, "fr": … }`.
+`label` is always `{ "en": …, "fr": … }`. `description` has one entry per item of `languages`:
+`en` and `fr` always, `de` when `languages` has it. A consumer that reads `en` and `fr` only is
+unaffected; one that wants German labels falls back to `en`.
 
 ### Device
 

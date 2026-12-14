@@ -77,8 +77,8 @@ or with ebusd's own MQTT or `ebusctl`.
 
 ### Read with a plain ebusd
 
-1. Download `@BASE@.tar.gz` (English comments) or the same name ending in `-fr` (French comments) and
-   `sha256sums-@VERSION@.txt` from the release page, check and unpack (this notice uses
+1. Download `@BASE@.tar.gz` (English comments) or the same name ending in `-fr` (French comments)
+   or `-de` (German comments) and `sha256sums-@VERSION@.txt` from the release page, check and unpack (this notice uses
    `@NAME@`, the archive it came in):
 
    ```sh
@@ -394,9 +394,11 @@ telegrams with their decoded values), and `sha256sums-@VERSION@.txt`. ebusd need
 
 One archive per language, with the same files, message, field and circuit names, value-list
 entries (e.g. `BurnerInOperation`) and units: `@BASE@.tar.gz` with English comments, the same
-name ending in `-fr` with French comments. `read`, `write`, MQTT topics and automations work the
-same with either. French terms follow the vendor's French manuals where they print
-one.@PROVISIONAL_SENTENCE@ Wolf messages and the general files keep their English comments.
+name ending in `-fr` with French comments, ending in `-de` with German comments. `read`, `write`,
+MQTT topics and automations work the same with any of them. French and German terms follow the
+vendor's manuals in that language where they print one.@PROVISIONAL_SENTENCE@ Wolf messages and
+the general files carry the comments of the official configuration: English in `-fr`, German in
+`-de` where the official configuration has a German translation.
 
 ## Glossary
 
