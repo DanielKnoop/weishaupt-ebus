@@ -535,7 +535,36 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   statistics `0x336`–`0x351` (i48 likely `0x340`, from meaning); the oil form reads i19 / i22 from
   XRAM, so no `50 22` number for them comes from the tool. Read-only `50 00` reads proposed for
   the owner (statistics first, as a check of the layout on 05.20); reply drafted, not posted.
-  **Open:** the reporter's raw answers; posting the static answer on the issue (owner's word).
+  The static answer was posted on the issue the same day.
+  *Raw answers (reporter, 2026-12-14 13:39 UTC), recorded and defined:* transcribed into
+  [wtc-ob-third-party-reads.md](../evidence/wtc-ob-third-party-reads.md), section "Raw answers"
+  (third-party data): flow / return raw (`0x0016` = i36 exactly), the eight oil-form registers
+  raw (burner off, same values), two raw `50 0a` (decoded by `KaStatus`; the "running" one has
+  phase 3, load 99 and no flame bit, time not given), P12 = 1 on the panel (single boiler; still
+  one value, stays undefined), and the `50 00` reads of the statistics, F12 / W12 counters,
+  pointer and history entry 5: all match the panel, entry 5 byte for byte, W12 reads `0c`
+  (bit 7 clear = W). [wtc-ob-history-statistics.md](../evidence/wtc-ob-history-statistics.md)
+  notes the layout as confirmed on 05.20 by that read. Fixtures: the two `KaStatus` telegrams in
+  `fixtures.toml` (1054 readings); 16 `ob` readings added to `fixtures-pending.toml` (20 with
+  the four parameter reads), checked against the branch with ebusd (all decode as recorded).
+  On the fork, local only: `wtc-ob-first-file` **rebased on `weishaupt` (`e0ec0f5`)**, so the
+  two pushed commits are rewritten, each with the German keys of its own comments (all
+  provisional), so that every commit passes the check alone (`a564a0f`, `31fb0a9`); `228e776` `OperatingStatistics1` / `2` (`0x33e`–`0x351`),
+  `FaultCounters12` (F12 / W12), `FaultHistoryPointer` (entry number) and 16 × 2 history reads
+  (`FaultHistoryEntryN` bytes 0–3, `FaultHistoryEntryNValues` bytes 4–15, oil kind list
+  warning 0 / fault 1; phase and service counter raw), with French and German keys (patterned
+  by `scripts/i18n-patterns.py`) and metadata (pointer `base = 1, step = 1`). `scripts/integrate.sh`
+  passes on `wtc-ob-first-file` (1184 messages, de / fr 606 / 606), on each of its three
+  commits, and on `weishaupt`. The 16 `FaultHistoryEntryNValues` are in no family (16 loose
+  entries beside the grouped history), and `docs/companion-contract.md` describes `pointer` for
+  `bc1` / `bc2` only: both to settle before the branch lands. Two more reads proposed in the
+  history record (F22 / W22 counters, a timed `50 0a` series through one burner run).
+  **Open (owner's word):** accept the labels of the statistics and history (metadata and
+  `fr.yaml` / `de.yaml`, marked pending, like those of the parameters); push the branch, which
+  now needs `--force-with-lease` (rule 8); reply on the issue (draft in the session report);
+  then land the branch on `weishaupt` and move the pending block back into `fixtures.toml`.
+  Still open on the boiler: a second P12 value, an F code in the history, the phase list of the
+  oil automat, and a raw `50 0a` with the flame on.
 
 - *German comments, released as `weishaupt-2.3.0` (2026-12-14, Latest, on the owner's word):* `src/de.yaml` on
   `weishaupt` has a key for each of the 493 comment strings of the lot files: 8 upstream keys kept,
@@ -547,8 +576,8 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   added to upstream's `de.yaml` matches no comment (`--base`); `scripts/release.sh` builds a
   `-de` archive by default (`RELEASE_LANGS="fr de"`), its notice counts the German provisional
   terms, and the metadata file gets `de` descriptions (`languages ["en", "fr", "de"]`, labels
-  still `en` / `fr`). When the WTC-OB file of `wtc-ob-first-file` lands, its comments need German
-  keys too, or step 6 fails. *Integrate green again (2026-12-14):* the four
+  still `en` / `fr`). The WTC-OB file of `wtc-ob-first-file` has its German keys since
+  2026-12-14 (branch rebased on `weishaupt`, see the WTC-OB paragraph). *Integrate green again (2026-12-14):* the four
   `InstallerParameters1`–`4` readings of `wtc-ob-third-party-reads` (block added by `77fdb53`,
   P12 expectation by `ecc85ee`) cited messages that exist only on `wtc-ob-first-file`, so step 7
   of `weishaupt` failed ("no such message"); the block now waits, unchanged, in
