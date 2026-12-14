@@ -26,7 +26,7 @@ definition, and that ebusd decodes the telegram to the recorded value; it also w
 fixtures file of a release. A record meant to be transcribed keeps request and answer on one
 table row, bytes in code marks, the answer without its length byte.
 
-`fixtures-pending.toml`, same format, holds the readings of messages that exist only on a fork
-branch not yet landed on `weishaupt` (today the WTC-OB parameter reads of
-`wtc-ob-first-file`). Step 7 does not read it; the block moves into `fixtures.toml` with the
-workbench commit that goes with the landing.
+A reading of a message that exists only on a fork branch not yet landed on `weishaupt` waits in
+`fixtures-pending.toml` (same format; step 7 does not read it) and moves into `fixtures.toml`
+with the workbench commit that goes with the landing. The file is created when needed and
+removed when empty (last used for the WTC-OB reads of `wtc-ob-first-file`, landed 2026-12-14).
