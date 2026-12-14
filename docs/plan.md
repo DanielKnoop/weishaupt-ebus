@@ -549,7 +549,7 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   the four parameter reads), checked against the branch with ebusd (all decode as recorded).
   On the fork, local only: `wtc-ob-first-file` **rebased on `weishaupt` (`e0ec0f5`)**, so the
   two pushed commits are rewritten, each with the German keys of its own comments (all
-  provisional), so that every commit passes the check alone (`a564a0f`, `31fb0a9`); `228e776` `OperatingStatistics1` / `2` (`0x33e`–`0x351`),
+  provisional), so that every commit passes the check alone (`a564a0f`, `31fb0a9`); `aac0214` `OperatingStatistics1` / `2` (`0x33e`–`0x351`),
   `FaultCounters12` (F12 / W12), `FaultHistoryPointer` (entry number) and 16 × 2 history reads
   (`FaultHistoryEntryN` bytes 0–3, `FaultHistoryEntryNValues` bytes 4–15, oil kind list
   warning 0 / fault 1; phase and service counter raw), with French and German keys (patterned
@@ -559,10 +559,13 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   entries beside the grouped history), and `docs/companion-contract.md` describes `pointer` for
   `bc1` / `bc2` only: both to settle before the branch lands. Two more reads proposed in the
   history record (F22 / W22 counters, a timed `50 0a` series through one burner run).
-  **Open (owner's word):** accept the labels of the statistics and history (metadata and
-  `fr.yaml` / `de.yaml`, marked pending, like those of the parameters); push the branch, which
-  now needs `--force-with-lease` (rule 8); reply on the issue (draft in the session report);
-  then land the branch on `weishaupt` and move the pending block back into `fixtures.toml`.
+  *Done (2026-12-14, owner's word):* labels of the statistics and history accepted as proposed
+  (`aac0214`, comment markers only; the German keys stay provisional; the labels of the
+  parameters, `31fb0a9`, are still pending); `wtc-ob-first-file` pushed with
+  `--force-with-lease` (`integrate.sh` green on it); reply posted on the issue.
+  **Open (owner's word):** the labels of the parameters; land the branch on `weishaupt` and
+  move the pending block back into `fixtures.toml`, after settling the family of the 16
+  `FaultHistoryEntryNValues` and `pointer` for `ob` in `docs/companion-contract.md`.
   Still open on the boiler: a second P12 value, an F code in the history, the phase list of the
   oil automat, and a raw `50 0a` with the flame on.
 
