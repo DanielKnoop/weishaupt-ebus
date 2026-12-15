@@ -756,6 +756,13 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   raw answers of the nine reads, the pump of register 466 and register 1 with a pending fault
   asked for.
 
+- *Released as `weishaupt-2.5.1` (2026-12-15, Latest, on the owner's word):* the comment of the
+  WTC-OB `PumpStatus` (the boiler's only pump; wording accepted) and the raw test telegrams of the
+  nine WTC-OB registers. Fork `weishaupt` pushed (`d4b0089..3fea758`), annotated tag on
+  `3fea758`; built and tagged in the workbench from the branch `release-2.5.1` (cut from the
+  state of 2.5.0, since `main` holds 3.0.0 work); checksums verified, stock ebusd 26.1 finds
+  1 193 messages in the four archives. `next-300` of the fork is to be rebased on `3fea758`.
+
 ### Needs from the Home Assistant forum (2026-11-28)
 
 Review of past Weishaupt and eBUS discussions on `community.home-assistant.io` (topics `352824`,
