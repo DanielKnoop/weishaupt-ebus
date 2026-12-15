@@ -94,7 +94,8 @@ cascade behind a system manager (`15`, SW=6618).
 - The room unit and its heating module answer the same setting registers with different
   values (room unit 21.0 / 14.0 / 8.0 / 15.0 and a curve of 19 to 21, module 21.5 / 21.5 /
   10.0 / 20.0 and a curve of 10.0); only the two flow limits agree. Which copy the regulation
-  uses was not established. The room unit writes the flow limits to the module, which suggests
+  uses was not established. For the heating curve, the room unit's: see
+  [heating-curve.md](heating-curve.md) (2026-12-15). The room unit writes the flow limits to the module, which suggests
   the room unit leads.
 - The sign of `RoomTemp` and `SupplyHCSetTemp`: no negative reading, the signed type follows
   from the `00 80` answers of the other devices.

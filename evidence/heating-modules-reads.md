@@ -100,6 +100,8 @@ heating circuit (same software version, no mixed circuit). Two condensing boiler
 - The setting registers of a module and of its room unit hold different values (see
   [room-units-reads.md](room-units-reads.md)); which copy the regulation uses was not
   established.
+  For the heating curve it is the room unit's (2026-12-15, [heating-curve.md](heating-curve.md)):
+  the module's flow setpoint is the one its room unit computes, not one from the module's slope.
 - Sign of `SupplyHCSetTemp` and `SupplyHCTemp`: from the `00 80` answer of `50`; no negative
   reading. Sign of `BoilerMCBoostTemp`: positive values only.
 

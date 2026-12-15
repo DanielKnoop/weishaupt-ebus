@@ -1017,6 +1017,19 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **Heating curve for 3.1 (established 2026-12-15, proposal waits for the owner).** Record
+  [`heating-curve.md`](../evidence/heating-curve.md): the room units compute the flow setpoint as
+  room setpoint + r(slope, room setpoint − mixed outside). r is a cubic fitted to 87 pairs of
+  the three units (residual within 0.17 K) and to the vendor chart (±1 K). The input is
+  `OutsideMixedTemp`, which is 0.75 current + 0.25 weighted. The heating modules follow
+  their room unit, and the flow minimum is not applied to the published setpoint. Not
+  established: slopes other than 19–21 (chart only), the jump between slopes 9.5 and 10,
+  outside temperatures below +2 °C, the changeover, the flow maximum, room influence. The
+  record ends with a metadata proposal (`curve_formulas`, `curves`, contract and schema), for
+  a 3.1 branch after 3.0.1 and companion 2.1. **Owner:** accept or change the proposal;
+  optionally, set unit 1's slope (Radiator60, the only one whose range
+  reaches 9.5) to 9.5 then 10 to settle the jump.
+
 - **Definitions 3.0.0: pre-release published, final waits for the clients (owner's decision;
   prepared 2026-12-15).** *Pre-release `weishaupt-3.0.0` published 2026-12-15 on the owner's word,
   for the owner of the WTC-OB to check `ob/Status`:* branch `next-300` pushed to the fork (new
