@@ -656,6 +656,13 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   and on the workbench (`fd2cc95`); English, French and German CSV identical to 2.4.0 (only the
   notice differs), Dutch archive with the 24 reviewed strings; checksums of the downloaded assets
   verified. Not deployed (the test installation runs 2.4.0).
+  *Consumers released (2026-12-15, owner's word):* bridge `weishaupt2mqtt` `v0.1.12` (PR #8, a
+  circuit readable during a long pass; PR #9, the oil boiler `ob` read like the gas boilers and
+  never written), add-on 0.1.13 on `aghulas/ha-addons` `weishaupt` (bridge 0.1.12, definitions
+  2.4.1 pinned by SHA-256), companion `ha-weishaupt` `v1.7.0` (oil boiler device, fault memory
+  over MQTT from `<circuit>/faults`, shared address 08, metadata 2.4.1 shipped). Not deployed:
+  before installing 1.7.0, the metadata file of 2.4.0 beside the configuration must be removed
+  (1.7.0 refuses a file not newer than the shipped one, with a repair).
   *Planned, no date (another session):* the oil boiler in the companion and in the bridge it
   reads (`ob` fault history and counters in `weishaupt2mqtt`, `oil_boiler` in `BOILER_CIRCUITS`
   and in `ha-weishaupt`, see the gaps listed above); the reporter of issue 2 offers to test it
