@@ -149,6 +149,29 @@ Counted on both boilers (the status that follows each change of byte 1 of the de
 - In the manager's own broadcast (`KaStatus`, `f1` → `fe`, same layout) neither bit is ever set:
   byte 3 is `00` in 78 619 telegrams of the same ten days and `80` in 6 918.
 
+## Read of the fan against the bits (proposal 4), 2026-12-15: no cycle in the window
+
+Read only, through the topics the MQTT bridge publishes (subscriptions, nothing sent):
+`bc1/state` and `bc2/state` (with `FanOperation`, `PowerDemand`, `Operation`) and `ka/state`
+(with `Boiler1Status` and `Boiler2Status`, the passive status telegrams).
+
+- **Sampling the bridge gives.** From 19:18 to 19:25 `bc1/state` came every 15 to 30 s and
+  `ka/state` about every 25 s. The bridge reads `FanOperation` as one of the boiler's polled
+  values, not among the values it watches more often: a sample of the fan speed is at best
+  15 s old. A stop (phase 6 without the bits, then post-purge, about 30 s each in the telegram
+  log above) can therefore be caught but not timed to the second.
+- **What would decide.** One pair of samples with `_updated` a few seconds apart: bit `20`
+  (`fan`) on with `fanspeedactual` 0 (phase 0 before a start), or bit `20` off with
+  `fanspeedactual` above 0 (phase 6 after the request ends, or post-purge). Either rules the
+  fan out; the bit on with the fan running and off with the fan stopped in every pair would
+  keep it open.
+- **What was seen.** Both boilers idle (phase 0, bits off, fan speed 0, no power request,
+  `ignitionstoday` 0 on both), decoupler 48 °C against a demand of 34.7 °C. The three heating
+  programs and the hot-water program of the installation are off on Wednesdays and on from
+  06:30 (heating) and 09:00 (hot water) on Monday, Tuesday, Thursday and Friday: no burner start
+  is expected before Thursday 2026-12-17, 06:30, unless the setback temperature calls for one.
+  Nothing decided.
+
 ## Date
 
 Computed 2026-12-01 from telegrams of 2026-11-09 to 2026-11-19.
