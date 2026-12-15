@@ -11,8 +11,8 @@ archives:
 | `sha256sums-<version>.txt` | checksums of the archives and of the two files |
 
 The CSV says how to read and decode a message. The metadata says what the CSV cannot: which
-device a message belongs to, where it sits in a menu, a short label in English and French,
-a label for each entry of a value list, what kind of value it is, how the vendor tool polls it, under which conditions a setting
+device a message belongs to, where it sits in a menu, a short label in English and French
+(and German and Dutch from 3.0.1), a label for each entry of a value list, what kind of value it is, how the vendor tool polls it, under which conditions a setting
 may be written, the number a vendor manual prints for it (vendor code, from 1.4.0), and what a
 fault number a field reads means (code lists, from 1.6.0). Everything the CSV says is copied into the JSON, so that a consumer needs no
 CSV parser; nothing is retyped by hand.
@@ -59,7 +59,9 @@ languages      ["en", "fr"], or ["en", "fr", "de"] from the first release with G
                ["en", "fr", "de", "nl"] from the first release with Dutch comments
 status         { menus, labels, values }: "proposed" or "accepted", and the date of the
                acceptance (all three accepted by the owner of the project on 2026-11-18;
-               `values`, the labels of the value-list entries, from release 0.5.0 on)
+               `values`, the labels of the value-list entries, from release 0.5.0 on); they
+               are the status of the en and fr labels. From 3.0.1, `languages`: for each
+               label language beyond en and fr, { status: "proposed" | "accepted", date }
 devices        <id>: type, label, circuits [{circuit, address, file}]; file: the CSV file name
                without `.csv` (`08.w.bc1.SW1104`; `08.w.bc1` up to 1.3.2)
 menus          <device type>: [{id, parent, label, source}]
@@ -74,10 +76,22 @@ open           { poll, range, step }: keys of the messages that lack one (see "L
                established yet
 ```
 
-`label` is always `{ "en": …, "fr": … }`. `description` has one entry per item of `languages`:
-`en` and `fr` always, `de` and `nl` when `languages` has them. A consumer that reads `en` and
-`fr` only is unaffected; one that wants German or Dutch labels falls back to `en`. The schema
-accepts any two-letter language and needs no change for a new one.
+`description` has one entry per item of `languages`: `en` and `fr` always, `de` and `nl` when
+`languages` has them. Up to 3.0.0 `label` is always `{ "en": …, "fr": … }`. From 3.0.1 every
+label has every language of `languages` as well: devices, menus, messages, fields, groups,
+`value_labels`, vendor schemes and code lists (their list label and each entry). The
+generator refuses to build a file where they differ.
+
+A consumer picks the user's language when the label has it and falls back to `en` otherwise
+(a file up to 3.0.0, or a language the file does not have); it never falls back to a name.
+The status of a language beyond `en` and `fr` is `status.languages.<lang>`: the owner of the
+project accepts the English and French labels but reads neither German nor Dutch, so their
+labels are `proposed` until a reader of the language accepts them, and may change in a
+release of the third number. `status.menus`, `status.labels`, `status.values` and the
+`status` of a code list say nothing about them. A consumer may mark such labels as proposed
+translations; it should not refuse them. A consumer that validates the file against a copy
+of the schema older than 3.0.1 rejects `status.languages`: take the current schema, or
+validate with unknown keys of `status` allowed. The schema accepts any two-letter language.
 
 ### Device
 
@@ -356,7 +370,7 @@ prints for it and a label; the field names the lists its value is read in.
 |---|---|
 | `scheme` | key of `vendor_schemes`: the numbering of the codes |
 | `label`, `source` | what the list is, and the document and pages it is taken from |
-| `status` | `proposed`: the labels of the entries have not been accepted by the owner of the project yet and may change in a release of the third number; `accepted` |
+| `status` | `proposed`: the en and fr labels of the entries have not been accepted by the owner of the project yet and may change in a release of the third number; `accepted`. The de and nl labels follow `status.languages` |
 | `entries` | keyed by the raw value as a decimal string; `codes` lists every code the manual prints for that number (a boiler number may be both a warning W and a fault F: `["W15", "F15"]`), `label` says what it means |
 
 - **Lookup.** Look the raw value up in each list of the field's `code_lists`, in order; the

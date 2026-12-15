@@ -54,6 +54,7 @@ The page is the number printed in the footer.
 | FSU-nl | room unit WCM-FS, user manual | Bedieningsrichtlijnen, Afstandsbedieningseenheid WCM-FS 2.0 | 83277707 | 1/2012-04, 46 pages | Dutch |
 | WTC-nl | boiler WTC-GB | Montage- en bedieningsrichtlijnen, Gascondensatieketel WTC-GB 120 … 300-A | 83251707 | 1/2020-08, 124 pages | Dutch |
 | OB-nl | oil boiler WTC-OB | Montage- en bedieningsrichtlijnen, Stookoliecondensatieketel WTC-OB 20 … 35-B | 83314007 | 1/2020-08, 148 pages | Dutch |
+| OB-de | oil boiler WTC-OB | Montage- und Betriebsanleitung, Öl-Brennwertkessel WTC-OB 20 … 35-B | 83314001 | 1/2024-06, 148 pages | German |
 
 The four German editions (refs ending in `-de`) were read on 2026-12-14 in the public copies
 on the vendor's web site, for the German column only. KA-de and FS-de are the same editions as
@@ -1168,3 +1169,96 @@ The comments of the fields are new wording, not put to the owner word by word ("
 boiler has a power request of the cascade manager, from the request to its end, whatever the
 burner does"; for `ka/Status` "same bit as in the boiler status; never seen set in the manager's
 broadcast"); German and Dutch not read by a speaker.
+
+## German and Dutch labels of the metadata (3.0.1, proposed 2026-12-15)
+
+Decided by the owner on 2026-12-15: the final 3.0.x gives every label of the metadata sidecar
+(`metadata/weishaupt.toml`, branch `next-300`) a German and a Dutch text beside the English and
+French, so that an interface can show the installation in German and Dutch. The owner reads
+neither language: both are `proposed` in `[status.languages]` of the sidecar until a reader of
+the language accepts them, apart from the accepted English and French.
+
+**Method.** A label is the term of the vendor's manual in that language where one prints it,
+shortened to a name as the English and French labels are, and otherwise the vocabulary the
+German and Dutch descriptions already use (`src/de.yaml`, `src/nl.yaml`; glossary above and
+"Dutch terms"). Per language a label is `vendor` when every term in it is printed in a manual
+of that language (cited below or in the glossary), `provisional` otherwise. No passage is
+copied: a fault or parameter label is the printed wording, shortened.
+
+**Read on 2026-12-15**, in the public copies on the vendor's web site (the partner portal serves
+the French editions only): OB-de (new, row above), OB-nl, WTC-de, WTC-nl, KA-de, KA-nl, FS-de,
+FS-nl, FSU-de, FSU-nl, the same editions as in the table at the top. Printed page = PDF page in
+all of them. The German and Dutch editions of the gateway manual (French 83272304, where the
+French operating-mode labels come from) are not on the vendor's site (83272301 and 83272307 not
+found); the operating modes are taken from KA and FSU instead.
+
+| Labels | English | German | German source | Dutch | Dutch source |
+|---|---|---|---|---|---|
+| device | Oil boiler WTC-OB | Öl-Brennwertkessel WTC-OB | OB-de p. 1 | Stookoliecondensatieketel WTC-OB | OB-nl p. 1 |
+| devices, schemes | system manager, room unit, heating module | Kaskadenmanager, Fernbedienstation, Erweiterungsmodul | KA-de p. 1, 111; FS-de p. 1, 45 | cascademanager, afstandsbedieningseenheid, uitbreidingsmodule | KA-nl p. 1, 113; FS-nl p. 1, 45 |
+| boiler automat (scheme, codes 191–199) | WCM-CPU, WCM-CUI | Kesselelektronik, Kesselschaltfeld | WTC-de p. 82 (W57) | ketelelektronica, ketelschakelveld | WTC-nl p. 86 (W57) |
+| menus, boiler | Info; Sensors; System info; Heating specialist parameters; Fault history | Info; Sensoren; Systeminfo; Parameter der Fachmann-Ebene; Fehlerspeicher | WTC-de p. 43–45, 80; OB-de p. 43, 100 | Info; Sensoren; Systeeminfo; Parameters van het vakmanmenu; Foutgeheugen | WTC-nl p. 41–43, 84; OB-nl p. 43, 100 |
+| menus, system manager | Cascade; Hydraulic separator / exchanger; Buffer; Hot water; Date and time; Time programs; Fault log; Settings; Heating circuit 1 | Kaskade; Weiche / Plattenwärmetauscher (display "Weiche / PWT"); Puffer; Warmwasser; Zeit-Datum; Zeitprogramm; Fehlerhistorie; Einstellungen; Heizkreis 1 | KA-de p. 28, 36, 50, 62–64 | Cascade; Evenwichtsfles / platenwarmtewisselaar (display "Evenwichtsfles / PWT"); Buffervat; Warm water; Tijdstip-datum; Tijdprogramma; Foutenhistoriek; Instelling; Stookkring 1 | KA-nl p. 28, 36, 50, 62–64 |
+| menus | Direct circuit | Direkter Pumpenheizkreis | FS-de p. 102 | Directe pompstookkring | FS-nl p. 102 |
+| menus, room unit / module | Heating circuit info; Heating circuit; Control behaviour | Heizkreis Info; Heizkreis; Regelverhalten | FS-de p. 35–38 | Stookkring info; Stookkring; Regeling | FS-nl p. 35–38 |
+| menu, installation | Date and time | Datum und Uhrzeit | KA-de p. 103 | Datum en tijdstip | KA-nl p. 105 |
+| operating phases of the WTC-GB (i10, 0–8) | Burner off … Post purge | Brenner aus; Ruhestandskontrolle Gebläse; Vorbelüftungsdrehzahl erreichen; Vorbelüftung; Zünddrehzahl erreichen; Zündung; Brenner in Betrieb; Relaiskontrolle Gasventile; Nachbelüftung | WTC-de p. 44 (phase 8 printed with the speed step; shortened as in French) | Brander uit; Ruststandscontrole ventilator; Voorventilatietoerental bereiken; Voorventilatie; Ontstekingstoerental bereiken; Ontsteking; Brander in werking; Relaiscontrole gasventielen; Naventilatie | WTC-nl p. 42 (same shortening) |
+| operating phases of the WTC-OB (i10, 1–9) | Oil preheating … Forced venting | Ölvorwärmung; Vorbelüftung / Vorzündung; Sicherheitszeit; Nachzündung; Flammenstabilisierung; Reglerfreigabe (Brenner in Betrieb); Zwangsbelüftung | OB-de p. 44 | Stookolievoorverwarming; Voorventilatie / voorontsteking; Veiligheidstijd; Naontsteking; Vlamstabilisatie; Regelvrijgave (brander in werking); Gedwongen verluchting | OB-nl p. 44 |
+| hot-water priority, holiday level | Priority, Sliding, Parallel; Antifreeze, Setback | Vorrang, Gleitend, Parallel; Frost, Absenk | FS-de p. 56; KA-de p. 44, FSU-de p. 36 | Voorrang, Glijdend, Parallel; Vorst, Verlaagd (display "Verlag.") | FS-nl p. 56; KA-nl p. 44, FSU-nl p. 37 |
+| heating circuit type | Floor base heating … Universal | Fußbodenerwärmung; Fußbodenheizung; Radiator 60 °C; Radiator 70 °C; Konvektor; Universal | FS-de p. 46; KA-de p. 52 (display "FBH-Erwärm", "Radiator60") | Vloeropwarming; Vloerverwarming; Radiator 60 °C; Radiator 70 °C; Convector; Universeel | FS-nl p. 46; KA-nl p. 52 |
+| operating mode | Standby; Heating; Setback; Holiday / summer; Heating program 1–3 | Standby; Heizbetrieb; Absenkbetrieb; Urlaub / Sommer; Heizprogramm 1–3 | KA-de p. 33, 37; FSU-de p. 15 | Standby; Verwarming; Verlaagde werking; Vakantie / zomer; Stookprogramma 1–3 | KA-nl p. 33, 37; FSU-nl p. 16 |
+| control variation (values) | Constant flow temperature … Room temperature | Konstante Vorlauftemperatur; Außentemperaturgeführt; Außentemperatur- und raumgeführt; Raumgeführt | FS-de p. 48 (glossary) | Constante vertrektemperatuur; Weersafhankelijk; Weersafhankelijk en ruimtegestuurd; Ruimtegestuurd | "Dutch terms", row control variation |
+| parameters of the WTC-OB (P10–P78) | Configuration (P10) … Fan speed, stage 1 (P78) | as printed, e.g. Gerätekonfiguration, Bewertung Gebäude, Heizkurven-Steilheit, Brennertaktsperre, Optimierung Weichenregelung, Abzugswert Warmwasser im Absenkbetrieb, Zeit Nachbelüftung, Zündstromschwelle, eBUS-Speisung | OB-de p. 46–49 | as printed, e.g. Toestelconfiguratie, Gebouwtype, Stookcurves-steilheid, Uitstel van de branderstart, Optimalisatie regeling evenwichtsfles, Hysterese ontsteking, eBus-voeding | OB-nl p. 46–49 |
+| info values of the WTC-OB | i10–i48 | Betriebsphase, Leistung, gemittelte Außentemperatur, Vorlaufsollwert, Brennerlaufzeit bis zur Störung, Feuerraumdruck, Dreiwegeventil, Magnetventil(e), Verbrennungslufttemperatur, Brennerstarts, Betriebsstunden Brenner, Zeit seit der letzten Wartung, Ölzähler, Flammenausfälle | OB-de p. 44, 45, 101 | Bedrijfsfase, Vermogen, Gemiddelde buitentemperatuur, Gewenste vertrekwaarde, Branderlooptijd tot storing, Vuurhaarddruk, Drie-weg-ventiel, Magneetventiel(en), Verbrandingsluchttemperatuur, Branderstarts, Werkingsuren brander, Tijd sinds het laatste onderhoud, Stookolieteller, Vlamuitval | OB-nl p. 44, 45, 101 |
+| status bits of the WTC-OB | Flame; Oil solenoid valve 1, 2; Heating release (H1); Diverter valve on heating / hot water | Flamme; Magnetventil 1, 2; Heizkreis-Freigabe (H1); Dreiwegeventil auf Heizbetrieb / Warmwasser | OB-de p. 40, 44, 47 | Vlam; Magneetventiel 1, 2; Stookkring-vrijgave (H1); Drie-weg-ventiel op verwarmingsmodus / warm water | OB-nl p. 41, 44, 47 |
+| parameters and info values of the WTC-GB | P12–P70, i11–i46 | the German descriptions' terms (glossary, "German terms without a row above") | WTC-de p. 44–48 | the Dutch descriptions' terms ("Dutch terms") | WTC-nl p. 42–46 |
+| warnings and faults of the WTC-GB | F11 … W57, F54 | the fault texts of the descriptions of the fault counters, shortened; F54 Elektronikfehler | WTC-de p. 82–85 | same; F54 Elektronische fout | WTC-nl p. 86–89 |
+| warnings W80–W89 of the WTC-GB | No communication with … | Kommunikation zu(r/m) … fehlerhaft; Temperaturfernsteuerung (Eingang N1) fehlerhaft | WTC-de p. 82, 83 | Probleem communicatie met …; Fout bij afstandssturing temperatuur (ingang N1) | WTC-nl p. 87 |
+| WCM fault codes 130–202 | Flow sensor fault … Room unit address assigned to a hot-water loading circuit | the fault table's texts, shortened (sensor numbers left out): Vorlauffühler defekt, Weichenfühler defekt, Pufferfühler oben / unten defekt, PWM-Pumpe defekt, Interner Fehler EEPROM, Kommunikationsfehler zum Kaskadenmanager / zu einer Fernbedienstation / zu einem Erweiterungsmodul / zu einer Kesselelektronik, Fehler N1-Eingang, Buskennung belegt, Adresse W-Gerät im Kaskadensystem | KA-de p. 112; FS-de p. 103, 104 | same: Vertrekvoeler defect, Evenwichtsflesvoeler defect, Buffervatvoeler bovenaan / onderaan defect, PWM-pomp defect, Interne fout EEPROM, Communicatiefout naar …, Fout N1-ingang, Buskenning bezet, Adres W-toestel in cascadesysteem | KA-nl p. 114; FS-nl p. 103, 104 |
+| status bit | Manual start-up | Handbetrieb | FS-de p. 28 | Handbedrijf | FS-nl p. 28 |
+| clock, holiday, fault log | Day of the week; Summer time start / end; Fault code, Origin (of the entry) | Wochentag; Sommerzeit Start / Ende; Fehlercode, Fehlerquelle | KA-de p. 29, 63, 103 | Weekdag; Zomertijd start / einde; Foutcode, foutbron | KA-nl p. 29, 63, 105 |
+
+Everything else in the German and Dutch labels is a term of the glossary rows above (German
+columns, "German terms without a row above", "Dutch terms"), with their sources.
+
+### Labels with no printed term (provisional)
+
+German: 121 of the 473 label texts, Dutch: 128 (vendor: 352 and 345). The texts are counted
+once each (`{n}`, `{day}` and `{slot}` patterns as one). Grouped:
+
+| Group | German | Dutch | Why provisional |
+|---|---|---|---|
+| fault counters, history slots and entries, pointers | Fehlerzähler (Block n); Zähler des Fehlers n; Fehlerspeicher, Speicherplatz n / Eintrag n / neuester Eintrag / Schreibzeiger; Fehlernummer; Adresse des zuletzt geschriebenen Bytes | Foutentellers (blok n); Teller van fout n; Foutgeheugen, plaats n / vermelding n / meest recente vermelding / schrijfwijzer; Foutnummer; Adres van de laatst geschreven byte | memory layout of the automat, not a manual notion (as in the descriptions) |
+| event counters and statistics | Ereigniszähler; Brennerstunden / Zündungen heute (nach dem Symbol); Netz-Einschaltungen; Resets; Abschaltungen; Stunden unter Netzspannung; Fehlzündungen; Zähler; Brennerbetrieb; Statistik; Prozesswerte | Gebeurtenistellers; Branderuren / Ontstekingen vandaag (volgens het symbool); Inschakelingen van de netspanning; Resets; Uitschakelingen; Uren onder netspanning; Mislukte ontstekingen; Tellers; Branderwerking; Statistiek; Proceswaarden | firmware counters and service-tool tabs, which no manual names |
+| time-program slots | Warmwasser- / Zirkulationsprogramm, {day}, Zeitfenster {slot}; Beginn, Ende (aktiviert); Aktiviert, Deaktiviert | WW- / Circulatieprogramma, {day}, tijdvenster {slot}; Begin, Einde (ingeschakeld); Ingeschakeld, Uitgeschakeld | the manuals show times ("--:--"), not slots; the heating-program slots are vendor ("Heizphase", "verwarmingsfase") |
+| settings stored in the room unit | … (gespeichert); in der Fernbedienstation gespeichert | … (opgeslagen); opgeslagen in de afstandsbedieningseenheid | "stored" is not a manual notion |
+| clock, months, fault date | Uhr, …; Tag des Monats; Monat; Jahr; Stunde; Minute; Sekunde; Januar … Dezember | Klok, …; Dag van de maand; Maand; Jaar; Uur; Minuut; Seconde; januari … december | calendar words; no manual prints them in full |
+| demand telegrams and status | Statusbyte; Anforderungsstatus; Modulationsanforderung; angeforderte Vorlauftemperatur (gesendet); Leistungsanforderung (übernommen); Leistung angefordert; Datenaustausch …; Konfigurationsstatus; Softwareversion, Haupt- / Nebenteil | Statusbyte; Aanvraagstatus; Modulatievraag; Gevraagde vertrektemperatuur (verzonden); Vermogensaanvraag (overgenomen); Vermogen aangevraagd; Gegevensuitwisseling …; Configuratiestatus; Softwareversie, hoofd- / subdeel | the telegrams are not described in any manual |
+| manufacturer parameters A17–A43 of the WTC-OB | Herstellerparameter An | Fabrikantparameter An | read through the vendor service tool; the manuals print the heading "Spezielle Anlagenparameter" / "Speciale installatieparameters" (OB-de, OB-nl p. 64) for another list, so it was not used |
+| single words | Anlage (device "Installation"); Warmwasserpumpe; Mischer zu / auf; Estrichtemperatur; aktuelle Raumsolltemperatur; Abschaltung (W12, phase 12); Fehlercodes der WCM-Regler; Urlaubsbeginn / Urlaubsende, Monat, Jahr | Installatie; Warmwaterpomp; Mengkraan dicht / open; Dekvloertemperatuur; Actuele gewenste ruimtetemperatuur; Uitschakeling; Foutcodes van de WCM-regelaars; Begin / einde vakantie, dag, maand, jaar | no printed term; phase 12 is not in any manual |
+| Dutch only | — | Ketelstatus, Status ketel n, Status cascademanager; Foutcode / foutbron van de vermelding | "status" and "vermelding" have no Dutch source ("Dutch terms") |
+
+### Choices a reviewer should check first
+
+1. **The WTC-OB in German** (about 70 labels): OB-de had not been read before; its terms differ
+   from the WTC-GB's for the same notion (Gerätekonfiguration, Heizkurven-Steilheit,
+   gemittelte Außentemperatur against "gedämpfte" of the system manager, Abschalttemperatur
+   Abgasweg for P33). The labels follow each device's own manual.
+2. **The fault and warning labels** (the most visible text): shortened from the fault tables
+   with the sensor numbers left out. Shared texts: 180 and W80 have one label, "Kommunikations-
+   fehler zum Kaskadenmanager" / "Communicatiefout naar de cascademanager" (the WTC manuals
+   print "Kommunikation zum Kaskadenmanager fehlerhaft" / "Probleem communicatie met
+   cascademanager" for W80).
+3. **Recurring provisional German terms**: "Speicherplatz", "Eintrag", "Zeitfenster",
+   "gespeichert", "Fehlerzähler"; Dutch: "plaats", "vermelding", "tijdvenster", "opgeslagen".
+4. **Debris in the Dutch manuals, not followed**: FS-nl p. 103 gives 181–188 as the WCM-CPU
+   (the German says the room unit, as does KA-nl p. 114); KA-nl renders the cascade value
+   "Zeitlich" as "Tijdelijk". Followed as printed but worth a look: "Buskenning bezet" (both
+   Dutch manuals), "Hysterese ontsteking" for P63 where the German says "Zündstromschwelle".
+5. **Dutch wording of the pending review** (`aghulas/ebusd-configuration#2`, 24 strings of
+   `src/nl.yaml`): the labels follow the rows of "Dutch terms", which already read as that pull
+   request (P10 "Toestelconfiguratie", P40, P41, P49, i48), while `src/nl.yaml` on the branch
+   keeps the former wording until it is merged.
+6. **Labels shortened against the manual's form**: phase 8 of the WTC-GB ("Nachbelüftung",
+   "Naventilatie"; printed with the speed step, as for French); P38 of the WTC-OB "Betriebsweise
+   Brenner" (printed "Betriebsweise" under the burner heading).
