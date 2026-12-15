@@ -458,6 +458,7 @@ readings     list, see below
 | `expect` | value per field as the evidence record states it, at the precision of the record (a record that says 11.3 agrees with 11.301). Only the fields the record states; `null` is the replacement value |
 | `decoded` | value of every field as ebusd decodes it: a number, the name of a value-list entry or a text (time, hex), `null` for the replacement value (ebusd prints `-`). Field names as in the metadata |
 | `text` | the values as ebusd returns them to `read -c <circuit> <message>`: joined by `;`, in field order |
+| `without` | (from 3.0.0, optional) circuits of lot files the installation of the capture does not have, for example `["ka"]` for a boiler without a system manager: ebusd decoded the telegram with those files left out, as a scan of that installation would load them. A simulated ebusd that replays the reading must leave them out too |
 | `error` | in place of `expect`, `decoded` and `text`: ebusd refuses this telegram with the definitions of this release and returns this error. A known defect, see below; none in 0.5.0 |
 | `evidence`, `date` | record under `evidence/` of this repository, day of the capture |
 | `case` | what the reading is an example of, see below |

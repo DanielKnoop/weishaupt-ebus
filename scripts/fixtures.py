@@ -22,7 +22,10 @@ check fails (exit 1) when a reading
     in one block of the source) whose check byte, EEPROM 0x51, is not the one the 54 bytes
     before it give (evidence/bc-parameter-block-check-byte.md);
   - carries `error` (ebusd refuses the telegram with the definitions as they are, a known
-    defect) and ebusd decodes it, or refuses it for another reason.
+    defect) and ebusd decodes it, or refuses it for another reason;
+  - carries `without` (circuits of lot files the installation of the capture does not have,
+    such as ["ka"] for a boiler without a system manager) naming a circuit no lot file has, or
+    its own circuit. Those files are left out when ebusd decodes the reading.
 
 Decoding is done by ebusd itself, not by this script: the binary given with --ebusd (the
 release scripts/check.sh uses) is started without a bus, loaded with the lot files of the tree
@@ -176,6 +179,14 @@ def structure(readings, msgs):
         for k in ("case", "note", "error"):
             if k in r:
                 item[k] = r[k]
+        if "without" in r:
+            w = r["without"]
+            lotc = {k.split("/")[0] for k in msgs}
+            if not (isinstance(w, list) and w and all(isinstance(c, str) and c in lotc for c in w)):
+                bad.append(f"{where}: without lists circuits of the lot files"); continue
+            if r["circuit"] in w:
+                bad.append(f"{where}: without names the circuit of the reading"); continue
+            item["without"] = sorted(w)
         items.append(item)
     return items, bad
 
@@ -314,11 +325,15 @@ def decode(items, binary, tree):
     """Has ebusd decode every telegram, one run per set of files a scan loads together."""
     sets, shared = file_sets(tree)
     bad, left = [], list(items)
+    lot = os.path.join(tree, md.LOT)
+    names = [n for n in os.listdir(lot) if re.fullmatch(r"..\.w\..*\.csv", n)]
     for exclude, chosen in sets:
         group = [it for it in left if it["circuit"] not in shared or it["circuit"] in chosen]
         left = [it for it in left if it not in group]
-        if group:
-            bad += decode_set(group, binary, tree, exclude)
+        for without in sorted({tuple(it.get("without", ())) for it in group}):
+            sub = [it for it in group if tuple(it.get("without", ())) == without]
+            gone = {n for n in names if n.split(".")[2] in without}
+            bad += decode_set(sub, binary, tree, set(exclude) | gone)
     return bad
 
 
@@ -507,7 +522,7 @@ def main():
         else:
             o["expect"] = {k: (None if v == NA else v) for k, v in it["expect"].items()}
             o["decoded"], o["text"] = it["decoded"], it["text"]
-        for k in ("evidence", "date", "case", "note"):
+        for k in ("evidence", "date", "case", "note", "without"):
             if k in it:
                 o[k] = it[k]
         out.append(o)

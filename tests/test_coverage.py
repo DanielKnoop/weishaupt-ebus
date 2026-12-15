@@ -320,6 +320,27 @@ readings = [
         self.assertTrue(len(bad) >= 1)
 
 
+    def test_structure_without(self):
+        toml_path = os.path.join(self.root, "without.toml")
+        body = """schema = 2
+
+[[block]]
+evidence = "rec"
+date = "2026-11-18"
+where = "row"
+without = %s
+readings = [
+  { circuit = "ka", message = "BlockingTime", type = "read", qq = "31", master = "4c 25 00", slave = "01 00", expect = { value = 1 } },
+]
+"""
+        msgs, _, _ = md.read_tree(self.en)
+        for value, ok in (('["nope"]', False), ('["ka"]', False)):
+            with open(toml_path, "w", encoding="utf-8") as f:
+                f.write(body % value)
+            _, bad = fx.structure(fx.load(toml_path), msgs)
+            self.assertTrue(any("without" in b for b in bad), (value, bad))
+
+
 class TestI18nAndPatternsInProcess(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
