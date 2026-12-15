@@ -446,7 +446,7 @@ within 0.17 K) and to the vendor chart (read at ±1 K). No vendor document gives
 | `computed` | the flow setpoint the controller published (`SupplyHCSetTemp`) |
 | `room_normal`, `room_setback`, `room_frost` | the three room setpoints, to draw one curve each (optional) |
 | `flow_min`, `flow_max`, `changeover` | the flow limits and the summer/winter limit, as reference lines (optional) |
-| `boost` | added to the heat demand of a mixed circuit, not to the flow setpoint (optional) |
+| `boost` | added to the heat demand of a mixed circuit, not to the flow setpoint (optional). Given only where it was seen added: `fs2` and `fs3`, not `fs1`, whose circuit is direct |
 
 In 3.0.1, `fs1`, `fs2` and `fs3` each have a curve, all with `wcm_curve_empirical_1`. `em1`–`em3`
 and `ka` have none (`module_and_manager_curves`).

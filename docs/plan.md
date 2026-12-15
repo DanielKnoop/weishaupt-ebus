@@ -1106,7 +1106,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
     slope·(a·x + b·x² + c·x³), x = room − `OutsideMixedTemp`, empirical, fitted to 87 bus pairs
     of the three room units (residual within 0.17 K) and to the vendor chart. Proposed for a
     3.1; the owner moved it into 3.0.1, since 3.0.1 already needs a new schema copy, so that
-    companion 2.0.0 draws the curve. `next-300` `109d811` (`curve_formulas`, `curves` for
+    companion 2.0.0 draws the curve. `next-300` `a24c7bf` (`curve_formulas`, `curves` for
     `fs1`–`fs3`, above `0c23e51`); workbench `1f91953` (`metadata.py`, schema,
     `tests/test_curves.py`), `ec283c0` (contract "Curves", changelog, notice). Two ranges:
     established on the bus (slopes 19–21) and chart only (2.5–22.5); nine `not_established`
