@@ -1097,7 +1097,9 @@ the name once, when it first registers the entity, and keeps it afterwards. So t
 renames the friendly name on existing installations and leaves their entity ids as they are
 (`sensor.…_flame_losses_by_the_symbol` stays); a new installation gets `…_flame_losses`. No
 published entity id changes on an installation that has it; two installations of the same
-version may differ. The value label of phase 7 changes a state text only, no id. Not applied,
+version may differ. The companion ships its own `translations/en.json` built from the
+metadata, so a changed label reaches Home Assistant only with a companion release. The value
+label of phase 7 changes a state text only, no id. Not applied,
 since labels need the owner's acceptance. The two WTC-GB labels with "(by the symbol)"
 (`eventcounters.burnerhourstoday`, `ignitionstoday`) are out of this proposal: no vendor term
 replaces them.

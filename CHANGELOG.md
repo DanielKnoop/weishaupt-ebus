@@ -44,7 +44,8 @@ Labels proposed, not yet accepted ([terms](evidence/terms.md)).
   source and lives in `08.w.ob.HW5103`, so ebusd takes it before `KaStatus` only where that file
   is loaded (hardware 5103); WTC-GB and other installations decode `KaStatus` as before (checked
   offline with injected scan answers). **On a WTC-OB, `KaStatus` no longer receives the
-  telegram**: an interface reading `broadcast/KaStatus` there sees no value. 26 fixtures.
+  telegram**, nor does a user's own `50 0a` definition without a source: an interface reading
+  `broadcast/KaStatus` there sees no value. 26 fixtures.
 - **Notice (to write):** a known limit for `ob/Status` (one boiler without manager, source
   `f1`), and that `KaStatus` is empty on a WTC-OB.
 
