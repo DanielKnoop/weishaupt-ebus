@@ -16,10 +16,19 @@ read 3.x. Everything of 3.0.0 below, and:
   473 label texts, Dutch 345, the others proposed in the same vocabulary. Both languages are
   `proposed` (`status.languages`): not read yet by a German- or Dutch-speaking reader. Labels
   only: no message, field or value name changes, and the CSV archives are unchanged by this.
+- **Heating curve of the room units (metadata).** How the room units compute their flow
+  setpoint: room setpoint + c0 + slope × (a·x + b·x² + c·x³), x = room setpoint − mixed
+  outside temperature ([record](evidence/heating-curve.md)). The formula is empirical: fitted
+  to 87 bus pairs of three room units (slopes 19–21, residual within 0.17 K) and to the vendor
+  chart. `curve_formulas` gives the coefficients, the range established on the bus, the range
+  only the chart supports, and what is not established; `curves` names, for `fs1`–`fs3`, the
+  messages of the inputs. An interface can draw the curve and preview a change. No message
+  changes.
 - **Metadata format.** `status.languages` (new, optional): the status of the labels of each
   language beyond English and French. A consumer falls back to `en` where a label lacks its
-  language; one that validates against an older copy of the schema must take the new one
-  ([contract](docs/companion-contract.md)).
+  language. `curve_formulas` and `curves` (new, optional top-level keys), see "Curves" in the
+  [contract](docs/companion-contract.md). A consumer that validates against an older copy of
+  the schema must take the new one.
 
 ## 3.0.0 (2026-12-15, pre-release)
 

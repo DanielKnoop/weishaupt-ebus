@@ -497,6 +497,11 @@ The history of every release is in
   (see "Languages"), and their status in `status.languages`: a client that validates the
   metadata file against a copy of its JSON Schema needs the 3.0.1 copy. The CSV archives, names
   and values are those of 3.0.0.
+- **Since 3.0.1, in the metadata file:** the heating curve of the room units (`curve_formulas`,
+  `curves`): how `fs1`–`fs3` compute their flow setpoint from slope, room setpoint and mixed
+  outside temperature, so that an interface can draw the curve. The formula is empirical
+  (fitted to the bus and to the vendor chart); the file gives the range the bus established,
+  the range only the chart supports, and what is not established.
 - **Breaking in 3.0.0:** names a client reads or writes change; a client must accept
   definitions 3.x first (see the top).
   - `ControlVariation` (`fs1`, `fs2`, `fs3`) is a value list: ebusd reads and writes

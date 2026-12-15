@@ -68,6 +68,8 @@ menus          <device type>: [{id, parent, label, source}]
 vendor_schemes (from 1.4.0) <scheme>: {label, document}, the numberings of the vendor codes
 vendor_code_lists (from 1.6.0) <list>: {scheme, label, source, status, entries}, the fault
                codes a field may read, see "Code lists"
+curve_formulas (from 3.0.1) <id>: how a controller computes its flow setpoint, see "Curves"
+curves         (from 3.0.1) <circuit>: the formula and the inputs of a circuit's curve
 messages       <circuit>/<name>: see below
 groups         [{family, circuit, device, id, label, members}]
 open           { poll, range, step }: keys of the messages that lack one (see "Left empty");
@@ -394,6 +396,100 @@ prints for it and a label; the field names the lists its value is read in.
   `lists`, `evidence`); the record is added to the message's `evidence`. The CSV is not
   changed: the fields stay numbers in ebusd and MQTT.
 - A consumer that ignores unknown keys is not affected (schema 1 unchanged).
+
+### Curves
+
+From 3.0.1. A room unit computes the flow setpoint of its circuit from its heating-curve
+settings. `curves` names, for each circuit whose computation is established, the formula it
+follows and the messages that hold its inputs. With it an interface can draw the curve, place
+the operating point on it and preview a change of slope or room setpoint. The record is
+[`evidence/heating-curve.md`](../evidence/heating-curve.md).
+
+**`curve_formulas.<id>`**
+
+| Key | Meaning |
+|---|---|
+| `label` | name of the curve, in every language of `languages` |
+| `expression` | the formula as text: `flow = room + c0 + slope * (a*x + b*x^2 + c*x^3), x = room - outside` |
+| `c0` | `{below_slope_10, from_slope_10}`: the constant, 0 under slope 10 and 6.99 K from slope 10 on |
+| `a`, `b`, `c` | the coefficients |
+| `established` | `{slope: [low, high], x: [low, high]}`: what the bus established (slopes 19–21, x from −3.8 to 18.8 K) |
+| `chart` | `{slope, x, flow_max}`: what only the vendor chart supports (slopes 2.5–22.5, x from 5 to 55 K, flow up to 90 °C, the top of the chart) |
+| `not_established` | ids of what neither source shows, listed below |
+| `evidence`, `status`, `date` | the records; `proposed` or `accepted`, with the day of the acceptance |
+
+The formula is **empirical**. It was fitted to the bus pairs of three room units (residual
+within 0.17 K) and to the vendor chart (read at ±1 K). No vendor document gives a formula.
+
+`not_established` of `wcm_curve_empirical_1`:
+
+| Id | What is not established |
+|---|---|
+| `x_beyond_established` | x outside `established.x`. The bus covers outside temperatures down to about +2 °C at a room setpoint of 21; beyond that, only the chart. |
+| `slope_scaling` | Slopes other than 19–21. That the bent part scales with the slope while `c0` does not rests on the chart. |
+| `jump_slope_9_5_to_10` | The jump of about 7 K between slopes 9.5 and 10, drawn in the chart. No circuit here runs under slope 10. |
+| `circuit_type` | Circuit types other than radiator 60 and radiator 70 (floor, convector, universal). |
+| `changeover` | The summer/winter changeover, never reached. The manuals compare it with the averaged outside temperature and give no hysteresis. |
+| `flow_max` | Whether the published setpoint is clamped at the flow maximum; 68 °C was the highest seen. |
+| `room_influence` | The effect of room influence, which is off on every unit here. |
+| `module_and_manager_curves` | The own curves of the heating modules and of the system manager (slope 10.0 there), which did not run: with a room unit fitted, they follow its setpoint. |
+| `mixing_ratio` | How the 0.75 / 0.25 mixing of the outside temperatures in `OutsideMixedTemp` depends on the building type. |
+
+**`curves.<circuit>`** holds `device`, `formula` (a key of `curve_formulas`), and message keys
+(`<circuit>/<name>`, each a message of one field):
+
+| Input | Role |
+|---|---|
+| `slope` | the slope (`GradientCurve`), as displayed |
+| `outside` | the outside temperature the formula takes (`OutsideMixedTemp`) |
+| `room` | the room setpoint in force (`RoomSetpointTemp`): normal, setback or frost protection |
+| `computed` | the flow setpoint the controller published (`SupplyHCSetTemp`) |
+| `room_normal`, `room_setback`, `room_frost` | the three room setpoints, to draw one curve each (optional) |
+| `flow_min`, `flow_max`, `changeover` | the flow limits and the summer/winter limit, as reference lines (optional) |
+| `boost` | added to the heat demand of a mixed circuit, not to the flow setpoint (optional) |
+
+In 3.0.1, `fs1`, `fs2` and `fs3` each have a curve, all with `wcm_curve_empirical_1`. `em1`–`em3`
+and `ka` have none (`module_and_manager_curves`).
+
+**What a consumer does**
+
+- **Compute.** It evaluates the formula with the live values of the inputs. c0 is
+  `below_slope_10` when the slope is under 10, `from_slope_10` otherwise.
+- **Draw.** It draws the flow against the outside temperature, with x = room − outside, for
+  `room_normal` and `room_setback` (and `room_frost` if it wants). It marks the operating point
+  (`outside`, `computed`).
+- **Preview.** It previews a change by evaluating with the new slope or setpoint.
+- **Range.**
+  - Within `established.x`, it draws the curve as established.
+  - From there up to `chart.x`, it draws the curve as taken from the chart (dashed, for example).
+  - It draws nothing beyond `chart.x` and nothing above `chart.flow_max`.
+  - When the slope is outside `chart.slope`, it draws only the established part. Slopes 25 to 40
+    are drawn in the vendor chart but were not read.
+  - When the slope is also outside `established.slope`, it says that the curve is from the chart.
+- **Limits.** It does not clamp the curve at `flow_min`, because the published setpoint goes
+  under it (5.2 °C with a minimum of 8.0 °C, in frost mode). It may draw `flow_min`,
+  `flow_max` and `changeover` as reference lines, since their effect is not established.
+- **Check.** Because the formula is empirical, it compares its value at the operating point
+  with `computed` and shows the difference when it exceeds 0.5 K.
+
+**Validation.** The top level of the schema allows no unknown key. A consumer that validates
+the metadata file against a copy of the schema older than 3.0.1 therefore rejects
+`curve_formulas` and `curves`, as it rejects `status.languages`. It must take the 3.0.1 copy,
+or validate with unknown top-level keys allowed. A consumer that ignores unknown keys is not
+affected (schema 1 unchanged).
+
+**In the sidecar:**
+
+- `[curve_formulas.<id>]` holds the keys above.
+- `[curves.<circuit>]` holds `formula` and the inputs, with keys written in full
+  (`"fs1/GradientCurve"`).
+
+`scripts/metadata.py check` refuses:
+
+- a formula with a missing part, a range out of order, or an evidence record that does not
+  name it;
+- a curve with an unknown circuit, formula or input, or an input that is not a published
+  message of one field.
 
 ## Left empty
 
