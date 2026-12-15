@@ -252,9 +252,6 @@ names of parameters and values, or are needed only by the German phrasing).
 | holiday registers read in one telegram, distributed to … | in einem Telegramm gelesen, verteilt auf … | not a manual notion | provisional |
 | historical name | der Name ist historisch | not a manual notion | provisional |
 | power request (of the cascade manager) | Leistungsanforderung | no German term ("Leistungssollwert (Kaskadenbetrieb)" WTC-de p. 44) | provisional |
-| heating release from input H1 (WTC-OB status, 2026-12-15, 3.0.0 draft) | Heizungsfreigabe über den Eingang H1 | no German WTC-OB manual at hand | provisional |
-| cutoff of a warning W12 (WTC-OB status, 2026-12-15, 3.0.0 draft) | Abschaltung | no German WTC-OB manual at hand | provisional |
-| oil boiler (WTC-OB status, 2026-12-15, 3.0.0 draft) | Ölkessel | no German WTC-OB manual at hand | provisional |
 
 ## Dutch terms
 
@@ -385,9 +382,6 @@ status.
 | bytes, addresses, request state, modulation demand, power request, event counters, check byte, historical name | byte, adres, aanvraagstatus, modulatievraag, vermogensaanvraag, gebeurtenistellers, controlebyte, historische naam | not manual notions | provisional |
 | oil boiler info values: combustion-chamber pressure, diverter valve, oil solenoid valves, combustion air temperature, oil consumption, burner run time before the fault, burner starts since the previous fault, flame losses; counter of flame losses (i48) | vuurhaarddruk, drie-weg-ventiel, stookoliemagneetventiel, verbrandingsluchttemperatuur, stookolieteller, branderlooptijd tot storing, branderstart sinds laatste fout, vlamuitval; teller vlamuitval | OB-nl p. 44, 45 (i 48), 101 | vendor |
 | failed ignitions; operating statistics | mislukte ontstekingen; bedrijfsstatistiek | none | provisional |
-| heating release from input H1 (WTC-OB status, 2026-12-15, 3.0.0 draft) | vrijgave verwarming via ingang H1 | not checked in OB-nl | provisional |
-| cutoff of a warning W12 (WTC-OB status, 2026-12-15, 3.0.0 draft) | uitschakeling | not checked in OB-nl | provisional |
-| oil boiler (WTC-OB status, 2026-12-15, 3.0.0 draft) | stookolieketel | not checked in OB-nl | provisional |
 
 ## Coverage of `src/nl.yaml`
 
@@ -1075,6 +1069,12 @@ hot water, outside and weighted outside temperature. New:
 | ☑ | status the oil boiler broadcasts every 30 s | état que la chaudière fioul diffuse toutes les 30 s | Status, den der Ölkessel alle 30 s sendet | status die de stookolieketel elke 30 s uitzendt |
 | ☑ | set during the cutoff of a warning W12 (phase 12), seen once | actif pendant la coupure d'une alarme W12 (phase 12), vu une fois | gesetzt während der Abschaltung einer Warnung W12 (Phase 12), einmal gesehen | gezet tijdens de uitschakeling bij een waarschuwing W12 (fase 12), één keer gezien |
 | ☑ | heating release from input H1 | libération chauffage par l'entrée H1 | Heizungsfreigabe über den Eingang H1 | vrijgave verwarming via ingang H1 |
+
+The three strings of `Status` add six provisional terms, to enter the German and Dutch tables
+above when `Status` lands with 3.0.0 (left out of them so that the counts of the 2.5.0 notice
+hold): Heizungsfreigabe über den Eingang H1 / vrijgave verwarming via ingang H1, Abschaltung /
+uitschakeling (a W12 cutoff), Ölkessel / stookolieketel (no German WTC-OB manual at hand; not
+checked in the Dutch one).
 
 The other comments of the new messages reuse accepted strings. The Dutch terms have not been
 read by a Dutch speaker; "gedempte buitentemperatuur" and "gewenste vertrektemperatuur" are the

@@ -24,7 +24,7 @@ that accept definitions 3.x.
 
 - **Breaking, so a major version: `ControlVariation` (`fs1`, `fs2`, `fs3`) is a value list.**
   Prepared locally on 2026-12-01 on the owner's decision (branch `next-300` of the local clone,
-  one commit above 2.1.1). The field was a number (0 to 3, all four named in the comment since 2.5.0); it is now the
+  rebased on 2.5.0 on 2026-12-15, below the WTC-OB status commit). The field was a number (0 to 3, all four named in the comment since 2.5.0); it is now the
   list `ConstantFlow` (0), `Outside` (1), `OutsideAndRoom` (2), `Room` (3). ebusd returns the
   name and a write takes the name: a client that read or wrote 0 or 1 must use `ConstantFlow` or
   `Outside`. Register `41 01`, check bytes and telegram bytes do not change. 2 and 3 were set
