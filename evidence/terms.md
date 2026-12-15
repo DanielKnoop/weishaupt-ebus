@@ -252,9 +252,9 @@ names of parameters and values, or are needed only by the German phrasing).
 | holiday registers read in one telegram, distributed to … | in einem Telegramm gelesen, verteilt auf … | not a manual notion | provisional |
 | historical name | der Name ist historisch | not a manual notion | provisional |
 | power request (of the cascade manager) | Leistungsanforderung | no German term ("Leistungssollwert (Kaskadenbetrieb)" WTC-de p. 44) | provisional |
-| heating release from input H1 (WTC-OB status, 2026-12-15) | Heizungsfreigabe über den Eingang H1 | no German WTC-OB manual at hand | provisional |
-| cutoff of a warning W12 (WTC-OB status, 2026-12-15) | Abschaltung | no German WTC-OB manual at hand | provisional |
-| oil boiler (WTC-OB status, 2026-12-15) | Ölkessel | no German WTC-OB manual at hand | provisional |
+| heating release from input H1 (WTC-OB status, 2026-12-15, 3.0.0 draft) | Heizungsfreigabe über den Eingang H1 | no German WTC-OB manual at hand | provisional |
+| cutoff of a warning W12 (WTC-OB status, 2026-12-15, 3.0.0 draft) | Abschaltung | no German WTC-OB manual at hand | provisional |
+| oil boiler (WTC-OB status, 2026-12-15, 3.0.0 draft) | Ölkessel | no German WTC-OB manual at hand | provisional |
 
 ## Dutch terms
 
@@ -385,9 +385,9 @@ status.
 | bytes, addresses, request state, modulation demand, power request, event counters, check byte, historical name | byte, adres, aanvraagstatus, modulatievraag, vermogensaanvraag, gebeurtenistellers, controlebyte, historische naam | not manual notions | provisional |
 | oil boiler info values: combustion-chamber pressure, diverter valve, oil solenoid valves, combustion air temperature, oil consumption, burner run time before the fault, burner starts since the previous fault, flame losses; counter of flame losses (i48) | vuurhaarddruk, drie-weg-ventiel, stookoliemagneetventiel, verbrandingsluchttemperatuur, stookolieteller, branderlooptijd tot storing, branderstart sinds laatste fout, vlamuitval; teller vlamuitval | OB-nl p. 44, 45 (i 48), 101 | vendor |
 | failed ignitions; operating statistics | mislukte ontstekingen; bedrijfsstatistiek | none | provisional |
-| heating release from input H1 (WTC-OB status, 2026-12-15) | vrijgave verwarming via ingang H1 | not checked in OB-nl | provisional |
-| cutoff of a warning W12 (WTC-OB status, 2026-12-15) | uitschakeling | not checked in OB-nl | provisional |
-| oil boiler (WTC-OB status, 2026-12-15) | stookolieketel | not checked in OB-nl | provisional |
+| heating release from input H1 (WTC-OB status, 2026-12-15, 3.0.0 draft) | vrijgave verwarming via ingang H1 | not checked in OB-nl | provisional |
+| cutoff of a warning W12 (WTC-OB status, 2026-12-15, 3.0.0 draft) | uitschakeling | not checked in OB-nl | provisional |
+| oil boiler (WTC-OB status, 2026-12-15, 3.0.0 draft) | stookolieketel | not checked in OB-nl | provisional |
 
 ## Coverage of `src/nl.yaml`
 
@@ -1022,12 +1022,13 @@ or Dutch label (the sidecar has English and French only).
 | ☑ | `ControlRelease` | 7 | Control release | Libération du régulateur | 83314005 p. 45 |
 | ☑ | `Cutoff` | 12 | Cutoff | Coupure | not in the manual: seen during one W12 cutoff, third-party |
 
-## WTC-OB registers, status broadcast and two label changes (2026-12-15, proposed)
+## WTC-OB registers, status broadcast and two label changes (2026-12-15)
 
-Proposed on 2026-12-15, **not accepted**: nothing below is ticked. The labels of the new
-messages and fields are in the sidecar on `weishaupt` (commits "WTC-OB info values, pump, fault
-code and P31" and "status broadcast of the WTC-OB") so that the checks run; a release waits for
-the owner's word on them. Record: [wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md),
+Proposed and accepted by the owner on 2026-12-15 (« Labels: all accepted »; ticked below). The
+labels of the nine registers and the two label changes are in 2.5.0 (`weishaupt`, commits
+"WTC-OB info values, pump, fault code and P31" and "WTC-OB labels of phase 7 and flame losses");
+those of `Status`, of its fields and its three comment strings travel with that message, which
+waits for 3.0.0 (local branch `next-300`, commit "status broadcast of the WTC-OB"). Record: [wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md),
 section of 2026-12-15. French terms from the WTC-OB manual 83314005 (1/2024-06) where it prints
 one.
 
@@ -1035,56 +1036,56 @@ one.
 
 | | Message | English label | French label | Source of the French term |
 |---|---|---|---|---|
-| ☐ | `Load` | Burner load (i11) | Puissance du brûleur (i11) | accepted label of `KaStatus.load`; manual p. 45 « Puissance » |
-| ☐ | `OutsideWeightedTemp` | Weighted outside temperature (i12) | Température extérieure pondérée (i12) | 83314005 p. 45 |
-| ☐ | `HeatDemandTemp` | Flow setpoint (i13) | Consigne de température départ (i13) | 83314005 p. 45 |
-| ☐ | `FlueGasTemp` | Flue gas temperature (i31) | Température des fumées (i31) | 83314005 p. 46; label of `bc1` |
-| ☐ | `OutsideTemp` | Outside temperature (i33) | Température extérieure (i33) | 83314005 p. 46; label of `bc1` |
-| ☐ | `DHWTemp` | Hot-water temperature (i34) | Température ECS (i34) | 83314005 p. 46 |
-| ☐ | `PumpStatus` | Pump (register 466) | Circulateur (registre 466) | owner proposal: which pump is not known |
-| ☐ | `ErrorStatus` | Fault code | Code défaut | accepted label of `ka/ErrorStatus` |
-| ☐ | `SupplyMaxTemp` | Maximum flow temperature (P31) | Température de départ maximale (P31) | accepted field label of the WTC-GB P31 |
-| ☐ | `Status` | Boiler status | État de la chaudière | accepted label of `KaStatus` |
+| ☑ | `Load` | Burner load (i11) | Puissance du brûleur (i11) | accepted label of `KaStatus.load`; manual p. 45 « Puissance » |
+| ☑ | `OutsideWeightedTemp` | Weighted outside temperature (i12) | Température extérieure pondérée (i12) | 83314005 p. 45 |
+| ☑ | `HeatDemandTemp` | Flow setpoint (i13) | Consigne de température départ (i13) | 83314005 p. 45 |
+| ☑ | `FlueGasTemp` | Flue gas temperature (i31) | Température des fumées (i31) | 83314005 p. 46; label of `bc1` |
+| ☑ | `OutsideTemp` | Outside temperature (i33) | Température extérieure (i33) | 83314005 p. 46; label of `bc1` |
+| ☑ | `DHWTemp` | Hot-water temperature (i34) | Température ECS (i34) | 83314005 p. 46 |
+| ☑ | `PumpStatus` | Pump (register 466) | Circulateur (registre 466) | owner proposal: which pump is not known |
+| ☑ | `ErrorStatus` | Fault code | Code défaut | accepted label of `ka/ErrorStatus` |
+| ☑ | `SupplyMaxTemp` | Maximum flow temperature (P31) | Température de départ maximale (P31) | accepted field label of the WTC-GB P31 |
+| ☑ | `Status` (3.0.0 draft) | Boiler status | État de la chaudière | accepted label of `KaStatus` |
 
 Menus: the i-values 11 to 13, the pump, the fault code and the status go to `info`, the sensors to
 `info_sensors`, P31 to `specialist`; no new menu.
 
-### Field labels of `Status` (`fields.ob_status`)
+### Field labels of `Status` (`fields.ob_status`, 3.0.0 draft)
 
 Reused from `KaStatus` as accepted: status byte, operating phase, flame, burner load, flue gas,
 hot water, outside and weighted outside temperature. New:
 
 | | Field | English label | French label | Source of the French term |
 |---|---|---|---|---|
-| ☐ | `solenoidvalve1` / `2` | Oil solenoid valve 1 / 2 | Électrovanne 1 / 2 | 83314005 p. 45, i21 |
-| ☐ | `cutoff` | Cutoff (W12) | Coupure (W12) | accepted value label `Cutoff` |
-| ☐ | `heatingrelease` | Heating release (H1) | Libération chauffage (H1) | 83314005 p. 48, P16 |
-| ☐ | `diverterheating` | Diverter valve on heating | Vanne 3 voies sur chauffage | 83314005 p. 45, i20 |
-| ☐ | `diverterdhw` | Diverter valve on hot water | Vanne 3 voies sur ECS | 83314005 p. 45, i20 |
-| ☐ | `supplytemp` | Flow temperature | Température de départ | 83314005 p. 46, i30 |
-| ☐ | `supplysettemp` | Flow setpoint | Consigne de température départ | 83314005 p. 45, i13 |
+| ☑ | `solenoidvalve1` / `2` | Oil solenoid valve 1 / 2 | Électrovanne 1 / 2 | 83314005 p. 45, i21 |
+| ☑ | `cutoff` | Cutoff (W12) | Coupure (W12) | accepted value label `Cutoff` |
+| ☑ | `heatingrelease` | Heating release (H1) | Libération chauffage (H1) | 83314005 p. 48, P16 |
+| ☑ | `diverterheating` | Diverter valve on heating | Vanne 3 voies sur chauffage | 83314005 p. 45, i20 |
+| ☑ | `diverterdhw` | Diverter valve on hot water | Vanne 3 voies sur ECS | 83314005 p. 45, i20 |
+| ☑ | `supplytemp` | Flow temperature | Température de départ | 83314005 p. 46, i30 |
+| ☑ | `supplysettemp` | Flow setpoint | Consigne de température départ | 83314005 p. 45, i13 |
 
 ### New comment strings (`src/fr.yaml`, `de.yaml`, `nl.yaml`)
 
 | | English | French | German (provisional) | Dutch (provisional) |
 |---|---|---|---|---|
-| ☐ | outside temperature, weighted over time (info value i12) | température extérieure pondérée (valeur d'information i12) | gedämpfte Außentemperatur (Anlagenwert i12) | gedempte buitentemperatuur (installatiewaarde i12) |
-| ☐ | flow setpoint (info value i13) | consigne de température départ (valeur d'information i13) | Vorlaufsolltemperatur (Anlagenwert i13) | gewenste vertrektemperatuur (installatiewaarde i13) |
-| ☐ | pump, 0 off and 1 on (register 466); which pump is not established | circulateur, 0 arrêt et 1 marche (registre 466) ; quel circulateur n'est pas établi | Pumpe, 0 aus und 1 ein (Register 466); welche Pumpe, ist nicht festgestellt | pomp, 0 uit en 1 aan (register 466); welke pomp is niet vastgesteld |
-| ☐ | status the oil boiler broadcasts every 30 s | état que la chaudière fioul diffuse toutes les 30 s | Status, den der Ölkessel alle 30 s sendet | status die de stookolieketel elke 30 s uitzendt |
-| ☐ | set during the cutoff of a warning W12 (phase 12), seen once | actif pendant la coupure d'une alarme W12 (phase 12), vu une fois | gesetzt während der Abschaltung einer Warnung W12 (Phase 12), einmal gesehen | gezet tijdens de uitschakeling bij een waarschuwing W12 (fase 12), één keer gezien |
-| ☐ | heating release from input H1 | libération chauffage par l'entrée H1 | Heizungsfreigabe über den Eingang H1 | vrijgave verwarming via ingang H1 |
+| ☑ | outside temperature, weighted over time (info value i12) | température extérieure pondérée (valeur d'information i12) | gedämpfte Außentemperatur (Anlagenwert i12) | gedempte buitentemperatuur (installatiewaarde i12) |
+| ☑ | flow setpoint (info value i13) | consigne de température départ (valeur d'information i13) | Vorlaufsolltemperatur (Anlagenwert i13) | gewenste vertrektemperatuur (installatiewaarde i13) |
+| ☑ | pump, 0 off and 1 on (register 466); which pump is not established | circulateur, 0 arrêt et 1 marche (registre 466) ; quel circulateur n'est pas établi | Pumpe, 0 aus und 1 ein (Register 466); welche Pumpe, ist nicht festgestellt | pomp, 0 uit en 1 aan (register 466); welke pomp is niet vastgesteld |
+| ☑ | status the oil boiler broadcasts every 30 s | état que la chaudière fioul diffuse toutes les 30 s | Status, den der Ölkessel alle 30 s sendet | status die de stookolieketel elke 30 s uitzendt |
+| ☑ | set during the cutoff of a warning W12 (phase 12), seen once | actif pendant la coupure d'une alarme W12 (phase 12), vu une fois | gesetzt während der Abschaltung einer Warnung W12 (Phase 12), einmal gesehen | gezet tijdens de uitschakeling bij een waarschuwing W12 (fase 12), één keer gezien |
+| ☑ | heating release from input H1 | libération chauffage par l'entrée H1 | Heizungsfreigabe über den Eingang H1 | vrijgave verwarming via ingang H1 |
 
 The other comments of the new messages reuse accepted strings. The Dutch terms have not been
 read by a Dutch speaker; "gedempte buitentemperatuur" and "gewenste vertrektemperatuur" are the
 ones `nl.yaml` already uses.
 
-### Two label changes (not applied)
+### Two label changes (applied 2026-12-15)
 
 | | What | Now | Proposed English | Proposed French | Source |
 |---|---|---|---|---|---|
-| ☐ | value `ControlRelease` (phase 7 of the oil list) | Control release / Libération du régulateur | Control release (burner in operation) | Libération du régulateur (brûleur en service) | 83314005 p. 45 prints « Libération du régulateur » only; the reporter reads the phase as "burner in operation", and « Brûleur en service » is the accepted label of the gas phase 6 |
-| ☐ | field `flamelosses` of `ob/OperatingStatistics1` | Flame losses (by the symbol) / Pertes de flamme (selon le symbole) | Flame losses | Disparitions de flamme | 83314005 p. 46, i48 « Comptage disparitions de flammes »; the doubt (i48 or the W22 counter) stays in the comment, where "by the firmware symbol" is kept |
+| ☑ | value `ControlRelease` (phase 7 of the oil list) | Control release / Libération du régulateur | Control release (burner in operation) | Libération du régulateur (brûleur en service) | 83314005 p. 45 prints « Libération du régulateur » only; the reporter reads the phase as "burner in operation", and « Brûleur en service » is the accepted label of the gas phase 6 |
+| ☑ | field `flamelosses` of `ob/OperatingStatistics1` | Flame losses (by the symbol) / Pertes de flamme (selon le symbole) | Flame losses | Disparitions de flamme | 83314005 p. 46, i48 « Comptage disparitions de flammes »; the doubt (i48 or the W22 counter) stays in the comment, where "by the firmware symbol" is kept |
 
 The ebusd name `ControlRelease` is not changed (a value name is frozen until 3.0.0). The sidecar
 has English and French labels only, so there is no Dutch label to change; the Dutch comment
@@ -1099,7 +1100,7 @@ renames the friendly name on existing installations and leaves their entity ids 
 published entity id changes on an installation that has it; two installations of the same
 version may differ. The companion ships its own `translations/en.json` built from the
 metadata, so a changed label reaches Home Assistant only with a companion release. The value
-label of phase 7 changes a state text only, no id. Not applied,
-since labels need the owner's acceptance. The two WTC-GB labels with "(by the symbol)"
+label of phase 7 changes a state text only, no id. Applied in 2.5.0 after the owner's
+acceptance. The two WTC-GB labels with "(by the symbol)"
 (`eventcounters.burnerhourstoday`, `ignitionstoday`) are out of this proposal: no vendor term
 replaces them.
