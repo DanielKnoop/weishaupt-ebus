@@ -737,6 +737,11 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   the four archives; the oil-boiler file holds the nine registers and no `Status`. `ob/Status`
   stays on the local branch `next-300` for 3.0.0. Not deployed.
 
+- *Outside (2026-12-15, owner's word):* answer on `aghulas/weishaupt-ebus#2` with the links to
+  `weishaupt-2.5.0` and its two WTC-OB commits; `ob/Status` announced for the next major version;
+  raw answers of the nine reads, the pump of register 466 and register 1 with a pending fault
+  asked for.
+
 ### Needs from the Home Assistant forum (2026-11-28)
 
 Review of past Weishaupt and eBUS discussions on `community.home-assistant.io` (topics `352824`,
