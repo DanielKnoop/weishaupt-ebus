@@ -38,6 +38,9 @@ check fails (exit 1) when
     message with write conditions (a write line of the CSV may stay: the consumer writes the
     message named);
   - the status says accepted without the day of the acceptance;
+  - `languages` (the languages every label has, from 3.0.1; en and fr when absent) does not
+    start with en and fr, or a further language has no entry in [status.languages], or that
+    table names a language the labels do not have;
   - a vendor code ([[vendor_code]]) names a scheme, circuit, message or field that does not
     exist, has no source or no evidence record, is not spelled as its scheme prints it (the
     scheme's pattern, no space), or its evidence record does not name the message, the field
@@ -71,7 +74,10 @@ LOT_BROADCAST = set(os.environ.get("LOT_BROADCAST", "KaStatus Datetime").split()
 EVIDENCE = os.environ.get("EVIDENCE_DIR", os.path.join(ROOT, "evidence"))
 MARKER = "[WCRC] "
 SCHEMA = 1
-LANGS = ("en", "fr")
+# Languages of every label: the sidecar's `languages` (from 3.0.1), en and fr when it has none.
+# Set by load() and resolve(); build fails when the trees it is given are not these languages.
+DEFAULT_LANGS = ("en", "fr")
+LANGS = DEFAULT_LANGS
 KINDS = ("live", "state", "counter", "diagnostic", "setting", "program_slot")
 POLLS = ("cyclic", "on_demand")  # "passive" is derived from the message type
 RISKS = ("comfort", "regulation")  # "structural" settings are never writable
@@ -200,10 +206,23 @@ def read_tree(tree):
     return out, lines, problems
 
 
+def label_langs(side):
+    """The languages of every label of the sidecar, made the module's LANGS. A list that is not
+    two-letter codes starting with en and fr is left for resolve() to report; LANGS is then the
+    default, so that the rest of the check still runs."""
+    global LANGS
+    langs = side.get("languages", list(DEFAULT_LANGS))
+    ok = (isinstance(langs, list) and langs[:2] == list(DEFAULT_LANGS) and len(set(langs)) == len(langs)
+          and all(isinstance(x, str) and re.fullmatch(r"[a-z]{2}", x) for x in langs))
+    LANGS = tuple(langs) if ok else DEFAULT_LANGS
+    return ok
+
+
 def load(path):
     """The sidecar; a field set that has `include` takes the keys of the set it names."""
     with open(path, "rb") as f:
         side = tomllib.load(f)
+    label_langs(side)
     sets = side.get("fields", {})
     for name, table in sets.items():
         inc = table.pop("include", None)
@@ -508,6 +527,8 @@ def resolve(side, msgs):
     the coverage check."""
     msgs = {k: v for k, v in msgs.items() if not is_carrier(v)}
     bad = []
+    if not label_langs(side):
+        bad.append("languages: two-letter codes, each once, starting with en and fr")
     days = side.get("days", {})
     for d, label in days.items():
         if not has_langs(label):
@@ -523,6 +544,22 @@ def resolve(side, msgs):
             bad.append(f"status.{what} must be one of {', '.join(STATUS)}")
     if "accepted" in status.values() and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(status.get("date", ""))):
         bad.append("status.date: the day of the acceptance, YYYY-MM-DD")
+    # The labels of a language beyond en and fr have a status of their own: the owner of the
+    # project, who accepts the others, may not read it.
+    by_lang = status.get("languages", {})
+    if not isinstance(by_lang, dict):
+        bad.append("status.languages: a table, one entry per label language beyond en and fr"); by_lang = {}
+    for lang in LANGS[2:]:
+        if lang not in by_lang:
+            bad.append(f"status.languages.{lang}: the labels in {lang} need a status of their own")
+    for lang, st in by_lang.items():
+        where = f"status.languages.{lang}"
+        if lang not in LANGS[2:]:
+            bad.append(f"{where}: not a label language beyond en and fr ({', '.join(LANGS)})"); continue
+        if not isinstance(st, dict) or set(st) - {"status", "date"} or st.get("status") not in STATUS:
+            bad.append(f"{where}: {{ status = {' | '.join(STATUS)} }}, with date when accepted"); continue
+        if st["status"] == "accepted" and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(st.get("date", ""))):
+            bad.append(f"{where}.date: the day of the acceptance, YYYY-MM-DD")
     for kind, poll in side.get("poll_default", {}).items():
         if kind not in KINDS or poll not in POLLS:
             bad.append(f"poll_default.{kind}: a kind and one of {', '.join(POLLS)}")
@@ -979,6 +1016,11 @@ def main():
             print(f"  ... and {len(bad) - 40} more")
         sys.exit(1)
     langs = {"en": msgs}
+    if pos[0] == "build" and "languages" in side:
+        given = ["en"] + [spec.split("=", 1)[0] for spec in opt.get("lang", [])]
+        if set(given) != set(LANGS):
+            sys.exit(f"{name}: the labels are in {', '.join(LANGS)}, the trees given are {', '.join(given)}:"
+                     " a release has every label in each language of its descriptions")
     for spec in opt.get("lang", []):
         lang, tree = spec.split("=", 1)
         other, _, _ = read_tree(tree)
@@ -1003,7 +1045,8 @@ def main():
         cl_summary = f"; code lists {lists} on {used} fields"
     print(f"{name}: ok, {len(msgs)} messages ({lines} CSV lines, {written} written) in "
           f"{len(side.get('entry', []))} entries, {len(data['devices'])} devices; "
-          f"menus {st['menus']}, labels {st['labels']}; "
+          f"menus {st['menus']}, labels {st['labels']}"
+          + "".join(f", labels in {k} {v['status']}" for k, v in st.get("languages", {}).items()) + "; "
           f"{sum(1 for m in data['messages'].values() for f in m['fields'] if 'value_labels' in f)} fields with "
           f"a value list, labels of the entries {st['values']}"
           + (f" ({', '.join(data['open']['value_labels'])} provisional)" if data["open"]["value_labels"] else "")

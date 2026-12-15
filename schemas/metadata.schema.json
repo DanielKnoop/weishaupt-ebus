@@ -47,7 +47,21 @@
         "menus": { "enum": ["proposed", "accepted"] },
         "labels": { "enum": ["proposed", "accepted"] },
         "values": { "enum": ["proposed", "accepted"] },
-        "date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        "date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "languages": {
+          "description": "From 3.0.1: the status of the labels of each language beyond en and fr; menus, labels and values above are those of en and fr.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z]{2}$" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["status"],
+            "additionalProperties": false,
+            "properties": {
+              "status": { "enum": ["proposed", "accepted"] },
+              "date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+            }
+          }
+        }
       }
     },
     "devices": {

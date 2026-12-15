@@ -139,6 +139,7 @@ class TestMetadata(unittest.TestCase):
 
     def tearDown(self):
         md.EVIDENCE = self.orig_ev
+        md.LANGS = md.DEFAULT_LANGS
         self.tmp.cleanup()
 
     def test_valid_sidecar_resolves_and_matches_schema(self):
@@ -182,6 +183,77 @@ class TestMetadata(unittest.TestCase):
         msgs, _, _ = md.read_tree(self.en_tree)
         _, problems = md.resolve(md.load(self.sidecar), msgs)
         self.assertTrue(any("date" in p for p in problems), problems)
+
+    def german_sidecar(self, status='\n[status.languages]\nde = { status = "proposed" }\n'):
+        """The sample with `languages` en, fr, de and a German label beside every French one."""
+        import re
+        text = re.sub(r'fr = "([^"]*)" \}', lambda m: f'fr = "{m.group(1)}", de = "DE {m.group(1)}" }}',
+                      SAMPLE_SIDECAR)
+        text = text.replace("schema = 1\n", 'schema = 1\nlanguages = ["en", "fr", "de"]\n', 1)
+        return text.replace('date = "2026-11-18"\n', 'date = "2026-11-18"\n' + status, 1)
+
+    def problems_of(self, text):
+        with open(self.sidecar, "w", encoding="utf-8") as f:
+            f.write(text)
+        msgs, _, _ = md.read_tree(self.en_tree)
+        return md.resolve(md.load(self.sidecar), msgs)[1]
+
+    def test_german_labels_resolve(self):
+        self.assertEqual(self.problems_of(self.german_sidecar()), [])
+
+    def test_label_without_a_language_of_languages_fails(self):
+        bad = self.german_sidecar().replace(', de = "DE Temps de blocage"', '')
+        problems = self.problems_of(bad)
+        self.assertTrue(any("needs en and fr and de" in p for p in problems), problems)
+
+    def test_value_label_without_german_fails(self):
+        bad = self.german_sidecar().replace(', de = "DE Marche"', '')
+        problems = self.problems_of(bad)
+        self.assertTrue(any(p.startswith("values.on") for p in problems), problems)
+
+    def test_further_language_needs_its_own_status(self):
+        problems = self.problems_of(self.german_sidecar(status=""))
+        self.assertTrue(any("status.languages.de" in p for p in problems), problems)
+        accepted = self.german_sidecar(status='\n[status.languages]\nde = { status = "accepted" }\n')
+        self.assertTrue(any("status.languages.de.date" in p for p in self.problems_of(accepted)))
+        stray = self.german_sidecar(status='\n[status.languages]\nde = { status = "proposed" }\n'
+                                           'nl = { status = "proposed" }\n')
+        self.assertTrue(any("status.languages.nl" in p for p in self.problems_of(stray)))
+
+    def test_languages_must_start_with_en_and_fr(self):
+        bad = self.german_sidecar().replace('languages = ["en", "fr", "de"]', 'languages = ["en", "de"]')
+        self.assertTrue(any(p.startswith("languages:") for p in self.problems_of(bad)))
+
+    def test_sidecar_without_languages_keeps_en_and_fr(self):
+        self.assertEqual(self.problems_of(SAMPLE_SIDECAR), [])
+        self.assertEqual(md.LANGS, ("en", "fr"))
+
+    def test_build_puts_german_labels_and_their_status(self):
+        de_tree = os.path.join(self.root, "de")
+        write_tree(de_tree, SAMPLE_CSV_KA.replace("pump status", "Pumpenstatus"))
+        with open(self.sidecar, "w", encoding="utf-8") as f:
+            f.write(self.german_sidecar())
+        out_path = os.path.join(self.root, "meta.json")
+        env = dict(os.environ, EVIDENCE_DIR=self.ev_dir)
+        cmd = [sys.executable, os.path.join(SCRIPTS, "metadata.py"), "build", self.sidecar, self.en_tree,
+               out_path, "--version", "1.0.0", "--commit", "abcdef1", "--lang", f"fr={self.fr_tree}"]
+        short = subprocess.run(cmd, capture_output=True, text=True, env=env)
+        self.assertNotEqual(short.returncode, 0)
+        self.assertIn("every label in each language", short.stderr)
+        build = subprocess.run(cmd + ["--lang", f"de={de_tree}"], capture_output=True, text=True, env=env)
+        self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
+        with open(out_path, encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertEqual(data["languages"], ["en", "fr", "de"])
+        self.assertEqual(data["status"]["languages"], {"de": {"status": "proposed"}})
+        self.assertEqual(data["messages"]["ka/BlockingTime"]["label"]["de"], "DE Temps de blocage")
+        self.assertEqual(data["devices"]["manager"]["label"]["de"], "DE Manager de cascade")
+        on = [f for f in data["messages"]["ka/PumpState"]["fields"] if "value_labels" in f][0]
+        self.assertEqual(on["value_labels"]["1"]["de"], "DE Marche")
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate-schema.py"),
+                            os.path.join(SCHEMAS, "metadata.schema.json"), out_path, "--require-jsonschema"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_shared_with_same_device_fails(self):
         bad = SAMPLE_SIDECAR + '\nshared_with = "ka/BlockingTime"\n'
