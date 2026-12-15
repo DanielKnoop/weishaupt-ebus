@@ -1,0 +1,5 @@
+# Outside contributions accepted on the fork under their own author (scripts/check.sh, step 1).
+# One full commit id per line, then a comment: where it was proposed and when it was reviewed.
+# The commit keeps its author and committer; its message and added lines are checked like any
+# other. Add a line only after reviewing the change, as for a commit of the fork.
+52fbf899d153b8a3b7600f6a52cbb5f5f21abb05  # aghulas/ebusd-configuration#2, Dutch WTC-OB terms from 83314007, reviewed 2026-12-14

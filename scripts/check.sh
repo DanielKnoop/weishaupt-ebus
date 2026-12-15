@@ -13,6 +13,11 @@
 #              and user.email of the repository being checked)
 # HYGIENE_LAST number of recent commits of this repository checked besides the unpushed ones
 #              (default: 20)
+# OUTSIDE_COMMITS
+#              file of outside contributions accepted under their own author (default:
+#              docs/outside-commits.txt): one full commit id per line, then a comment. Such a
+#              commit keeps its author and committer; its message and added lines are checked
+#              like any other.
 # CHECKCONFIG  local (Docker) or actions (GitHub Actions, workflow checkconfig.yml of this
 #              repository). Default: local when Docker answers, actions otherwise.
 #
@@ -66,20 +71,25 @@ SITE_RE="$SITE_RE"'|(password|passwd|secret|token|api[_-]?key)[[:space:]]*[:=][[
 # hygiene <label> <repository> <scan diff: yes|no>, commit ids on stdin.
 # Messages and identities are checked on every commit, added lines only when asked.
 hygiene() {
-  local label="$1" repo="$2" scan="$3" shas name email bad n
+  local label="$1" repo="$2" scan="$3" shas name email bad n outside
   shas=$(sort -u)
   if [ -z "$shas" ]; then echo "$label: ok (no commit)"; return 0; fi
   n=$(printf '%s\n' "$shas" | wc -l | tr -d ' ')
   name="${EXPECT_NAME:-$(git -C "$repo" config user.name)}"
   email="${EXPECT_EMAIL:-$(git -C "$repo" config user.email)}"
+  outside=$(sed -e 's/#.*//' -e 's/[[:space:]]//g' "${OUTSIDE_COMMITS:-$ROOT/docs/outside-commits.txt}" 2>/dev/null |
+    grep -E '^[0-9a-f]{40}$' | tr '\n' ' ')
   bad=""
   if [ -z "$name" ] || [ -z "$email" ]; then
     bad="expected identity unknown: set user.name and user.email, or EXPECT_NAME and EXPECT_EMAIL"$'\n'
   else
-    bad+=$(printf '%s\n' "$shas" | git -C "$repo" log --no-walk --stdin --format='%h%x09%an%x09%ae%x09%cn%x09%ce' |
-      awk -F'\t' -v n="$name" -v e="$email" '
-        $2 != n || $3 != e { print $1 " author is " $2 " <" $3 ">, expected " n " <" e ">" }
-        $4 != n || $5 != e { print $1 " committer is " $4 " <" $5 ">, expected " n " <" e ">" }')
+    bad+=$(printf '%s\n' "$shas" | git -C "$repo" log --no-walk --stdin --format='%H%x09%an%x09%ae%x09%cn%x09%ce' |
+      awk -F'\t' -v n="$name" -v e="$email" -v outside="$outside" '
+        BEGIN { k = split(outside, o, " "); for (i = 1; i <= k; i++) ok[o[i]] = 1 }
+        ($1 in ok) { next }
+        { h = substr($1, 1, 7) }
+        $2 != n || $3 != e { print h " author is " $2 " <" $3 ">, expected " n " <" e ">" }
+        $4 != n || $5 != e { print h " committer is " $4 " <" $5 ">, expected " n " <" e ">" }')
     [ -n "$bad" ] && bad+=$'\n'
   fi
   bad+=$(printf '%s\n' "$shas" | git -C "$repo" log --no-walk --stdin --format='@@commit %h%n%B' |

@@ -51,7 +51,9 @@ as to a definition.
    site only by its equipment.
 5. **Small, reviewable commits.** Work lands directly on `weishaupt` (one topic per commit, useful
    on its own, never waiting for an upstream merge). Upstream pull request branches
-   (`upstream/<topic>`) are cut on demand from `weishaupt` when proposed.
+   (`upstream/<topic>`) are cut on demand from `weishaupt` when proposed. An outside contribution
+   keeps its author: review it, list its commit in `docs/outside-commits.txt`, then land that
+   commit unchanged (never re-commit someone else's work under the fork's identity).
 6. **Branch stays rebased** on upstream `master`, with a clean history: one topic per commit,
    message explaining what was observed and how.
 7. **Read-only towards the heating system.** Work in this repository may read from a live bus. It
