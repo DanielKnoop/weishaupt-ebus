@@ -540,8 +540,8 @@ define `50 0a` beside the broadcast file (ebusd refuses a second message with th
 The reporter reads these with a definition of their own, `50 22` to `08`, and states that each
 was checked against the panel. Types and divisors of the first six as given in the reporter's
 first comment on J0EK3R/ebusd-configuration-weishaupt#11 (a CSV posted there, "all 14 checked
-against the panel"); the last three as given on `aghulas/weishaupt-ebus#2` (2026-12-15). **No raw
-answer and no panel value was quoted for any of them**: no fixture.
+against the panel"); the last three as given on `aghulas/weishaupt-ebus#2` (2026-12-15). No raw answer and no panel value was quoted in that answer; both came later, at
+18:39 UTC (section "Raw answers of the nine registers"), and each register has a fixture since.
 
 | Info value | ID as given | Check byte (routine of the definitions) | Type as given | Same ID on the WTC-GB here | Defined as |
 |---|---|---|---|---|---|
@@ -551,7 +551,7 @@ answer and no panel value was quoted for any of them**: no fixture.
 | i31 flue gas | `09 45 01` | `09` | SIN / 10, °C | `FlueGasTemp` (i31 on the WTC-GB too) | `FlueGasTemp` (shared read) |
 | i33 outdoor | `74 0c 00` | `74` | SIN / 10, °C | `OutsideTemp` (i33) | `OutsideTemp` (shared read) |
 | i34 hot water | `cc 0e 00` | `cc` | SIN / 10, °C | `DHWTemp` (i34) | `DHWTemp` (shared read) |
-| register 466, "pump 0/1" | `81 d2 01` (`0x01d2`) | `81` | 0 / 1 | not defined; the room unit answers `00 80` (raw-probe-2026-12-01) | `PumpStatus`, UIN; which pump is not established |
+| register 466, "pump 0/1" | `81 d2 01` (`0x01d2`) | `81` | 0 / 1 | not defined; the room unit answers `00 80` (raw-probe-2026-12-01) | `PumpStatus`, UIN; the boiler's only pump (section "Raw answers of the nine registers") |
 | register 1, "fault code" | `5c 01 00` (`0x0001`) | `5c` | not given | `ErrorStatus` of `15.w.ka` (reads 0) | `ErrorStatus`, UIN, raw: the coding of a pending fault on the oil automat is not known |
 | P31 | `f4 27 00` (`0x0027`) | `f4` | not given | P31 of the WTC-GB by the register survey (`20 03` = 80.0, [register-survey-findings.md](register-survey-findings.md)) | `SupplyMaxTemp`, °C / 10 |
 
@@ -622,6 +622,43 @@ Consequences: on a WTC-OB, `KaStatus` no longer receives the telegram (an interf
 it there sees no value); the source `f1` and the bits rest on one boiler without manager; a
 WTC-OB under a system manager, where `f1` may be the manager, is not known.
 
+## Raw answers of the nine registers (answer of 2026-12-15, 18:39 UTC)
+
+**Third-party data, read on another installation**, as above; nothing was sent from here. In
+answer to the request of the same day on `aghulas/weishaupt-ebus#2`, the reporter read the nine
+registers of the section above with `ebusctl hex`, one at a time, at about 19:35 local time on
+2026-12-15, the burner in operation at stage 1, and read the panel a minute or two later, the
+burner just off. The answer is given as posted, length byte first; the data bytes are the
+answer without it, as `fixtures.toml` has them.
+
+| Info value | Request ID | Answer as posted | Data bytes | Value | Panel |
+|---|---|---|---|---|---|
+| i11 load | `d8 50 10` | `02ff00` | `ff 00` | 25.5 kW | 0 (burner had stopped) |
+| i12 weighted outdoor | `7e 0c 0a` | `026000` | `60 00` | 9.6 °C | 9 |
+| i13 heat demand | `b8 02 00` | `02ea01` | `ea 01` | 49.0 °C | 49 |
+| i31 flue gas | `09 45 01` | `02b801` | `b8 01` | 44.0 °C | 42 (cooling) |
+| i33 outdoor | `74 0c 00` | `026400` | `64 00` | 10.0 °C | 10 |
+| i34 hot water | `cc 0e 00` | `021c02` | `1c 02` | 54.0 °C | 54 |
+| register 466, pump | `81 d2 01` | `020100` | `01 00` | 1 | not on the panel |
+| register 1, fault code | `5c 01 00` | `020000` | `00 00` | 0 | not on the panel |
+| P31 | `f4 27 00` | `02ee02` | `ee 02` | 75.0 °C | 75 |
+
+The values are the reporter's; each is also what the definitions of `08.w.ob.HW5103` decode
+(two bytes, low byte first, divided by 10 for the load and the temperatures; replayed by ebusd
+in `fixtures.toml`). **The panel differs in two rows, for a reason the reporter gives**: the
+burner stopped between the bus reads and the panel, so i11 reads 0 on the panel and i31 had
+cooled from 44 to 42. The panel shows whole degrees (i12 9.6 reads 9: cut, not rounded). The
+load `ff 00` = 25.5 kW is also the answer of `BurnerLoadStage1` on the same boiler (section
+"Raw answers"), as expected at stage 1.
+
+**Register 466, as the reporter states it:** the boiler's only pump. It feeds the radiators and
+the hot-water tank through the diverter valve: from 12-12 to the day of the reads it was on
+during heating (15.7 h) and during hot-water charges (1.7 h with the diverter on hot water),
+and off without demand. Hence the comment of `PumpStatus` (2.5.1, [terms.md](terms.md)).
+
+**Register 1:** 0 in every read so far; no fault has been pending since the reporter's adapter
+went in. How it codes a pending fault stays open.
+
 ## How it was established
 
 By the reporter, on their installation, with a stock ebusd 26.1 and an eBUS adapter (source
@@ -648,7 +685,7 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 ## Date
 
 2026-12-14 (answers reported at 09:23, 09:25, 11:05, 13:39, 14:54, 15:15, 15:27 and 20:08 UTC;
-2026-12-15 at 17:04 UTC; the flow and return reads at
+2026-12-15 at 17:04 and 18:39 UTC (the nine reads at about 19:35 local time); the flow and return reads at
 13:32:27 UTC); the flow comparison covers the week before, the status log the 13 days before.
 
 ## Not verified
@@ -677,7 +714,7 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 - **The other fault counters** of the vendor table and the statistics bytes `0x336`–`0x33d`:
   not read.
 - **Meaning of the A registers** and of the bytes of area 2 below `0x43`.
-- **The nine registers of 2026-12-15**: decoded values only, no raw answer; which pump register
-  466 reports; how register 1 codes a pending fault on the oil automat; P31 at `0x0027` from the
-  WTC-GB survey and the reporter's statement, no value quoted.
+- **The nine registers of 2026-12-15**: one raw answer each, from one boiler; register 466
+  as the boiler pump rests on the reporter's statement and logs, not on a read here; how
+  register 1 codes a pending fault on the oil automat (only 0 seen).
 - **`Status` (3.0.0 draft) on another WTC-OB**: source `f1` and the bits from one boiler without manager.

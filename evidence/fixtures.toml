@@ -886,6 +886,27 @@ readings = [
   { message = "FaultHistoryEntry6Values", master = "c0 06 02 b2 10", slave = "00 06 01 01 5e 36 0b 3b 1c ff 00 00 00", expect = { firstbyte = 0, combustionchamberpressure = 0.6, divertervalve = 1, solenoidvalves = 1, supplytemp = 94, fluegastemp = 54, outsidetemp = 11, dhwtemp = 59, combustionairtemp = 28, startssincelastfault = "-" }, case = "not-available", note = "bytes 4-11 of the read of 0x20c and the 4 bytes of the read of 0x218" },
 ]
 
+# wtc-ob-third-party-reads: the nine registers polled by the owner of an oil WTC-OB, third-party
+# data (answer of 18:39 UTC on issue 2, ebusctl hex, the length byte left out). Read at about
+# 19:35 local time with the burner at stage 1; the panel a minute or two later, burner off, so
+# its i11 (0) and i31 (42) differ from the bus. The panel shows whole degrees.
+[[block]]
+evidence = "wtc-ob-third-party-reads"
+date = "2026-12-15"
+circuit = "ob"
+where = "row"
+readings = [
+  { message = "Load", master = "d8 50 10", slave = "ff 00", expect = { value = 25.5 }, note = "burner at stage 1; the panel read 0 after the burner stopped" },
+  { message = "OutsideWeightedTemp", master = "7e 0c 0a", slave = "60 00", expect = { value = 9.6 }, note = "panel 9 (whole degrees)" },
+  { message = "HeatDemandTemp", master = "b8 02 00", slave = "ea 01", expect = { value = 49.0 }, note = "panel 49" },
+  { message = "FlueGasTemp", master = "09 45 01", slave = "b8 01", expect = { value = 44.0 }, note = "panel 42, read after the burner stopped" },
+  { message = "OutsideTemp", master = "74 0c 00", slave = "64 00", expect = { value = 10.0 }, note = "panel 10" },
+  { message = "DHWTemp", master = "cc 0e 00", slave = "1c 02", expect = { value = 54.0 }, note = "panel 54" },
+  { message = "PumpStatus", master = "81 d2 01", slave = "01 00", expect = { value = 1 }, note = "the boiler pump, on" },
+  { message = "ErrorStatus", master = "5c 01 00", slave = "00 00", expect = { value = 0 }, note = "no fault pending" },
+  { message = "SupplyMaxTemp", master = "f4 27 00", slave = "ee 02", expect = { value = 75.0 }, note = "panel 75" },
+]
+
 # wtc-ob-third-party-reads: the status broadcast of an oil WTC-OB through two tank charges (one
 # with a W12 cutoff) and one radiator run, third-party data (the reporter's ebusctl raw log, times
 # CET). Decoded with KaStatus, the WTC-GB layout: the gas names of byte 1 and byte 3 describe a
