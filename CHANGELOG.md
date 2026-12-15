@@ -85,6 +85,28 @@ burner cycled during the first attempt (2026-12-15 evening), the test is to be r
   names the four values in the comment and notice: at release, the notice and the comment
   move from the numbers to the names.
 
+## Unreleased (2.5.1 proposed)
+
+Compatible with 2.5.0: one comment and nine fixtures. Prepared locally on 2026-12-15 on the
+workbench branch `release-2.5.1` (`weishaupt` at `3fea758`), not published; 3.0.0 builds on it. No message, field, type, label or value name changes; the archives differ from
+2.5.0 only in the comment of `ob/PumpStatus` (one CSV line per language) and the notice.
+
+- **WTC-OB: `PumpStatus` names its pump (comment only).** Register 466 is the boiler's only
+  pump: on in heating and while hot water is loaded (through the diverter valve), off without
+  demand, as the owner of the WTC-OB states from their logs
+  ([record](evidence/wtc-ob-third-party-reads.md), section "Raw answers of the nine
+  registers"). English, French, German and Dutch comments; the metadata description is the
+  comment. Wording proposed for the owner ([terms](evidence/terms.md)). Name, type, register
+  and label unchanged.
+- **Fixtures: the nine WTC-OB registers of 2.5.0.** The same owner posted the raw answers of
+  i11, i12, i13, i31, i33, i34, register 466, register 1 and P31 (2026-12-15, `ebusctl hex`)
+  with the panel values; each replays in `fixtures.toml` and ebusd decodes it to the reported
+  value (25.5 kW, 9.6, 49.0, 44.0, 10.0, 54.0 °C, 1, 0, 75.0 °C). The panel, read a minute or
+  two after the bus, differs for i11 and i31 because the burner had stopped; it shows whole
+  degrees.
+- **Notice:** two known limits are settled and removed (no raw answer of the nine registers;
+  which pump register 466 reports). `ErrorStatus` stays a raw value: no fault seen.
+
 ## 2.5.0 (2026-12-15)
 
 Compatible with 2.4.1: nine new read-only messages on the oil boiler WTC-OB, two changed labels,

@@ -1065,10 +1065,14 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   it empties `KaStatus`, and any own sourceless `50 0a` definition, on a WTC-OB. It is the top
   commit of the local `next-300` (`006273d`, above `3193da8` `ControlVariation`); its 26
   fixtures are the two blocks of workbench commit `5c6f902`, taken out for 2.5.0 and to be
-  re-applied with it (done on 2026-12-15 for 3.0.0); the record keeps the analysis and the offline check. Open: push and
-  release 2.5.0 on the owner's word, then the answer to the reporter (drafted with the
-  hand-over: raw answers of the nine registers, which pump register 466 reports, register 1
-  with a fault pending).
+  re-applied with it (done on 2026-12-15 for 3.0.0); the record keeps the analysis and the offline check. 2.5.0 released
+  2026-12-15. *2.5.1 prepared (2026-12-15, local, not pushed):* the reporter's raw answers of
+  the nine registers (18:39 UTC) are fixtures, all nine decode to the reported values; `PumpStatus` says
+  it is the boiler's only pump (`weishaupt` `3fea758`, comment only; wording proposed in
+  `terms.md`). Built from the workbench branch `release-2.5.1` (based on `790a579`, the 2.5.0
+  state, since `main` carries 3.0.0 fixtures), `scripts/integrate.sh` green, archives in that
+  worktree's `out/release`. **Owner:** accept the wording, then push `weishaupt` and release
+  2.5.1; rebase `next-300` onto `3fea758`. Still open: register 1 with a fault pending.
 - *Done (2026-11-24):* **Functional MQTT bridge (`weishaupt2mqtt`).** Architecture deployed on site
   to make MQTT the single default interface for all operations (replacing raw ebusd TCP):
   `aghulas/weishaupt2mqtt` created, tested with unit tests and live reversible write tests, and
