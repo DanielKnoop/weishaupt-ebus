@@ -18,11 +18,29 @@ What a client must change:
 | `HolidayStartThird`, `HolidayEndThird` | `HolidayStartYear`, `HolidayEndYear` | `fs1`, `fs2`, `fs3` |
 | field `third` of `HolidayStart`, `HolidayEnd` | `year` | `fs1`, `fs2`, `fs3` (grouped reads) |
 | `broadcast/KaStatus` on a WTC-OB | `ob/Status` (`KaStatus` stays empty there) | WTC-OB only |
+| `broadcast/KaStatus` under a system manager | `ka/Status`; `flame` → `boilerdemand`, `dhwpump` → `dhwload`, `supplytemp` → `decoupletemp`, `supplysettemp` → `heatdemandtemp` (`KaStatus` stays empty there) | installations with a WCM-KA |
 
 Not in this draft yet: the renaming of the boiler status bits `burnerstatus` and `fan`, which
 the owner wants in 3.0.0 once a read-only test has compared the fan speed with the bits; no
 burner cycled during the first attempt (2026-12-15 evening), the test is to be repeated
 ([record](evidence/boiler-status-demand-bits.md)).
+
+- **Status broadcast of the system manager: `ka/Status` (breaking under a manager).** Under a
+  system manager the broadcast `f1 fe 50 0a` is sent by the manager and carries its state, not a
+  boiler's ([record](evidence/kastatus-manager-fields.md): 85 534 telegrams over ten days, the
+  manager's registers at the same minutes). A passive message `Status` with the fixed source
+  `f1` in `15.w.ka` takes it where the manager answers the scan, as `ob/Status` does on a
+  WTC-OB; `KaStatus` keeps the boiler's names for a boiler without a manager and is empty under
+  a manager. Four fields take the manager's meaning: `boilerdemand` (was `flame`: the power
+  request to at least one boiler, in 99.3 % of the telegrams), `dhwload` (was `dhwpump`: the
+  hot-water load), `decoupletemp` (was `supplytemp`: sensor B22), `heatdemandtemp` (was
+  `supplysettemp`: the system heat demand in whole degrees). The other fields keep their names;
+  phase, load and flue gas never carried a value there. `Boiler1Status` and `Boiler2Status` do not
+  change. Names and labels accepted by the owner on 2026-12-15 ([terms](evidence/terms.md)).
+  Metadata: a new entry with its own field set; no `renamed_from` (the message is new, and
+  `KaStatus` stays for other installations). Fixtures: the capture of 2026-11-18 decodes as
+  `ka/Status`; the WTC-OB telegrams are decoded without the manager's file, a new block key
+  `without` (contract and fixtures schema).
 
 - **Holiday year registers renamed (breaking): `HolidayStartYear`, `HolidayEndYear`.** The third
   register of each holiday date of the room units (`1d 01` and `20 01`) holds the year on two

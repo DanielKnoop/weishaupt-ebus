@@ -363,10 +363,18 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   the order of the values. Not verified: the names of 2 and 3 against the room-unit display, and
   what tells 2 from 3 in regulation (with either, the room above its setpoint, the room unit
   withdrew its heat demand).
+- **Status broadcast of the system manager (`ka/Status`).** Established on one manager
+  (software 66.18) with two WTC-GB, over ten days of telegrams compared with the manager's own
+  registers. `boilerdemand` matched the power request to at least one boiler in 99.3 % of the
+  telegrams; `pump` was off exactly while the three room units sent no heat demand; phase, load
+  and flue gas never carried a value (phase 0, `load` and `fluegastemp` empty); the bits not
+  named were never seen set or are not explained. Not known: another manager software, one
+  boiler or more than two under a manager, and a WTC-OB under a manager (both `ka/Status` and
+  `ob/Status` take the same telegram there).
 - **Room-unit hot-water and circulation programs** are stored only: on the test installation hot
   water follows the system manager's program (`50.w.em1`).
 - **Boiler status: `burnerstatus` and `fan` do not show the burner or the fan.** In
-  `Boiler1Status`, `Boiler2Status` and `KaStatus` the two values follow the power request the
+  `Boiler1Status`, `Boiler2Status` and the manager's broadcast (`ka/Status`) the two values follow the power request the
   system manager sends to the boiler: on from the request to its end, also with the burner off,
   and off during post-purge (ten days of telegrams on the test installation, two WTC-GB under a
   system manager). The names are kept in this release. For the burner, read `operatingphase` (6 = burner in
@@ -489,8 +497,13 @@ The history of every release is in
     file names the former key of each in `renamed_from`; in Home Assistant an entity of a
     former name must be moved or recreated (the integration's release says which).
   - WTC-OB (`08.w.ob.HW5103`): the status broadcast is decoded as `ob/Status`, with the oil
-    meaning of its bytes; `broadcast/KaStatus` no longer receives it on a WTC-OB. Other
-    installations decode `KaStatus` as before.
+    meaning of its bytes; `broadcast/KaStatus` no longer receives it on a WTC-OB.
+  - Under a system manager (`15.w.ka`): the status broadcast is decoded as `ka/Status`, the
+    manager's own state; `broadcast/KaStatus` no longer receives it there. Four fields carry
+    the manager's meaning under new names: `boilerdemand` (was `flame`: power requested from
+    at least one boiler), `dhwload` (was `dhwpump`), `decoupletemp` (was `supplytemp`: sensor
+    B22), `heatdemandtemp` (was `supplysettemp`: system heat demand, whole degrees). A boiler
+    without a manager decodes `KaStatus` as before.
 - **New in 2.5.0, compatible with 2.4.1:** nine read-only messages on the oil boiler WTC-OB
   (`08.w.ob.HW5103`): burner load (`Load`, i11), weighted outside temperature
   (`OutsideWeightedTemp`, i12), flow setpoint (`HeatDemandTemp`, i13), flue gas, outside and

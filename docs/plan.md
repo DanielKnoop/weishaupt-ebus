@@ -1000,19 +1000,24 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 ### Needs the owner
 
 - **Definitions 3.0.0 in preparation (owner's decision; local `next-300` of the configuration
-  clone, not pushed, no tag; prepared 2026-12-15).** Four breaking changes, three on `next-300`
+  clone, not pushed, no tag; prepared 2026-12-15).** Five breaking changes, four on `next-300`
   above `weishaupt-2.5.0` (`d4b0089`): `ControlVariation` as a value list (`3193da8`),
   `ob/Status` of the WTC-OB (`006273d`), the holiday years renamed `HolidayStartYear` /
   `HolidayEndYear` and the field `third` of `HolidayStart` / `HolidayEnd` renamed `year`, with
   `renamed_from` in the metadata (`a39d379`). The workbench carries their fixtures (the twelve
   `ControlVariation` names of `390c2b2` and the 26 WTC-OB readings of `5c6f902` re-applied),
-  the changelog draft and the notice. **The fourth, the boiler status bits `burnerstatus` and
+  the changelog draft and the notice. Added on the owner's word of 2026-12-15 (names accepted,
+  `terms.md`): the status broadcast under a system manager decoded as `ka/Status` (`6d100ed`,
+  record `kastatus-manager-fields`), with `boilerdemand`, `dhwload`, `decoupletemp`,
+  `heatdemandtemp` in place of `flame`, `dhwpump`, `supplytemp`, `supplysettemp`; the fixtures
+  harness got the block key `without` for it. **The fifth, the boiler status bits `burnerstatus` and
   `fan`, is not on the branch:** the read-only comparison of `FanOperation` with the bits (record
   `boiler-status-demand-bits`, proposal 4) found no burner cycle on 2026-12-15 evening; the
   programs of the installation are off on Wednesdays, so the next natural start is Thursday
   2026-12-17 from 06:30 (heating) or 09:00 (hot water). Then: names and labels proposed to the
   owner, the rename as a last commit of `next-300` once accepted (`renamed_from` on the fields of
-  the shared `Status` model, so `KaStatus` as well), its acceptance in `terms.md`. Candidate
+  the shared `Status` model, so `KaStatus` as well, and on the same two fields of `ka/Status`,
+  which has its own), its acceptance in `terms.md`. Candidate
   names, to be confirmed by the test: `powerrequested` for bit `20` (label "Power requested" /
   « Puissance demandée », already in place) and `powerrequesttaken` for bit `02` ("Power request
   taken" / « Demande de puissance prise en compte »).
@@ -1024,10 +1029,16 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
       topics where it maps `KaStatus` today); follow `renamed_from` of messages and fields for
       its own topics and retained state (`fs*/HolidayStartYear`, `fs*/HolidayEndYear`, and the
       two status bits once renamed); its descriptor and watch lists use the new names.
+      Under a manager, publish `ka/Status` where it maps `broadcast/KaStatus` today, with the
+      four new field names; `renamed_from` cannot say this (`KaStatus` still exists for a
+      boiler without a manager), so the bridge maps it itself.
     - *Home Assistant companion `ha-weishaupt`:* accept 3.x; a select entity for
       `ControlVariation` with the four value labels instead of a number; entities for
       `ob/Status` on a WTC-OB (phase, flame, solenoid valves, cutoff, heating release, diverter
-      on heating / hot water) and none from `KaStatus` there; migrate entity ids of the renamed
+      on heating / hot water) and none from `KaStatus` there; under a manager, entities from
+      `ka/Status` instead of `KaStatus`, moving the four renamed fields (`flame` →
+      `boilerdemand`, `dhwpump` → `dhwload`, `supplytemp` → `decoupletemp`, `supplysettemp` →
+      `heatdemandtemp`) by its own mapping, as no `renamed_from` covers them; migrate entity ids of the renamed
       messages and fields through `renamed_from` (unique id and entity id of
       `HolidayStartThird` / `HolidayEndThird`, later `burnerstatus` / `fan`), so history and
       automations keep working.
@@ -1035,7 +1046,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
       accepts them.
   - A pre-release of 3.0.0 may let the owner of a WTC-OB check `ob/Status` on his boiler first
     (owner's word, main session).
-  - Dry build of the three changes on 2026-12-15: `scripts/release.sh 3.0.0` into `out/release/`
+  - Dry build on 2026-12-15 (with `ka/Status`): `scripts/release.sh 3.0.0` into `out/release/`
     (local, not the final 3.0.0). To redo after the status bits are renamed.
   - Release blockers besides the clients: the notice says "TO BE NAMED AT RELEASE" where the
     first versions of the integration and of the bridge that read 3.x go; fill them in.
