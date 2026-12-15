@@ -5,8 +5,8 @@
 How a WCM-FS room unit turns its heating-curve settings into the flow setpoint it publishes
 (`SupplyHCSetTemp`, `50 22` register `04 00`). The record gives the result first, then the
 manuals, then the fit against the bus and Home Assistant history, then what is not established.
-Its last section proposes a metadata form, so that a client can draw the curve without
-inventing anything (definitions 3.1, companion 2.1). No definition changes with this record.
+Its last section gives the form the curve takes in the metadata file (from definitions 3.0.1),
+so that a client can draw it without inventing anything. No definition changes with this record.
 
 **Result.** All 87 pairs from three room units fit one formula. The largest residual is
 0.17 K, below the 0.1 K resolution of the register plus the rounding of its inputs:
@@ -26,7 +26,7 @@ a = 0.12704   b = −0.0015740   c = 0.0000105244
   least-squares fit of the bus pairs below together with the vendor chart, read off at about
   ±1 K. They describe what the units compute; they are not the vendor's code.
 
-The proposed formula identifier is `wcm_curve_empirical_1`.
+The formula identifier is `wcm_curve_empirical_1`.
 
 ## How it was established
 
@@ -348,90 +348,23 @@ manager did not compute a curve of their own here.
 - No telegram was captured for this record: the pairs come from Home Assistant statistics of
   values the bridge decoded. Hence no entry in `fixtures.toml`.
 
-## Proposal: the curve in the metadata (definitions 3.1, companion 2.1)
+## In the metadata (definitions 3.0.1)
 
-A proposal for the owner; nothing of it is in the configuration fork. A new top-level key is
-an addition: by the rule of "Compatibility" in `docs/companion-contract.md` a release of the
-third number would do, and 3.1.0 is the owner's plan. The top level of
-`schemas/metadata.schema.json` has `additionalProperties: false`, so a consumer that validates
-with an older copy of the schema rejects the new keys; the contract must say so, as it does
-for `status.languages` in 3.0.1.
+Proposed here on 2026-12-15 for a 3.1 branch; the owner accepted it the same day for 3.0.1
+instead. 3.0.1 already requires a new copy of the schema for `status.languages`, so both
+changes reach the validators together, and the companion 2.0 draws the curve.
 
-**`metadata/weishaupt.toml`** (source on `weishaupt`):
-
-```toml
-[curve_formulas.wcm_curve_empirical_1]
-expression = "flow = room + c0 + slope * (a*x + b*x^2 + c*x^3), x = room - outside"
-c0 = { below_slope_10 = 0.0, from_slope_10 = 6.99 }
-a = 0.12704
-b = -0.0015740
-c = 0.0000105244
-established = { slope = [19.0, 21.0], x = [-3.8, 18.8] }  # bus, residual within 0.17 K
-chart = { slope = [2.5, 22.5], x = [5.0, 55.0], flow_max = 90.0 }  # vendor chart read, ±1 K
-evidence = ["heating-curve.md"]
-status = "proposed"
-
-[curves.fs1]   # one per room unit; fs2, fs3 the same with their circuit
-formula = "wcm_curve_empirical_1"
-slope = "fs1/GradientCurve"
-outside = "fs1/OutsideMixedTemp"
-room = "fs1/RoomSetpointTemp"
-room_normal = "fs1/RoomNormalTemp"
-room_setback = "fs1/RoomSetbackTemp"
-room_frost = "fs1/RoomFrostProtectionTemp"
-flow_min = "fs1/SupplyMinTemp"
-flow_max = "fs1/SupplyMaxTemp"
-changeover = "fs1/SummerWinterChangeOverTemp"
-computed = "fs1/SupplyHCSetTemp"
-boost = "fs1/BoilerMCBoostTemp"
-```
-
-No `curves` entry for `em1`–`em3` or `ka`: their own curve was not seen to run (see "Not
-verified").
-
-**`docs/companion-contract.md`**, a new section "Curves" after "Code lists", in substance:
-
-- `curve_formulas.<id>` holds an expression, its coefficients, the range the bus established
-  and the range only the vendor chart supports, the records, and a status. `curves.<circuit>`
-  names the formula and the message keys of its inputs.
-- A consumer evaluates the formula with the live values of the keys. It draws the curve against
-  the outside temperature for the room setpoints `room_normal` and `room_setback`. It marks the
-  operating point (`outside`, `computed`). It previews a change by evaluating with the new slope
-  or setpoint.
-- It draws the part within `established.x` as established and the rest, up to `chart.x`, as
-  from the chart. It draws nothing beyond `chart.x`, nothing above `chart.flow_max` (the top
-  of the vendor chart), and nothing outside the established range when the slope is outside
-  `chart.slope` (slopes 25 to 40 are drawn in the chart but were not read).
-- It does not clamp the curve at `flow_min`, because the published setpoint goes under it. It
-  may draw `flow_min`, `flow_max` and `changeover` as reference lines, since the effect of these
-  limits is not established.
-- The formula is empirical. A consumer compares the value it computes with `computed` and
-  should show the difference when it exceeds 0.5 K.
-- `open.curves` lists what the formula does not cover yet: the slope range outside
-  `established.slope`, the changeover, the flow maximum, room influence, and the circuits of the
-  modules and the system manager.
-
-**`schemas/metadata.schema.json`**: two optional top-level properties.
-
-- `curve_formulas`: an object of objects with
-  - `expression` (string);
-  - `c0` (object with `below_slope_10` and `from_slope_10`, numbers);
-  - `a`, `b`, `c` (numbers);
-  - `established` and `chart` (objects with `slope` and `x`, each an array of two numbers);
-  - `evidence` (array of strings);
-  - `status` (`proposed` | `accepted`).
-- `curves`: an object of objects with
-  - `formula` (string, a key of `curve_formulas`);
-  - `slope`, `outside`, `room`, `computed` (message keys, required);
-  - `room_normal`, `room_setback`, `room_frost`, `flow_min`, `flow_max`, `changeover`, `boost`
-    (message keys, optional).
-
-  `scripts/metadata.py check` would check that every key names a message of the file.
-
-**What a 3.1 implementation would contain:**
-
-1. The two tables in `metadata/weishaupt.toml` on a 3.1 branch cut from `weishaupt` after 3.0.1.
-2. The generator and `scripts/metadata.py check` extended to copy and check them.
-3. The schema and the contract section above.
-4. A test in `tests/` that recomputes the 87 pairs of this record within 0.2 K.
-5. In the companion (2.1), the chart drawn from these entries.
+- **Source:** `[curve_formulas.wcm_curve_empirical_1]` and `[curves.fs1]`, `[curves.fs2]`,
+  `[curves.fs3]` in `metadata/weishaupt.toml` on `next-300`, with `status = "accepted"` and
+  `date = "2026-12-15"`. The two ranges are those of this record: established on the bus
+  (slopes 19–21, x from −3.8 to 18.8 K), chart only (slopes 2.5–22.5, x from 5 to 55 K, flow
+  up to 90 °C).
+- **Not established** is carried in the formula itself (`not_established`, nine ids: x beyond
+  the established range, the scaling with the slope, the jump between slopes 9.5 and 10, the
+  circuit type, the changeover, the flow maximum, room influence, the curves of the modules and
+  the system manager, the mixing ratio), rather than in `open`.
+- **Inputs:** `slope`, `outside`, `room` and `computed` required; the three room setpoints, the
+  flow limits, the changeover and the boost optional. No curve for `em1`–`em3` or `ka`.
+- **Format and consumer rules:** "Curves" in `docs/companion-contract.md`; schema in
+  `schemas/metadata.schema.json`; checked by `scripts/metadata.py check`.
+- **Test:** `tests/test_curves.py` recomputes the 87 pairs of this record within 0.2 K.

@@ -1017,18 +1017,10 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
-- **Heating curve for 3.1 (established 2026-12-15, proposal waits for the owner).** Record
-  [`heating-curve.md`](../evidence/heating-curve.md): the room units compute the flow setpoint as
-  room setpoint + r(slope, room setpoint − mixed outside). r is a cubic fitted to 87 pairs of
-  the three units (residual within 0.17 K) and to the vendor chart (±1 K). The input is
-  `OutsideMixedTemp`, which is 0.75 current + 0.25 weighted. The heating modules follow
-  their room unit, and the flow minimum is not applied to the published setpoint. Not
-  established: slopes other than 19–21 (chart only), the jump between slopes 9.5 and 10,
-  outside temperatures below +2 °C, the changeover, the flow maximum, room influence. The
-  record ends with a metadata proposal (`curve_formulas`, `curves`, contract and schema), for
-  a 3.1 branch after 3.0.1 and companion 2.1. **Owner:** accept or change the proposal;
-  optionally, set unit 1's slope (Radiator60, the only one whose range
-  reaches 9.5) to 9.5 then 10 to settle the jump.
+- **Heating curve: the jump between slopes 9.5 and 10 (optional, owner).** The curve is in
+  3.0.1 (see the 3.0.0 item). To settle `jump_slope_9_5_to_10`, the owner may set unit 1's
+  slope (Radiator60, the only one whose range reaches 9.5) to 9.5 then 10 and leave each an
+  hour; compare with the jump of about 7 K that the chart shows ([`heating-curve.md`](../evidence/heating-curve.md)).
 
 - **Definitions 3.0.0: pre-release published, final waits for the clients (owner's decision;
   prepared 2026-12-15).** *Pre-release `weishaupt-3.0.0` published 2026-12-15 on the owner's word,
@@ -1098,6 +1090,16 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
     list is in `terms.md` ("Choices a reviewer should check first"). A consumer validating
     against an old copy of the schema rejects `status.languages` (note left for the companion
     and bridge sessions).
+  - **Heating curve of the room units for the final (owner's decision of 2026-12-15; local, not
+    pushed).** Record [`heating-curve.md`](../evidence/heating-curve.md): flow = room + c0 +
+    slope·(a·x + b·x² + c·x³), x = room − `OutsideMixedTemp`, empirical, fitted to 87 bus pairs
+    of the three room units (residual within 0.17 K) and to the vendor chart. Proposed for a
+    3.1; the owner moved it into 3.0.1, since 3.0.1 already needs a new schema copy, so that
+    companion 2.0.0 draws the curve. `next-300` `109d811` (`curve_formulas`, `curves` for
+    `fs1`–`fs3`, above `0c23e51`); workbench `1f91953` (`metadata.py`, schema,
+    `tests/test_curves.py`), `ec283c0` (contract "Curves", changelog, notice). Two ranges:
+    established on the bus (slopes 19–21) and chart only (2.5–22.5); nine `not_established`
+    ids. A validator with a schema copy older than 3.0.1 rejects `curve_formulas` and `curves`.
   - Left with the former names on purpose (dated records and design notes of their day):
     `on-site-displays-2026-11-29.md`, `composite-reads.md`, `register-candidates.csv`,
     `docs/ebusd-extension-spec.md`, `docs/design-register-layer.md`,
