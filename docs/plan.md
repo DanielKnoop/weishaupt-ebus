@@ -1011,8 +1011,14 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
-- **Definitions 3.0.0 in preparation (owner's decision; local `next-300` of the configuration
-  clone, not pushed, no tag; prepared 2026-12-15).** Five breaking changes, all on `next-300`
+- **Definitions 3.0.0: pre-release published, final waits for the clients (owner's decision;
+  prepared 2026-12-15).** *Pre-release `weishaupt-3.0.0` published 2026-12-15 on the owner's word,
+  for the owner of the WTC-OB to check `ob/Status`:* branch `next-300` pushed to the fork (new
+  branch, `weishaupt` left at 2.5.1), annotated tags `weishaupt-3.0.0` on `1544db1` (fork) and on
+  the workbench, GitHub pre-release with the seven assets (checksums verified on the download;
+  Latest stays 2.5.1); the notice carries a pre-release banner (stay on 2.5.1 with the integration
+  and the bridge). Still to do: tell the owner of the WTC-OB (on `aghulas/weishaupt-ebus#2`, the
+  owner's words), then the clients, then a final 3.0.x as Latest with `weishaupt` fast-forwarded. Five breaking changes, all on `next-300`
   above `weishaupt-2.5.1` (`3fea758`, rebased 2026-12-15): `ControlVariation` as a value list (`59b4c3f`),
   `ob/Status` of the WTC-OB (`f1e3003`), the holiday years renamed `HolidayStartYear` /
   `HolidayEndYear` and the field `third` of `HolidayStart` / `HolidayEnd` renamed `year`, with
@@ -1050,12 +1056,12 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
       automations keep working.
     - *Add-on bundling:* the definitions 3.0.0 go into the add-on only with a bridge that
       accepts them.
-  - A pre-release of 3.0.0 may let the owner of a WTC-OB check `ob/Status` on his boiler first
-    (owner's word, main session).
+  - The pre-release for the owner of the WTC-OB is out (above); his report decides whether
+    `ob/Status` changes before the final.
   - Dry build on 2026-12-15 of all five: `scripts/release.sh 3.0.0` into `out/release/`
     (local, not the final 3.0.0).
-  - Release blockers besides the clients: the notice says "TO BE NAMED AT RELEASE" where the
-    first versions of the integration and of the bridge that read 3.x go; fill them in.
+  - Release blockers of the final besides the clients: replace the pre-release banner of the
+    notice by the first versions of the integration and of the bridge that read 3.x.
   - Left with the former names on purpose (dated records and design notes of their day):
     `on-site-displays-2026-11-29.md`, `composite-reads.md`, `register-candidates.csv`,
     `docs/ebusd-extension-spec.md`, `docs/design-register-layer.md`,
