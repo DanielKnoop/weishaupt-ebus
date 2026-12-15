@@ -5,8 +5,37 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## Unreleased (3.0.0 proposed)
 
-Draft, not pushed. Waits for releases of the Home Assistant integration and of the MQTT bridge
-that accept definitions 3.x.
+Draft, local branch `next-300` of the configuration fork, not pushed. Breaking, so a major
+version: a client that reads or writes the names below must change with it. Waits for releases
+of the Home Assistant integration and of the MQTT bridge that accept definitions 3.x (see
+`docs/plan.md`); a pre-release may let the owner of a WTC-OB check `ob/Status` first.
+
+What a client must change:
+
+| Before (2.x) | From 3.0.0 | Where |
+|---|---|---|
+| `ControlVariation` a number 0 to 3 | `ConstantFlow`, `Outside`, `OutsideAndRoom`, `Room` (read and write) | `fs1`, `fs2`, `fs3` |
+| `HolidayStartThird`, `HolidayEndThird` | `HolidayStartYear`, `HolidayEndYear` | `fs1`, `fs2`, `fs3` |
+| field `third` of `HolidayStart`, `HolidayEnd` | `year` | `fs1`, `fs2`, `fs3` (grouped reads) |
+| `broadcast/KaStatus` on a WTC-OB | `ob/Status` (`KaStatus` stays empty there) | WTC-OB only |
+
+Not in this draft yet: the renaming of the boiler status bits `burnerstatus` and `fan`, which
+the owner wants in 3.0.0 once a read-only test has compared the fan speed with the bits; no
+burner cycled during the first attempt (2026-12-15 evening), the test is to be repeated
+([record](evidence/boiler-status-demand-bits.md)).
+
+- **Holiday year registers renamed (breaking): `HolidayStartYear`, `HolidayEndYear`.** The third
+  register of each holiday date of the room units (`1d 01` and `20 01`) holds the year on two
+  digits, 0 = no period: read 26 and 27 for a period over the turn of the year, and the year the
+  room-unit display and the vendor service tool show
+  ([record](evidence/on-site-displays-2026-11-29.md), section 8;
+  [holiday dates](evidence/holiday-dates.md)). `HolidayStartThird` and `HolidayEndThird` become
+  `HolidayStartYear` and `HolidayEndYear`; the field `third` of the grouped reads `HolidayStart`
+  and `HolidayEnd` (not published by the bridge) becomes `year`. Register, bytes, type, labels
+  ("Holiday start year" / « Année de début des vacances », already in 2.x) and write conditions
+  do not change. Metadata: each entry carries `renamed_from` with the former key of its circuit
+  (`fs1/HolidayStartThird` …), so a client can move an entity of the former name to the new one.
+  Fixtures: the readings of 2026-11-19 and the grouped reads use the new names.
 
 - **WTC-OB: status broadcast with the oil meaning of its bytes (breaking on a WTC-OB).**
   Prepared on 2026-12-15 (top commit of `next-300`); the owner decided the same day that it
@@ -38,7 +67,7 @@ that accept definitions 3.x.
   names the four values in the comment and notice: at release, the notice and the comment
   move from the numbers to the names.
 
-## Unreleased (2.5.0 proposed)
+## 2.5.0 (2026-12-15)
 
 Compatible with 2.4.1: nine new read-only messages on the oil boiler WTC-OB, two changed labels,
 comments, metadata descriptions and write conditions. Prepared locally on 2026-12-15, not

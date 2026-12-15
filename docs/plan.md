@@ -466,7 +466,7 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   one commit of the local branch `next-300` of the configuration clone, on top of `9d2b100`
   (rebased on `d4b0089`, 2.5.0, on 2026-12-15, with `ob/Status` of the WTC-OB above it);
   the fixtures of the workbench expect the numbers again until it lands (the twelve expectations
-  of `390c2b2` are to be re-applied with it). It needs releases of the bridge and of the
+  of `390c2b2` were re-applied on 2026-12-15 for 3.0.0, see "Definitions 3.0.0 in preparation"). It needs releases of the bridge and of the
   companion that accept definitions 3.x first, as 2.0 did. Collection of `KaStatus` samples
   stopped on the owner's word: settled by `evidence/boiler-status-demand-bits.md`.
 
@@ -999,6 +999,44 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **Definitions 3.0.0 in preparation (owner's decision; local `next-300` of the configuration
+  clone, not pushed, no tag; prepared 2026-12-15).** Four breaking changes, three on `next-300`
+  above `weishaupt-2.5.0` (`d4b0089`): `ControlVariation` as a value list (`3193da8`),
+  `ob/Status` of the WTC-OB (`006273d`), the holiday years renamed `HolidayStartYear` /
+  `HolidayEndYear` and the field `third` of `HolidayStart` / `HolidayEnd` renamed `year`, with
+  `renamed_from` in the metadata (`a39d379`). The workbench carries their fixtures (the twelve
+  `ControlVariation` names of `390c2b2` and the 26 WTC-OB readings of `5c6f902` re-applied),
+  the changelog draft and the notice. **The fourth, the boiler status bits `burnerstatus` and
+  `fan`, is not on the branch:** the read-only comparison of `FanOperation` with the bits (record
+  `boiler-status-demand-bits`, proposal 4) found no burner cycle on 2026-12-15 evening; the
+  programs of the installation are off on Wednesdays, so the next natural start is Thursday
+  2026-12-17 from 06:30 (heating) or 09:00 (hot water). Then: names and labels proposed to the
+  owner, the rename as a last commit of `next-300` once accepted (`renamed_from` on the fields of
+  the shared `Status` model, so `KaStatus` as well), its acceptance in `terms.md`. Candidate
+  names, to be confirmed by the test: `powerrequested` for bit `20` (label "Power requested" /
+  « Puissance demandée », already in place) and `powerrequesttaken` for bit `02` ("Power request
+  taken" / « Demande de puissance prise en compte »).
+  - **Before 3.0.0 is published, the clients need releases that accept 3.x** (not changed from
+    here, as 2.0 was handled):
+    - *MQTT bridge `weishaupt2mqtt` (and its add-on):* accept definitions and metadata 3.x;
+      write `ControlVariation` by name (`ConstantFlow`, `Outside`, `OutsideAndRoom`, `Room`)
+      and offer the four names, not 0 to 3; publish `ob/Status` on a WTC-OB (fault and phase
+      topics where it maps `KaStatus` today); follow `renamed_from` of messages and fields for
+      its own topics and retained state (`fs*/HolidayStartYear`, `fs*/HolidayEndYear`, and the
+      two status bits once renamed); its descriptor and watch lists use the new names.
+    - *Home Assistant companion `ha-weishaupt`:* accept 3.x; a select entity for
+      `ControlVariation` with the four value labels instead of a number; entities for
+      `ob/Status` on a WTC-OB (phase, flame, solenoid valves, cutoff, heating release, diverter
+      on heating / hot water) and none from `KaStatus` there; migrate entity ids of the renamed
+      messages and fields through `renamed_from` (unique id and entity id of
+      `HolidayStartThird` / `HolidayEndThird`, later `burnerstatus` / `fan`), so history and
+      automations keep working.
+    - *Add-on bundling:* the definitions 3.0.0 go into the add-on only with a bridge that
+      accepts them.
+  - A pre-release of 3.0.0 may let the owner of a WTC-OB check `ob/Status` on his boiler first
+    (owner's word, main session).
+  - Dry build: `scripts/release.sh 3.0.0` into `out/release/` (local).
+
 - **WTC-OB additions asked on `aghulas/weishaupt-ebus#2` (2026-12-15, decided by the owner the
   same day; local, not pushed).** Labels all accepted ([terms.md](../evidence/terms.md), section
   of 2026-12-15). **In 2.5.0** (`weishaupt`, `d39922e` and `d4b0089` above `62494b2`): nine
@@ -1009,7 +1047,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   it empties `KaStatus`, and any own sourceless `50 0a` definition, on a WTC-OB. It is the top
   commit of the local `next-300` (`006273d`, above `3193da8` `ControlVariation`); its 26
   fixtures are the two blocks of workbench commit `5c6f902`, taken out for 2.5.0 and to be
-  re-applied with it; the record keeps the analysis and the offline check. Open: push and
+  re-applied with it (done on 2026-12-15 for 3.0.0); the record keeps the analysis and the offline check. Open: push and
   release 2.5.0 on the owner's word, then the answer to the reporter (drafted with the
   hand-over: raw answers of the nine registers, which pump register 466 reports, register 1
   with a fault pending).

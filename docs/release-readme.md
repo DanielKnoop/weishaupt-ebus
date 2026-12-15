@@ -6,13 +6,13 @@ the heating modules (WCM-EM) and the room units (WCM-FS). These devices identify
 the bus as manufacturer `Kromschroeder`. Unofficial: not made or endorsed by Weishaupt or
 Kromschröder.
 
-**Versions that read these definitions.** The Home Assistant integration
-[ha-weishaupt](https://github.com/aghulas/ha-weishaupt) reads the 2.x definitions (and their metadata
-file) from its version **1.6.0**, and the code of the MQTT bridge
-[weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt) from **0.1.5**; earlier versions accept
-definitions below 2.0 only and refuse the metadata file. The Home Assistant add-on of the bridge bundles
-the 2.x definitions from its version 0.1.6. 2.0 changes one value, `SwitchOnRuntime`
-(minutes instead of quarter hours): "Changes" at the end of this notice says what changes.
+**Versions that read these definitions.** 3.0 renames values a client reads or writes (see
+"Changes" at the end of this notice): a client must accept definitions 3.x before it is given
+this release. The Home Assistant integration
+[ha-weishaupt](https://github.com/aghulas/ha-weishaupt) and the MQTT bridge
+[weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt) read the 3.x definitions (and their
+metadata file) from versions not released yet (TO BE NAMED AT RELEASE); earlier versions accept
+definitions below 3.0 only. The 2.x definitions remain published for them.
 
 **Checked on one installation:** two Weishaupt WTC-GB 250 condensing boilers in cascade
 (automat software 11.04), a WCM-KA 3.0 system manager, two WCM-EM heating modules and two WCM-FS
@@ -217,13 +217,13 @@ itself, without sending anything: the attribute `run_time_checksum` of its write
   the other controllers do with the value sent meanwhile is not established. The Home Assistant
   integration sends it, with the outside temperature the clock master last sent, at second 00 of
   the minute it carries: a late broadcast sets the installation late until the next one.
-- **Settings to treat with care:** `ControlVariation` of the room units, a number 0 to 3: 0
-  constant flow temperature, 1 outside temperature (the factory setting), 2 outside and room
-  temperature, 3 room temperature, as the comment names them (while 0 was set on site, the
-  heating modules raised their flow setpoint, on one circuit to its maximum; with 2 or 3 set and
-  the room above its setpoint, the room unit withdrew its heat demand); the third
-  holiday registers `HolidayStartThird` and `HolidayEndThird` (the year on two digits, 0 = no
-  period; the write was proven before the meaning was known);
+- **Settings to treat with care:** `ControlVariation` of the room units, one of `ConstantFlow`
+  (constant flow temperature), `Outside` (outside temperature, the factory setting),
+  `OutsideAndRoom` (outside and room temperature) and `Room` (room temperature) (while
+  `ConstantFlow` was set on site, the heating modules raised their flow setpoint, on one circuit
+  to its maximum; with `OutsideAndRoom` or `Room` set and the room above its setpoint, the room
+  unit withdrew its heat demand); the holiday years `HolidayStartYear` and `HolidayEndYear` (the
+  year on two digits, 0 = no period; no range in the definitions);
   the settings of `15.w.ka`, which act on the whole cascade.
 - **Write sparingly.** The devices keep their settings over a power cut; how many writes their
   memory bears is not known.
@@ -243,8 +243,7 @@ The 92 settings by circuit and message name. *Values*: the range ebusd refuses t
 argument value out of valid range`, nothing sent), or the value list (an unknown entry: `ERR:
 element not found`). `*`: the range is in the metadata only (the CSV cannot carry it); ebusd does
 not refuse a value outside it. `none`: no range in the definitions (see "Settings to treat with
-care"; `ControlVariation` takes 0 to 3, named in its comment); the Home Assistant integration
-does not offer these nine. *Step*: the step of
+care"); the Home Assistant integration does not offer these nine. *Step*: the step of
 the setting; ebusd does not refuse a value off the step. *Source*: `ff` = `-s ff`, `31` = ebusd's
 own address. Generated from `weishaupt-metadata-@VERSION@.json` by `scripts/settings-table.py` of
 the workbench.
@@ -334,10 +333,12 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   panel; no raw answer of them has been captured yet, so they have no test telegram. Which pump
   register 466 (`PumpStatus`) reports is not established, and `ErrorStatus` is the raw value of
   register 1: how the oil automat codes a pending fault there is not known. The status this
-  boiler broadcasts decodes with `KaStatus`, whose names describe a WTC-GB under a system
-  manager: on the oil boiler `burnerstatus` is the heating release of input H1, `circpump` and
-  `dhwpump` the diverter valve on heating and on hot water, `gasvalve1` / `gasvalve2` the oil
-  valves, and the phase 12 of a cutoff shows as a number. Nothing is written, and no
+  boiler broadcasts (`50 0a` from `f1`) decodes, from 3.0.0, as `ob/Status` with the oil
+  meaning of its bytes: phase of the oil list, `flame`, `solenoidvalve1` / `solenoidvalve2`,
+  `cutoff` (W12), `heatingrelease` (input H1), `diverterheating` / `diverterdhw`. **On a
+  WTC-OB, `broadcast/KaStatus` therefore stays empty**, as does an own definition of `50 0a`
+  without a source. Established on one boiler without system manager, source `f1`: a WTC-OB
+  under a manager, or at another address, is not known; the bits not named were never seen set. Nothing is written, and no
   write of an oil boiler was captured. The German comments of this file are provisional (the
   German manual of the WTC-OB was not read); the Dutch ones follow the Dutch WTC-OB manual. A WTC-OB with another hardware gets no file from
   this folder: report it (see "Report a problem").
@@ -356,20 +357,19 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   setting registers as independent stores, sometimes with different values. On the test
   installation (active-heating test on circuit 2), the regulation loop follows the room-unit
   (`fs`) copy, while changing the heating-module (`em`) copy does not move the flow setpoint.
-- **`ControlVariation` (`41 01`) of the room units is a number 0 to 3.** The four values are
-  named in its comment (0 constant flow temperature, 1 outside temperature, 2 outside and room
-  temperature, 3 room temperature): 0 and 1 were written and read back through ebusd, 2 and 3
-  set with the vendor service tool on one room unit and read back; the tool lists its entries
-  in the order of the values. Not verified: these names against the room-unit display with 2
-  or 3 set, and what tells 2 from 3 in regulation (with either, the room above its setpoint,
-  the room unit withdrew its heat demand).
+- **`ControlVariation` (`41 01`) of the room units.** Raw 0 to 3 are `ConstantFlow`, `Outside`,
+  `OutsideAndRoom` and `Room`: 0 and 1 were written and read back through ebusd, 2 and 3 set
+  with the vendor service tool on one room unit and read back; the tool lists its entries in
+  the order of the values. Not verified: the names of 2 and 3 against the room-unit display, and
+  what tells 2 from 3 in regulation (with either, the room above its setpoint, the room unit
+  withdrew its heat demand).
 - **Room-unit hot-water and circulation programs** are stored only: on the test installation hot
   water follows the system manager's program (`50.w.em1`).
 - **Boiler status: `burnerstatus` and `fan` do not show the burner or the fan.** In
   `Boiler1Status`, `Boiler2Status` and `KaStatus` the two values follow the power request the
   system manager sends to the boiler: on from the request to its end, also with the burner off,
   and off during post-purge (ten days of telegrams on the test installation, two WTC-GB under a
-  system manager). The names are kept. For the burner, read `operatingphase` (6 = burner in
+  system manager). The names are kept in this release. For the burner, read `operatingphase` (6 = burner in
   operation) and `flame`; for the fan, `FanOperation` of `bc1` / `bc2`.
 - **`SwitchOnRuntime` (`10 01`):** published in minutes, 0 to 240 in steps of 15; the register
   counts quarter hours. 0 switches the start optimisation off (the manual's "off" below 00:15;
@@ -423,9 +423,9 @@ Counts, and where each comes from:
   the 12 was, the others follow the same register scheme. These writes went through ebusd with
   the files loaded, which sent each telegram only after matching it to a write line of the files.
   The Home Assistant integration offers 83 of the 92: it leaves out the nine without a range,
-  `ControlVariation`, `HolidayStartThird` and `HolidayEndThird` of the three room units.
-  `ControlVariation` stays a number 0 to 3; its comment names the four values, set with the
-  vendor service tool and read back. Not verified: these names against the room-unit display
+  `ControlVariation`, `HolidayStartYear` and `HolidayEndYear` of the three room units.
+  `ControlVariation` is a value list of four names, all four set (two through ebusd, two with
+  the vendor service tool) and read back. Not verified: these names against the room-unit display
   with 2 or 3 set, and what tells 2 from 3 in regulation.
 
 The release also holds `weishaupt-metadata-@VERSION@.json` and `weishaupt-fixtures-@VERSION@.json`
@@ -477,6 +477,19 @@ one line of `broadcast.csv`, a few lines of `kromschroeder/broadcast.csv` and of
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Breaking in 3.0.0:** names a client reads or writes change; a client must accept
+  definitions 3.x first (see the top).
+  - `ControlVariation` (`fs1`, `fs2`, `fs3`) is a value list: ebusd reads and writes
+    `ConstantFlow`, `Outside`, `OutsideAndRoom` or `Room` instead of 0 to 3. Register and telegram
+    bytes are unchanged.
+  - `HolidayStartThird` and `HolidayEndThird` (`fs1`, `fs2`, `fs3`) are named
+    `HolidayStartYear` and `HolidayEndYear`; the field `third` of the grouped reads
+    `HolidayStart` and `HolidayEnd` is named `year`. Same registers, same values. The metadata
+    file names the former key of each in `renamed_from`; in Home Assistant an entity of a
+    former name must be moved or recreated (the integration's release says which).
+  - WTC-OB (`08.w.ob.HW5103`): the status broadcast is decoded as `ob/Status`, with the oil
+    meaning of its bytes; `broadcast/KaStatus` no longer receives it on a WTC-OB. Other
+    installations decode `KaStatus` as before.
 - **New in 2.5.0, compatible with 2.4.1:** nine read-only messages on the oil boiler WTC-OB
   (`08.w.ob.HW5103`): burner load (`Load`, i11), weighted outside temperature
   (`OutsideWeightedTemp`, i12), flow setpoint (`HeatDemandTemp`, i13), flue gas, outside and
