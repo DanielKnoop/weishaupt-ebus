@@ -570,7 +570,13 @@ was not re-read here. The reporter's first account of the list
 ("7 control release (burner running)", 2026-12-14) gives both. The ebusd name `ControlRelease`
 stays (a value name is frozen); a label with both terms is proposed in [terms.md](terms.md).
 
-### Status broadcast: `Status` of `08.w.ob.HW5103`
+### Status broadcast: `Status` of `08.w.ob.HW5103` (prepared for 3.0.0)
+
+**Not in 2.5.0.** On a WTC-OB it moves the telegram from `KaStatus` (and from a user's own
+definition) to a new message, so the owner decided on 2026-12-15 that it waits for the next
+major version, together with releases of the integration and of the bridge that read it. It is
+the top commit of the local branch `next-300` of the configuration clone; `weishaupt` keeps
+`KaStatus` as in 2.4.1 for every boiler. What follows was checked on that commit.
 
 The reporter asked for an oil variant of the status broadcast. Byte meanings as recorded in the
 sections above (24 + 2 raw telegrams). How ebusd selects files and messages (its source, branch
@@ -607,9 +613,10 @@ who keeps an own sourceless definition of `50 0a` loses it on a WTC-OB once this
 loaded; `ob Status` carries the same bytes.
 
 `scripts/check.sh` (both ebusd builds, `--checkconfig` with every file loaded) is clean. The 26
-raw telegrams of this record are replayed against `Status` in `fixtures.toml` (the harness
+raw telegrams of this record were replayed against `Status` in `fixtures.toml` (the harness
 decodes the broadcast file with the WTC-GB file set and `ob` messages with the WTC-OB set, so
-the `KaStatus` readings stay as they are).
+the `KaStatus` readings stay as they are): the two blocks of workbench commit `5c6f902`, taken
+out again for 2.5.0 and to be re-applied with the commit when 3.0.0 lands.
 
 Consequences: on a WTC-OB, `KaStatus` no longer receives the telegram (an interface that reads
 it there sees no value); the source `f1` and the bits rest on one boiler without manager; a
@@ -673,4 +680,4 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 - **The nine registers of 2026-12-15**: decoded values only, no raw answer; which pump register
   466 reports; how register 1 codes a pending fault on the oil automat; P31 at `0x0027` from the
   WTC-GB survey and the reporter's statement, no value quoted.
-- **`Status` on another WTC-OB**: source `f1` and the bits from one boiler without manager.
+- **`Status` (3.0.0 draft) on another WTC-OB**: source `f1` and the bits from one boiler without manager.
