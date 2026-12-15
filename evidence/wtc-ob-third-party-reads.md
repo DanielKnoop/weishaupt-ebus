@@ -598,6 +598,14 @@ the command port (`inject`), then `read -v` of both messages and `info`:
 | `W`, `1104`, `0501` | `08.w.bc1.SW1104` | `f1 fe 50 0a 0d 01 00 48 80 ff 76 ff 59 00 0b 4d 0b 42` | `ERR: element not found` | decoded as before |
 | `W`, `0315`, `0301` | `08..hc` | the same | – | decoded as before |
 
+The same three runs give the same results with `v26.1-weishaupt.1`, the build without the
+extensions. A fourth run models the reporter's own setup: `KaStatus` taken out of the broadcast
+file and the reporter's `Act` line (from J0EK3R/ebusd-configuration-weishaupt#11, no source)
+put in its place. With the scan answer `5103` the telegram goes to `ob Status` and `Act` reads
+`ERR: no data stored`; with `1104` / `0501` (no `08.w.ob` loaded) `Act` decodes it. So a user
+who keeps an own sourceless definition of `50 0a` loses it on a WTC-OB once this file is
+loaded; `ob Status` carries the same bytes.
+
 `scripts/check.sh` (both ebusd builds, `--checkconfig` with every file loaded) is clean. The 26
 raw telegrams of this record are replayed against `Status` in `fixtures.toml` (the harness
 decodes the broadcast file with the WTC-GB file set and `ob` messages with the WTC-OB set, so

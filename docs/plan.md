@@ -968,7 +968,11 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 ### Needs the owner
 
 - **WTC-OB additions asked on `aghulas/weishaupt-ebus#2` (2026-12-15, prepared locally, not
-  pushed).** Two commits on `weishaupt` above the 2.5.0 comment change: nine `50 22` registers
+  pushed).** **2.5.0 is `62494b2`; `d39922e` and `55c051c` sit on top of it on `weishaupt`**, so
+  `scripts/release.sh` run on the branch head would ship them, with labels not yet accepted (the
+  sidecar has no provisional flag for message or field labels, and its `[status]` says
+  `labels = "accepted"`): acceptance gates any release from the head, or 2.5.0 is cut from
+  `62494b2`. Two commits on `weishaupt` above the 2.5.0 comment change: nine `50 22` registers
   of the oil boiler (i11, i12, i13, i31, i33, i34, register 466, register 1, P31; decoded values
   from the reporter, no raw answer, no fixture) and `ob/Status`, the status broadcast with the
   oil meaning of its bytes (fixed source `f1` in `08.w.ob.HW5103`, so `KaStatus` is untouched
@@ -976,8 +980,10 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   [record](../evidence/wtc-ob-third-party-reads.md)). `scripts/integrate.sh` green. **Owner
   decisions:** the labels proposed in [terms.md](../evidence/terms.md) (section of 2026-12-15,
   including phase 7 "Control release (burner in operation)" and "Flame losses" without "(by the
-  symbol)", neither applied); whether `ob/Status` ships (it empties `KaStatus` on a WTC-OB, so
-  the companion and the bridge need a release that reads `ob/Status` there); the version (with
+  symbol)", neither applied); whether `ob/Status` ships in 2.x (it empties `KaStatus`, and any own
+  sourceless `50 0a` definition, on a WTC-OB: a regression for an oil-boiler user of companion
+  1.7.0, in practice the one reporter) or moves to `next-300`; the companion and the bridge need
+  a release that reads `ob/Status` there; the version (with
   2.5.0 or as 2.6.0); the answer to the reporter, drafted with the hand-over, asking for raw
   answers of the nine registers.
 - *Done (2026-11-24):* **Functional MQTT bridge (`weishaupt2mqtt`).** Architecture deployed on site
