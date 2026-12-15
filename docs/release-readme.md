@@ -330,10 +330,9 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   in memory order: the most recent is the one `FaultHistoryPointer` names, not entry 1. The
   other history entries share the layout of entry 5 but no F code was read yet. The nine
   registers added in 2.5.0 (i11 load, i12, i13, i31, i33, i34, register 466, register 1, P31)
-  rest on the values the same owner reads with a definition of their own and compares with the
-  panel; no raw answer of them has been captured yet, so they have no test telegram. Which pump
-  register 466 (`PumpStatus`) reports is not established, and `ErrorStatus` is the raw value of
-  register 1: how the oil automat codes a pending fault there is not known. The status this
+  rest on one raw answer each from the same boiler, compared with its panel. `ErrorStatus` is
+  the raw value of register 1, read 0 only: no fault has been pending there, so how the oil
+  automat codes a pending fault is not known. The status this
   boiler broadcasts decodes with `KaStatus`, whose names describe a WTC-GB under a system
   manager: on the oil boiler `burnerstatus` is the heating release of input H1, `circpump` and
   `dhwpump` the diverter valve on heating and on hot water, `gasvalve1` / `gasvalve2` the oil
@@ -477,6 +476,12 @@ one line of `broadcast.csv`, a few lines of `kromschroeder/broadcast.csv` and of
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **New in 2.5.1, compatible with 2.5.0:** comments and test telegrams only. The comment of
+  `PumpStatus` (WTC-OB, register 466) says which pump it is, in every language: the boiler's
+  only pump, on in heating and while hot water is loaded (through the diverter valve), off
+  without demand; the metadata description follows. The nine WTC-OB registers of 2.5.0 have a
+  test telegram each in the fixtures file, from raw answers the owner of the boiler read with
+  the panel values. No message, field, type, label or value name changes.
 - **New in 2.5.0, compatible with 2.4.1:** nine read-only messages on the oil boiler WTC-OB
   (`08.w.ob.HW5103`): burner load (`Load`, i11), weighted outside temperature
   (`OutsideWeightedTemp`, i12), flow setpoint (`HeatDemandTemp`, i13), flue gas, outside and
