@@ -763,6 +763,11 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   state of 2.5.0, since `main` holds 3.0.0 work); checksums verified, stock ebusd 26.1 finds
   1 193 messages in the four archives. `next-300` of the fork is to be rebased on `3fea758`.
 
+- *ha-weishaupt 1.8.0 released (2026-12-15, Latest, on the owner's word):* definitions 2.5.1
+  bundled, the nine WTC-OB entities, states without a polling class read at the cyclic interval
+  (`aghulas/ha-weishaupt#8`, rebase-merged, CI green). Not deployed on the installation. The WTC-OB
+  owner was told on `aghulas/weishaupt-ebus#2` (2.5.1 and 1.8.0, load 2.5.1 in his ebusd).
+
 ### Needs from the Home Assistant forum (2026-11-28)
 
 Review of past Weishaupt and eBUS discussions on `community.home-assistant.io` (topics `352824`,
