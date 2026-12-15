@@ -909,6 +909,11 @@ vacances », "Holiday end year" / « Année de fin des vacances ». They replace
 « …, troisième registre ». The message names keep `Third` (names are frozen). The write conditions
 no longer carry `open = ["meaning"]`.
 
+For definitions 3.0.0 (owner's decision to rename them in the next major version; prepared
+2026-12-15 on the local `next-300`) the messages are named `HolidayStartYear` and
+`HolidayEndYear`, and the field `third` of the grouped reads `year`. The labels above do not
+change.
+
 ## Labels and comments of the room-unit clock (2026-12-01)
 
 The five labels and the five comments were accepted by the owner on 2026-12-01 (ticked below). The five clock registers of the room units (`SystemDay`,

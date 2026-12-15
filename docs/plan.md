@@ -1035,7 +1035,14 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
       accepts them.
   - A pre-release of 3.0.0 may let the owner of a WTC-OB check `ob/Status` on his boiler first
     (owner's word, main session).
-  - Dry build: `scripts/release.sh 3.0.0` into `out/release/` (local).
+  - Dry build of the three changes on 2026-12-15: `scripts/release.sh 3.0.0` into `out/release/`
+    (local, not the final 3.0.0). To redo after the status bits are renamed.
+  - Release blockers besides the clients: the notice says "TO BE NAMED AT RELEASE" where the
+    first versions of the integration and of the bridge that read 3.x go; fill them in.
+  - Left with the former names on purpose (dated records and design notes of their day):
+    `on-site-displays-2026-11-29.md`, `composite-reads.md`, `register-candidates.csv`,
+    `docs/ebusd-extension-spec.md`, `docs/design-register-layer.md`,
+    `docs/next-service-tool-session.md`; `holiday-dates.md` and `terms.md` carry a rename note.
 
 - **WTC-OB additions asked on `aghulas/weishaupt-ebus#2` (2026-12-15, decided by the owner the
   same day; local, not pushed).** Labels all accepted ([terms.md](../evidence/terms.md), section

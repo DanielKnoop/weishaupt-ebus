@@ -243,7 +243,7 @@ The 92 settings by circuit and message name. *Values*: the range ebusd refuses t
 argument value out of valid range`, nothing sent), or the value list (an unknown entry: `ERR:
 element not found`). `*`: the range is in the metadata only (the CSV cannot carry it); ebusd does
 not refuse a value outside it. `none`: no range in the definitions (see "Settings to treat with
-care"); the Home Assistant integration does not offer these nine. *Step*: the step of
+care"); the Home Assistant integration did not offer these six in its 2.x versions. *Step*: the step of
 the setting; ebusd does not refuse a value off the step. *Source*: `ff` = `-s ff`, `31` = ebusd's
 own address. Generated from `weishaupt-metadata-@VERSION@.json` by `scripts/settings-table.py` of
 the workbench.
@@ -276,14 +276,14 @@ the workbench.
 | em2, em3 | `SupplyMaxTemp` | 8 to 82 | 0.5 | °C | `31` |
 | em2, em3 | `SupplyMinTemp` | 8 to 82 | 0.5 | °C | `31` |
 | fs1, fs2, fs3 | `BoilerMCBoostTemp` | 0 to 20 | 0.5 | K | `ff` |
-| fs1, fs2, fs3 | `ControlVariation` | none |  |  | `ff` |
+| fs1, fs2, fs3 | `ControlVariation` | ConstantFlow, Outside, OutsideAndRoom, Room |  |  | `ff` |
 | fs1, fs2, fs3 | `FrostProtectionLimitTemp` | -20 to 0 | 0.5 | °C | `ff` |
 | fs1, fs2, fs3 | `HolidayEndDay` | 1 to 31 | 1 |  | `ff` |
 | fs1, fs2, fs3 | `HolidayEndMonth` | 1 to 12 | 1 |  | `ff` |
-| fs1, fs2, fs3 | `HolidayEndThird` | none |  |  | `ff` |
+| fs1, fs2, fs3 | `HolidayEndYear` | none |  |  | `ff` |
 | fs1, fs2, fs3 | `HolidayStartDay` | 1 to 31 | 1 |  | `ff` |
 | fs1, fs2, fs3 | `HolidayStartMonth` | 1 to 12 | 1 |  | `ff` |
-| fs1, fs2, fs3 | `HolidayStartThird` | none |  |  | `ff` |
+| fs1, fs2, fs3 | `HolidayStartYear` | none |  |  | `ff` |
 | fs1, fs2, fs3 | `HolidayTempLevel` | Antifreeze, Setback |  |  | `ff` |
 | fs1, fs2, fs3 | `SwitchOnRuntime` | 0 to 240 | 15 | min | `ff` |
 <!-- SETTINGS-TABLE-END -->
@@ -422,9 +422,10 @@ Counts, and where each comes from:
   installation, read back with the new value and restored; for the programs, one slot of each of
   the 12 was, the others follow the same register scheme. These writes went through ebusd with
   the files loaded, which sent each telegram only after matching it to a write line of the files.
-  The Home Assistant integration offers 83 of the 92: it leaves out the nine without a range,
-  `ControlVariation`, `HolidayStartYear` and `HolidayEndYear` of the three room units.
-  `ControlVariation` is a value list of four names, all four set (two through ebusd, two with
+  With the 2.x definitions the Home Assistant integration offered 83 of the 92: it left out
+  `ControlVariation`, then a number, and the two holiday years of the three room units; which
+  of them its 3.x versions offer, their release says. `ControlVariation` is a value list of four
+  names, all four set (two through ebusd, two with
   the vendor service tool) and read back. Not verified: these names against the room-unit display
   with 2 or 3 set, and what tells 2 from 3 in regulation.
 
