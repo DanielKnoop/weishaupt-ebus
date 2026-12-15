@@ -521,6 +521,92 @@ seconds holds, and the starts since the previous W12 are many. So `ff` looks lik
 or "not available" marker, as the comment of `BurnerRunTime` already says ("not available from
 255 s"). This rests on one entry and is not established; the definitions are unchanged.
 
+## Registers polled by the reporter, and the status broadcast (answer of 2026-12-15, 17:04 UTC)
+
+**Third-party data, read on another installation**, as above; nothing was sent from here. After
+installing the definitions `weishaupt-2.4.1` (Dutch archive) and the companion `ha-weishaupt`
+1.7.0 in its ebusd mode, the reporter confirmed that ebusd loads the file
+(`address 08: slave #11, scanned "MF=Kromschroeder;ID=W#;SW=0520;HW=5103", loaded
+"kromschroeder/08.w.ob.HW5103.csv"`) and that flow / return (40.0 / 37.0), burner starts (4707),
+burner hours (345), oil (1012 l), time since service (345 h, panel i45 34), mains hours (2289),
+mains switch-ons (11), failed ignitions (0), flame losses (0), F12 (0), W12 (35) and the fault
+history (newest first, entry 5 as read from the panel on 12-14) match the panel and their own
+sensors. Three differences were reported: the phase 7 label (below), the entity id
+`flame_losses_by_the_symbol` (a label, [terms.md](terms.md)), and that a user's own file cannot
+define `50 0a` beside the broadcast file (ebusd refuses a second message with the same key).
+
+### The nine registers
+
+The reporter reads these with a definition of their own, `50 22` to `08`, and states that each
+was checked against the panel. Types and divisors of the first six as given in the reporter's
+first comment on J0EK3R/ebusd-configuration-weishaupt#11 (a CSV posted there, "all 14 checked
+against the panel"); the last three as given on `aghulas/weishaupt-ebus#2` (2026-12-15). **No raw
+answer and no panel value was quoted for any of them**: no fixture.
+
+| Info value | ID as given | Check byte (routine of the definitions) | Type as given | Same ID on the WTC-GB here | Defined as |
+|---|---|---|---|---|---|
+| i11 load | `d8 50 10` (`0x1050`) | `d8` | UIN / 10, kW | not defined | `Load`, kW / 10 |
+| i12 weighted outdoor | `7e 0c 0a` | `7e` | SIN / 10, °C | `OutsideWeightedTemp` of the room units and the manager | `OutsideWeightedTemp` (shared read) |
+| i13 heat demand | `b8 02 00` | `b8` | UIN / 10, °C | `HeatDemandTemp` of the room units and the manager | `HeatDemandTemp` (shared read), "flow setpoint (i13)": the manual's i13 is « Consigne de température départ » for a single boiler (83314005 p. 45) |
+| i31 flue gas | `09 45 01` | `09` | SIN / 10, °C | `FlueGasTemp` (i31 on the WTC-GB too) | `FlueGasTemp` (shared read) |
+| i33 outdoor | `74 0c 00` | `74` | SIN / 10, °C | `OutsideTemp` (i33) | `OutsideTemp` (shared read) |
+| i34 hot water | `cc 0e 00` | `cc` | SIN / 10, °C | `DHWTemp` (i34) | `DHWTemp` (shared read) |
+| register 466, "pump 0/1" | `81 d2 01` (`0x01d2`) | `81` | 0 / 1 | not defined; the room unit answers `00 80` (raw-probe-2026-12-01) | `PumpStatus`, UIN; which pump is not established |
+| register 1, "fault code" | `5c 01 00` (`0x0001`) | `5c` | not given | `ErrorStatus` of `15.w.ka` (reads 0) | `ErrorStatus`, UIN, raw: the coding of a pending fault on the oil automat is not known |
+| P31 | `f4 27 00` (`0x0027`) | `f4` | not given | P31 of the WTC-GB by the register survey (`20 03` = 80.0, [register-survey-findings.md](register-survey-findings.md)) | `SupplyMaxTemp`, °C / 10 |
+
+The reporter's i31, i33 and i34 IDs were already listed as the WTC-GB's own in the first answer
+of this record. The register numbers 1 and 466 are those the vendor's network gateway reads on a
+WTC 25-A ([second-installation-ebus2mqtt.md](second-installation-ebus2mqtt.md), "infoNr").
+
+### Phase 7: « Libération du régulateur »
+
+The reporter reads phase 7 as "burner in operation" in the WTC-OB manual's i10 list. The French
+edition 83314005 (1/2024-06) prints « 7 : Libération du régulateur » on p. 45 and p. 105 (read
+again here on 2026-12-15 with the vendor document connector); its display legend on p. 41 has
+« Brûleur en fonctionnement » for a symbol, not for the phase. The Dutch edition 83314007 the
+reporter cites (OB-nl of [terms.md](terms.md)) is not on the partner portal and its phase list
+was not re-read here. The reporter's first account of the list
+("7 control release (burner running)", 2026-12-14) gives both. The ebusd name `ControlRelease`
+stays (a value name is frozen); a label with both terms is proposed in [terms.md](terms.md).
+
+### Status broadcast: `Status` of `08.w.ob.HW5103`
+
+The reporter asked for an oil variant of the status broadcast. Byte meanings as recorded in the
+sections above (24 + 2 raw telegrams). How ebusd selects files and messages (its source, branch
+`aghulas/ebusd` at `492867d9`, `src/lib/ebus/message.cpp`):
+
+- `MessageMap::add` refuses a second message with the same key unless **both** are conditional,
+  so a variant with the same key as `KaStatus` would need a condition on `KaStatus` too, tying
+  every WTC-GB and WTC 25-A installation to a scan answer they do not need today. Not done.
+- The key of a passive message includes its source when the definition fixes one, and
+  `MessageMap::findByKeyOf` tries the key with the sender's address before the key without.
+  `KaStatus` has no fixed source.
+- `--scanconfig` loads `08.w.ob.HW5103` for hardware `5103` only
+  ([bc-automat-software.md](bc-automat-software.md)).
+
+So a passive message `Status` with destination `fe`, fixed source `f1` and ID `50 0a` in
+`08.w.ob.HW5103` takes the telegram where that file is loaded and nowhere else, without a
+condition and without any change to `KaStatus`. Checked offline on 2026-12-15 with ebusd
+`v26.1-weishaupt.2` in a container (no bus, `-d /dev/null`, `--scanconfig`, the compiled tree with
+`wolf/` as `kromschroeder/`), the scan answer injected at start, then the telegram injected over
+the command port (`inject`), then `read -v` of both messages and `info`:
+
+| Scan answer at `08` | File loaded | Telegram injected | `ob Status` | `broadcast KaStatus` |
+|---|---|---|---|---|
+| `W`, `0520`, `5103` | `08.w.ob.HW5103` (95 messages) | `f1 fe 50 0a 0d 01 07 18 82 4b 9e ff 74 00 09 cc 07 4b` | ControlRelease, flame on, valve 1 on, valve 2 off, cutoff off, heating release on, diverter on hot water, load 75, flow 79.0, flue gas `-`, hot water 58.0, outside 9.0, setpoint 75 | `ERR: no data stored` |
+| `W`, `1104`, `0501` | `08.w.bc1.SW1104` | `f1 fe 50 0a 0d 01 00 48 80 ff 76 ff 59 00 0b 4d 0b 42` | `ERR: element not found` | decoded as before |
+| `W`, `0315`, `0301` | `08..hc` | the same | – | decoded as before |
+
+`scripts/check.sh` (both ebusd builds, `--checkconfig` with every file loaded) is clean. The 26
+raw telegrams of this record are replayed against `Status` in `fixtures.toml` (the harness
+decodes the broadcast file with the WTC-GB file set and `ob` messages with the WTC-OB set, so
+the `KaStatus` readings stay as they are).
+
+Consequences: on a WTC-OB, `KaStatus` no longer receives the telegram (an interface that reads
+it there sees no value); the source `f1` and the bits rest on one boiler without manager; a
+WTC-OB under a system manager, where `f1` may be the manager, is not known.
+
 ## How it was established
 
 By the reporter, on their installation, with a stock ebusd 26.1 and an eBUS adapter (source
@@ -546,7 +632,8 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 
 ## Date
 
-2026-12-14 (answers reported at 09:23, 09:25, 11:05, 13:39, 14:54, 15:15, 15:27 and 20:08 UTC; the flow and return reads at
+2026-12-14 (answers reported at 09:23, 09:25, 11:05, 13:39, 14:54, 15:15, 15:27 and 20:08 UTC;
+2026-12-15 at 17:04 UTC; the flow and return reads at
 13:32:27 UTC); the flow comparison covers the week before, the status log the 13 days before.
 
 ## Not verified
@@ -575,3 +662,7 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 - **The other fault counters** of the vendor table and the statistics bytes `0x336`–`0x33d`:
   not read.
 - **Meaning of the A registers** and of the bytes of area 2 below `0x43`.
+- **The nine registers of 2026-12-15**: decoded values only, no raw answer; which pump register
+  466 reports; how register 1 codes a pending fault on the oil automat; P31 at `0x0027` from the
+  WTC-GB survey and the reporter's statement, no value quoted.
+- **`Status` on another WTC-OB**: source `f1` and the bits from one boiler without manager.
