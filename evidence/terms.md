@@ -222,7 +222,7 @@ names of parameters and values, or are needed only by the German phrasing).
 | address of the boiler (P12) | Geräteadresse | WTC-de p. 46 (P 12) | vendor |
 | fan speed; set fan speed | Gebläsedrehzahl; Gebläse-Solldrehzahl | WTC-de p. 44 (i 23); "Solldrehzahl" of the fan not printed | provisional |
 | fan PWM drive | PWM-Ansteuerung des Gebläses | no German term; WTC-de p. 59 has "Gebläseregler-Start PWM" | provisional |
-| control variation (315): constant flow temperature, outside temperature | Regelvariante (Regeltyp): konstante Vorlauftemperatur, außentemperaturgeführt | FS-de p. 48 ("Konst Vorl", "Außen gef" written out) | vendor |
+| control variation (315): constant flow temperature, outside temperature, outside and room temperature, room temperature | Regelvariante (Regeltyp): konstante Vorlauftemperatur, außentemperaturgeführt, außentemperatur- und raumgeführt, raumgeführt | FS-de p. 48 ("Konst Vorl", "Außen gef", "Außen/Raum", "Raum gef", written out as the table of settings describes them) | vendor |
 | heating circuit type | Heizkreistyp | FS-de p. 46 | vendor |
 | mixer parameter | Mischerparameter | FS-de p. 58 (P425) | vendor |
 | mixer-circuit pump | Mischer-Heizkreispumpe | FS-de p. 98 | vendor |
@@ -323,7 +323,7 @@ status.
 | steepness of the heating curve | steilheid van de stookcurve | KA-nl p. 40; OB-nl p. 47 (P 22) | vendor |
 | optimised switch-on; its lead time | aanschakeloptimalisatie; voorprogrammering | KA-nl p. 57 | vendor |
 | boiler boost offset | ketel-mengkringverhoging | FS-nl p. 57 | vendor |
-| control variation (315): constant flow temperature, outside temperature | regelvariante: constante, weersafhankelijke regeling | FS-nl p. 48 | vendor |
+| control variation (315): constant flow temperature, outside temperature, outside and room temperature, room temperature | regelvariante: constante, weersafhankelijke, weersafhankelijke en ruimtegestuurde, ruimtegestuurde regeling | FS-nl p. 48 ("Cons. Vert.", "Buit.gest.", "Buit/Ruim.", "Ruimte gel", written out as the table of settings describes them) | vendor |
 | mixer parameter; mixer-circuit pump | mengkraanparameter; mengkraan-stookkringpomp | FS-nl p. 58, 98 | vendor |
 | input H1; room thermostat; floor drying | ingang H1; ruimtethermostaat; dekvloer | KA-nl p. 62; FS-nl p. 79, 66 | vendor |
 | floor-drying sensor, temperature | dekvloervoeler, dekvloertemperatuur | none | provisional |
@@ -539,7 +539,7 @@ accepted as proposed, except "modulation demand", where the owner chose the alte
 | [x] | modulation demand | demande de modulation (chosen by the owner; the proposal was "consigne de degré de modulation") | "degré de modulation" is the vendor's (KA p. 109); the service tool's label is "setpoint mod. degree" | consigne de degré de modulation |
 | [x] | request state, values not established | état de la demande, valeurs non établies | not a manual notion | octet d'état de la demande |
 | [x] | second byte / fifth and sixth byte / ninth byte, meaning not established | deuxième octet / cinquième et sixième octets / neuvième octet, signification non établie | not a manual notion | octet n, signification inconnue |
-| [x] | control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature | variante de régulation du circuit de chauffage (paramètre 315) : 0 température de départ constante, 1 en fonction de la température extérieure | the manual names the parameter "Ty régul" and its settings "Const. Dép" and "Extérieur" (FS p. 50); the comment spells them out. Accepted by the owner on 2026-11-19 (« Oui, comme proposé ») | « … : 0 Const. Dép, 1 Extérieur » (display abbreviations) |
+| [x] | control variation of the heating circuit (parameter 315): 0 constant flow temperature, 1 outside temperature | variante de régulation du circuit de chauffage (paramètre 315) : 0 température de départ constante, 1 en fonction de la température extérieure | the manual names the parameter "Ty régul" and its settings "Const. Dép" and "Extérieur" (FS p. 50); the comment spells them out. Accepted by the owner on 2026-11-19 (« Oui, comme proposé »). Replaced in 2.5.0 by the comment that names the four values (see "Value labels of the control variation") | « … : 0 Const. Dép, 1 Extérieur » (display abbreviations) |
 | [x] | request state: power requested (0x66, 0xee) or not (0x55, 0x00) from the cascade manager; 0xbb or 0x55 from a room unit | état de la demande : puissance demandée (0x66, 0xee) ou non (0x55, 0x00) par le manager de cascade ; 0xbb ou 0x55 d'une commande à distance | the telegram is not described in a manual; the codes are those of ten days of telegrams (`heat-demand`). Accepted by the owner on 2026-11-19 (« Oui, valide le libellé ») | « état de la demande, valeurs non établies » (0.5.9 to 0.5.12) |
 
 | [x] | setback room temperature setpoint / room temperature setpoint of the frost protection, read only: seen to be the setpoint of room unit 1, written through 35.w.fs1 (`fs2`, from 0.6.0) | consigne de température ambiante réduite / hors-gel, en lecture seule : vue comme la consigne de la commande à distance 1, écrite via 35.w.fs1 | same wording as the programs of `fs2` (row below). Accepted by the owner on 2026-11-20, shown verbatim (« Oui, elles vont ») | … , à modifier sur 35.w.fs1 |
@@ -963,6 +963,14 @@ The French terms are those of the room-unit display and manual (83277504, p. 36:
 | ☑ | `Outside` | Outside temperature | Extérieur |
 | ☑ | `OutsideAndRoom` | Outside and room temperature | Extérieur et ambiance |
 | ☑ | `Room` | Room temperature | Ambiance |
+
+In 2.5.0 (compatible, the field stays a number) the comment of `ControlVariation` names the
+four values with these labels, written in lower case: "control variation of the heating
+circuit (parameter 315): 0 constant flow temperature, 1 outside temperature, 2 outside and room
+temperature, 3 room temperature" / « variante de régulation du circuit de chauffage (paramètre
+315) : 0 départ constant, 1 extérieur, 2 extérieur et ambiance, 3 ambiance ». The German and
+Dutch comments take the settings of the table in FS-de and FS-nl, p. 48 (rows above, German and
+Dutch terms).
 
 ## Comments and labels of the two status bits that follow the demand (2026-12-01)
 
