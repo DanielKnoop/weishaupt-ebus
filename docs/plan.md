@@ -1028,6 +1028,20 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   Proposals ranked in the record: scan answers first, then raw answers of the `ob` IDs, then
   `0x0c1d` and the other candidate registers.
 
+- **Gas WTC 45-A, public repository (compared 2026-12-15, read only; owner's decision on the
+  proposals).** `jdanion/Weishaupt-WTC-ebusd-Home-Assistant`, branch `variante-gaz` (MIT, commit
+  `31315c8`): three hours of passive capture and three `50 00` dumps of a WTC 45-A, automat
+  software 12.00, single boiler with a WCM-FS
+  ([record](../evidence/wtc45a-third-party-data.md), third-party data). With 2.5.1 and stock
+  ebusd 26.1, `KaStatus`, `Datetime` and `PowerDemand` decode to values the source confirms
+  (fixtures added); `HcMode` is refused (room temperature about −100, below the field's range;
+  `50` never answers); a scan loads upstream's `08..hc.csv` for this boiler, no file of ours.
+  Parameters P31, P32, P34, P37, P41, P42 sit at EEPROM `0x17`–`0x20`, with a check byte at
+  `0x3c` by the WTC-GB rule; only the WTC 25-A fragment of layout fits. Proposals ranked in the
+  record: a read-only `08.w.<circuit>.SW1200` file, gas names of byte 3 and phase 8, the range of
+  `HcMode` `roomtemp`. The log holds no `50 22`, so the claim that `08` ignores it stays the
+  source's.
+
 - **Heating curve: the jump between slopes 9.5 and 10 (optional, owner).** The curve is in
   3.0.1 (see the 3.0.0 item). To settle `jump_slope_9_5_to_10`, the owner may set unit 1's
   slope (Radiator60, the only one whose range reaches 9.5) to 9.5 then 10 and leave each an
