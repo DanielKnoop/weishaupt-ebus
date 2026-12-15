@@ -96,6 +96,7 @@ source = "manual p. 2"
 [[entry]]
 circuits = ["ka"]
 message = "BlockingTime"
+renamed_from = "{circuit}/BlockingDelay"
 menu = "root"
 kind = "setting"
 label = { en = "Blocking time", fr = "Temps de blocage" }
@@ -183,6 +184,7 @@ class TestMetadataRich(unittest.TestCase):
         hc = doc["messages"]["ka/HcMode"]
         ukn = next(f for f in hc["fields"] if f["name"] == "ukn1_1")
         self.assertEqual(ukn["renamed_from"], "ink1_1")
+        self.assertEqual(doc["messages"]["ka/BlockingTime"]["renamed_from"], "ka/BlockingDelay")
         out_t = next(f for f in hc["fields"] if f["name"] == "outsidetemp")
         self.assertEqual(out_t["absent"], -100.0)
         by_kind, by_dev, _ = md.counts(doc)
@@ -197,6 +199,14 @@ class TestMetadataRich(unittest.TestCase):
         _, problems = md.resolve(md.load(self.sidecar), msgs)
         self.assertTrue(any("matches 2" in p for p in problems), problems)
         self.assertTrue(any("missing" in p for p in problems), problems)
+
+    def test_renamed_from_naming_an_existing_message_fails(self):
+        bad = RICH_SIDECAR.replace('"{circuit}/BlockingDelay"', '"{circuit}/HcMode"')
+        with open(self.sidecar, "w", encoding="utf-8") as f:
+            f.write(bad)
+        msgs, _, _ = md.read_tree(self.en)
+        _, problems = md.resolve(md.load(self.sidecar), msgs)
+        self.assertTrue(any("renamed_from names a message that still exists" in p for p in problems), problems)
 
     def test_duplicate_csv_range_in_write_fails(self):
         bad = RICH_SIDECAR.replace(

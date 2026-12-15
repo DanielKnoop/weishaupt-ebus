@@ -32,6 +32,8 @@ check fails (exit 1) when
   - the sidecar repeats a range the CSV already has;
   - a field's renamed_from (a template on the key of a field set, groups as \\1) does not give
     a field name, or gives one the message still has;
+  - a message's renamed_from ("{circuit}" for the circuit of each match) names a message
+    that still exists;
   - shared_with names a message that does not exist, or one of the same device, or sits on a
     message with write conditions (a write line of the CSV may stay: the consumer writes the
     message named);
@@ -690,6 +692,8 @@ def resolve(side, msgs):
                     bad.append(f"{key}: absent on the entry needs a message of one field; put it on the field set")
                 if "same_as" in e and e["same_as"].format(circuit=c, name=m["name"]) not in msgs:
                     bad.append(f"{key}: same_as names a message that does not exist")
+                if "renamed_from" in e and e["renamed_from"].format(circuit=c, name=m["name"]) in msgs:
+                    bad.append(f"{key}: renamed_from names a message that still exists")
                 if "shared_with" in e:
                     t = e["shared_with"].format(circuit=c, name=m["name"])
                     if t not in msgs:
@@ -830,7 +834,7 @@ def assemble(side, msgs, resolved, langs):
         if "shared_with" in e:
             o["shared_with"] = e["shared_with"].format(circuit=m["circuit"], name=m["name"])
         if "renamed_from" in e:
-            o["renamed_from"] = e["renamed_from"]
+            o["renamed_from"] = e["renamed_from"].format(circuit=m["circuit"], name=m["name"])
         if e.get("family"):
             o["family"] = e["family"]
             o["group"] = r["group_id"]

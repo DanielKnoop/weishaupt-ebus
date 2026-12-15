@@ -119,7 +119,7 @@ menu of the vendor manual or the tab of the vendor service tool the grouping fol
 | `part_of` | (from 2.4.0) key of the member of a family this message continues, see "Families" |
 | `compose` | for a message with several fields, see "Fields" |
 | `vendor_codes` | (from 1.4.0) the numbers a vendor manual prints for this value, see "Vendor codes". Absent where none is established, and on a message whose codes sit on its fields |
-| `renamed_from` | former key (`<circuit>/<name>`), when a release renames a message. Kept in later releases. First case: `ka/DHWLoadingPriority`, `ka/DHWOperationMode` up to 0.4.3; second: `ka/DHWExcessTemp`, `ka/DHWExceeded` up to 0.5.15 |
+| `renamed_from` | former key (`<circuit>/<name>`), when a release renames a message. Kept in later releases. First case: `ka/DHWLoadingPriority`, `ka/DHWOperationMode` up to 0.4.3; second: `ka/DHWExcessTemp`, `ka/DHWExceeded` up to 0.5.15; from 3.0.0 `fs1`–`fs3` `HolidayStartYear` and `HolidayEndYear`, `HolidayStartThird` and `HolidayEndThird` up to 2.x (in the sidecar `"{circuit}/HolidayStartThird"`, the circuit of each match) |
 | `fields` | list, in the order of the telegram |
 
 `kind` on the message is the default for its fields; a field may carry its own.
