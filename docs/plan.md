@@ -662,7 +662,14 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   2.4.1 pinned by SHA-256), companion `ha-weishaupt` `v1.7.0` (oil boiler device, fault memory
   over MQTT from `<circuit>/faults`, shared address 08, metadata 2.4.1 shipped). Not deployed:
   before installing 1.7.0, the metadata file of 2.4.0 beside the configuration must be removed
-  (1.7.0 refuses a file not newer than the shipped one, with a repair).
+  (1.7.0 refuses a file not newer than the shipped one, with a repair). *Deployed (2026-12-15,
+  deployment session, owner's yes):* add-on 0.1.13 (`bridge/info`: bridge 0.1.12, definitions
+  2.4.1, 10 circuits, nothing waiting, health ok, writes off) and companion 1.7.0 (« In use
+  2.4.1 », the 2.4.0 file moved to a dated backup folder, entities unchanged, no oil-boiler
+  device, the boiler fault-history sensors now show the newest fault). Six `units_changed`
+  repairs of Home Assistant's statistics on the ionisation and fan-speed sensors of both boilers
+  (units `µA`, `1/s` added in 2.2.0, raised at the core restart): left for the owner. Log in
+  `out/ha-deploy-log.md`.
   *Planned, no date (another session):* the oil boiler in the companion and in the bridge it
   reads (`ob` fault history and counters in `weishaupt2mqtt`, `oil_boiler` in `BOILER_CIRCUITS`
   and in `ha-weishaupt`, see the gaps listed above); the reporter of issue 2 offers to test it
