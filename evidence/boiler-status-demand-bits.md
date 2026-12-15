@@ -13,8 +13,9 @@ and off while it does not, whatever the burner and the fan do.** They are on wit
 off before a start, and off with the burner still firing and during post-purge. Bit `40`
 (`circpump`) does not behave so: it stays on through the pump run-on.
 
-This record changes no definition. The names are published and frozen; what could follow is
-listed at the end.
+Up to 2.x this record changed no definition (comments and labels only). From 3.0.0 the two
+fields are named `powerrequested` (bit `20`) and `powerrequesttaken` (bit `02`), after the read
+of the fan speed of 2026-12-15 below; accepted by the owner ([terms](terms.md)).
 
 ## Equipment
 
@@ -172,17 +173,54 @@ Read only, through the topics the MQTT bridge publishes (subscriptions, nothing 
   is expected before Thursday 2026-12-17, 06:30, unless the setback temperature calls for one.
   Nothing decided.
 
+## Read of the fan against the bits (proposal 4), 2026-12-15: one start and one stop of boiler 2
+
+Same method as the attempt above, later the same evening. The operator of the installation
+opened a hot-water window in the manager's program for two minutes (21:40:41 to 21:42:41, then
+restored as captured); boiler 2 started and stopped once, boiler 1 stayed idle (fan 0, bits
+off, power demand status `55`). Read only here: one line per new publication of `bc1/state`,
+`bc2/state` and `ka/state`. Below, boiler 2: `_updated` of `bc2/state` (fan, power demand) and
+of `ka/state` (phase and bits of `Boiler2Status`, from the status telegram itself).
+
+| bc2 / ka `_updated` | `fanspeedset` / `fanspeedactual` / PWM | Power demand status, modulation | Phase | Flame | Bit `02` | Bit `20` |
+|---|---|---|---|---|---|---|
+| 21:40:57 / 21:40:57 | 0 / 0 / 0 | `ee`, 58 | 0 burner off | off | off | off |
+| 21:41:02 / 21:41:00 | 0 / 24 / 30 | `ee`, 58 | 0 | off | off | off |
+| 21:41:22 / 21:41:22 | 0 / 24 / 30 | `ee`, 60 | 0 | off | on | on |
+| 21:41:52 / 21:41:52 | 0 / 24 / 30 | `ee`, 60 | 4 ignition speed | off | on | on |
+| 21:42:32 / 21:42:32 | 56 / 53 / 91 | `ee`, 66 | 6 in operation | on | on | on |
+| 21:43:02 / 21:43:02 | 56 / 53 / 91 | `ee`, 10 | 6 | on | on | on |
+| 21:44:31 / 21:44:29 | 23 / 23 / 27 | `ee`, 2 | 6 | on | on | on |
+| 21:44:50 / 21:44:50 | 23 / 23 / 27 (sample of 21:44:31) | 0, 0 | **8 post-purge** | off | **off** | **off** |
+| 21:45:20 | | 0, 0 | 0, pump run-on | off | off | off |
+
+- **Bit `20` is not the fan.** At 21:44:50 the status telegram itself reports phase 8,
+  post-purge, with bits `02` and `20` off: the automat says its fan runs and clears the bit in
+  the same telegram. Before the start, the fan ran at 24 (PWM 30) at 21:41:02 while the status
+  of 21:41:00 had both bits off; the two samples are two seconds apart, so this pair alone would
+  not decide, the post-purge does.
+- **Both bits follow the power demand as the boiler receives it.** They came on between 21:41:00
+  and 21:41:22, after the demand (status `ee` already at 21:40:57), before ignition, and went off
+  in the first status after the demand fell to 0 (21:44:50). The manager ended its hot-water
+  load at 21:42:54 (operator's log), but the demand to boiler 2 kept status `ee` with a falling
+  modulation (10 to 2) until about 21:44:30; the bits stayed on and the burner kept firing at
+  minimum load (25 %) for that time. This matches the ten days above: on with the request, off
+  at its end, whatever the burner and the fan do.
+- **The two bits were not told apart.** They changed in the same sample both times; the samples
+  are 15 to 25 s apart, and the telegram log above shows bit `02` a moment after bit `20`.
+- **Side observation.** Before ignition the fan ran (24) with `fanspeedset` 0.
+
 ## Date
 
-Computed 2026-12-01 from telegrams of 2026-11-09 to 2026-11-19.
+Computed 2026-12-01 from telegrams of 2026-11-09 to 2026-11-19; fan read 2026-12-15 (one cycle).
 
 ## Not verified
 
 - **What each bit is.** They follow the demand; that they are the boiler's acknowledgement of
   it, a release of the burner, or two different things (bit `20` turns before bit `02`) is not established. No vendor document read names the bits of this telegram.
-- **The fan itself was not measured.** That bit `20` is not the fan rests on the phases (off in
-  post-purge and while firing, on with the burner off). The automat's fan speed
-  (`FanOperation`, a memory read) was not read against the bit over a start or a stop.
+- **The fan, measured once.** Read against the bit over one start and one stop of boiler 2
+  (2026-12-15, section above), sampled every 15 to 25 s; the decisive point is the post-purge
+  telegram with bit `20` off. One boiler, one cycle, a hot-water demand.
 - **A demand that is not the manager's.** Every request in the ten days came from the manager
   with a modulation above 0. A boiler running on its own (hot water of its own, chimney-sweep
   function, frost protection, no manager) was not seen: whether the bits come on then is not
@@ -220,3 +258,5 @@ request taken" for `burnerstatus`, "Power requested" for `fan`.
    seconds across one stop (bridge MQTT, an evening), against bit `20`.
 5. Not proposed: renaming the fields. That is a breaking change for a next major version, and
    the meaning should be settled first.
+   Done for 3.0.0 (2026-12-15): proposal 4 read one cycle, and the owner accepted
+   `powerrequested` and `powerrequesttaken`, also for `ka/Status`.

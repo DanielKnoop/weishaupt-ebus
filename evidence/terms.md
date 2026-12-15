@@ -1149,3 +1149,22 @@ Terms reused from accepted strings: « charge ECS » (P52, « durée maximale de
 and warmwaterlading (P52). "aus ohne Anforderung" and "uit zonder vraag" are new wording, not
 read by a German or Dutch speaker. The row of 2026-12-15 above ("which pump is not established")
 is replaced by this one once the owner accepts it.
+
+## Boiler status bits, `powerrequested` and `powerrequesttaken` (3.0.0, 2026-12-15)
+
+After the read of the fan speed against the bits over one start and one stop of boiler 2
+([record](boiler-status-demand-bits.md), section of 2026-12-15 "one start and one stop"), the
+owner accepted on 2026-12-15 (« PowerRequested / PowerRequestTaken ») the two names for the
+shared boiler status (`Boiler1Status`, `Boiler2Status`, `KaStatus`), with `renamed_from` and the
+labels accepted on 2026-12-01 unchanged, and (« Mêmes noms que la chaudière ») the same names for
+`ka/Status`, with a known limit: never seen set under a manager.
+
+| | Bit | Before (2.x) | From 3.0.0 | English label | French label |
+|---|---|---|---|---|---|
+| ☑ | `20` | `fan` | `powerrequested` | Power requested | Puissance demandée |
+| ☑ | `02` | `burnerstatus` | `powerrequesttaken` | Power request taken | Demande de puissance prise en compte |
+
+The comments of the fields are new wording, not put to the owner word by word ("on while the
+boiler has a power request of the cascade manager, from the request to its end, whatever the
+burner does"; for `ka/Status` "same bit as in the boiler status; never seen set in the manager's
+broadcast"); German and Dutch not read by a speaker.
