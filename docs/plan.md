@@ -1012,27 +1012,21 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 ### Needs the owner
 
 - **Definitions 3.0.0 in preparation (owner's decision; local `next-300` of the configuration
-  clone, not pushed, no tag; prepared 2026-12-15).** Five breaking changes, four on `next-300`
-  above `weishaupt-2.5.0` (`d4b0089`): `ControlVariation` as a value list (`3193da8`),
-  `ob/Status` of the WTC-OB (`006273d`), the holiday years renamed `HolidayStartYear` /
+  clone, not pushed, no tag; prepared 2026-12-15).** Five breaking changes, all on `next-300`
+  above `weishaupt-2.5.1` (`3fea758`, rebased 2026-12-15): `ControlVariation` as a value list (`59b4c3f`),
+  `ob/Status` of the WTC-OB (`f1e3003`), the holiday years renamed `HolidayStartYear` /
   `HolidayEndYear` and the field `third` of `HolidayStart` / `HolidayEnd` renamed `year`, with
-  `renamed_from` in the metadata (`a39d379`). The workbench carries their fixtures (the twelve
+  `renamed_from` in the metadata (`bc8fe4d`). The workbench carries their fixtures (the twelve
   `ControlVariation` names of `390c2b2` and the 26 WTC-OB readings of `5c6f902` re-applied),
   the changelog draft and the notice. Added on the owner's word of 2026-12-15 (names accepted,
-  `terms.md`): the status broadcast under a system manager decoded as `ka/Status` (`6d100ed`,
+  `terms.md`): the status broadcast under a system manager decoded as `ka/Status` (`6f4cee5`,
   record `kastatus-manager-fields`), with `boilerdemand`, `dhwload`, `decoupletemp`,
   `heatdemandtemp` in place of `flame`, `dhwpump`, `supplytemp`, `supplysettemp`; the fixtures
-  harness got the block key `without` for it. **The fifth, the boiler status bits `burnerstatus` and
-  `fan`, is not on the branch:** the read-only comparison of `FanOperation` with the bits (record
-  `boiler-status-demand-bits`, proposal 4) found no burner cycle on 2026-12-15 evening; the
-  programs of the installation are off on Wednesdays, so the next natural start is Thursday
-  2026-12-17 from 06:30 (heating) or 09:00 (hot water). Then: names and labels proposed to the
-  owner, the rename as a last commit of `next-300` once accepted (`renamed_from` on the fields of
-  the shared `Status` model, so `KaStatus` as well, and on the same two fields of `ka/Status`,
-  which has its own), its acceptance in `terms.md`. Candidate
-  names, to be confirmed by the test: `powerrequested` for bit `20` (label "Power requested" /
-  « Puissance demandée », already in place) and `powerrequesttaken` for bit `02` ("Power request
-  taken" / « Demande de puissance prise en compte »).
+  harness got the block key `without` for it. The fifth, the boiler status bits `fan` and
+  `burnerstatus` named `powerrequested` and `powerrequesttaken` (`1544db1`, `renamed_from` in
+  `[fields.status]`; `ka/Status` takes the same names), after the read of the fan speed over one
+  start and one stop of boiler 2 on 2026-12-15 (record `boiler-status-demand-bits`); names
+  accepted by the owner the same day (`terms.md`).
   - **Before 3.0.0 is published, the clients need releases that accept 3.x** (not changed from
     here, as 2.0 was handled):
     - *MQTT bridge `weishaupt2mqtt` (and its add-on):* accept definitions and metadata 3.x;
@@ -1040,9 +1034,9 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
       and offer the four names, not 0 to 3; publish `ob/Status` on a WTC-OB (fault and phase
       topics where it maps `KaStatus` today); follow `renamed_from` of messages and fields for
       its own topics and retained state (`fs*/HolidayStartYear`, `fs*/HolidayEndYear`, and the
-      two status bits once renamed); its descriptor and watch lists use the new names.
+      two status bits `powerrequested`, `powerrequesttaken`); its descriptor and watch lists use the new names.
       Under a manager, publish `ka/Status` where it maps `broadcast/KaStatus` today, with the
-      four new field names; `renamed_from` cannot say this (`KaStatus` still exists for a
+      four new field names (and the two status bits by their new names); `renamed_from` cannot say this (`KaStatus` still exists for a
       boiler without a manager), so the bridge maps it itself.
     - *Home Assistant companion `ha-weishaupt`:* accept 3.x; a select entity for
       `ControlVariation` with the four value labels instead of a number; entities for
@@ -1052,14 +1046,14 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
       `boilerdemand`, `dhwpump` → `dhwload`, `supplytemp` → `decoupletemp`, `supplysettemp` →
       `heatdemandtemp`) by its own mapping, as no `renamed_from` covers them; migrate entity ids of the renamed
       messages and fields through `renamed_from` (unique id and entity id of
-      `HolidayStartThird` / `HolidayEndThird`, later `burnerstatus` / `fan`), so history and
+      `HolidayStartThird` / `HolidayEndThird`, `burnerstatus` / `fan`), so history and
       automations keep working.
     - *Add-on bundling:* the definitions 3.0.0 go into the add-on only with a bridge that
       accepts them.
   - A pre-release of 3.0.0 may let the owner of a WTC-OB check `ob/Status` on his boiler first
     (owner's word, main session).
-  - Dry build on 2026-12-15 (with `ka/Status`): `scripts/release.sh 3.0.0` into `out/release/`
-    (local, not the final 3.0.0). To redo after the status bits are renamed.
+  - Dry build on 2026-12-15 of all five: `scripts/release.sh 3.0.0` into `out/release/`
+    (local, not the final 3.0.0).
   - Release blockers besides the clients: the notice says "TO BE NAMED AT RELEASE" where the
     first versions of the integration and of the bridge that read 3.x go; fill them in.
   - Left with the former names on purpose (dated records and design notes of their day):
@@ -1075,7 +1069,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   (phase 7 "Control release (burner in operation)", `flamelosses` "Flame losses"). **`ob/Status`
   waits for 3.0.0**, together with releases of the integration and of the bridge that read it:
   it empties `KaStatus`, and any own sourceless `50 0a` definition, on a WTC-OB. It is the top
-  commit of the local `next-300` (`006273d`, above `3193da8` `ControlVariation`); its 26
+  commit of the local `next-300` (`006273d`, above `3193da8` `ControlVariation`; `f1e3003` and `59b4c3f` since the rebase onto 2.5.1); its 26
   fixtures are the two blocks of workbench commit `5c6f902`, taken out for 2.5.0 and to be
   re-applied with it (done on 2026-12-15 for 3.0.0); the record keeps the analysis and the offline check. 2.5.0 released
   2026-12-15. *2.5.1 prepared (2026-12-15, local, not pushed):* the reporter's raw answers of

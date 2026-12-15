@@ -18,12 +18,18 @@ What a client must change:
 | `HolidayStartThird`, `HolidayEndThird` | `HolidayStartYear`, `HolidayEndYear` | `fs1`, `fs2`, `fs3` |
 | field `third` of `HolidayStart`, `HolidayEnd` | `year` | `fs1`, `fs2`, `fs3` (grouped reads) |
 | `broadcast/KaStatus` on a WTC-OB | `ob/Status` (`KaStatus` stays empty there) | WTC-OB only |
-| `broadcast/KaStatus` under a system manager | `ka/Status`; `flame` → `boilerdemand`, `dhwpump` → `dhwload`, `supplytemp` → `decoupletemp`, `supplysettemp` → `heatdemandtemp` (`KaStatus` stays empty there) | installations with a WCM-KA |
+| fields `burnerstatus`, `fan` of `Boiler1Status`, `Boiler2Status`, `KaStatus` | `powerrequesttaken`, `powerrequested` (`renamed_from` in the metadata) | boilers WTC |
+| `broadcast/KaStatus` under a system manager | `ka/Status`; `flame` → `boilerdemand`, `dhwpump` → `dhwload`, `burnerstatus` / `fan` → as above, `supplytemp` → `decoupletemp`, `supplysettemp` → `heatdemandtemp` (`KaStatus` stays empty there) | installations with a WCM-KA |
 
-Not in this draft yet: the renaming of the boiler status bits `burnerstatus` and `fan`, which
-the owner wants in 3.0.0 once a read-only test has compared the fan speed with the bits; no
-burner cycled during the first attempt (2026-12-15 evening), the test is to be repeated
-([record](evidence/boiler-status-demand-bits.md)).
+- **Boiler status bits named after what they follow (breaking).** Bits `20` and `02` of the third
+  status byte, `fan` and `burnerstatus` up to 2.x, are `powerrequested` and `powerrequesttaken`.
+  Both follow the power request of the system manager, not the fan or the burner: ten days of
+  telegrams (2026-12-01), and on 2026-12-15 one start and one stop of a boiler read against its
+  fan speed, where the post-purge telegram reports the fan phase with both bits off
+  ([record](evidence/boiler-status-demand-bits.md)). Labels unchanged ("Power requested",
+  "Power request taken"); the metadata names the former fields in `renamed_from`. `ka/Status`
+  takes the same names; under a manager they were never set. Accepted by the owner on
+  2026-12-15 ([terms](evidence/terms.md)).
 
 - **Status broadcast of the system manager: `ka/Status` (breaking under a manager).** Under a
   system manager the broadcast `f1 fe 50 0a` is sent by the manager and carries its state, not a

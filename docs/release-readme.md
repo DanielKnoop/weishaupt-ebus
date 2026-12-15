@@ -366,19 +366,21 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   (software 66.18) with two WTC-GB, over ten days of telegrams compared with the manager's own
   registers. `boilerdemand` matched the power request to at least one boiler in 99.3 % of the
   telegrams; `pump` was off exactly while the three room units sent no heat demand; phase, load
-  and flue gas never carried a value (phase 0, `load` and `fluegastemp` empty); `burnerstatus`
-  and `fan` were never set there (their labels are those of the boiler status), and the bits not
+  and flue gas never carried a value (phase 0, `load` and `fluegastemp` empty); `powerrequested`
+  and `powerrequesttaken` were never set there (names and labels are those of the boiler status), and the bits not
   named were never seen set or are not explained. Not known: another manager software, one
   boiler or more than two under a manager, and a WTC-OB under a manager (both `ka/Status` and
   `ob/Status` take the same telegram there).
 - **Room-unit hot-water and circulation programs** are stored only: on the test installation hot
   water follows the system manager's program (`50.w.em1`).
-- **Boiler status: `burnerstatus` and `fan` do not show the burner or the fan.** In
-  `Boiler1Status` and `Boiler2Status` the two values follow the power request the
+- **Boiler status: `powerrequested` and `powerrequesttaken`** (`fan` and `burnerstatus` up to
+  2.x). In `Boiler1Status` and `Boiler2Status` the two values follow the power request the
   system manager sends to the boiler: on from the request to its end, also with the burner off,
   and off during post-purge (ten days of telegrams on the test installation, two WTC-GB under a
-  system manager). The names are kept in this release. For the burner, read `operatingphase` (6 = burner in
-  operation) and `flame`; for the fan, `FanOperation` of `bc1` / `bc2`.
+  system manager, and one start and one stop read against the fan speed). What tells the two
+  apart is not established (`powerrequested` turns a moment first), nor what they do on a boiler
+  without a manager. For the burner, read `operatingphase` (6 = burner in operation) and `flame`;
+  for the fan, `FanOperation` of `bc1` / `bc2`.
 - **`SwitchOnRuntime` (`10 01`):** published in minutes, 0 to 240 in steps of 15; the register
   counts quarter hours. 0 switches the start optimisation off (the manual's "off" below 00:15;
   a room unit took and returned 0, but its display was not read with 0 set). The upper limit:
@@ -504,6 +506,10 @@ The history of every release is in
     at least one boiler), `dhwload` (was `dhwpump`), `decoupletemp` (was `supplytemp`: sensor
     B22), `heatdemandtemp` (was `supplysettemp`: the manager's heat demand, whole degrees). A boiler
     without a manager decodes `KaStatus` as before.
+  - Boiler status (`Boiler1Status`, `Boiler2Status`, `KaStatus`, and `ka/Status`): the bits
+    `fan` and `burnerstatus` are named `powerrequested` and `powerrequesttaken`; they follow the
+    power request, not the fan or the burner (see "Known limits"). Labels unchanged; the
+    metadata file names the former fields in `renamed_from`.
 - **New in 2.5.1, compatible with 2.5.0:** comments and test telegrams only. The comment of
   `PumpStatus` (WTC-OB, register 466) says which pump it is, in every language: the boiler's
   only pump, on in heating and while hot water is loaded (through the diverter valve), off
