@@ -1113,11 +1113,11 @@ diverter valve, off without demand ([record](wtc-ob-third-party-reads.md), secti
 of the nine registers"). The comment of `PumpStatus` (`08.w.ob.HW5103`) loses "which pump is not
 established" and says so. Comment only: name, type, register and metadata label ("Pump
 (register 466)" / « Circulateur (registre 466) ») do not change; the metadata description is the
-comment. Proposed for the owner (☐), applied on `weishaupt` for 2.5.1.
+comment. Accepted by the owner on 2026-12-15 (☑), applied on `weishaupt` for 2.5.1.
 
 | | English | French | German | Dutch |
 |---|---|---|---|---|
-| ☐ | pump, 0 off and 1 on (register 466): the boiler's only pump, on in heating and while hot water is loaded (through the diverter valve), off without demand | circulateur, 0 arrêt et 1 marche (registre 466) : seul circulateur de la chaudière, en marche en chauffage et pendant la charge ECS (par la vanne d'inversion), à l'arrêt sans demande | Pumpe, 0 aus und 1 ein (Register 466): einzige Pumpe des Kessels, ein im Heizbetrieb und während der Warmwasser-Ladung (über das Umschaltventil), aus ohne Anforderung | pomp, 0 uit en 1 aan (register 466): enige pomp van de ketel, aan bij verwarming en tijdens de warmwaterlading (via het drie-weg-ventiel), uit zonder vraag |
+| ☑ | pump, 0 off and 1 on (register 466): the boiler's only pump, on in heating and while hot water is loaded (through the diverter valve), off without demand | circulateur, 0 arrêt et 1 marche (registre 466) : seul circulateur de la chaudière, en marche en chauffage et pendant la charge ECS (par la vanne d'inversion), à l'arrêt sans demande | Pumpe, 0 aus und 1 ein (Register 466): einzige Pumpe des Kessels, ein im Heizbetrieb und während der Warmwasser-Ladung (über das Umschaltventil), aus ohne Anforderung | pomp, 0 uit en 1 aan (register 466): enige pomp van de ketel, aan bij verwarming en tijdens de warmwaterlading (via het drie-weg-ventiel), uit zonder vraag |
 
 Terms reused from accepted strings: « charge ECS » (P52, « durée maximale de charge ECS »),
 « vanne d'inversion » / Umschaltventil / drie-weg-ventiel (i20 of the WTC-OB), Warmwasser-Ladung
