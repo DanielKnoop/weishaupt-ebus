@@ -367,14 +367,15 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   (software 66.18) with two WTC-GB, over ten days of telegrams compared with the manager's own
   registers. `boilerdemand` matched the power request to at least one boiler in 99.3 % of the
   telegrams; `pump` was off exactly while the three room units sent no heat demand; phase, load
-  and flue gas never carried a value (phase 0, `load` and `fluegastemp` empty); the bits not
+  and flue gas never carried a value (phase 0, `load` and `fluegastemp` empty); `burnerstatus`
+  and `fan` were never set there (their labels are those of the boiler status), and the bits not
   named were never seen set or are not explained. Not known: another manager software, one
   boiler or more than two under a manager, and a WTC-OB under a manager (both `ka/Status` and
   `ob/Status` take the same telegram there).
 - **Room-unit hot-water and circulation programs** are stored only: on the test installation hot
   water follows the system manager's program (`50.w.em1`).
 - **Boiler status: `burnerstatus` and `fan` do not show the burner or the fan.** In
-  `Boiler1Status`, `Boiler2Status` and the manager's broadcast (`ka/Status`) the two values follow the power request the
+  `Boiler1Status` and `Boiler2Status` the two values follow the power request the
   system manager sends to the boiler: on from the request to its end, also with the burner off,
   and off during post-purge (ten days of telegrams on the test installation, two WTC-GB under a
   system manager). The names are kept in this release. For the burner, read `operatingphase` (6 = burner in
@@ -502,7 +503,7 @@ The history of every release is in
     manager's own state; `broadcast/KaStatus` no longer receives it there. Four fields carry
     the manager's meaning under new names: `boilerdemand` (was `flame`: power requested from
     at least one boiler), `dhwload` (was `dhwpump`), `decoupletemp` (was `supplytemp`: sensor
-    B22), `heatdemandtemp` (was `supplysettemp`: system heat demand, whole degrees). A boiler
+    B22), `heatdemandtemp` (was `supplysettemp`: the manager's heat demand, whole degrees). A boiler
     without a manager decodes `KaStatus` as before.
 - **New in 2.5.0, compatible with 2.4.1:** nine read-only messages on the oil boiler WTC-OB
   (`08.w.ob.HW5103`): burner load (`Load`, i11), weighted outside temperature

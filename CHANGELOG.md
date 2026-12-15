@@ -34,7 +34,7 @@ burner cycled during the first attempt (2026-12-15 evening), the test is to be r
   a manager. Four fields take the manager's meaning: `boilerdemand` (was `flame`: the power
   request to at least one boiler, in 99.3 % of the telegrams), `dhwload` (was `dhwpump`: the
   hot-water load), `decoupletemp` (was `supplytemp`: sensor B22), `heatdemandtemp` (was
-  `supplysettemp`: the system heat demand in whole degrees). The other fields keep their names;
+  `supplysettemp`: the manager's `HeatDemandTemp` in whole degrees). The other fields keep their names;
   phase, load and flue gas never carried a value there. `Boiler1Status` and `Boiler2Status` do not
   change. Names and labels accepted by the owner on 2026-12-15 ([terms](evidence/terms.md)).
   Metadata: a new entry with its own field set; no `renamed_from` (the message is new, and
