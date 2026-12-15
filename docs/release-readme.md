@@ -328,7 +328,12 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   idle, 12 seen once during a W12 cutoff; the labels of the new names follow the manual); the service
   counter is in hours, not yet told apart from the burner hours. History entries are numbered
   in memory order: the most recent is the one `FaultHistoryPointer` names, not entry 1. The
-  other history entries share the layout of entry 5 but no F code was read yet. The status this
+  other history entries share the layout of entry 5 but no F code was read yet. The nine
+  registers added in 2.5.0 (i11 load, i12, i13, i31, i33, i34, register 466, register 1, P31)
+  rest on the values the same owner reads with a definition of their own and compares with the
+  panel; no raw answer of them has been captured yet, so they have no test telegram. Which pump
+  register 466 (`PumpStatus`) reports is not established, and `ErrorStatus` is the raw value of
+  register 1: how the oil automat codes a pending fault there is not known. The status this
   boiler broadcasts decodes with `KaStatus`, whose names describe a WTC-GB under a system
   manager: on the oil boiler `burnerstatus` is the heating release of input H1, `circpump` and
   `dhwpump` the diverter valve on heating and on hot water, `gasvalve1` / `gasvalve2` the oil
@@ -472,8 +477,16 @@ one line of `broadcast.csv`, a few lines of `kromschroeder/broadcast.csv` and of
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
-- **New in 2.5.0, compatible with 2.4.1:** comments, metadata descriptions and write
-  conditions only. The comment of `ControlVariation` (`fs1`, `fs2`, `fs3`) names its four
+- **New in 2.5.0, compatible with 2.4.1:** nine read-only messages on the oil boiler WTC-OB
+  (`08.w.ob.HW5103`): burner load (`Load`, i11), weighted outside temperature
+  (`OutsideWeightedTemp`, i12), flow setpoint (`HeatDemandTemp`, i13), flue gas, outside and
+  hot-water temperature (`FlueGasTemp`, `OutsideTemp`, `DHWTemp`, i31, i33, i34), a pump
+  (`PumpStatus`, register 466), the fault code (`ErrorStatus`, register 1) and the maximum flow
+  temperature (`SupplyMaxTemp`, P31), on third-party data (see "Known limits"). Two labels of
+  the metadata file change, no name: phase 7 of the oil automat (`ControlRelease`) reads
+  "Control release (burner in operation)", and `flamelosses` of the WTC-OB statistics reads
+  "Flame losses" (the manual's term for i48) instead of "Flame losses (by the symbol)"; in Home
+  Assistant an entity already registered keeps its id. The comment of `ControlVariation` (`fs1`, `fs2`, `fs3`) names its four
   values, 0 to 3, in every language; the field stays a number, so a client that reads or writes
   0 to 3 keeps working. In the metadata its write conditions no longer mark the meaning open.
 - **New in 2.4.1, compatible with 2.4.0:** comments only. The Dutch comments of the oil boiler

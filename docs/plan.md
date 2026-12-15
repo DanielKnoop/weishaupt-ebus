@@ -463,7 +463,8 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   verified, stock ebusd 26.1 finds 1 119 messages in both archives. Not deployed (the
   installation runs 2.1.0).
 - *Waiting, local only:* `ControlVariation` as a value list (breaking, 3.0.0 proposed) is the
-  one commit of the local branch `next-300` of the configuration clone, on top of `9d2b100`;
+  one commit of the local branch `next-300` of the configuration clone, on top of `9d2b100`
+  (rebased on `d4b0089`, 2.5.0, on 2026-12-15, with `ob/Status` of the WTC-OB above it);
   the fixtures of the workbench expect the numbers again until it lands (the twelve expectations
   of `390c2b2` are to be re-applied with it). It needs releases of the bridge and of the
   companion that accept definitions 3.x first, as 2.0 did. Collection of `KaStatus` samples
@@ -678,8 +679,12 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   a number. Metadata: the write conditions drop `open = ["meaning"]`, the evidence list names
   `service-tool-control-variation-decouple-max`; no value labels (they belong to 3.0.0). Notice
   and changelog updated. Fork commit `62494b2` on `weishaupt`, not pushed, no tag; to publish on
-  the owner's word. 3.0.0 still waits for more breaking changes (owner, 2026-12-01): `next-300`
-  must be rebased on 2.5.0 (its comment and `fr.yaml` hunks conflict with this commit).
+  the owner's word. Joined on 2026-12-15 (owner's decision) by the nine WTC-OB registers and two
+  label changes asked on `aghulas/weishaupt-ebus#2` (`d39922e`, `d4b0089`; see "Needs the
+  owner"): 2.5.0 is `62494b2..d4b0089` above `52fbf89`. 3.0.0 still waits for more breaking
+  changes (owner, 2026-12-01): `next-300` was rebased on `d4b0089` the same day (the
+  `ControlVariation` comment and `fr.yaml` conflicts resolved for the value list; `de.yaml` and
+  `nl.yaml` take the two shorter comments).
   *Planned, no date (another session):* the oil boiler in the companion and in the bridge it
   reads (`ob` fault history and counters in `weishaupt2mqtt`, `oil_boiler` in `BOILER_CIRCUITS`
   and in `ha-weishaupt`, see the gaps listed above); the reporter of issue 2 offers to test it
@@ -940,7 +945,7 @@ Checked on 2026-12-01 against the repositories and their releases.
 
 | Repository | Branch / tag | Content |
 |---|---|---|
-| `aghulas/ebusd-configuration` | `weishaupt` (tip `52fbf89`, on `upstream/master` `9c3ed3a`; local `62494b2` above it, 2.5.0 prepared, not pushed); released `weishaupt-2.4.1` (Latest, 2026-12-15: Dutch WTC-OB comments after the reporter's review, his commit `52fbf89`; contributors in the notice; other archives as 2.4.0), `weishaupt-2.4.0` (2026-12-14: oil boiler WTC-OB read only, 1 184 messages; Dutch comments, a `-nl` archive), `weishaupt-2.3.0` (2026-12-14: German comments, a `-de` archive), `weishaupt-2.2.0` (2026-12-02: units on six boiler fields), `weishaupt-2.1.1` (2026-12-01: comments of the boiler status bits and of the check byte, two labels), `weishaupt-2.1.0` (2026-12-01: clock of the room units, read only, 1 119 messages, 707 in metadata), `weishaupt-2.0.2` (2026-12-01: `SwitchOnRuntime`, 0 = off in the comment), `weishaupt-2.0.1` (2026-11-29, the one deployed), `weishaupt-2.0.0` kept as a pre-release, `weishaupt-1.6.0` the last 1.x | Unified `src/wolf/` definitions (`src/main.tsp`): 1 104 messages, 692 in metadata; `src/fr.yaml`, `src/nl.yaml`, German keys in `src/de.yaml`, `metadata/weishaupt.toml` (linked bounds, `stored_only`, fault-history `pointer`, `specialist` menu, `shared_with`, vendor codes, fault code lists), library pin on `v0.31.0-weishaupt.2`. Breaking in 2.0: `SwitchOnRuntime` in minutes. On the test installation at `2.4.0`, bundled in the `weishaupt2mqtt` add-on 0.1.12 (`out/ha-deploy-log.md`) |
+| `aghulas/ebusd-configuration` | `weishaupt` (tip `52fbf89`, on `upstream/master` `9c3ed3a`; local `62494b2..d4b0089` above it, 2.5.0 prepared with the nine WTC-OB registers, not pushed); released `weishaupt-2.4.1` (Latest, 2026-12-15: Dutch WTC-OB comments after the reporter's review, his commit `52fbf89`; contributors in the notice; other archives as 2.4.0), `weishaupt-2.4.0` (2026-12-14: oil boiler WTC-OB read only, 1 184 messages; Dutch comments, a `-nl` archive), `weishaupt-2.3.0` (2026-12-14: German comments, a `-de` archive), `weishaupt-2.2.0` (2026-12-02: units on six boiler fields), `weishaupt-2.1.1` (2026-12-01: comments of the boiler status bits and of the check byte, two labels), `weishaupt-2.1.0` (2026-12-01: clock of the room units, read only, 1 119 messages, 707 in metadata), `weishaupt-2.0.2` (2026-12-01: `SwitchOnRuntime`, 0 = off in the comment), `weishaupt-2.0.1` (2026-11-29, the one deployed), `weishaupt-2.0.0` kept as a pre-release, `weishaupt-1.6.0` the last 1.x | Unified `src/wolf/` definitions (`src/main.tsp`): 1 104 messages, 692 in metadata; `src/fr.yaml`, `src/nl.yaml`, German keys in `src/de.yaml`, `metadata/weishaupt.toml` (linked bounds, `stored_only`, fault-history `pointer`, `specialist` menu, `shared_with`, vendor codes, fault code lists), library pin on `v0.31.0-weishaupt.2`. Breaking in 2.0: `SwitchOnRuntime` in minutes. On the test installation at `2.4.0`, bundled in the `weishaupt2mqtt` add-on 0.1.12 (`out/ha-deploy-log.md`) |
 | `aghulas/ebus-typespec` | `typespec-ext` (`v0.31.0-weishaupt.2`, pre-release); `wcrc-decorator` `75c7d58` (`v0.31.0-weishaupt.1`) | `@crc`, `@wcrc`, and `@fills` + message-level attributes (the `crc`/`fills` columns) |
 | `aghulas/ebusd` | `v26.1-weishaupt.2` (extension: computed checksum `crc`, composite reads `fills`, IDs > 7 bytes); `crc` `492867d9` (`v26.1-weishaupt.1`) | Run-time `[WCRC]` register checksum + the extension |
 | `aghulas/weishaupt2mqtt` | `v0.1.9` (Latest, 2026-12-02: regulation descriptor on `bridge/descriptor`, boiler fault memory most recent first; the add-on 0.1.8 still carries 0.1.5), `v0.1.5` (2026-11-29: reads the 2.x definitions) | All-in-one functional MQTT bridge (pure Python 3.11+, bundles ebusd with CRC and the definitions, guarded level-1/level-2 writes, program diffs, hourly on-demand settings/counters poll, native clock sync, HA Supervisor MQTT auto-auth). Deployed on the test installation as add-on 0.1.8 (`aghulas/ha-addons`, branch `weishaupt`), same bridge code as `v0.1.5` with definitions 2.1.1 |
@@ -967,25 +972,20 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
-- **WTC-OB additions asked on `aghulas/weishaupt-ebus#2` (2026-12-15, prepared locally, not
-  pushed).** **2.5.0 is `62494b2`; `d39922e` and `55c051c` sit on top of it on `weishaupt`**, so
-  `scripts/release.sh` run on the branch head would ship them, with labels not yet accepted (the
-  sidecar has no provisional flag for message or field labels, and its `[status]` says
-  `labels = "accepted"`): acceptance gates any release from the head, or 2.5.0 is cut from
-  `62494b2`. Two commits on `weishaupt` above the 2.5.0 comment change: nine `50 22` registers
-  of the oil boiler (i11, i12, i13, i31, i33, i34, register 466, register 1, P31; decoded values
-  from the reporter, no raw answer, no fixture) and `ob/Status`, the status broadcast with the
-  oil meaning of its bytes (fixed source `f1` in `08.w.ob.HW5103`, so `KaStatus` is untouched
-  elsewhere and empty on a WTC-OB; 26 fixtures; offline scan-injection check in the
-  [record](../evidence/wtc-ob-third-party-reads.md)). `scripts/integrate.sh` green. **Owner
-  decisions:** the labels proposed in [terms.md](../evidence/terms.md) (section of 2026-12-15,
-  including phase 7 "Control release (burner in operation)" and "Flame losses" without "(by the
-  symbol)", neither applied); whether `ob/Status` ships in 2.x (it empties `KaStatus`, and any own
-  sourceless `50 0a` definition, on a WTC-OB: a regression for an oil-boiler user of companion
-  1.7.0, in practice the one reporter) or moves to `next-300`; the companion and the bridge need
-  a release that reads `ob/Status` there; the version (with
-  2.5.0 or as 2.6.0); the answer to the reporter, drafted with the hand-over, asking for raw
-  answers of the nine registers.
+- **WTC-OB additions asked on `aghulas/weishaupt-ebus#2` (2026-12-15, decided by the owner the
+  same day; local, not pushed).** Labels all accepted ([terms.md](../evidence/terms.md), section
+  of 2026-12-15). **In 2.5.0** (`weishaupt`, `d39922e` and `d4b0089` above `62494b2`): nine
+  `50 22` registers of the oil boiler, read only (i11, i12, i13, i31, i33, i34, register 466,
+  register 1, P31; decoded values from the reporter, no raw answer, no fixture), and two labels
+  (phase 7 "Control release (burner in operation)", `flamelosses` "Flame losses"). **`ob/Status`
+  waits for 3.0.0**, together with releases of the integration and of the bridge that read it:
+  it empties `KaStatus`, and any own sourceless `50 0a` definition, on a WTC-OB. It is the top
+  commit of the local `next-300` (`006273d`, above `3193da8` `ControlVariation`); its 26
+  fixtures are the two blocks of workbench commit `5c6f902`, taken out for 2.5.0 and to be
+  re-applied with it; the record keeps the analysis and the offline check. Open: push and
+  release 2.5.0 on the owner's word, then the answer to the reporter (drafted with the
+  hand-over: raw answers of the nine registers, which pump register 466 reports, register 1
+  with a fault pending).
 - *Done (2026-11-24):* **Functional MQTT bridge (`weishaupt2mqtt`).** Architecture deployed on site
   to make MQTT the single default interface for all operations (replacing raw ebusd TCP):
   `aghulas/weishaupt2mqtt` created, tested with unit tests and live reversible write tests, and

@@ -8,6 +8,20 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 Draft, not pushed. Waits for releases of the Home Assistant integration and of the MQTT bridge
 that accept definitions 3.x.
 
+- **WTC-OB: status broadcast with the oil meaning of its bytes (breaking on a WTC-OB).**
+  Prepared on 2026-12-15 (top commit of `next-300`); the owner decided the same day that it
+  waits for 3.0.0, together with releases of the integration and of the bridge that read it.
+  `ob/Status` decodes the `50 0a` telegram from `f1`: phase of the oil list, flame and oil
+  solenoid valves, the W12 cutoff bit, heating release from H1, diverter valve on heating / hot
+  water. It has a fixed source and lives in `08.w.ob.HW5103`, so ebusd takes it before
+  `KaStatus` only where that file is loaded (hardware 5103); WTC-GB and other installations
+  decode `KaStatus` as before (checked offline with injected scan answers). **On a WTC-OB,
+  `KaStatus` no longer receives the telegram**, nor does a user's own `50 0a` definition without
+  a source: an interface reading `broadcast/KaStatus` there sees no value. 26 fixtures (the two
+  blocks of workbench commit `5c6f902`, to be re-applied with it). Labels accepted by the owner
+  on 2026-12-15. Notice at release: a known limit (one boiler without manager, source `f1`),
+  and that `KaStatus` is empty on a WTC-OB.
+
 - **Breaking, so a major version: `ControlVariation` (`fs1`, `fs2`, `fs3`) is a value list.**
   Prepared locally on 2026-12-01 on the owner's decision (branch `next-300` of the local clone,
   one commit above 2.1.1). The field was a number (0 to 3, all four named in the comment since 2.5.0); it is now the
@@ -24,35 +38,28 @@ that accept definitions 3.x.
   names the four values in the comment and notice: at release, the notice and the comment
   move from the numbers to the names.
 
-## Unreleased (WTC-OB additions, version to be decided)
-
-Draft, prepared locally on 2026-12-15 on `weishaupt` (two commits above the 2.5.0 comment
-change), not pushed. New messages on the oil boiler only; no existing message, field, type or
-value changes. Could join 2.5.0 (whose lead line then says "new messages") or go out as 2.6.0.
-Labels proposed, not yet accepted ([terms](evidence/terms.md)).
-
-- **WTC-OB: nine more registers, read only.** i11 burner load (`Load`), i12 weighted outside
-  temperature, i13 flow setpoint (`HeatDemandTemp`), i31 flue gas, i33 outside and i34
-  hot-water temperature, register 466 (`PumpStatus`, a pump 0 / 1, which pump not established),
-  register 1 (`ErrorStatus`, fault code, raw) and P31 (`SupplyMaxTemp`, `0x0027`). Asked for by
-  the owner of a WTC-OB, who polls them with a definition of their own, each compared with the
-  panel ([record](evidence/wtc-ob-third-party-reads.md), section of 2026-12-15). Decoded values
-  only, no raw answer yet: no fixture.
-- **WTC-OB: status broadcast with the oil meaning of its bytes.** `ob/Status` decodes the
-  `50 0a` telegram from `f1`: phase of the oil list, flame and oil solenoid valves, the W12
-  cutoff bit, heating release from H1, diverter valve on heating / hot water. It has a fixed
-  source and lives in `08.w.ob.HW5103`, so ebusd takes it before `KaStatus` only where that file
-  is loaded (hardware 5103); WTC-GB and other installations decode `KaStatus` as before (checked
-  offline with injected scan answers). **On a WTC-OB, `KaStatus` no longer receives the
-  telegram**, nor does a user's own `50 0a` definition without a source: an interface reading
-  `broadcast/KaStatus` there sees no value. 26 fixtures.
-- **Notice (to write):** a known limit for `ob/Status` (one boiler without manager, source
-  `f1`), and that `KaStatus` is empty on a WTC-OB.
-
 ## Unreleased (2.5.0 proposed)
 
-Compatible with 2.4.1: comments, metadata descriptions and write conditions only. Prepared
-locally on 2026-12-15, not published. No message, field, type or value changes.
+Compatible with 2.4.1: nine new read-only messages on the oil boiler WTC-OB, two changed labels,
+comments, metadata descriptions and write conditions. Prepared locally on 2026-12-15, not
+published. No existing message, field, type or value name changes; `KaStatus` is as in 2.4.1
+for every boiler.
+
+- **WTC-OB: nine more registers, read only.** i11 burner load (`Load`), i12 weighted outside
+  temperature (`OutsideWeightedTemp`), i13 flow setpoint (`HeatDemandTemp`), i31 flue gas, i33
+  outside and i34 hot-water temperature (`FlueGasTemp`, `OutsideTemp`, `DHWTemp`), register 466
+  (`PumpStatus`, a pump 0 / 1, which pump not established), register 1 (`ErrorStatus`, fault
+  code, raw) and P31 (`SupplyMaxTemp`, `0x0027`). Asked for by the owner of a WTC-OB, who polls
+  them with a definition of their own, each compared with the panel
+  ([record](evidence/wtc-ob-third-party-reads.md), section of 2026-12-15). The temperatures use
+  the registers the WTC-GB answers for the same info values. Decoded values only, no raw answer
+  yet: no fixture. Labels accepted by the owner on 2026-12-15 ([terms](evidence/terms.md)).
+- **WTC-OB: two labels changed (labels only).** Phase 7 of the oil list (`ControlRelease`, name
+  unchanged) reads "Control release (burner in operation)" / « Libération du régulateur (brûleur
+  en service) »; the field `flamelosses` of `ob/OperatingStatistics1` reads "Flame losses" /
+  « Disparitions de flamme » (manual 83314005 p. 46, i48) instead of "… (by the symbol)".
+  Accepted by the owner on 2026-12-15. In Home Assistant the friendly name follows with a
+  companion release; an entity id already registered stays as it is.
 
 - **`ControlVariation` (`fs1`, `fs2`, `fs3`): the comment names the four values.** 0 constant
   flow temperature, 1 outside temperature, 2 outside and room temperature, 3 room temperature.
