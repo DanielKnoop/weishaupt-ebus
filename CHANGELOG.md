@@ -10,7 +10,7 @@ that accept definitions 3.x.
 
 - **Breaking, so a major version: `ControlVariation` (`fs1`, `fs2`, `fs3`) is a value list.**
   Prepared locally on 2026-12-01 on the owner's decision (branch `next-300` of the local clone,
-  one commit above 2.1.1). The field was a number (0 to 3, two of them named in the comment); it is now the
+  one commit above 2.1.1). The field was a number (0 to 3, all four named in the comment since 2.5.0); it is now the
   list `ConstantFlow` (0), `Outside` (1), `OutsideAndRoom` (2), `Room` (3). ebusd returns the
   name and a write takes the name: a client that read or wrote 0 or 1 must use `ConstantFlow` or
   `Outside`. Register `41 01`, check bytes and telegram bytes do not change. 2 and 3 were set
@@ -20,8 +20,31 @@ that accept definitions 3.x.
   four value labels (accepted by the owner on 2026-12-01, [terms](evidence/terms.md)), the evidence list
   names the record, the write conditions no longer carry `open = ["meaning"]`. Fixtures: the
   twelve readings of 2026-11-19 expect the names. Not verified: the names against the room-unit
-  display with 2 or 3 set; what tells 2 from 3 in regulation. To do at release: the notice
-  (`docs/release-readme.md`) still says the values have no established meaning.
+  display with 2 or 3 set; what tells 2 from 3 in regulation. Builds on 2.5.0, which already
+  names the four values in the comment and notice: at release, the notice and the comment
+  move from the numbers to the names.
+
+## Unreleased (2.5.0 proposed)
+
+Compatible with 2.4.1: comments, metadata descriptions and write conditions only. Prepared
+locally on 2026-12-15, not published. No message, field, type or value changes.
+
+- **`ControlVariation` (`fs1`, `fs2`, `fs3`): the comment names the four values.** 0 constant
+  flow temperature, 1 outside temperature, 2 outside and room temperature, 3 room temperature.
+  2 and 3 were set with the vendor service tool on the room unit of circuit 3 and read back on
+  2026-12-01 ([record](evidence/service-tool-control-variation-decouple-max.md)); the tool lists
+  the four entries in the order of the values. The field stays a number 0 to 3, so a client that
+  reads or writes it keeps working; the value list is the 3.0.0 change. English and French
+  wording from the labels the owner accepted on 2026-12-01; German and Dutch from the table of
+  settings of the room-unit manuals 83277501 and 83277507, p. 48 ([terms](evidence/terms.md)).
+  Not verified: the names against the room-unit display with 2 or 3 set; what tells 2 from 3 in
+  regulation.
+- **Metadata:** the write conditions of the three fields no longer carry `open = ["meaning"]`;
+  the evidence lists name the service-tool record; the descriptions (the comment in each
+  language) carry the four meanings. No value labels: the field is not a value list.
+- **Notice:** the settings to treat with care, the legend of the settings table and the count of
+  the written settings no longer say the values have no established meaning; a known limit
+  keeps what is not verified.
 
 ## 2.4.1 (2026-12-15)
 

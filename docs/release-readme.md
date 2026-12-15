@@ -217,8 +217,11 @@ itself, without sending anything: the attribute `run_time_checksum` of its write
   the other controllers do with the value sent meanwhile is not established. The Home Assistant
   integration sends it, with the outside temperature the clock master last sent, at second 00 of
   the minute it carries: a late broadcast sets the installation late until the next one.
-- **Settings to treat with care:** `ControlVariation` of the room units (while 0 was set on site,
-  the heating modules raised their flow setpoint, on one circuit to its maximum); the third
+- **Settings to treat with care:** `ControlVariation` of the room units, a number 0 to 3: 0
+  constant flow temperature, 1 outside temperature (the factory setting), 2 outside and room
+  temperature, 3 room temperature, as the comment names them (while 0 was set on site, the
+  heating modules raised their flow setpoint, on one circuit to its maximum; with 2 or 3 set and
+  the room above its setpoint, the room unit withdrew its heat demand); the third
   holiday registers `HolidayStartThird` and `HolidayEndThird` (the year on two digits, 0 = no
   period; the write was proven before the meaning was known);
   the settings of `15.w.ka`, which act on the whole cascade.
@@ -239,8 +242,9 @@ address, read-back, a confirmation for the settings that act on the regulation).
 The 92 settings by circuit and message name. *Values*: the range ebusd refuses to leave (`ERR:
 argument value out of valid range`, nothing sent), or the value list (an unknown entry: `ERR:
 element not found`). `*`: the range is in the metadata only (the CSV cannot carry it); ebusd does
-not refuse a value outside it. `none`: no range and no established meaning (see "Settings to
-treat with care"); the Home Assistant integration does not offer these nine. *Step*: the step of
+not refuse a value outside it. `none`: no range in the definitions (see "Settings to treat with
+care"; `ControlVariation` takes 0 to 3, named in its comment); the Home Assistant integration
+does not offer these nine. *Step*: the step of
 the setting; ebusd does not refuse a value off the step. *Source*: `ff` = `-s ff`, `31` = ebusd's
 own address. Generated from `weishaupt-metadata-@VERSION@.json` by `scripts/settings-table.py` of
 the workbench.
@@ -347,6 +351,13 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   setting registers as independent stores, sometimes with different values. On the test
   installation (active-heating test on circuit 2), the regulation loop follows the room-unit
   (`fs`) copy, while changing the heating-module (`em`) copy does not move the flow setpoint.
+- **`ControlVariation` (`41 01`) of the room units is a number 0 to 3.** The four values are
+  named in its comment (0 constant flow temperature, 1 outside temperature, 2 outside and room
+  temperature, 3 room temperature): 0 and 1 were written and read back through ebusd, 2 and 3
+  set with the vendor service tool on one room unit and read back; the tool lists its entries
+  in the order of the values. Not verified: these names against the room-unit display with 2
+  or 3 set, and what tells 2 from 3 in regulation (with either, the room above its setpoint,
+  the room unit withdrew its heat demand).
 - **Room-unit hot-water and circulation programs** are stored only: on the test installation hot
   water follows the system manager's program (`50.w.em1`).
 - **Boiler status: `burnerstatus` and `fan` do not show the burner or the fan.** In
@@ -407,8 +418,10 @@ Counts, and where each comes from:
   the 12 was, the others follow the same register scheme. These writes went through ebusd with
   the files loaded, which sent each telegram only after matching it to a write line of the files.
   The Home Assistant integration offers 83 of the 92: it leaves out the nine without a range,
-  `ControlVariation`, `HolidayStartThird` and `HolidayEndThird` of the three room units, whose
-  values have no established meaning.
+  `ControlVariation`, `HolidayStartThird` and `HolidayEndThird` of the three room units.
+  `ControlVariation` stays a number 0 to 3; its comment names the four values, set with the
+  vendor service tool and read back. Not verified: these names against the room-unit display
+  with 2 or 3 set, and what tells 2 from 3 in regulation.
 
 The release also holds `weishaupt-metadata-@VERSION@.json` and `weishaupt-fixtures-@VERSION@.json`
 for user interfaces built on these definitions (labels, menus, write conditions; captured
@@ -459,6 +472,10 @@ one line of `broadcast.csv`, a few lines of `kromschroeder/broadcast.csv` and of
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **New in 2.5.0, compatible with 2.4.1:** comments, metadata descriptions and write
+  conditions only. The comment of `ControlVariation` (`fs1`, `fs2`, `fs3`) names its four
+  values, 0 to 3, in every language; the field stays a number, so a client that reads or writes
+  0 to 3 keeps working. In the metadata its write conditions no longer mark the meaning open.
 - **New in 2.4.1, compatible with 2.4.0:** comments only. The Dutch comments of the oil boiler
   WTC-OB follow the vendor's Dutch manual (83314007), after a review by a Dutch-speaking owner of a
   WTC-OB; the other archives are those of 2.4.0. This notice now names its contributors.
