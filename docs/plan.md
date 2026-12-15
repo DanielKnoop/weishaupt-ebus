@@ -645,9 +645,13 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   manual's terms it uses were found in 83314007 (P 10 p. 46, P 40 / P 41 p. 48, P 49 p. 49, i 48
   p. 45) and are in `evidence/terms.md` (`848ef1b`); no string changes class (359 / 247).
   *Landed (2026-12-14, owner's word, option a):* the same 24 lines re-applied on `weishaupt` in a
-  commit of the fork's identity (`75f557a`, the reporter thanked on the issue, not named in the
-  commit); the pull request closed with a pointer to it. The Dutch corrections ship in the next
-  release.
+  commit of the fork's identity (`75f557a`); the pull request closed. *Corrected (2026-12-15,
+  owner's word):* the reporter objected, rightly, that his work was re-committed under another
+  name. `scripts/check.sh` now accepts outside commits listed in `docs/outside-commits.txt`
+  under their own author (`0aef4bc`, AGENTS.md rule 5); the pull request reopened and his own
+  commit `52fbf89` (same tree) put on `weishaupt` in place of `75f557a`
+  (`--force-with-lease`), so GitHub shows it merged; apology posted on the issue. No tag pointed
+  at `75f557a`. The Dutch corrections ship in the next release under his name.
   *Planned, no date (another session):* the oil boiler in the companion and in the bridge it
   reads (`ob` fault history and counters in `weishaupt2mqtt`, `oil_boiler` in `BOILER_CIRCUITS`
   and in `ha-weishaupt`, see the gaps listed above); the reporter of issue 2 offers to test it
