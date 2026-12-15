@@ -23,6 +23,24 @@ that accept definitions 3.x.
   display with 2 or 3 set; what tells 2 from 3 in regulation. To do at release: the notice
   (`docs/release-readme.md`) still says the values have no established meaning.
 
+## 2.4.1 (2026-12-15)
+
+Compatible with 2.4.0: comments only. The English, French and German archives are those of 2.4.0;
+the Dutch archive and the Dutch descriptions of the metadata change.
+
+- **Dutch comments of the oil boiler WTC-OB, as printed in the vendor's Dutch manual.** A
+  Dutch-speaking owner of a WTC-OB reviewed the WTC-OB strings against the Belgian Dutch manual
+  83314007 (contributed as [aghulas/ebusd-configuration#2](https://github.com/aghulas/ebusd-configuration/pull/2),
+  merged under its author): P10 "toestelconfiguratie" (p. 46), P40 and P41 "pompwerkingsstand
+  verwarming" / "pompnalooptijd verwarming" (p. 48), P49 "traagheid
+  verschiltemperatuurregeling" (p. 49), the flame-loss counter "teller vlamuitval" (i48, p. 45),
+  and the wording of 18 more strings. The counts of the notice do not change (359 strings with
+  vendor terms only, 247 with at least one provisional term).
+- **Notice:** a "Contributors" section credits the two owners of other installations whose
+  reads and reviews the definitions use.
+- **Fixtures:** two readings more, entry 6 of the WTC-OB fault history (third-party read, the
+  W12 of 2026-12-14).
+
 ## 2.4.0 (2026-12-14)
 
 Compatible on top of 2.3.0: 65 messages added in one new file, no existing message, field,

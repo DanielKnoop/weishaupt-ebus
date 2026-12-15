@@ -459,6 +459,9 @@ one line of `broadcast.csv`, a few lines of `kromschroeder/broadcast.csv` and of
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **New in 2.4.1, compatible with 2.4.0:** comments only. The Dutch comments of the oil boiler
+  WTC-OB follow the vendor's Dutch manual (83314007), after a review by a Dutch-speaking owner of a
+  WTC-OB; the other archives are those of 2.4.0. This notice now names its contributors.
 - **New in 2.4.0, compatible with 2.3.0:** an archive with Dutch comments (`-nl`), besides the
   French and German ones: the terms of the vendor's Belgian Dutch manuals where they print one,
   provisional elsewhere (in 247 of the 606 strings). And a read-only file for the oil boiler WTC-OB,
