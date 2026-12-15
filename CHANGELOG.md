@@ -3,12 +3,14 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## Unreleased (3.0.0 proposed)
+## 3.0.0 (2026-12-15, pre-release)
 
-Draft, local branch `next-300` of the configuration fork, not pushed. Breaking, so a major
-version: a client that reads or writes the names below must change with it. Waits for releases
-of the Home Assistant integration and of the MQTT bridge that accept definitions 3.x (see
-`docs/plan.md`); a pre-release may let the owner of a WTC-OB check `ob/Status` first.
+Published as a pre-release on the owner's word, so that the owner of a WTC-OB can check
+`ob/Status` on his boiler; from the branch `next-300` of the configuration fork (`weishaupt`
+stays at 2.5.1 until the final 3.x). Breaking, so a major version: a client that reads or writes
+the names below must change with it. The Home Assistant integration and the MQTT bridge accept
+definitions below 3.0 only; releases that accept 3.x come first, then a final 3.0.x as Latest
+(see `docs/plan.md`).
 
 What a client must change:
 
