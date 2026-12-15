@@ -83,6 +83,20 @@ Requires Node.js (LTS major pinned in `.nvmrc`), Docker and the GitHub CLI.
 - [ha-weishaupt](https://github.com/aghulas/ha-weishaupt) — Home Assistant integration built on these definitions, over the bridge or over ebusd
 - [ha-addons, branch `weishaupt`](https://github.com/aghulas/ha-addons/tree/weishaupt) — the fork ebusd add-on (run-time checksum and composite-read distribution)
 
+## Contributors
+
+Besides the owner of the test installation, these people contributed data and reviews from their
+own installations; what they provided is marked as third-party data in `evidence/`:
+
+- [@francisdb](https://github.com/francisdb): reads and checks on an oil boiler WTC-OB 35-B
+  (automat software 05.20) against its panel, which the WTC-OB file rests on, and a review of
+  the Dutch terms against the vendor's Dutch WTC-OB manual
+  ([issue 2](https://github.com/aghulas/weishaupt-ebus/issues/2)).
+- [@turbolooser](https://github.com/turbolooser): the captures of a WTC 25-A with a WCM-FS
+  published with [ebus2mqtt](https://github.com/turbolooser/ebus2mqtt), the identification of
+  `f6`, heat-demand and memory-block samples, compared with these definitions
+  ([issue 1](https://github.com/aghulas/weishaupt-ebus/issues/1)).
+
 ## License
 
 GPL-3.0, like the upstream ebusd-configuration repository. See `LICENSE`.

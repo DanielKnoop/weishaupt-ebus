@@ -512,6 +512,21 @@ Source: branch `weishaupt` of https://github.com/aghulas/ebusd-configuration at 
 [`evidence/`](https://github.com/aghulas/weishaupt-ebus/tree/main/evidence) of the workbench. The definitions are proposed to the official ebusd
 configuration as well; this archive lets them be used meanwhile.
 
+## Contributors
+
+Besides the owner of the test installation, these people contributed data and reviews from their
+own installations; what they provided is marked as third-party data in the
+[`evidence/`](https://github.com/aghulas/weishaupt-ebus/tree/main/evidence) of the workbench:
+
+- [francisdb](https://github.com/francisdb): reads and checks on an oil boiler WTC-OB 35-B
+  (automat software 05.20) against its panel, which the WTC-OB file rests on, and a review of
+  the Dutch terms against the vendor's Dutch WTC-OB manual
+  ([issue 2](https://github.com/aghulas/weishaupt-ebus/issues/2)).
+- [turbolooser](https://github.com/turbolooser): the captures of a WTC 25-A with a WCM-FS
+  published with [ebus2mqtt](https://github.com/turbolooser/ebus2mqtt), the identification of
+  `f6`, heat-demand and memory-block samples, compared with these definitions
+  ([issue 1](https://github.com/aghulas/weishaupt-ebus/issues/1)).
+
 ## Checked with
 
 - ebusd: @EBUSD@ and the official 26.1 (`--checkconfig`: @COUNT@ messages, no error)

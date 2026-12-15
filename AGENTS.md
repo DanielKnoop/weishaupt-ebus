@@ -48,7 +48,8 @@ as to a definition.
    with the vendor service tool). No evidence, no definition.
 4. **Nothing site-specific.** No building, organisation or person names, no IP addresses, host names,
    credentials or serial numbers, in files, commit messages or pull request texts. Describe the test
-   site only by its equipment.
+   site only by its equipment. One exception: an outside contributor is credited by their public
+   GitHub account in the "Contributors" sections of `README.md` and `docs/release-readme.md`.
 5. **Small, reviewable commits.** Work lands directly on `weishaupt` (one topic per commit, useful
    on its own, never waiting for an upstream merge). Upstream pull request branches
    (`upstream/<topic>`) are cut on demand from `weishaupt` when proposed. An outside contribution
