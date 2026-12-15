@@ -80,6 +80,11 @@ then the read and its answer.
 
 *Settled on 2026-11-29: it is the year on two digits, 0 = no period (read 26 and 27 for a period over two years, and shown as the year by the vendor service tool; `on-site-displays-2026-11-29.md`, section 8). What follows is the state of 2026-11-19.*
 
+*Renamed for definitions 3.0.0 (prepared 2026-12-15, owner's decision): `HolidayStartThird` and
+`HolidayEndThird` become `HolidayStartYear` and `HolidayEndYear`, and the field `third` of the
+two grouped reads `HolidayStart` and `HolidayEnd` becomes `year`. Register, bytes and type do not
+change. The names below are those of the definitions of 2026-11-19.*
+
 Not settled. Both third registers took 24 (`18 00`) and 0 and read them back on the three
 units, with the dates of a period in the past. Nothing seen tells a year, a year offset or any
 other unit apart: the values 0 and 24 are all that was written. The operator's log of

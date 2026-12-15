@@ -169,10 +169,10 @@ on the room unit, so modules and room units share one scheme.
 | `fs1`, `fs2`, `fs3` | DHWSetbackTemp | P133 | p. 32, ECS | 650 | `survey-reads` |
 | `fs1`, `fs2`, `fs3` | HolidayStartDay | P141 | p. 32, Vacances | 283 | `holiday-dates` |
 | `fs1`, `fs2`, `fs3` | HolidayStartMonth | P141 | p. 32, Vacances | 284 | `holiday-dates` |
-| `fs1`, `fs2`, `fs3` | HolidayStartThird | P141 | p. 32, Vacances | 285 | `holiday-dates` |
+| `fs1`, `fs2`, `fs3` | HolidayStartYear (`HolidayStartThird` up to 2.x) | P141 | p. 32, Vacances | 285 | `holiday-dates` |
 | `fs1`, `fs2`, `fs3` | HolidayEndDay | P141 | p. 32, Vacances | 286 | `holiday-dates` |
 | `fs1`, `fs2`, `fs3` | HolidayEndMonth | P141 | p. 32, Vacances | 287 | `holiday-dates` |
-| `fs1`, `fs2`, `fs3` | HolidayEndThird | P141 | p. 32, Vacances | 288 | `holiday-dates` |
+| `fs1`, `fs2`, `fs3` | HolidayEndYear (`HolidayEndThird` up to 2.x) | P141 | p. 32, Vacances | 288 | `holiday-dates` |
 | `fs1`, `fs2`, `fs3` | HolidayTempLevel | P142 | p. 32, Vacances | 317 | `choice-date-program-writes` |
 | `fs1`, `fs2`, `fs3` | SummerTimeStartDay | P153 | p. 32, Date | 64990 | `survey-reads` |
 | `fs1`, `fs2`, `fs3` | SummerTimeStartMonth | P153 | p. 32, Date | 64991 | `survey-reads` |
