@@ -67,11 +67,10 @@ burner cycled during the first attempt (2026-12-15 evening), the test is to be r
   names the four values in the comment and notice: at release, the notice and the comment
   move from the numbers to the names.
 
-## Unreleased (2.5.0 proposed)
+## 2.5.0 (2026-12-15)
 
 Compatible with 2.4.1: nine new read-only messages on the oil boiler WTC-OB, two changed labels,
-comments, metadata descriptions and write conditions. Prepared locally on 2026-12-15, not
-published. No existing message, field, type or value name changes; `KaStatus` is as in 2.4.1
+comments, metadata descriptions and write conditions. No existing message, field, type or value name changes; `KaStatus` is as in 2.4.1
 for every boiler.
 
 - **WTC-OB: nine more registers, read only.** i11 burner load (`Load`), i12 weighted outside
