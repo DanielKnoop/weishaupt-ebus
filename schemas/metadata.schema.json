@@ -87,6 +87,18 @@
       "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
       "additionalProperties": { "$ref": "#/$defs/vendorCodeList" }
     },
+    "curve_formulas": {
+      "description": "From 3.0.1: how a controller computes its flow setpoint from its heating-curve settings.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/curveFormula" }
+    },
+    "curves": {
+      "description": "From 3.0.1: the heating curve of a circuit, keyed by circuit.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9_]+$" },
+      "additionalProperties": { "$ref": "#/$defs/curve" }
+    },
     "messages": {
       "type": "object",
       "minProperties": 1,
@@ -115,6 +127,66 @@
     }
   },
   "$defs": {
+    "curveFormula": {
+      "description": "flow = room + c0 + slope * (a*x + b*x^2 + c*x^3), x = room - outside; c0 is below_slope_10 for a slope under 10, from_slope_10 otherwise. established: the slopes and x the bus established; chart: what only the vendor chart supports, flow_max its top.",
+      "type": "object",
+      "required": ["label", "expression", "c0", "a", "b", "c", "established", "chart", "not_established", "evidence", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/localizedString" },
+        "expression": { "type": "string", "minLength": 1 },
+        "c0": {
+          "type": "object",
+          "required": ["below_slope_10", "from_slope_10"],
+          "additionalProperties": false,
+          "properties": { "below_slope_10": { "type": "number" }, "from_slope_10": { "type": "number" } }
+        },
+        "a": { "type": "number" },
+        "b": { "type": "number" },
+        "c": { "type": "number" },
+        "established": {
+          "type": "object",
+          "required": ["slope", "x"],
+          "additionalProperties": false,
+          "properties": { "slope": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }, "x": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } } }
+        },
+        "chart": {
+          "type": "object",
+          "required": ["slope", "x"],
+          "additionalProperties": false,
+          "properties": { "slope": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }, "x": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }, "flow_max": { "type": "number" } }
+        },
+        "not_established": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+        },
+        "evidence": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "status": { "enum": ["proposed", "accepted"] },
+        "date": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      }
+    },
+    "curve": {
+      "type": "object",
+      "required": ["device", "formula", "slope", "outside", "room", "computed"],
+      "additionalProperties": false,
+      "properties": {
+        "device": { "type": "string" },
+        "formula": { "type": "string" },
+        "slope": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+        "outside": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+        "room": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+        "computed": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+        "room_normal": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+        "room_setback": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+        "room_frost": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+        "flow_min": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+        "flow_max": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+        "changeover": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+        "boost": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" }
+      }
+    },
     "localizedString": {
       "type": "object",
       "required": ["en"],

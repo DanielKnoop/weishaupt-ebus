@@ -52,7 +52,14 @@ check fails (exit 1) when
     or whose codes are not spelled as the scheme prints them, or its record does not name the
     list and each code; a use ([[vendor_code_list_use]]) names a message or field that does
     not exist, a field with a value list of the CSV, an unknown list, two lists that share a
-    number, or a record that does not name the message, the field and the list.
+    number, or a record that does not name the message, the field and the list;
+  - a curve formula ([curve_formulas], from 3.0.1) lacks a label in every language, its
+    expression, a coefficient (c0 below and from slope 10, a, b, c), a range (established and
+    chart, each a slope and an x pair in ascending order), its list of what is not established,
+    a status (with the day when accepted) or an evidence record that names it; a curve
+    ([curves.<circuit>]) names an unknown circuit or formula, lacks one of its inputs slope,
+    outside, room and computed, has a key that is not an input, or an input that is not a
+    published message of one field.
 
 The polling class of a message is the one a record establishes (`poll` on its entry); failing
 that, the default the owner decided for its kind (`[poll_default]`); failing that, none.
@@ -95,6 +102,11 @@ VENDOR_CODE_KEYS = {"circuits", "message", "field", "code", "scheme", "source", 
 # Code lists (from 1.6.0): the fault codes a field carries, numbered in a vendor scheme.
 CODE_LIST_KEYS = {"scheme", "label", "source", "evidence", "status", "entries"}
 CODE_LIST_USE_KEYS = {"circuits", "messages", "field", "lists", "evidence"}
+# Curves (from 3.0.1): how a controller computes a flow setpoint from its heating-curve settings.
+CURVE_FORMULA_KEYS = {"label", "expression", "c0", "a", "b", "c", "established", "chart", "not_established",
+                      "evidence", "status", "date"}
+CURVE_INPUTS_REQUIRED = ("slope", "outside", "room", "computed")
+CURVE_INPUTS_OPTIONAL = ("room_normal", "room_setback", "room_frost", "flow_min", "flow_max", "changeover", "boost")
 RANGE_RE = re.compile(r"^(-?[\d.]+)-(-?[\d.]+)(?::([\d.]+))?$")
 
 
@@ -521,6 +533,88 @@ def code_lists(side, msgs):
     return published, on_field, records, bad
 
 
+def is_number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def curves(side, msgs):
+    """Curve formulas and the curve of each circuit (from 3.0.1).
+    Returns ({formula id: published formula}, {circuit: published curve}, problems)."""
+    bad, texts, formulas, out = [], {}, {}, {}
+    pair = lambda v: isinstance(v, list) and len(v) == 2 and all(is_number(x) for x in v) and v[0] < v[1]
+    for fid, f in side.get("curve_formulas", {}).items():
+        where = f"curve_formulas.{fid}"
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", fid):
+            bad.append(f"{where}: the id is lower case letters, digits and _"); continue
+        if set(f) - CURVE_FORMULA_KEYS:
+            bad.append(f"{where}: unknown keys {', '.join(sorted(set(f) - CURVE_FORMULA_KEYS))}")
+        if not has_langs(f.get("label")):
+            bad.append(f"{where}: label needs {' and '.join(LANGS)}")
+        if not isinstance(f.get("expression"), str) or not f["expression"].strip():
+            bad.append(f"{where}: no expression")
+        c0 = f.get("c0")
+        if not isinstance(c0, dict) or set(c0) != {"below_slope_10", "from_slope_10"} \
+                or not all(is_number(v) for v in c0.values()):
+            bad.append(f"{where}: c0 = {{ below_slope_10 = <number>, from_slope_10 = <number> }}")
+        for k in ("a", "b", "c"):
+            if not is_number(f.get(k)):
+                bad.append(f"{where}: {k} must be a number")
+        for k in ("established", "chart"):
+            r = f.get(k)
+            extra = {"flow_max"} if k == "chart" else set()
+            if not isinstance(r, dict) or not {"slope", "x"} <= set(r) or set(r) - {"slope", "x"} - extra \
+                    or not pair(r.get("slope")) or not pair(r.get("x")) \
+                    or ("flow_max" in r and not is_number(r["flow_max"])):
+                bad.append(f"{where}: {k} = {{ slope = [low, high], x = [low, high]"
+                           + (", flow_max = <number>" if extra else "") + " }, low < high")
+        ne = f.get("not_established")
+        if not isinstance(ne, list) or not ne or len(set(ne)) != len(ne) \
+                or not all(isinstance(x, str) and re.fullmatch(r"[a-z][a-z0-9_]*", x) for x in ne):
+            bad.append(f"{where}: not_established: a list of distinct ids, at least one")
+        if f.get("status") not in STATUS:
+            bad.append(f"{where}: status must be one of {', '.join(STATUS)}")
+        elif f["status"] == "accepted" and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(f.get("date", ""))):
+            bad.append(f"{where}: date: the day of the acceptance, YYYY-MM-DD")
+        recs = f.get("evidence")
+        if not isinstance(recs, list) or not recs:
+            bad.append(f"{where}: no evidence record")
+            recs = []
+        for rec in recs:
+            text = record_text(rec, texts)
+            if text is None:
+                bad.append(f"{where}: evidence record {rec} is not under evidence/")
+            elif fid not in text:
+                bad.append(f"{where}: evidence record {rec} does not name {fid}")
+        formulas[fid] = {k: f[k] for k in ("label", "expression", "c0", "a", "b", "c", "established", "chart",
+                                           "not_established", "evidence", "status", "date") if k in f}
+    circuits = {m["circuit"] for m in msgs.values()}
+    devices = {c: dev for dev, d in side.get("devices", {}).items() for c in d.get("circuits", [])}
+    for circuit, cv in side.get("curves", {}).items():
+        where = f"curves.{circuit}"
+        if circuit not in circuits or circuit not in devices:
+            bad.append(f"{where}: no such circuit"); continue
+        if cv.get("formula") not in side.get("curve_formulas", {}):
+            bad.append(f"{where}: formula '{cv.get('formula')}' is not in [curve_formulas]")
+        unknown = set(cv) - {"formula"} - set(CURVE_INPUTS_REQUIRED) - set(CURVE_INPUTS_OPTIONAL)
+        if unknown:
+            bad.append(f"{where}: {', '.join(sorted(unknown))} is not an input of a curve")
+        for k in CURVE_INPUTS_REQUIRED:
+            if k not in cv:
+                bad.append(f"{where}: needs the input {k}")
+        o = {"device": devices[circuit], "formula": cv.get("formula")}
+        for k in CURVE_INPUTS_REQUIRED + CURVE_INPUTS_OPTIONAL:
+            if k not in cv:
+                continue
+            m = msgs.get(cv[k])
+            if m is None:
+                bad.append(f"{where}: {k} = '{cv[k]}' is not a published message"); continue
+            if len([x for x in m["fields"] if not x["type"].startswith("IGN")]) != 1:
+                bad.append(f"{where}: {k} = '{cv[k]}' must be a message of one field")
+            o[k] = cv[k]
+        out[circuit] = o
+    return formulas, out, bad
+
+
 def resolve(side, msgs):
     """Matches entries and messages. Returns ({key: resolved metadata}, problems).
     Carriers (composite reads) are not published, so they are excluded from matching and from
@@ -793,6 +887,7 @@ def resolve(side, msgs):
     bad += value_labels(side, msgs)[2]
     bad += vendor_codes(side, msgs)[4]
     bad += code_lists(side, msgs)[3]
+    bad += curves(side, msgs)[2]
     return resolved, bad
 
 
@@ -931,6 +1026,11 @@ def assemble(side, msgs, resolved, langs):
                                  for sid, s in side["vendor_schemes"].items()}
     if clists:
         out["vendor_code_lists"] = clists
+    cformulas, ccurves, _ = curves(side, msgs)
+    if cformulas:
+        out["curve_formulas"] = cformulas
+    if ccurves:
+        out["curves"] = ccurves
     out.update({
         "messages": out_msgs, "groups": list(groups.values()),
         "open": {"poll": open_poll, "range": open_range, "step": open_step, "value_labels": vprovisional},
@@ -1053,7 +1153,8 @@ def main():
           + (f"; vendor codes on {sum(1 for m in data['messages'].values() if 'vendor_codes' in m or any('vendor_codes' in f for f in m['fields']))} messages "
              f"({sum(1 for m in data['messages'].values() for f in m['fields'] if 'vendor_codes' in f)} fields), "
              f"{len(data['open']['vendor_codes'])} open" if "vendor_codes" in data["open"] else "")
-          + cl_summary)
+          + cl_summary
+          + (f"; curves {', '.join(data['curves'])} ({', '.join(data['curve_formulas'])})" if data.get("curves") else ""))
     if pos[0] == "check":
         return
     if pos[0] == "summary":
