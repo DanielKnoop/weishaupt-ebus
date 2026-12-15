@@ -1017,6 +1017,17 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **Second WTC-OB, public repository (compared 2026-12-15, read only; owner's word needed to ask
+  its author anything).** `B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant` (MIT, commit
+  `8285317`) describes a WTC-OB 18-B with a WCM-FS 327.30 and a WCM-COM
+  ([record](../evidence/wtc-ob-18b-public-repository.md), third-party data). Its six WCM-COM
+  IDs reproduce the check byte (writes with the `5d 01 00 00` tail, to master `30`); 9 of its 26
+  boiler IDs are messages of `08.w.ob.HW5103` and all 9 room-unit IDs of `35.w.fs1`, none with an
+  answer; its one answer (`94 1d 0c` → `f0 00`, 24.0 °C, register `0x0c1d`) is unknown to stock
+  ebusd 26.1 with 2.5.1. No scan answer, so the file it would load is not known; no fixture.
+  Proposals ranked in the record: scan answers first, then raw answers of the `ob` IDs, then
+  `0x0c1d` and the other candidate registers.
+
 - **Heating curve: the jump between slopes 9.5 and 10 (optional, owner).** The curve is in
   3.0.1 (see the 3.0.0 item). To settle `jump_slope_9_5_to_10`, the owner may set unit 1's
   slope (Radiator60, the only one whose range reaches 9.5) to 9.5 then 10 and leave each an
