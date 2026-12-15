@@ -1109,3 +1109,23 @@ label of phase 7 changes a state text only, no id. Applied in 2.5.0 after the ow
 acceptance. The two WTC-GB labels with "(by the symbol)"
 (`eventcounters.burnerhourstoday`, `ignitionstoday`) are out of this proposal: no vendor term
 replaces them.
+
+## Status broadcast of the system manager, `ka/Status` (2026-12-15)
+
+Accepted by the owner on 2026-12-15 for definitions 3.0.0, as proposed (approach « Nouveau
+ka/Status », « J'accepte les quatre »; ticked below;
+[kastatus-manager-fields.md](kastatus-manager-fields.md)). Under a system manager the broadcast
+`f1 fe 50 0a` is decoded as `ka/Status` (15.w.ka); `KaStatus` keeps its names for a boiler
+without a manager. Four fields take the manager's meaning; the others keep the names and labels
+of `KaStatus`. "Bouteille casse-pression" and "demande de chaleur" are terms already accepted
+(`ka/DeCoupleTemp`, `ka/HeatDemandTemp`); "charge ECS" is the term of the hot-water settings.
+
+| | Former field (`KaStatus`) | Field of `ka/Status` | English label | French label |
+|---|---|---|---|---|
+| ☑ | `flame` | `boilerdemand` | Power requested from the boilers | Puissance demandée aux chaudières |
+| ☑ | `dhwpump` | `dhwload` | Hot-water load | Charge ECS |
+| ☑ | `supplytemp` | `decoupletemp` | De-couple temperature (B22) | Température de bouteille casse-pression (B22) |
+| ☑ | `supplysettemp` | `heatdemandtemp` | Heat demand | Demande de chaleur |
+
+The message label "System manager status" / « État du manager de cascade » follows the
+accepted approach; it was not put to the owner word by word.

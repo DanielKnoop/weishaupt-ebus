@@ -110,7 +110,17 @@ On a boiler without a system manager the same names describe the boiler and agre
 other installation's readings (load, flow temperature, flame, gas valve, pump; section 3 of its
 record): renaming the fields of `KaStatus` itself would make them wrong there.
 
-## Date
+## Decision (2026-12-15)
+
+The owner chose, for 3.0.0, a message of its own for the manager's broadcast rather than
+renaming `KaStatus` or the shared `Status`: `ka/Status` in `15.w.ka`, with the fixed source `f1`,
+taken where the manager answers the scan (the precedence `ob/Status` uses,
+[wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md)); `BoilerDemand`, `DHWLoad`,
+`DeCoupleTemp` and `HeatDemandTemp` for the four fields of class (a), the other names kept
+([terms.md](terms.md)). `KaStatus`, `Boiler1Status` and `Boiler2Status` do not change. The
+fixtures decode the capture of 2026-11-18 as `ka/Status`, and the WTC-OB telegrams with the
+manager's file left out (`without = ["ka"]`).
+
 
 2026-12-15 (telegrams of 2026-11-09 to 2026-11-19, bridge reads of 2026-12-01 and 2026-12-15).
 
@@ -122,3 +132,7 @@ record): renaming the fields of `KaStatus` itself would make them wrong there.
 - `pump` as a pump or as the heating release; which pump.
 - `dhwpump` as the load pump or the load request.
 - Other manager software than 66.18, other cascades (one boiler under a manager, three or more).
+- A WTC-OB under a system manager: both `ka/Status` and `ob/Status` take `f1` with a fixed
+  source; which one ebusd gives the telegram, and who sends it there, is not known.
+- The precedence of `ka/Status` over `KaStatus` was checked through the fixtures (ebusd with the
+  manager's file loaded or left out), not with a scan answer injected as for `ob/Status`.

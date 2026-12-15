@@ -21,6 +21,9 @@
 #   qq        source address of the telegram (default 31, ebusd, for a read)
 #   where     row: request and answer stand on one line of the record (a table row)
 #             text (default): each stands somewhere in the record
+#   without   circuits of lot files the installation of the capture does not have, left out
+#             when ebusd decodes (["ka"]: a boiler without a system manager, so that the
+#             manager's Status does not take the broadcast from f1)
 # A reading:
 #   message   name of the message
 #   master    data bytes the source sent, after the length byte: for a read the ID of the
@@ -808,12 +811,12 @@ readings = [
 [[block]]
 evidence = "broadcast-kastatus"
 date = "2026-11-18"
-circuit = "broadcast"
+circuit = "ka"
 type = "passive"
 qq = "f1"
 where = "text"
 readings = [
-  { message = "KaStatus", master = "01 00 40 00 ff 50 ff 33 00 0b cd 0c 24", expect = { operatingphase = "BurnerOff", load = "-", supplytemp = 40.0, dhwtemp = 25.5, outsidetemp = 11.0, outsideweightedtemp = 12.8, supplysettemp = 36 }, case = "not-available" },
+  { message = "Status", master = "01 00 40 00 ff 50 ff 33 00 0b cd 0c 24", expect = { operatingphase = "BurnerOff", load = "-", decoupletemp = 40.0, dhwtemp = 25.5, outsidetemp = 11.0, outsideweightedtemp = 12.8, heatdemandtemp = 36 }, case = "not-available", note = "sent by the system manager: decoded as ka/Status from 3.0.0, KaStatus before" },
 ]
 
 # wtc-ob-third-party-reads: the status broadcast of an oil WTC-OB without system manager,
@@ -825,6 +828,7 @@ circuit = "broadcast"
 type = "passive"
 qq = "f1"
 where = "row"
+without = ["ka"]
 readings = [
   { message = "KaStatus", master = "01 00 00 42 00 54 ff 6c 00 09 b3 07 33", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", burnerstatus = "on", circpump = "on", dhwpump = "off", load = 0, supplytemp = 42.0, fluegastemp = "-", dhwtemp = 54.0, outsidetemp = 9.0, outsideweightedtemp = 7.7, supplysettemp = 51 }, case = "not-available", note = "oil boiler WTC-OB: burner status follows the H1 release, circulation pump the diverter valve on the radiator side" },
   { message = "KaStatus", master = "01 03 00 42 63 48 ff 6c 00 09 b3 07 33", expect = { status1 = 1, operatingphase = "Prepurge", flame = "off", burnerstatus = "on", circpump = "on", load = 99, supplytemp = 36.0, fluegastemp = "-", dhwtemp = 54.0, outsidetemp = 9.0, outsideweightedtemp = 7.7, supplysettemp = 51 }, case = "not-available", note = "oil boiler WTC-OB, reported as burner running: phase 3 and no flame bit, time not given" },
@@ -839,6 +843,7 @@ circuit = "ob"
 type = "passive"
 qq = "f1"
 where = "row"
+without = ["ka"]
 readings = [
   { message = "Status", master = "01 00 00 42 00 54 ff 6c 00 09 b3 07 33", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", solenoidvalve1 = "off", solenoidvalve2 = "off", cutoff = "off", heatingrelease = "on", diverterheating = "on", diverterdhw = "off", load = 0, supplytemp = 42.0, fluegastemp = "-", dhwtemp = 54.0, outsidetemp = 9.0, outsideweightedtemp = 7.7, supplysettemp = 51 }, note = "burner off, H1 released, diverter on the radiators" },
   { message = "Status", master = "01 03 00 42 63 48 ff 6c 00 09 b3 07 33", expect = { status1 = 1, operatingphase = "PrepurgePreignition", flame = "off", solenoidvalve1 = "off", solenoidvalve2 = "off", cutoff = "off", heatingrelease = "on", diverterheating = "on", diverterdhw = "off", load = 99, supplytemp = 36.0, fluegastemp = "-", dhwtemp = 54.0, outsidetemp = 9.0, outsideweightedtemp = 7.7, supplysettemp = 51 }, note = "oil boiler WTC-OB, reported as burner running: phase 3 and no flame bit, time not given" },
@@ -911,6 +916,7 @@ circuit = "broadcast"
 type = "passive"
 qq = "f1"
 where = "row"
+without = ["ka"]
 readings = [
   { message = "KaStatus", master = "01 07 18 82 4b 9e ff 74 00 09 cc 07 4b", expect = { status1 = 1, operatingphase = "GasValveCheck", flame = "on", gasvalve1 = "on", gasvalve2 = "off", error = "off", burnerstatus = "on", circpump = "off", dhwpump = "on", load = 75, supplytemp = 79.0, fluegastemp = "-", supplysettemp = 75 }, case = "not-available", note = "15:42:39 CET: phase 7, flame + valve 1" },
   { message = "KaStatus", master = "01 07 18 82 4b a2 ff 74 00 09 cc 07 4b", expect = { status1 = 1, operatingphase = "GasValveCheck", flame = "on", gasvalve1 = "on", gasvalve2 = "off", error = "off", burnerstatus = "on", circpump = "off", dhwpump = "on", load = 75, supplytemp = 81.0, fluegastemp = "-", supplysettemp = 75 }, case = "not-available", note = "15:43:09 CET" },
@@ -947,6 +953,7 @@ circuit = "ob"
 type = "passive"
 qq = "f1"
 where = "row"
+without = ["ka"]
 readings = [
   { message = "Status", master = "01 07 18 82 4b 9e ff 74 00 09 cc 07 4b", expect = { status1 = 1, operatingphase = "ControlRelease", flame = "on", solenoidvalve1 = "on", solenoidvalve2 = "off", cutoff = "off", heatingrelease = "on", diverterheating = "off", diverterdhw = "on", load = 75, supplytemp = 79.0, fluegastemp = "-", dhwtemp = 58.0, outsidetemp = 9.0, outsideweightedtemp = 7.8, supplysettemp = 75 }, note = "15:42:39 CET: phase 7, flame + valve 1" },
   { message = "Status", master = "01 07 18 82 4b a2 ff 74 00 09 cc 07 4b", expect = { status1 = 1, operatingphase = "ControlRelease", flame = "on", solenoidvalve1 = "on", solenoidvalve2 = "off", cutoff = "off", heatingrelease = "on", diverterheating = "off", diverterdhw = "on", load = 75, supplytemp = 81.0, fluegastemp = "-", dhwtemp = 58.0, outsidetemp = 9.0, outsideweightedtemp = 7.8, supplysettemp = 75 }, note = "15:43:09 CET" },
