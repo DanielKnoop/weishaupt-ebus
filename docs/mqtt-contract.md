@@ -30,12 +30,13 @@ supervision tools — operates the heating installation exclusively through this
 | `weishaupt/bridge/state` | pub | yes | Availability: `online` while values are being read, `offline` otherwise (also the LWT) |
 | `weishaupt/bridge/info` | pub | yes | Bridge health, bus signal, write budget, versions |
 | `weishaupt/bridge/metadata` | pub | yes | Schema-1 metadata for the scanned devices (ranges, units, menus, risk classes) |
+| `weishaupt/bridge/descriptor` | pub | yes | Regulation descriptor: the control loops of every device on the bus, with where each value is read and written |
 | `weishaupt/bridge/config/set` | sub | no | Runtime bridge controls (`writes_enabled`, `sync_clock`, `refresh`) |
 | `weishaupt/bridge/result` | pub | no | Result of a `bridge/config/set` command |
 | `weishaupt/bridge/journal` | pub | no | Audit event for every write attempt (success, refused, failed) |
 | `weishaupt/<circuit>/state` | pub | yes | Latest decoded values of the circuit |
 | `weishaupt/<circuit>/program/<program_id>` | pub | yes | Decoded weekly schedule (`1`–`7`) |
-| `weishaupt/<circuit>/faults` | pub | yes | Ordered fault history and counters (`bc1`, `bc2`) |
+| `weishaupt/<circuit>/faults` | pub | yes | Ordered fault history and counters (`bc1`, `bc2`, `ob`) |
 | `weishaupt/<circuit>/set` | sub | no | Write *End user level* settings on `<circuit>` |
 | `weishaupt/<circuit>/program/<program_id>/set` | sub | no | Write one or more days of a weekly program (*End user level*) |
 | `weishaupt/<circuit>/installer/set` | sub | no | Write *Heating engineer level* settings on `<circuit>` (requires `"confirm": true`) |
@@ -65,7 +66,7 @@ Published at startup and whenever any field changes (looked at after each readin
 
 ```json
 {
-  "bridge_version": "0.1.4",
+  "bridge_version": "0.1.9",
   "definitions_version": "1.3.1",
   "ebusd_version": "26.1.p20261120",
   "run_time_checksum": "present",
@@ -77,6 +78,7 @@ Published at startup and whenever any field changes (looked at after each readin
     "since": "2026-11-24T15:58:10+01:00"
   },
   "circuits": ["bc1", "bc2", "ka", "em1", "em2", "em3", "fs1", "fs2", "fs3"],
+  "circuits_waiting": [],
   "writes": {
     "enabled": true,
     "installer_enabled": false,
@@ -93,6 +95,15 @@ Published at startup and whenever any field changes (looked at after each readin
 ```
 
 - `bus_signal`: ebusd answers and says it has a signal on the bus.
+- `run_time_checksum`: whether ebusd computes the run-time checksum of a register write (`present`),
+  compares it as written (`absent`), or `unknown`. Found without sending anything to the bus, from
+  the write definitions ebusd loaded: `unknown` while it has loaded none (its scan of the devices has
+  not succeeded yet), asked again each minute until known.
+- `circuits`: the circuits the bridge reads, those of the devices whose definitions ebusd loaded.
+  `circuits_waiting`: those of the devices ebusd lists on the bus but holds no definitions for yet
+  (it answers their reads `ERR: element not found` until its scan of the device succeeds). They are
+  not read; each minute the bridge asks ebusd again, and a circuit that becomes readable moves to
+  `circuits` and is read in full at once (live values, settings, programs, fault memory).
 - `health.ok`: what `bridge/state` shows as `online`. When `false`, `health.reason` is one of:
 
   | `reason` | Meaning |
@@ -115,6 +126,141 @@ Publishes the `weishaupt-metadata-<version>.json` document (see `docs/companion-
 schema 1), filtered to the devices present on the bus (or the full document plus `present_circuits`
 in `bridge/info`). Clients such as `ha-weishaupt` use it to build entities, labels (EN/FR), menus,
 linked bounds, `shared_with`, `stored_only` and risk classes without bundling a separate copy.
+
+### `weishaupt/bridge/descriptor` (retained)
+
+A second, smaller document beside `bridge/metadata`: the **regulation descriptor**. Where the
+metadata lists every message of the definitions, the descriptor names a *regulation* (a control
+loop: setpoint, measured value, actuator) and gives, for each of its parameters, where its value is
+read and where it is written. A client can draw the view of a regulation and write a setting from
+this document alone, without a table of topics of its own.
+
+The format is specified in [`regulation-descriptor.md`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.1.12/docs/regulation-descriptor.md), with its JSON
+Schema [`regulation-descriptor.schema.json`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.1.12/docs/regulation-descriptor.schema.json) and a trimmed
+example of what this bridge builds. This section says what this bridge puts in it.
+
+**Status: first version, published from 0.1.9 on.** The descriptor covers every device whose circuit
+answers on the bus: room units, heating modules, system manager, boilers. Nothing of it is proven on a
+live installation, no client reads it yet, and its fields may still change; `bridge/metadata` is
+unchanged and stays the reference for the integration, which does not subscribe to this topic. The two documents have separate numbering: `"schema": 1` here is
+version 1 of the descriptor format, unrelated to schema 1 of the metadata.
+
+The descriptor informs clients, it is not a safety control: ranges, steps and levels are checked by
+the bridge at every write, whatever the document says.
+
+**Devices and parameters.** A device is described when one of its circuits answers; its parameters
+are the messages the reading loop publishes in `<circuit>/state`, and no other. The slots of the
+programs and of the fault memories are not parameters, and neither is the date and time broadcast,
+which is written only. The values ebusd hears broadcast are those of the device `system`.
+
+**Regulations.** One per control loop, from a table the bridge holds per type of device (which
+value is a setpoint, a measured value or an actuator is not in the definitions). A loop point is a
+parameter, or `<Message>#<field>` for one field of a message of several values; `actuators` is a
+list of `{role, <point>}`, roles `open`/`close`/`pump`/`modulation`:
+
+| Regulation | `kind` | `setpoint` (in force) | `setpoint_setting` | `measured` | `actuators` |
+|---|---|---|---|---|---|
+| `heating_circuit_<n>` | `heating_circuit` | `fs<n>/RoomSetpointTemp` | `fs<n>/RoomNormalTemp` | `fs<n>/RoomTemp` | from its module when `room_unit_modules` maps it; else `[]` |
+| `module_circuit_<n>` | `heating_circuit` | `em<n>/SupplyHCSetTemp` | `null` | `em<n>/SupplyHCTemp` | pump/open/close → `em<n>/HcMode#…` |
+| `manager_circuit` | `heating_circuit` | `em1/HcMode#supplyhcsettemp` | `null` | `em1/HcMode#supplyhctemp` | pump/open/close → `em1/HcMode#…` |
+| `cascade` | `cascade` | `ka/HeatDemandTemp` | `null` | `ka/DeCoupleTemp` | modulation → `ka/ModulationStatus` |
+| `dhw` | `dhw` | `ka/DHWSetValue` | `ka/DHWSetpoint` | `ka/DHWTemp` | pump → `ka/Boiler<n>Status#dhwpump` |
+| `boiler_<n>` | `heat_generator` | `bc<n>/PowerDemand#heatdemandtemp` | `null` | `bc<n>/SupplyTemp` | modulation → `bc<n>/Operation#load` |
+
+The pump and the two mixer outputs of a circuit, the burner load of a boiler, the flow temperature a
+boiler is asked for and the hot water pump are each one field of a message of several values, so they
+are field points (`em<n>/HcMode`, `bc<n>/Operation`, `bc<n>/PowerDemand`, `ka/Boiler<n>Status`). On a
+room unit's circuit the pump and mixer come from its heating module, filled only when
+`room_unit_modules` names it. The cascade follows the status and the load of each boiler and their
+flow and return temperatures. `parameters` of a regulation are the live values, states and settings
+of its loop; counters and diagnostics are in the document's `parameters` but in no regulation. A
+value shown under two circuits carries `same_as` (`em1/RoomNormalTemp` ↔ `ka/RoomNormalTemp`); a
+setting kept by another device carries `shared_with` and is `read_only` here.
+
+Which heating module drives the circuit of a room unit is a fact of the installation, not of the
+definitions: the bridge takes it from its option `room_unit_modules` (`fs2=em2,fs3=em3`; empty by
+default). The heating circuit of that room unit then also follows the flow temperature and the
+exchange of the module. The option changes the descriptor only.
+
+**Reading a value.** Every `key` is a JSON Pointer (RFC 6901) into the payload of its topic.
+`read.topic` is the retained state topic of the circuit and `read.key` is `/<MessageName>`. With
+one entry in `fields` the value there is the value itself; with several (`ka/Boiler1Status`) each
+field has its own `key`, `/Boiler1Status/load`, its label and its kind. A client that flattens a
+state into dotted keys finds the same value at `Boiler1Status.load`: the pointer without its leading
+`/`, the others turned into dots (no message or field name has a dot). `null` means no value: a sensor that is not fitted,
+or the replacement value of the bus. A pointer that leads nowhere means the message was never read.
+Numbers are already scaled: `step`, where given, is their resolution, and there is no divisor to
+apply. `fields[].value_labels` is keyed by the value as the state publishes it — the ebusd name of
+the entry (`"Setback"`), not the raw register value that keys `value_labels` in `bridge/metadata`.
+
+**`read.cadence_s` and `read.max_age_s`.** `cadence_s` is the period the reading loop reads the
+message at, from the intervals of the configuration: 15 s for what ebusd hears, 60 s for the live
+values it asks for, 3600 s for settings and programs. It is a period of reading, not of
+publication: the state topic is published again only when a value changed, and a pass also lasts
+the time of its reads. `max_age_s` is the age up to which a read takes the value ebusd holds
+instead of asking the device: 3600 s for what it heard, 60 s for live values, 3600 s for settings,
+a day for programs. A setting changed on the controller itself shows at the next read that asks
+the device, at worst `cadence_s + max_age_s` later; `refresh` reads it at once. The state carries the time of the last change of a circuit
+(`_updated`), not the time each value was read, and a read that fails leaves the former value.
+
+**Writing a setting.** `write_state` says whether a setting can be written, in principle, on this
+installation:
+
+| `write_state` | Meaning for this bridge |
+|---|---|
+| `open` | The definitions prove the write and ebusd loaded its write definition: the bridge accepts it on `write.topic`. |
+| `closed_here` | The definitions prove the write, but the bridge refuses it on this installation: ebusd did not load its write definition, the setting has no range (`read_only`), or ebusd does not compute the run-time checksum and `allow_stock_ebusd` is off (`stock_ebusd_not_allowed`). `write` is the binding it would take. |
+| `unknown` | A setting without write conditions in the definitions: read-only by nature or never proven, they do not say. No `write`. Every setting of a boiler is one. |
+| `read_only` | A setting the device reads from the store of another one (`shared_with` in the metadata): it is changed there. No `write`. |
+
+A value that is not a setting has no `write_state`. An open setting is written by publishing an
+object with the value at `write.key` (`{"RoomNormalTemp": 20.5}` for `/RoomNormalTemp`) to
+`write.topic`, plus `"confirm": true` when `confirm_required` is true; the outcome comes on
+`write.result_topic` (`<circuit>/result`). `mqtt_level` is `user` (`<circuit>/set`) or `installer`
+(`<circuit>/installer/set`, confirmation required), and `bridge.access_levels` is `enforced`: a
+write on the topic of the other level is refused. `min`, `max` and `step` of an open setting are
+those the bridge enforces. `linked_bounds` names the settings the bridge reads before the write:
+the value must stay at or above `above` and at or below `below`.
+
+**The moment.** The descriptor does not change when a write switch is turned.
+`bridge.write_switches` points at the values of `bridge/info` that tell whether writes are accepted
+now: `/writes/enabled` for user writes, that one and `/writes/installer_enabled` for installer
+writes. `bridge.write_limit` is the hourly write limit in force (the bridge option
+`max_writes_per_hour`, 30 by default, shared by all settings, program slots and the clock
+broadcast) and the least time between two writes of the same register; `write.target` is that
+register.
+
+**Programs.** `format: "weekly_intervals"` is the payload of `<circuit>/program/<program_id>`
+described below (`days`, `"1"` to `"7"`, lists of `"HH:MM-HH:MM"`), read on `read.topic` and
+written on `write.topic`. A program has a `write_state` as a setting has: `open` when ebusd loaded
+the write definitions of its 21 slots and can send them, `closed_here` when the definitions prove
+the slots and the bridge refuses the write all the same, `read_only` for a program kept by another
+device (`shared_with`). The descriptor has no `writable`: that boolean stays in the payload of the
+program topic, unchanged. A program with `stored_only: true` is kept by the device but not followed
+by the installation; it belongs to no regulation, and the bridge accepts to write it when its
+slots are open. The heating programs of a room unit are those of its heating circuit; the hot water
+and circulation programs the manager keeps (`em1/dhw`, `em1/circulation`) are those of `dhw`.
+
+**Faults.** Each boiler has a block of `faults`, named by its regulation's `faults`:
+`{id, device, catalogue_ref, history}`. `history.topic` is the boiler's `<circuit>/faults`, whose
+entries carry a code (`F<n>` / `W<n>`); `catalogue_ref` names an entry of `fault_catalogues`, a list
+of `{code, label}` shared by the gas boilers. The oil boiler (`ob`, definitions 2.4.0 and later) has
+a `catalogue` of its own in its block instead, `[]` while the definitions carry no list of its codes
+(its codes are not those of the WTC-GB). There is no `active` block: the bridge publishes no live
+fault state. The fault counters of a boiler stay parameters, read in `<circuit>/state`.
+
+**Groups and codes.** `parameters[].group` names an entry of `groups`: a menu of the manual, with
+its label and the page it comes from. `vendor_codes` is a list of the codes of the manuals for one
+parameter or one field (`i35`, `P31`), each `{code, source}`: those the metadata lists (definitions
+1.4.1 and later), else the one written at the end of a label, which is taken out of it and has no
+source. It is `[]` where the definitions give none: with the definitions 1.3.1, everywhere but on the
+boilers.
+
+**Publication.** Published at startup and again when its structure changes, which happens when a
+circuit answers the scan after the start (a regulation is described only once its circuit is
+present, and the write state of a setting depends on the definitions ebusd loaded for it). If the
+document cannot be built, the bridge logs the error, clears the retained topic (empty payload) and
+goes on reading and writing.
 
 ### `weishaupt/bridge/config/set` (command)
 
@@ -259,10 +405,66 @@ Example (`weishaupt/fs1/program/heating1`):
 For a shared store (e.g. `weishaupt/fs2/program/heating1`), `"writable": false` and
 `"shared_with": "fs1/heating1"`.
 
-### `weishaupt/<circuit>/faults` (retained, `bc1` / `bc2`)
+### `weishaupt/<circuit>/faults` (retained, `bc1` / `bc2` / `ob`)
 
-Resolved fault history (ordered most-recent first using the boiler's fault pointer) and fault
-counters, omitting empty slots.
+The fault memory and the fault counters of a boiler, published again when one of them changed. The
+measured values below are invented for the example:
+
+```json
+{
+  "circuit": "bc1",
+  "history": [
+    {"slot": 3, "code": "W14", "number": 14, "operatingphase": "BurnerInOperation", "load": 42,
+     "pumpspeed": 60, "boilertemp": 61.5, "fluegastemp": 58.0, "ionisation": 14.2, "returntemp": 47.0},
+    {"slot": 2, "code": "F11", "number": 11, "operatingphase": "…", "load": 0, "pumpspeed": 0,
+     "boilertemp": 96.0, "fluegastemp": 71.5, "ionisation": 0, "returntemp": 80.5}
+  ],
+  "counters": [
+    {"number": 57, "count": 3, "key": "bc1/FaultCounters1",
+     "text": {"en": "W57/F57: communication between the automat and its operating unit faulty",
+              "fr": "…"}}
+  ],
+  "_updated": "2026-12-02T12:21:59+01:00"
+}
+```
+
+- **`history`**: one entry per slot of the memory that holds a fault (six slots; an empty slot is
+  left out), **the most recent first**. `slot` is the physical slot, 1 to 6. `code` is the code of
+  the manual, `W<n>` for a warning and `F<n>` for a fault, from the kind the automat stored;
+  `number` is that `<n>` alone. The other keys are the values the automat stored with the entry,
+  by the field names of the definitions (`operatingphase`, `load`, `pumpspeed`, `boilertemp`,
+  `fluegastemp`, `ionisation`, `returntemp`), scaled as in `<circuit>/state`. The automat stores no
+  time with an entry. `history` is `[]` while a slot has not been read.
+- **Order.** The automat writes the slots as a ring and keeps a pointer to the last one written
+  (`FaultHistoryPointer`, also a value of `<circuit>/state`). The bridge starts from that slot and
+  goes back round the ring. When the pointer is not read, or does not name the end of a slot, the
+  entries stay in slot order. Each entry keeps its `slot`: a client that sorts by `slot` gets the
+  slot order whatever the pointer says.
+- **`counters`**: one entry per fault counter of the automat, in the order of the definitions.
+  `number` is the fault number, `count` its count (a number; `null` while the counter has not been
+  read), `text` the line of the manual's fault list in English and French (`null` when the
+  definitions carry none), `key` the message of `<circuit>/state` the count is read in.
+- **Age.** The pointer and the counters are read with the other `<circuit>/state` values; the slots
+  are asked of the device once a day (`faults_cache_age`). For up to that cache age after a new
+  fault, the pointer can name a slot whose cached contents are older, which would put a stale entry
+  first — to validate on the real bus.
+- **The oil boiler (`ob`, WTC-OB, definitions 2.4.0 and later).** The same payload, with sixteen
+  entries instead of six. Each entry is read as two messages, `FaultHistoryEntry<n>` (number, kind,
+  `operatingphase`, `load`, `burnerruntime`) and `FaultHistoryEntry<n>Values` (`part_of` the first:
+  `combustionchamberpressure`, `divertervalve`, `solenoidvalves`, `supplytemp`, `fluegastemp`,
+  `outsidetemp`, `dhwtemp`, `combustionairtemp`, `startssincelastfault`); their values make one
+  entry. When the second message is not read, the entry is there without its values. `slot` is the
+  entry's number, 1 to 16, and the pointer (`FaultHistoryPointer`) is the number of the most recent
+  one. `operatingphase` takes the names of the oil automat's phase list (`ControlRelease`,
+  `OilPreheating`…), not those of the gas automat. `counters` is `[]`: the oil boiler's counters of
+  F12 and W12 are one message of `ob/state`, `FaultCounters12` (`{"fault": …, "warning": …}`).
+- **Codes.** The descriptor (`bridge/descriptor`, `faults[].history.topic`) names this topic and
+  gives the catalogue the codes belong to.
+
+**Changed in 0.1.9.** Up to 0.1.5 `history` was always in slot order (the pointer was asked under a
+name the definitions do not have, so it was never read) and every `count` was `null` (the counters
+were looked for under another family name). The shape of the payload is the same; a client that
+took `history[0]` for the last fault now gets the last fault, where it got slot 1.
 
 ---
 
@@ -275,7 +477,7 @@ Writes are separated by access level so that both the bridge switches and MQTT b
 |---|---|---|---|---|
 | **1 — User** | *End user level* / *Niveau Utilisateur* | `<circuit>/set`, `<circuit>/program/<id>/set` | `writes_enabled` | none |
 | **2 — Installer (controllers)** | *Heating engineer level* / *Niveau Installateur* (`ka`, `em`, `fs`) | `<circuit>/installer/set` | `writes_enabled` + `installer_writes_enabled` | `"confirm": true` |
-| **3 — Boiler automats** | *Heating engineer level — Parameter level* (`bc1`, `bc2`) | *(none — read-only)* | — | — |
+| **3 — Boiler automats** | *Heating engineer level — Parameter level* (`bc1`, `bc2`, `ob`) | *(none — read-only)* | — | — |
 
 ### End user level settings: `weishaupt/<circuit>/set`
 
@@ -312,13 +514,16 @@ Payload: one or more *Heating engineer level* `<MessageName>: <value>` pairs (e.
   `"status": "confirmation_required"` along with `current`, `requested`, `min`, `max`, and `unit`.
 - Sending an *End user level* setting on `/installer/set` is refused
   (`status: "refused", reason: "wrong_level_topic"`).
-- Boiler automat parameters (`bc1`, `bc2`) are always read-only.
+- Boiler automat parameters (`bc1`, `bc2`, `ob`) are always read-only.
 
 #### Execution sequence per setting
 
 1. **Local checks** (no bus traffic): `writes.enabled` is true; setting exists and is writable
    (not read-only, not `shared_with`, not unmapped); build capability allows it; value is on step
    and within static range / value list; `"confirm": true` present if regulation class.
+   The step is the one of the metadata (`step`, else 1 / divisor). A negative divisor `-N` is a
+   multiplier: value = register x N, step N, whole numbers; a value off the step is refused as
+   `invalid_step` (no new reason), whatever ebusd would do with it.
 2. **Pre-read (`read -f`)**: read the target setting and any linked-bound siblings (`write.below` /
    `write.above`). Reject if out of narrowed bounds. If `current == requested`, publish
    `status: "unchanged"` without writing.
@@ -423,10 +628,40 @@ intended interface; until one side is changed, clients should expect the followi
   `linked_unknown`, `source_not_own`, `capability_unknown`, `not_writable`, `clock_unknown`,
   `clock_late`, and the `bad_day_…` family for a malformed day of a program. A message name the
   bridge does not know is refused as `read_only`.
+- **Units of `SwitchOnRuntime` (definitions 2.0.0).** `fs1`/`fs2`/`fs3` `SwitchOnRuntime` is in
+  minutes (`UIN`, divisor `-15`, 0 to 240, step 15) in `state`, `result` (`before`, `after`, `min`,
+  `max`) and `/set`: `45` sets register value 3. With definitions up to 1.6.0 the same field was
+  the raw number (0 to 10), so a client must read `step`/`max` from the metadata or the
+  `confirmation_required` result rather than assume a range.
 - **Polling.** Live values: every 15 s for what ebusd hears, every 60 s for what it asks for.
   Settings and counters: every hour. Programs and the fault memory: from the devices once a day.
   A setting changed on a controller itself therefore shows up to an hour later; `refresh` reads
   it at once.
+
+### Where 0.1.11 differs from this contract
+
+Found on the bus of the test installation (2026-12-03). Corrected in 0.1.12.
+
+- **`circuits_waiting` is asked again each minute only between reading passes.** During the first
+  pass, which reads every setting, program and fault memory (up to a quarter of an hour on a noisy
+  bus), a circuit ebusd becomes able to read stays in `circuits_waiting` until the pass ends.
+
+### Where 0.1.9 differs from this contract
+
+Found while the regulation descriptor was extended to the boilers (2026-12-01), on a simulated bus.
+Not corrected in 0.1.9: the payload of a state topic would change.
+
+- **`<circuit>/state` of `ka`, `bc1`, `bc2`, `broadcast`:** the fields of a status are published
+  by the ebusd name of their value (`"flame": "on"`, `"operatingphase": "BurnerInOperation"`), not
+  as booleans, and by the field names of the definitions (`operatingphase`, not `phase`).
+- **Regulation descriptor and ordered fault history: run on a simulated bus only.** Nothing of
+  `bridge/descriptor`, of the order of `<circuit>/faults` or of its counts was checked on a real bus
+  in this version.
+
+Up to 0.1.5 (the versions 0.1.6 to 0.1.8 of the Home Assistant add-on carry the bridge 0.1.5 with
+later definitions): no `bridge/descriptor` and no option `room_unit_modules`; `<circuit>/faults`
+gave its history in slot order and `null` for every count (see that topic); the `state` difference
+above was the same.
 
 Up to 0.1.3: `bridge/state` only followed the connection to the broker, `bridge/info` was not
 republished when `bus_signal` changed and had no `health`, `sync_clock` failed inside the bridge,
