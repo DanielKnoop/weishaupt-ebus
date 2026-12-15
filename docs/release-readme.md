@@ -458,6 +458,11 @@ comment ("temperature", "date", "time", "hours", "minutes", "outside temperature
 one line of `broadcast.csv`, a few lines of `kromschroeder/broadcast.csv` and of
 `kromschroeder/08..hc.csv`).
 
+The metadata file has every label (devices, menus, messages, fields, value-list entries, fault
+codes) in the same four languages since 3.0.1. German and Dutch labels are proposed
+(`status.languages`): they follow the same manuals but no German- or Dutch-speaking reader has
+checked them yet; corrections are welcome as an issue or a pull request.
+
 ## Glossary
 
 - **Device codes** (circuit names in ebusd, `-c`): `bc1`, `bc2` boiler automats; `ka` system
@@ -488,6 +493,10 @@ one line of `broadcast.csv`, a few lines of `kromschroeder/broadcast.csv` and of
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.0.1, compatible with 3.0.0:** German and Dutch labels in the metadata file, proposed
+  (see "Languages"), and their status in `status.languages`: a client that validates the
+  metadata file against a copy of its JSON Schema needs the 3.0.1 copy. The CSV archives, names
+  and values are those of 3.0.0.
 - **Breaking in 3.0.0:** names a client reads or writes change; a client must accept
   definitions 3.x first (see the top).
   - `ControlVariation` (`fs1`, `fs2`, `fs3`) is a value list: ebusd reads and writes

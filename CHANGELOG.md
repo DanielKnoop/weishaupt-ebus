@@ -3,6 +3,24 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.0.1 (draft, not released)
+
+The final of 3.0, planned as Latest once the Home Assistant integration and the MQTT bridge
+read 3.x. Everything of 3.0.0 below, and:
+
+- **German and Dutch labels (metadata).** Every label of the metadata file (devices, menus,
+  messages, fields, groups, value-list entries, fault codes) has a German and a Dutch text
+  beside the English and French, so that an interface can show the installation in German or
+  Dutch. Terms from the vendor's German and Dutch manuals where they print one
+  ([terms](evidence/terms.md), "German and Dutch labels of the metadata"); German 352 of the
+  473 label texts, Dutch 345, the others proposed in the same vocabulary. Both languages are
+  `proposed` (`status.languages`): not read yet by a German- or Dutch-speaking reader. Labels
+  only: no message, field or value name changes, and the CSV archives are unchanged by this.
+- **Metadata format.** `status.languages` (new, optional): the status of the labels of each
+  language beyond English and French. A consumer falls back to `en` where a label lacks its
+  language; one that validates against an older copy of the schema must take the new one
+  ([contract](docs/companion-contract.md)).
+
 ## 3.0.0 (2026-12-15, pre-release)
 
 Published as a pre-release on the owner's word, so that the owner of a WTC-OB can check

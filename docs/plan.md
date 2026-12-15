@@ -768,6 +768,12 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   (`aghulas/ha-weishaupt#8`, rebase-merged, CI green). Not deployed on the installation. The WTC-OB
   owner was told on `aghulas/weishaupt-ebus#2` (2.5.1 and 1.8.0, load 2.5.1 in his ebusd).
 
+- *Outside (2026-12-16, owner's word):* status note and call for testers on
+  `john30/ebusd-configuration#616`: releases up to 2.5.1, the two installations checked, the
+  WTC-OB 25-A of the issue's author (software 4.10, hardware 5103) asked for a scan, owners of
+  other WTC boilers asked for read-only checks through issues on `aghulas/weishaupt-ebus`, and
+  the contributor converting the J0EK3R files to TypeSpec asked how far it got.
+
 ### Needs from the Home Assistant forum (2026-11-28)
 
 Review of past Weishaupt and eBUS discussions on `community.home-assistant.io` (topics `352824`,
@@ -1063,6 +1069,22 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
     (local, not the final 3.0.0).
   - Release blockers of the final besides the clients: replace the pre-release banner of the
     notice by the first versions of the integration and of the bridge that read 3.x.
+  - **German and Dutch labels for the final (owner's decision of 2026-12-15; local, not
+    pushed).** So that companion 2.0.0 can show the installation in German and Dutch, every
+    label of the metadata has `de` and `nl` (473 label texts): `next-300` `3cf1785` (German),
+    `0c23e51` (Dutch), above `1544db1`; the tag `weishaupt-3.0.0` stays on `1544db1`. The
+    sidecar declares its label languages (`languages`) and gives each further language its own
+    status, `[status.languages]`, published as `status.languages` (workbench `68ace4e`:
+    `metadata.py`, schema, tests; contract in `docs/companion-contract.md`). Terms from the
+    German and Dutch manuals (OB-de 83314001 read for the first time), recorded in
+    `evidence/terms.md`, "German and Dutch labels of the metadata": German 352 vendor / 121
+    provisional, Dutch 345 / 128. Both `proposed`: the owner reads neither. Proposed version of
+    the final: **3.0.1** (the tag 3.0.0 exists); changelog draft under "3.0.1 (draft)".
+    **Open:** a German- and a Dutch-speaking reviewer (the author of `aghulas/ebusd-configuration#2`
+    reviewed Dutch WTC-OB strings before; credited by public GitHub account only); the reviewer
+    list is in `terms.md` ("Choices a reviewer should check first"). A consumer validating
+    against an old copy of the schema rejects `status.languages` (note left for the companion
+    and bridge sessions).
   - Left with the former names on purpose (dated records and design notes of their day):
     `on-site-displays-2026-11-29.md`, `composite-reads.md`, `register-candidates.csv`,
     `docs/ebusd-extension-spec.md`, `docs/design-register-layer.md`,
