@@ -967,6 +967,19 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **WTC-OB additions asked on `aghulas/weishaupt-ebus#2` (2026-12-15, prepared locally, not
+  pushed).** Two commits on `weishaupt` above the 2.5.0 comment change: nine `50 22` registers
+  of the oil boiler (i11, i12, i13, i31, i33, i34, register 466, register 1, P31; decoded values
+  from the reporter, no raw answer, no fixture) and `ob/Status`, the status broadcast with the
+  oil meaning of its bytes (fixed source `f1` in `08.w.ob.HW5103`, so `KaStatus` is untouched
+  elsewhere and empty on a WTC-OB; 26 fixtures; offline scan-injection check in the
+  [record](../evidence/wtc-ob-third-party-reads.md)). `scripts/integrate.sh` green. **Owner
+  decisions:** the labels proposed in [terms.md](../evidence/terms.md) (section of 2026-12-15,
+  including phase 7 "Control release (burner in operation)" and "Flame losses" without "(by the
+  symbol)", neither applied); whether `ob/Status` ships (it empties `KaStatus` on a WTC-OB, so
+  the companion and the bridge need a release that reads `ob/Status` there); the version (with
+  2.5.0 or as 2.6.0); the answer to the reporter, drafted with the hand-over, asking for raw
+  answers of the nine registers.
 - *Done (2026-11-24):* **Functional MQTT bridge (`weishaupt2mqtt`).** Architecture deployed on site
   to make MQTT the single default interface for all operations (replacing raw ebusd TCP):
   `aghulas/weishaupt2mqtt` created, tested with unit tests and live reversible write tests, and

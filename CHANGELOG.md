@@ -24,6 +24,30 @@ that accept definitions 3.x.
   names the four values in the comment and notice: at release, the notice and the comment
   move from the numbers to the names.
 
+## Unreleased (WTC-OB additions, version to be decided)
+
+Draft, prepared locally on 2026-12-15 on `weishaupt` (two commits above the 2.5.0 comment
+change), not pushed. New messages on the oil boiler only; no existing message, field, type or
+value changes. Could join 2.5.0 (whose lead line then says "new messages") or go out as 2.6.0.
+Labels proposed, not yet accepted ([terms](evidence/terms.md)).
+
+- **WTC-OB: nine more registers, read only.** i11 burner load (`Load`), i12 weighted outside
+  temperature, i13 flow setpoint (`HeatDemandTemp`), i31 flue gas, i33 outside and i34
+  hot-water temperature, register 466 (`PumpStatus`, a pump 0 / 1, which pump not established),
+  register 1 (`ErrorStatus`, fault code, raw) and P31 (`SupplyMaxTemp`, `0x0027`). Asked for by
+  the owner of a WTC-OB, who polls them with a definition of their own, each compared with the
+  panel ([record](evidence/wtc-ob-third-party-reads.md), section of 2026-12-15). Decoded values
+  only, no raw answer yet: no fixture.
+- **WTC-OB: status broadcast with the oil meaning of its bytes.** `ob/Status` decodes the
+  `50 0a` telegram from `f1`: phase of the oil list, flame and oil solenoid valves, the W12
+  cutoff bit, heating release from H1, diverter valve on heating / hot water. It has a fixed
+  source and lives in `08.w.ob.HW5103`, so ebusd takes it before `KaStatus` only where that file
+  is loaded (hardware 5103); WTC-GB and other installations decode `KaStatus` as before (checked
+  offline with injected scan answers). **On a WTC-OB, `KaStatus` no longer receives the
+  telegram**: an interface reading `broadcast/KaStatus` there sees no value. 26 fixtures.
+- **Notice (to write):** a known limit for `ob/Status` (one boiler without manager, source
+  `f1`), and that `KaStatus` is empty on a WTC-OB.
+
 ## Unreleased (2.5.0 proposed)
 
 Compatible with 2.4.1: comments, metadata descriptions and write conditions only. Prepared
