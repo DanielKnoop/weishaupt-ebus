@@ -768,7 +768,7 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   (`aghulas/ha-weishaupt#8`, rebase-merged, CI green). Not deployed on the installation. The WTC-OB
   owner was told on `aghulas/weishaupt-ebus#2` (2.5.1 and 1.8.0, load 2.5.1 in his ebusd).
 
-- *Outside (2026-12-16, owner's word):* status note and call for testers on
+- *Outside (2026-12-15, owner's word):* status note and call for testers on
   `john30/ebusd-configuration#616`: releases up to 2.5.1, the two installations checked, the
   WTC-OB 25-A of the issue's author (software 4.10, hardware 5103) asked for a scan, owners of
   other WTC boilers asked for read-only checks through issues on `aghulas/weishaupt-ebus`, and
