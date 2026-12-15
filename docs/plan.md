@@ -729,6 +729,14 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   a Dutch-speaking reader for the provisional terms (the WTC-OB strings reviewed by the reporter
   of issue 2, `aghulas/ebusd-configuration#2`, see the WTC-OB paragraph); every new comment now needs an `nl` key too.
 
+- *Released as `weishaupt-2.5.0` (2026-12-15, Latest, on the owner's word):* the comment of
+  `ControlVariation` naming its four values, the nine WTC-OB registers asked on
+  `aghulas/weishaupt-ebus#2` (read only, no raw test telegrams yet) and the accepted labels of
+  phase 7 and of the flame losses. Fork `weishaupt` pushed (`52fbf89..d4b0089`), annotated tag on
+  `d4b0089`; checksums of the downloaded assets verified, stock ebusd 26.1 finds 1 193 messages in
+  the four archives; the oil-boiler file holds the nine registers and no `Status`. `ob/Status`
+  stays on the local branch `next-300` for 3.0.0. Not deployed.
+
 ### Needs from the Home Assistant forum (2026-11-28)
 
 Review of past Weishaupt and eBUS discussions on `community.home-assistant.io` (topics `352824`,
