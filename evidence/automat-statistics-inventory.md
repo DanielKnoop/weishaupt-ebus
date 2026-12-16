@@ -1,0 +1,244 @@
+# Boiler automats WTC-GB and WTC-OB: every statistic of the vendor tool, against the definitions
+
+## What
+
+An inventory of everything the two boiler automats count or accumulate (hours, starts, failed
+ignitions, flame losses, resets, shut-offs, mains switch-ons, per-day counters, consumption,
+per-code fault and warning counters, fault history, reference values for the service counter),
+as the vendor diagnosis program knows them, compared with what the definitions on `weishaupt`
+(`20f931d`) already read. One table per automat, then the candidates.
+
+**No definition is changed by this record.** It gathers the earlier records, adds what a
+complete pass over the two symbol tables and the tool's forms shows, and lists what each
+remaining item still needs.
+
+Short answer:
+
+- **Gas automat WTC-GB (`WH11928`): every counter the tool shows is defined.** The EEPROM
+  statistics area `0x192`–`0x1ed` holds 44 values: 33 fault counters, 9 operating counters (all
+  defined, all nine matched one by one against the tool's developer window) and two counters the
+  developer window alone shows, `EEA_WRONG_ADR` and `EEA_FCODE_NOT` (located, not defined, 0 when
+  seen). The only other stored statistic is the reference behind the tool's "burner operation
+  since last service": two bytes at EEPROM `0x305` (located, not defined; the hours since service
+  are already defined as the register `BurnerServiceHours`).
+- **Oil automat WTC-OB (`WH04370`): the counters with a panel value are defined; most of the
+  rest is located, not defined.** Not defined: four operating counters (`0x336`–`0x33d`: two
+  shut-off counters, warm starts, cold starts, not on the tool's statistics tab), 51 of the 53
+  fault and warning counters the tool shows (`0x352`–`0x3c9`, only F12 / W12 are defined), 16
+  counters in the same area the tool does not show (`0x3b8`–`0x3db`), and a system statistic of
+  ten entries with a pointer and a reset counter (`0x18`–`0x2f`) that only the developer window
+  addresses.
+- **Neither firmware keeps a minimum / maximum memory.** The tool's min / max captions belong to
+  the solar module's form, not to an automat.
+- **The service PC pass of this inventory was not made** (section 4): the remote session to the
+  service PC was not open. The developer window of the second boiler is the one tool screen that
+  would add values (a second boiler for `EEA_WRONG_ADR`, `EEA_FCODE_NOT` and the event counters).
+
+## How it was established
+
+### 1. Sources
+
+- **Vendor symbol tables** `WH11928` (gas, software 11.xx, hardware 5) and `WH04370` (oil,
+  software 04.xx), extracted earlier ([vendor-software-analysis.md](vendor-software-analysis.md)).
+  Every symbol of the EEPROM (`Konst`) list of both tables was gone through, and every RAM and
+  XRAM symbol whose name points to counting (counter, number, hours, statistic, history, today,
+  service, maximum, minimum). Which table an automat gets: [automat-firmware-tables.md](automat-firmware-tables.md).
+- **The tool's forms**: the item lists already decoded from the program (which symbol each field
+  binds, its type) and the forms' resources (tab and row captions; described here in our own
+  words). Forms used: the gas automat of hardware 5 (`frmWCM_5`), the oil automat
+  (`frmWTO_OB`), the developer window (`frmEEpromDyn`) and the BCC analysis window
+  (`frmAnaBCC`). Static reading only; nothing run.
+- **Earlier passes on the service PC**, both WTC-GB of this installation:
+  [service-tool-log.md](service-tool-log.md) (2026-11-16),
+  [service-tool-ui-exploration.md](service-tool-ui-exploration.md) (2026-11-19, developer
+  window), [service-tool-pass-2026-11-29.md](service-tool-pass-2026-11-29.md).
+- **Bus reads**: [bc-counters.md](bc-counters.md), [bc-fault-counters.md](bc-fault-counters.md),
+  [bc-fault-history.md](bc-fault-history.md), [bc-info-values.md](bc-info-values.md),
+  [register-survey-findings.md](register-survey-findings.md).
+- **WTC-OB**: no oil automat here. Third-party reads of a WTC-OB 35-B, software 05.20
+  ([wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md)), the static reading of the oil
+  form ([wtc-ob-history-statistics.md](wtc-ob-history-statistics.md)) and the register list of a
+  second WTC-OB from a public repository ([wtc-ob-18b-public-repository.md](wtc-ob-18b-public-repository.md)).
+- **Definitions**: `src/wolf/wtc_inc.tsp`, `08.w.bc1.SW1104.tsp` (and `18.w.bc2.SW1104.tsp`,
+  the same messages), `08.w.ob.HW5103.tsp` on `weishaupt` `20f931d`.
+
+Status words of the tables:
+
+- **defined**: a message on `weishaupt` reads it.
+- **located, not defined**: area, address and size are known from the symbol table (and the
+  form, where it shows it); no message reads it.
+- **tool only**: the tool shows or names it, but no address could be tied to it.
+- **left out**: known and readable, deliberately not defined (a duplicate, or not a statistic).
+
+### 2. Gas automat WTC-GB, table `WH11928`
+
+Addresses are EEPROM (`50 00`, area 2) unless said. "Boiler window" is the tab "Statistic" of the
+automat's own window; "developer window" is the tab "Statistik" of `Development`, Test data
+(second build only). Types of the boiler window: 7 = 16 bit, 8 = 24 bit, low byte first.
+
+| Statistic | Symbol | Area, address, size | Where the tool shows it | Our message / field | Status | Evidence |
+|---|---|---|---|---|---|---|
+| Operating hours (mains on) | `EEA_H_PON` | `0x1e6`, 3 | boiler window, last row (type 8); developer window | `Counters.OperatingHours` | defined | developer window 87 208 = bytes `a8 54 01` (2026-11-19, A); steps one per hour (2026-11-16) |
+| Burner hours | `EEA_H_BON` | `0x1e9`, 2 | boiler window row "I43" (type 7); developer window; panel i43 | `Counters.BurnerHours` | defined | developer window 20 197 = `e5 4e`; same value as register `2a 02` (i43) |
+| Burner starts | `EEA_N_ZUE` | `0x1eb`, 3 | boiler window row "I42" (type 8); developer window; panel i42 | `Counters.BurnerStarts` | defined | developer window 187 277 = `8d db 02`; panel i42 shows it / 1024 (comment of the field) |
+| Mains switch-ons | `EEA_N_PON` | `0x1da`, 3 | boiler window row "number of mains-on" (bound as type 7, 16 bit); developer window (3 bytes) | `EventCounters.PowerOnCount` | defined | developer window 221 = `dd 00 00`; B 226 |
+| `EEA_N_KON` (meaning not established) | `EEA_N_KON` | `0x1dd`, 3 | developer window | `EventCounters.Ukn6` | defined (unnamed) | developer window 4 = `04 00 00`; B 3; never seen to change |
+| Resets | `EEA_RES_CNT` | `0x1e0`, 3 | developer window | `EventCounters.ResetCount` | defined | developer window 1 471 = `bf 05 00` |
+| Shut-offs | `EEA_SHUT_OFF` | `0x1e3`, 3 | developer window | `EventCounters.ShutOffCount` | defined | developer window 1 = `01 00 00` |
+| Burner hours of the day | `EEA_HBRONTAG` | `0x1d8`, 1 | developer window | `EventCounters.BurnerHoursToday` | defined | developer window 0; 0 on both boilers whenever read, meaning by the name only |
+| Ignitions of the day | `EEA_NZUENDTAG` | `0x1d9`, 1 | developer window | `EventCounters.IgnitionsToday` | defined | as above |
+| Fault counters, one per code number, F11 … F57 (33) | `EEA_FC_57` … `EEA_FC_11` | `0x196`–`0x1d7`, 2 each | boiler window, 32 rows (code 33 has no row); developer window, all 33 | `FaultCounters1`–`7`, `Code11` … `Code57` | defined | developer window: all 35 values of `0x192`–`0x1d7` equal the bytes (2026-11-19, A); [bc-fault-counters.md](bc-fault-counters.md) |
+| Wrong-address counter (by the name) | `EEA_WRONG_ADR` | `0x192`, 2 | developer window only | – | located, not defined | developer window 0 = `00 00` (A) |
+| Unknown-fault-code counter (by the name) | `EEA_FCODE_NOT` | `0x194`, 2 | developer window only | – | located, not defined | developer window 0 = `00 00` (A) |
+| Hours since the last service | (register, no symbol) | `50 22` `bc 02`, × 10 h | boiler window row "I46", but computed (see next row), shown wrongly; panel i46 | `BurnerServiceHours` | defined | 440 / 390 h against the tool's figure (2026-11-16, 2026-11-18) |
+| Burner hours at the last service (reference of "I46") | no symbol (between `EEA_MAINPARACRC` `0x304` and `EEA_TVSOLL_EPM2` `0x307`) | `0x305`, 2, high byte first | read for the boiler window's "I46", which shows its bitwise complement | – | located, not defined | `4d 27` (19 751, A) and `4c ca` (19 658, B), unchanged between 2026-11-16 and 2026-11-29; burner hours minus 19 751 = the register's service hours ([service-tool-log.md](service-tool-log.md)) |
+| Service interval P70 (a setting, shown on the statistics tab) | `WARTUNGSINTERVALL` | `0x24`, 1, × 100 h | boiler window, below "I46" | `InstallerParameters*` (P70) | defined | 40 → 4 000 h |
+| Fault history: pointer and six entries | `EEA_F_HIST_PTR_LOW` / `_HIGH`, `EEA_F_HIST_ANF` … `_END` | `0x200`–`0x201`, 2; `0x202`–`0x231`, 6 × 8 | tab "Error history" of the boiler window | `FaultHistoryPointer`, `FaultHistorySlot1`–`6` | defined | [bc-fault-history.md](bc-fault-history.md) |
+| Burner starts / 256 | – | `50 22` `27 02` (= EEPROM `0x1ec`–`0x1ed`) | not used by the tool | – | left out | duplicate of `BurnerStarts` ([register-survey-findings.md](register-survey-findings.md)) |
+| Burner hours, register | – | `50 22` `2a 02` | not used by the tool; panel i43 | – | left out | duplicate of `BurnerHours` |
+| Statistics enable / code byte | `EEA_STATI_AKTIV` = `EEA_P_CODE` | `0xfa`, 1 | – (the gas form has no field for it) | – | left out (a flag, not a count) | table only |
+| Run-time counters (reset counter for F55, repetitions of a fault before lockout, damper retries, …) | `RES_CNT` (RAM `0x5b`), `CNTF_CODE_1X` / `2X` / `6X` (XRAM `0xf0b5`–`0xf0b7`), `cnt_Klappe` (XRAM `0xf0e2`) and others | RAM / XRAM | none | – | left out (volatile working counters, not statistics) | table only |
+
+**Grouping, from the table's length constants.** `WH11928` has three length constants that cut
+the area into blocks, which the addresses confirm exactly: `L_FCODE_ZAEHLER` = 72 bytes from
+`0x192` to `0x1d9` (the two developer counters, the 33 fault counters and the two counters of
+the day); `L_EWIGEN_ZAEHLER` = 20 bytes from `0x1da` to `0x1ed` (mains switch-ons, `EEA_N_KON`,
+resets, shut-offs, operating hours, burner hours, burner starts; the name says "permanent
+counters"); `L_FHIST` = 48 bytes, the six history entries `0x202`–`0x231`. **Inferred, not
+checked:** the reset buttons of the statistics tabs clear the first block and leave the second.
+The tool's test-bench command list names three separate resets ("counter", "device statistics",
+"user statistics"); none was used, and which block each clears was not traced.
+
+**What the boiler window does not show.** Its statistics tab has 32 fault rows, a row each for
+burner starts and burner hours, the two software versions, the service figure with P70, the
+mains switch-ons and the operating hours. The counter fields stayed empty on every pass of the
+second build (only the versions, the service figure and P70 showed); the developer window is
+where the values were read. The resets, shut-offs, `EEA_N_KON`, the counters of the day and
+code 33 have no row in the boiler window at all.
+
+**System statistic of the developer window.** The tab "BCC-ID" of the developer window has a
+"system statistic" group (ten two-part entries, a pointer, three reset counters) bound to the
+symbols `EEA_SYS_STATI_ANF` … `EEA_SYS_RES_CNT`. None of them is in `WH11928`, so on this automat
+the group has nothing to read (it showed nothing on 2026-11-19). The BCC analysis window's
+"fault recorder" (ten entries of code, hours, 20-second steps, pointer, operating hours) binds no
+symbol at all in the decoded items: tool only, for neither automat.
+
+### 3. Oil automat WTC-OB, table `WH04370`
+
+Addresses are EEPROM unless said, from `WH04370` (software 04.xx); the third-party automat runs
+05.20, whose table is not shipped. "Statistics tab" is the oil form's tab "Statistik" (53 fault
+rows, then 8 counter rows); the third-party reads are of 2026-12-14 (burner off).
+
+| Statistic | Symbol | Area, address, size | Where the tool shows it | Our message / field | Status | Evidence |
+|---|---|---|---|---|---|---|
+| Shut-offs, first kind | `EEA_N_SHUT_OFF1` | `0x336`, 2 | not on the form | – | located, not defined | table only |
+| Shut-offs, second kind | `EEA_N_SHUT_OFF2` | `0x338`, 2 | not on the form | – | located, not defined | table only |
+| Warm starts | `EEA_N_WARMSTART` | `0x33a`, 2 | not on the form | – | located, not defined | table only |
+| Cold starts | `EEA_N_KALTSTART` | `0x33c`, 2 | not on the form | – | located, not defined | table only |
+| Failed ignitions | `EEA_N_BAD_ZUEND` | `0x33e`, 2 | statistics tab | `OperatingStatistics1.FailedIgnitions` | defined | third party: 0 |
+| Flame losses | `EEA_N_FLAUSFALL` | `0x340`, 2 | statistics tab; panel i48 (inferred) | `OperatingStatistics1.FlameLosses` | defined | third party: 0 against i48 0; not told apart from the W22 counter (also 0) |
+| Time since the last service | `EEA_H_WART_BON` | `0x342`, 2 | statistics tab (first counter row); panel i45 | `OperatingStatistics1.ServiceCounter` | defined | third party: 340 against i45 34 (h × 10 on the panel); unit of the counter open |
+| Oil consumption, litres | `EEA_N_OEL` | `0x344`, 3 | statistics tab; panel i46 / i47 | `OperatingStatistics1.OilConsumption` | defined | third party: 998 = i46 0, i47 998 |
+| Burner hours | `EEA_H_BON` | `0x347`, 3 | statistics tab; panel i42 / i43 | `OperatingStatistics1.BurnerHours` | defined | third party: 340 = i42 0, i43 340 |
+| Burner starts | `EEA_N_BON` | `0x34a`, 3 | statistics tab; panel i40 / i41 | `OperatingStatistics2.BurnerStarts` | defined | third party: 4 646 = i40 4, i41 646 |
+| Operating hours (mains on) | `EEA_H_PON` | `0x34d`, 3 | statistics tab | `OperatingStatistics2.OperatingHours` | defined | third party: 2 261, no panel value |
+| Mains switch-ons | `EEA_N_PON` | `0x350`, 2 | statistics tab | `OperatingStatistics2.PowerOnCount` | defined | third party: 11, no panel value |
+| F12 / W12 counters | `EEA_FC_VL_WT_STW_OT` / `_W` | `0x354`, `0x356`, 2 each | statistics tab | `FaultCounters12.Fault` / `.Warning` | defined | third party: 0 and 34 |
+| F22 / W22 counters (flame lost in operation) | `EEA_FC_NO_FL_BETRIEB` / `_W` | `0x372`, `0x374`, 2 each | statistics tab | – | located, not defined | third party: both 0 (one read, no panel value) |
+| The other 49 fault and warning counters of the statistics tab (F11, F13, W14, W15 / F15, W16 / F16, W17 / F17, W19 / F19, W21 / F21, F23, W24, W25, W27, W28, F29–F32, W33–W35, W36 / F36, F37–F39, F41, W42, W43 / F43, F44, F45, F47, F48, F50–F58, F70, F71) | `EEA_FC_…`, one per row ([wtc-ob-history-statistics.md](wtc-ob-history-statistics.md), section 3) | `0x352`–`0x3b7`, `0x3c6`–`0x3c9`, 2 each | statistics tab | – | located, not defined | form binding and table; the layout of the area holds for 05.20 at `0x354`–`0x357` and `0x372`–`0x375` |
+| Counters not on the form: 4–20 mA input, six BCC counters, nine bus-communication counters (system manager, room unit, heating modules 1–7) | `EEA_FC_4_20MA_ERR`, `EEA_FC_BCC_*`, `EEA_FC_EBUS_COM_TO_*` | `0x3b8`–`0x3c5`, `0x3ca`–`0x3db`, 2 each | not on the form | – | located, not defined | table only; the last ends at `EEA_ERR_STATI_END` `0x3db` |
+| Fault history: pointer and 16 entries | `EEA_HIST_PTR`, `EEA_HIST_ENTRY_00` … `_15` | `0x2bc`, 1; `0x1bc`–`0x2bb`, 16 × 16 | tab "Error history" | `FaultHistoryPointer`, `FaultHistoryEntry1`–`16` (+ `Values`) | defined | third party: pointer 5, entry 5 = the panel's fault memory 1 |
+| History release byte | `EEA_HIST_RELEASE` | `0x2bd`, 1 | not read by the form | – | located, not defined | table only; not a count |
+| System statistic: ten 2-byte entries, pointer, reset counter | `EEA_SYS_STATI_ANF` … `eea_sys_stati_end`, `EEA_SYS_STATI_PTR`, `EEA_SYS_RES_CNT` | `0x18`–`0x2b`, `0x2c`, 1; `0x2d`, 2 (by the next symbol) | developer window, tab "BCC-ID" (not opened on an oil automat) | – | located, not defined | table and the developer form; the table puts other symbols (`EEA_APPL_IDF_ANF` `0x28`) inside the same range, so the entry layout is not established |
+| Stored lockout and fault codes | `EEA_ZFM_LOCKOUT`, `EEA_ZFM_ERR_GERAET`, `EEA_ZFM_ERR_PROZESS`; `EEA_F50_*`, `EEA_F54_*` | `0x3b`, `0x3f`, `0x41`; `0x190`–`0x193` | not on the form | – | left out (stored state, not a count) | table only |
+| Service counter, live copy | `cnt_wart_I45_s16` | XRAM `0xfc84`, 2 | none | – | left out (volatile copy of `0x342`, by the name) | table only |
+| Burner starts, burner hours as register pairs (rest / thousands) | – | `50 22` 3196–3199 | none (a second WTC-OB's controller reads them) | – | tool only (seen in a third-party source) | [wtc-ob-18b-public-repository.md](wtc-ob-18b-public-repository.md); no value published |
+| Oil counter as a register pair (thousands / rest) | – | `50 22` 3792–3793 | none | – | as above | as above |
+| Time since service as a register | – | `50 22` 700 (`bc 02`) | none on the oil form | – (`BurnerServiceHours` is in `bc1` / `bc2` only) | as above | as above |
+
+**The oil form has a hidden statistics switch.** Its statistics tab carries a button bound to a
+handler that activates the statistics; the button is not visible. The gas form has none. Not
+used, not traced further.
+
+**No min / max memory in either table.** The only minimum / maximum symbols of both tables are
+parameters (limits, ranges) or run-time working values; the form captions with a minimum and a
+maximum temperature and their days belong to the solar module's form.
+
+### 4. The service PC pass: not made
+
+The brief of this inventory planned a read-only walk of the boiler windows on the service PC
+(tab "Statistic" with `Read` on each WTC-GB, the developer window's "Statistik" on the second
+boiler, never `Reset`, no history tab). The remote session to the service PC was not open when
+this record was written, so nothing was read. What the pass would add, given the earlier ones:
+
+- **Developer window, boiler B**: never opened on B. It would give a second value for
+  `EEA_WRONG_ADR`, `EEA_FCODE_NOT`, the counters of the day and `EEA_N_KON` (3 on B through the
+  bus), against the bytes the tool reads at the same moment.
+- **Boiler window, both boilers**: the counter fields stayed empty on every earlier pass of the
+  second build; a new pass would only confirm the versions, the service figure and P70.
+- **History tabs**: not needed for the boiler (the history is defined). For the record, the
+  boiler window's error-history tab only read (`50 00`, `0x200`–`0x231`, on 2026-11-16); the
+  selector writes (`09 03`, register 2970) were seen on the room units' history tabs.
+
+## Equipment
+
+- Here: two WTC-GB automats, scan `W`, software `1104`, hardware `0501` (table `WH11928`), with a
+  system manager; earlier passes of the vendor diagnosis program 5.5.19 (second build) on a
+  service PC with the vendor's bus interface.
+- Third party: one WTC-OB 35-B, automat scan `W`, software `0520`, hardware `5103`, no system
+  manager (reads of 2026-12-14); a second WTC-OB 18-B from a public repository (register list
+  only).
+- Vendor diagnosis program 5.5.19, its symbol tables `WH11928` and `WH04370` and its forms;
+  static reading, nothing run.
+
+## Date
+
+2026-12-16.
+
+## Candidates (read-only), ranked
+
+1. **WTC-OB, the four counters `0x336`–`0x33d`** (shut-offs 1 and 2, warm starts, cold starts),
+   one 8-byte `50 00` read, the same form as `OperatingStatistics1` / `2` (ID
+   `d2 06 03 72 36`, check byte from the routine of `scripts/register-survey.py`, which gives
+   `26` and `52` for the IDs of `Counters` and `OperatingStatistics1`). They are not on the tool's form and have
+   no panel value, so a value of the table alone is not enough. Needs: one third-party read, and
+   a second one later (or after a mains interruption) showing which of them moved. The warm /
+   cold start pair would also suggest what the gas automat's `EEA_N_KON` counts.
+2. **WTC-OB, the other fault and warning counters `0x352`–`0x3c9`**, in 10-byte items like the
+   gas automat's `FaultCounters1`–`7` (eleven or twelve messages). The row binding of the form and
+   the two blocks already read support the layout. Needs: one third-party read of the block, with
+   at least one non-zero counter other than W12 that the panel's fault memory explains (W22 after
+   a flame loss would also separate i48 from the W22 counter).
+3. **WTC-GB, `EEA_WRONG_ADR` and `EEA_FCODE_NOT`** (`0x192`, 4 bytes, ID `2a 06 01 32 92`):
+   the tool's developer window already showed both equal to the bytes, so a definition would meet
+   rule 3 for boiler A, with value 0 only and a meaning that rests on the names. Needs: the
+   developer window on boiler B (section 4) or a read through ebusd on both; a non-zero value
+   before the names can be trusted.
+4. **WTC-GB, burner hours at the last service** (`0x305`, 2 bytes, high byte first, stored
+   complemented): it reproduces the tool's "I46" and the register's service hours. Low value:
+   `BurnerServiceHours` already gives the hours since service. Needs: a read after a service, when
+   the reference should change.
+5. **WTC-OB, the counter registers 3196–3199 and 3792–3793 and register 700**: a second path to
+   the EEPROM counters already defined. Needs: one third-party raw read of each next to
+   `OperatingStatistics1` / `2`.
+6. **WTC-OB, the system statistic `0x18`–`0x2f`**: the layout of the entries is not established
+   (other symbols in the same range) and nothing tells what an entry holds. Needs: a third-party
+   read of the 24 bytes and the vendor's description; not worth a definition before.
+7. **WTC-GB, a name for `EventCounters.Ukn6` (`EEA_N_KON`)**: not a new message, a rename. Needs
+   the value to change once, with what happened (a mains interruption, a reset, a cold start).
+
+Not candidates: the counters of the day of the WTC-GB (defined; only 0 seen, so their meaning
+stays the symbols' until one moves), the run-time RAM / XRAM counters, the stored lockout codes
+and the flags.
+
+## Not verified
+
+- **Nothing was read for this record**, on the bus or on the service PC.
+- The oil addresses are those of `WH04370` (software 04.xx); 05.20 is confirmed only for
+  `0x33e`–`0x357`, `0x372`–`0x375`, the history pointer and entry 5.
+- The meaning of every counter that has no panel value comes from its symbol name (our
+  translation): `EEA_WRONG_ADR`, `EEA_FCODE_NOT`, `EEA_N_KON`, the counters of the day, the oil
+  shut-off and start counters, the counters not on the oil form.
+- Which block each reset of the tool clears (inferred from the length constants, not traced).
+- The size of `EEA_SYS_RES_CNT` (taken from the next symbol) and the layout of the oil system
+  statistic.
