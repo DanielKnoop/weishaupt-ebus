@@ -1077,6 +1077,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **3.2.0 released 2026-12-16 (owner's word "Oui, publie"), Latest:** [weishaupt-3.2.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.2.0), fork `weishaupt` `20f931d` (`a31b9b7` pressure rename, `20f931d` proposal B); downloaded assets match their sums, 1207 messages (4 conditional) in stock ebusd 26.1 for each archive. Clients to follow: integration vendoring 3.2.0 with the `renamed_from` migration of the WTC-OB entities, add-on with definitions 3.2.0 (both together, see below).
 - **3.2.0 integrated locally 2026-12-16 (owner's word: "accepte les noms et regroupe en 3.2.0"),
   not pushed, waiting for the owner's word to publish:** fork branch `next-320` on `weishaupt`
   `bb6ddee`, two commits, one topic each: the WTC-OB pressures renamed (from `defs-pressure-rename`

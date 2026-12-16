@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 3.2.0 (draft)
+## 3.2.0 (2026-12-16)
 
 Two names of the oil boiler WTC-OB change (breaking for anyone who reads them by name), and the
 system manager's status broadcast is decoded next to any automat. Everything else as in 3.1.2
