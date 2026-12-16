@@ -1055,7 +1055,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   strings ([terms](../evidence/terms.md), "Gas boilers of the WTC-A series and other 3.1.0
   strings"); then the main session pushes, fast-forwards `weishaupt` and releases.
 - **Boiler status byte 6: `storagetemp`, half degrees, for 3.1.0 (owner's choice 2026-12-16;
-  prepared on fork branch `defs31-fluegas`, not landed)** ([record](../evidence/boiler-status-byte6.md)).
+  in the 3.1.0 candidate `next-310`, with `GasAStatus` of the WTC-A files too)** ([record](../evidence/boiler-status-byte6.md)).
   Boilers with a working flue gas sensor send `ff` there on five series, firing included; the one
   display match is "Calorifer 48.0" for `60`. `fluegastemp` removed from `KaStatus`,
   `ka/Boiler1Status`, `ka/Boiler2Status`, `ka/Status`, `ob/Status`, no `renamed_from`. Bridge and
@@ -1068,7 +1068,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   uninstalled after) ([record](../evidence/raw-probe-2026-12-16.md)). `SystemWeekday` (`21 01`)
   on `fs1`, read only, owner's word: fork branch `defs31-weekday` (`11e3e21`, on `next-300`
   `e3ee4bb`, local, not pushed), with fixtures on workbench branch `defs31-weekday`;
-  `integrate.sh` passes. To be taken into `next-300` with the other 3.1 topics. Proposals left:
+  `integrate.sh` passes. In the 3.1.0 candidate `next-310`. Proposals left:
   read-only circuit settings on
   `em2` (pump speed max / min, building, reduced operation, adaptation, room influence, screed
   drying), each after a display comparison; `35` answers `09 02` as `50 22`, nothing to define,
@@ -1128,10 +1128,10 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   addresses shifted by 6 / 12, none read against a display: one read of the buffer top both
   ways settles it, the commands are in the record); translations (`i18n-keys.py` and
   `metadata.py` look at the lot folder only, so the file's comment stays English in the fr / de /
-  nl archives and the file has no metadata entry); fixtures for `tem/`. **Owner:** ship the
-  identification-only file in 3.1, or keep the branch until a register read arrives.
+  nl archives and the file has no metadata entry); fixtures for `tem/`. The owner accepted
+  shipping the identification-only file in 3.1: in the candidate `next-310`.
 - **3.1, boiler files of the WTC-A series (2026-12-16, prepared on the fork branch
-  `defs31-automats`, local, not pushed; the main session integrates).** Two read-only files,
+  `defs31-automats`, local, not pushed; in the 3.1.0 candidate `next-310`).** Two read-only files,
   one device of a new type `gas_boiler_a` (schema copy and contract updated):
   `08.w.ga12.SW1200` (WTC 15-A to 45-A, software 12.00; proposal 1 of
   [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md)): `Status` and

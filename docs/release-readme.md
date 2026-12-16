@@ -24,7 +24,8 @@ the status it broadcasts is decoded as `ob/Status` with the meaning of the oil a
 room units, one of them addressed for heating circuits 1 and 2; three heating circuits. Other
 equipment may answer differently. The file of the oil boiler WTC-OB (`08.w.ob.HW5103`, from
 2.4.0, read only) rests on third-party data: the reads one owner of a WTC-OB 35-B reported, see
-"Known limits".
+"Known limits". So do the files of the gas boilers of the WTC-A series (`08.w.ga12.SW1200`,
+`08.w.ga315.SW0315`, from 3.1.0, read only): captures and reads of three other installations.
 
 **Your responsibility.** Reading changes nothing. Writing changes the settings of a gas heating
 appliance: do it only if you understand the setting, note its value first, and expect no help
@@ -525,7 +526,7 @@ The history of every release is in
   temperature (96 for 48.0). The boiler's flue gas is `FlueGasTemp` of `bc1` / `bc2` (info value
   i31), unchanged. In Home Assistant an entity of the old field is to be removed, not moved to
   the new one ([record](https://github.com/aghulas/weishaupt-ebus/blob/main/evidence/boiler-status-byte6.md)).
-- **Since 3.0.2, new files:** `08.w.ga12.SW1200` and `08.w.ga315.SW0315`, read only, for the gas
+- **Since 3.1.0, new files:** `08.w.ga12.SW1200` and `08.w.ga315.SW0315`, read only, for the gas
   boilers of the WTC-A series with automat software 1200 or 0315 (see "Known limits"). They
   replace upstream's `08..hc` at `08` for those automats. On such a boiler the status broadcast
   is decoded as `ga12/Status` or `ga315/Status`, and `KaStatus` stays empty there, as on a

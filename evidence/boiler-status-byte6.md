@@ -21,7 +21,11 @@ a display named "Calorifer", the word this project uses for a buffer or storage 
 **Decision (2026-12-16).** The owner chose proposal 1 below: from 3.1.0 byte 6 is `storagetemp`,
 type `D1C` (half degrees), label "Storage tank temperature", in every model of the telegram
 (`KaStatus`, `ka/Boiler1Status`, `ka/Boiler2Status`, `ka/Status`, `ob/Status`), without
-`renamed_from` ([terms.md](terms.md)).
+`renamed_from` ([terms.md](terms.md)). The files of the WTC-A series that 3.1.0 adds take the
+same telegram as `ga12/Status` and `ga315/Status` (model `GasAStatus`), with the same field; the
+telegram compared with the display (`60`, "Calorifer 48.0") is a fixture of `ga315/Status`, the
+message that boiler's installation decodes from 3.1
+([wtc25a-sw0315-third-party-reads.md](wtc25a-sw0315-third-party-reads.md)).
 
 ## How it was established
 

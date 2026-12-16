@@ -161,8 +161,9 @@ belongs to stays open.
 
 ## 6. Consequences, proposed
 
-1. **`35.w.fs1`, `75.w.fs2`, `51.w.em2`**: first reads from a second installation agree on seven
-   values (section 2); no change. Recorded as third-party confirmation only.
+1. **`35.w.fs1`, `75.w.fs2`, `51.w.em2`**: the values of section 2 agree with the displays, but
+   the requests carried an extra byte (section 3), so they are not taken as evidence for these
+   files; no change. A read without `-n` would be.
 2. **A file for automat `0315`** (`08.w.<circuit>.SW0315`): done in 3.1 on the other `0315`
    boiler's memory block and display slots (section 7); from this installation only the status
    broadcast. The repeated reads would make it rest on two boilers.
