@@ -362,9 +362,9 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   78.0 (owner's test, tool disconnected) and a lower bound from the manual. *Prepared for 3.1
   (2026-12-16), not integrated: fork branch `defs31-decouple` makes it a setting, 8.0 to 78.0
   step 0.5 (lower bound from 83258404 p. 92), metadata `write` from `ff`, risk regulation;
-  notice table 93 settings. Waits for the owner's `50 23` write of 77.5 and restore (protocol in
-  section 4 of the record); its two telegrams become the write fixture. A read of 78.0 after the
-  write drops the branch. Seen in the manual: 552 (`DeCoupleMinTemp`) is 8.0 to 78.0 there, 0 to
+  notice table 93 settings. The owner's `50 23` write of 77.5 from `ff` was taken, held 35 s and
+  read back, then restored to 78.0 (2026-12-16, section 4 of the record); its two telegrams are
+  the write fixture. Ready to integrate into 3.1. Seen in the manual: 552 (`DeCoupleMinTemp`) is 8.0 to 78.0 there, 0 to
   50 in the definition.* Seen in passing: the
   tool's "Write" on the room-unit tab rewrites the whole tab and left `3b 01` (start optimisation
   in effect) at `ff ff` on `f5`; open whether and when the unit computes it again.
@@ -1007,8 +1007,8 @@ to `weishaupt-1.3.0` on the test installation (`out/ha-deploy-log.md`):
   value list from the gateway manual; values other than 11 not yet seen on this installation.*
 - `e6fd` de-couple maximum lower value — `DeCoupleMaxTemp` stays read-only (no `[WCRC]`); requires
   a raw `ff` write below 78.0 °C via the service tool / operator. *77.5 taken through the tool on
-  2026-12-01; range 8.0–78.0 from the manual; writable on branch `defs31-decouple` for 3.1,
-  waiting for the owner's `50 23` test (item (b) of 2026-12-01).*
+  2026-12-01; range 8.0–78.0 from the manual; writable on branch `defs31-decouple` for 3.1;
+  the `50 23` write from `ff` taken on 2026-12-16 (item (b) of 2026-12-01).*
 - `copy-in-use` (`fs` vs `em` copies) — resolved 2026-11-23 on circuit 2 during active heating:
   regulation strictly follows the room-unit (`fs`) copy (`SupplyHCSetTemp` moved from 58.1 to 60.9 °C;
   module write did not move flow setpoint); `evidence/settings-writes.md`.
