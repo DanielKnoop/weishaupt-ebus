@@ -1083,6 +1083,12 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   (P31, P32, P34, P37, P41, P42) and a `Status` of the WTC-A's own with names for byte 3 and
   phases 7 to 9. A new file, so not in 3.0.x. Waits for a request and answer of the exact ID,
   the scale of P37 at another value, and a second automat 12.00.
+- **3.0.2 published 2026-12-16 (owner's word), Latest:** fork `next-300` and `weishaupt` at
+  `e3ee4bb`, tags `weishaupt-3.0.2` on `e3ee4bb` (fork) and `3a1ce4b` (workbench), seven assets
+  verified on the download. `absent_below` on `HcMode` `roomtemp`; WTC-A comments of the boiler
+  status (wording accepted by the owner). Clients unchanged (they ignore the key); the add-on
+  stays on 3.0.1. *Next for the clients:* the integration reads `absent_below` instead of its
+  constant, the bridge maps a value below it to `null`.
 - **3.x out, 2026-12-16 (owner's word): 3.0.1 Latest, `weishaupt` fast-forwarded to `3a560bf`;
   bridge `weishaupt2mqtt` v0.2.0 (`f1bdd68`), add-on 0.2.0 on `aghulas/ha-addons` `weishaupt`
   (`467df0f`), integration `ha-weishaupt` v2.0.0 (`4c9feb4`).** Deferred by the owner: a refresh behind

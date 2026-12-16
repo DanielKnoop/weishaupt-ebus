@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 3.0.2 (draft, not released)
+## 3.0.2 (2026-12-16)
 
 Compatible with 3.0.1: no name, type, value list, ID or file changes; the CSV changes in two
 comments only.
