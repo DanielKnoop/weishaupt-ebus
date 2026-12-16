@@ -1077,6 +1077,17 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **3.2.1 candidate: WTC-GB input and output bits, `Inputs` / `Outputs` on `bc1` and `bc2`
+  (prepared 2026-12-17, owner's word « Seulement les bits GB », not integrated, not pushed).**
+  Fork branch `defs-gb-io-bits` on `weishaupt` `20f931d` (separate from `defs-decouplemin`);
+  workbench branch `defs-gb-io-bits-wb` on `statistics-inventory`. One-item reads `7b 01 27` (RAM
+  `0x27`) and `77 01 2b` (RAM `0x2b`), kind diagnostic, not polled by default; named: air
+  pressure switch, flame, gas valves bits 0 / 2 / 3, ignition, MFA1; the rest `ukn…`, not
+  shown (the "heat request" pair, `0x27` bits 4 / 5, too: bit 4 follows MFA1) ([record](../evidence/automat-statistics-inventory.md), section 6). Needs the
+  owner: the labels ([terms](../evidence/terms.md), ☐), then the word to land on `weishaupt`.
+  Fixtures compose the status byte with the tool's data bytes (labelled in the record); a first
+  read through ebusd after deployment would give captured one-item answers. Open: `0x2b` bits
+  5–7, `0x27` bits 0, 2, 3, 4, 5, 7, which valve bit is which; `0x5e` (i30) left out.
 - **3.2.0 released 2026-12-16 (owner's word "Oui, publie"), Latest:** [weishaupt-3.2.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.2.0), fork `weishaupt` `20f931d` (`a31b9b7` pressure rename, `20f931d` proposal B); downloaded assets match their sums, 1207 messages (4 conditional) in stock ebusd 26.1 for each archive. Clients to follow: integration vendoring 3.2.0 with the `renamed_from` migration of the WTC-OB entities, add-on with definitions 3.2.0 (both together, see below).
 - **3.2.0 integrated locally 2026-12-16 (owner's word: "accepte les noms et regroupe en 3.2.0"),
   not pushed, waiting for the owner's word to publish:** fork branch `next-320` on `weishaupt`

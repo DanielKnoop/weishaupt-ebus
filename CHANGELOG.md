@@ -3,6 +3,20 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.2.1 (draft)
+
+Compatible with 3.2.0: two messages added on each gas boiler, nothing renamed or removed.
+
+- **Gas boilers WTC-GB (`bc1`, `bc2`): input and output bits, read only, `Inputs` (RAM `0x27`)
+  and `Outputs` (RAM `0x2b`).** The bytes the vendor tool plots as inputs and outputs in its graph
+  window, one bit per field. Named from a start, a run and a stop of a burner read byte by byte
+  (2026-12-17, [record](evidence/automat-statistics-inventory.md), sections 5 and 6): air pressure
+  switch and flame; the gas valve group (three bits that switch together, not told
+  apart), the ignition and MFA1. The other bits keep a neutral name (`ukn…`) and are not shown;
+  the bit order of the tool's own table proved wrong and is not used. Not polled by default
+  (diagnostic). One-item requests already seen on the bus; the tool's own grouped request is
+  longer than a stock ebusd accepts.
+
 ## 3.2.0 (2026-12-16)
 
 Two names of the oil boiler WTC-OB change (breaking for anyone who reads them by name), and the

@@ -534,6 +534,10 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.2.1, on the gas boilers WTC-GB:** `bc1/Inputs` and `bc2/Inputs` (air pressure
+  switch, flame) and `bc1/Outputs` / `bc2/Outputs` (gas valves, ignition, MFA1),
+  read only, on demand. Bits named `ukn…` have no established meaning; the three gas valve bits
+  switch together and which valve each drives is not known.
 - **Breaking in 3.2.0, on the oil boiler WTC-OB: water pressure, not system pressure.** The
   field `systempressure` of `ob/SensorValues` (i19) is `waterpressure`, and
   `ob/SystemPressureMin` (P39) is `ob/WaterPressureMin`. ebusd's stock Home Assistant discovery
