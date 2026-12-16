@@ -573,6 +573,12 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   XRAM, so no `50 22` number for them comes from the tool. Read-only `50 00` reads proposed for
   the owner (statistics first, as a check of the layout on 05.20); reply drafted, not posted.
   The static answer was posted on the issue the same day.
+  *XRAM addressing traced (2026-12-16, vendor files only):* [wtc-ob-xram-reads.md](../evidence/wtc-ob-xram-reads.md):
+  the tool sends an oil XRAM byte outside page `0xe0` (`XRAM_PAGE_DEFAULT` of `WH04370`) with a
+  `06 <high>` page item, area 3; one read-only request proposed for the owner,
+  `50 00` `4e 06 e3 63 16` (flow, flue gas, return, combustion air, water pocket, i19, i16),
+  self-checked against the flow / return / flue-gas registers and the panel's i19. Definitions
+  of i19 and the others wait for that answer (3.1.x).
   *Raw answers (reporter, 2026-12-14 13:39 UTC), recorded and defined:* transcribed into
   [wtc-ob-third-party-reads.md](../evidence/wtc-ob-third-party-reads.md), section "Raw answers"
   (third-party data): flow / return raw (`0x0016` = i36 exactly), the eight oil-form registers

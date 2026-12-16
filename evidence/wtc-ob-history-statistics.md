@@ -237,6 +237,9 @@ What this means, and what it does not:
   `0xf0xx` ([automat-firmware-tables.md](automat-firmware-tables.md)). The oil XRAM list spans
   `0xe1xx` to `0xfdxx`, so the low byte alone is ambiguous, and whether the tool adds a page item
   was not traced. No XRAM read is proposed below for that reason.
+  *Traced since (2026-12-16):* the tool sends the high byte as a `06 <high>` page item, because
+  `WH04370` sets `XRAM_PAGE_DEFAULT` to `0xe0`; the read of the block `0xe316`–`0xe31c` and its
+  check are in [wtc-ob-xram-reads.md](wtc-ob-xram-reads.md).
 
 ## Proposal: reads the WTC-OB owner could try
 
@@ -354,4 +357,5 @@ Only the requests of entry 5 were sent on a bus (by the reporter); the others ar
   not tell it from the W22 counter, nor does `0x372` read 0 since), the unit of `EEA_H_WART_BON`
   (340, equal to the burner hours; hours, since the reporter corrected i45 to 34 on 2026-12-14,
   [wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md)), and which of the two i22 items the form shows.
-- **Any `50 22` number for i19, i22, i48**, and how the oil XRAM is addressed by a `50 00` read.
+- **Any `50 22` number for i19, i22, i48.** How the oil XRAM is addressed by a `50 00` read was
+  traced from the tool since ([wtc-ob-xram-reads.md](wtc-ob-xram-reads.md)); not read on a bus.
