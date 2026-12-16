@@ -238,7 +238,7 @@ address, read-back, a confirmation for the settings that act on the regulation).
 
 ### What can be written
 
-The 92 settings by circuit and message name. *Values*: the range ebusd refuses to leave (`ERR:
+The 93 settings by circuit and message name. *Values*: the range ebusd refuses to leave (`ERR:
 argument value out of valid range`, nothing sent), or the value list (an unknown entry: `ERR:
 element not found`). `*`: the range is in the metadata only (the CSV cannot carry it); ebusd does
 not refuse a value outside it. `none`: no range in the definitions (see "Settings to treat with
@@ -258,6 +258,7 @@ the workbench.
 | ka | `DHWLoadTime` | 0 to 180 | 10 | min | `ff` |
 | ka, fs1, fs2, fs3 | `DHWSetpoint` | 40 to 60 | 0.5 | °C | `ff` |
 | ka | `DHWSwitchDiff` | -10 to -1 | 0.5 | K | `ff` |
+| ka | `DeCoupleMaxTemp` | 8 to 78 | 0.5 | °C | `ff` |
 | ka | `DeCoupleMinTemp` | 0 to 50 | 0.5 | °C | `ff` |
 | ka | `LegionellaCirculationTime` | 180 to 1200 | 60 | s | `ff` |
 | ka | `LegionellaSetpoint` | 40 to 80 | 0.5 | °C | `ff` |
@@ -424,10 +425,10 @@ Counts, and where each comes from:
   folder, the Wolf and general files included.
 - **@META_COUNT@ messages** in the metadata file: the Weishaupt messages by name, a read and a write line of
   the same name counting once.
-- **Written: 92 settings** of `15.w.ka`, `35.w.fs1`, `75.w.fs2`, `f5.w.fs3`, `50.w.em1`,
-  `51.w.em2` and `52.w.em3` (87 numbers, 5 choices), **252 program slots** (the five programs of
+- **Written: 93 settings** of `15.w.ka`, `35.w.fs1`, `75.w.fs2`, `f5.w.fs3`, `50.w.em1`,
+  `51.w.em2` and `52.w.em3` (88 numbers, 5 choices), **252 program slots** (the five programs of
   `35.w.fs1` and of `f5.w.fs3`, the hot-water and circulation programs of `50.w.em1`) and the
-  date and time broadcast. Each of the 92 settings was changed by one step on the test
+  date and time broadcast. Each of the 93 settings was changed by one step on the test
   installation, read back with the new value and restored; for the programs, one slot of each of
   the 12 was, the others follow the same register scheme. These writes went through ebusd with
   the files loaded, which sent each telegram only after matching it to a write line of the files.

@@ -10,7 +10,9 @@ bridge's ebusd listening only:
 2. `DeCoupleMaxTemp` (register `e6 fd`, system manager, slave `15`): whether the manager takes a
    value below 78.0 °C.
 
-No definition was changed. Nothing was written from ebusd or from the workbench.
+No definition was changed by the tests themselves. Nothing was written from ebusd or from the
+workbench. Section 3 adds the range of the de-couple maximum from the manual and section 4 the
+`50 23` write that makes `DeCoupleMaxTemp` a setting (definitions 3.1).
 
 ## How it was established
 
@@ -95,6 +97,65 @@ on 2026-11-17 ([settings-writes.md](settings-writes.md), [survey-reads.md](surve
 78.0 is the upper bound and the register is a setting that can be written, by the tool's service
 `09 03`. The value stayed at 77.5 for one minute.
 
+### 3. Range of the de-couple maximum in the manual
+
+Manual of the system manager WCM-KA 3.0, 83258404 (edition 1/2013-04), read on the vendor's
+partner portal on 2026-12-16:
+
+- p. 66, menu "Casse-pression / Echangeur": 553 "Max Temp", factory setting 78.0 °C;
+- p. 92, section 6.7.25 "Réglage de la température de départ maximale (Sonde B22)": the
+  parameter's screen shows 553, standard 78.0 °C, range **8.0 °C – 78.0 °C**; set with the
+  rotary knob, saved with OK.
+
+The upper end agrees with the bus (78.5 not taken, 78.0 and 77.5 taken). The lower end, 8.0, is
+the manual's only: no value near it was written. The step of 0.5 is that of the other
+temperature settings of the manager; on this register only 77.5 and 78.0 were seen.
+
+The same manual gives 552 "Min Temp" (`DeCoupleMinTemp`, `e7 fd`) the range 8.0 °C – 78.0 °C
+(p. 91, section 6.7.24), not the 0 – 50 of its definition. Not changed here.
+
+### 4. A `50 23` write from `ff` (owner's test)
+
+*To be run by the operator, service tool disconnected; the result goes here.* The definition of
+the branch makes `DeCoupleMaxTemp` a setting with range 8.0 – 78.0. What it needs from the bus is
+one write by the definition's own service, `50 23` from `ff`, of a value at or below 78.0, taken
+and read back, then the restore. Test value: 77.5, the one step already taken through the tool.
+
+Telegrams (`ff` → `15`, checksum of [register-write-crc.md](register-write-crc.md) over
+`e6 fd <low> <high>`):
+
+| Step | Master data | Expected answer |
+|---|---|---|
+| read before | `50 22 03 dd e6 fd` | `02 0c 03` (78.0) |
+| write 77.5 | `50 23 05 7b e6 fd 07 03` | `00` |
+| read after | `50 22 03 dd e6 fd` | `02 07 03` (77.5) |
+| restore 78.0 | `50 23 05 c7 e6 fd 0c 03` | `00` |
+| read after | `50 22 03 dd e6 fd` | `02 0c 03` (78.0) |
+
+The write must go through the ebusd build with the run-time checksum (fork release
+`v26.1-weishaupt.2`; in Home Assistant the add-on "eBUSd (Weishaupt CRC)") with the compiled
+files of the branch loaded, the whole tree, as `scripts/integrate.sh` checks it. Only then is the
+telegram the one the definition sends and usable as a fixture: injected into that build, master
+data `7b e6 fd 07 03` decode as `write ka DeCoupleMaxTemp 77.5`, while the placeholder a stock
+ebusd sends (`dd e6 fd 07 03`) is reported as "element not found" (checked 2026-12-16 with
+`scripts/fixtures.py`). A raw `hex` write does not test the definition and is not used. Through
+`ebusctl` connected to that ebusd:
+
+```
+read -f -c ka DeCoupleMaxTemp            # 78.0
+write -s ff -c ka DeCoupleMaxTemp 77.5   # done
+read -f -c ka DeCoupleMaxTemp            # 77.5
+write -s ff -c ka DeCoupleMaxTemp 78.0   # done
+read -f -c ka DeCoupleMaxTemp            # 78.0
+```
+
+and `grab result all` (or the log of ebusd) for the two `50 23` telegrams: they become the
+write fixture of `DeCoupleMaxTemp` (`qq = "ff"`). Leave the value at least 30 s before the
+restore. A read of 78.0 after the write of 77.5 means the register does not take a `50 23` from
+`ff`: then `DeCoupleMaxTemp` stays read only.
+
+Result: *not run yet.*
+
 ## State at the end
 
 `41 01` on `f5`: `01 00` (11:32:28). `e6 fd` on `15`: `0c 03`, 78.0 °C (11:36:11). Both are the
@@ -108,7 +169,7 @@ interface (source `ff`); bridge with ebusd 26.1 and definitions 2.1.0, listening
 
 ## Date
 
-2026-12-01, 11:26 to 11:37.
+2026-12-01, 11:26 to 11:37; manual read 2026-12-16 (section 3).
 
 ## Not verified
 
@@ -119,9 +180,10 @@ interface (source `ff`); bridge with ebusd 26.1 and definitions 2.1.0, listening
   setpoint: both switched the demand off. What tells them apart in regulation (the heating curve
   with room influence against the room alone) was not observed.
 - `DeCoupleMaxTemp` was written with the tool's `09 03`. A write with `50 23` from `ff`, the
-  service a definition would use, was not tried with a value at or below 78.0; the write of
-  78.5 on 2026-11-17 went by that service and was acknowledged. The lower bound of the register
-  is not known (the manual's range of parameter 553 was not looked up in this session).
+  service a definition uses, of a value at or below 78.0: section 4, until its result is in.
+  The write of 78.5 on 2026-11-17 went by that service and was acknowledged.
+- The lower bound 8.0 of `DeCoupleMaxTemp` is the manual's (section 3); no value near it was
+  written. Whether the manager keeps the maximum at or above `DeCoupleMinTemp` is not known.
 - Whether `3b 01` on `f5` comes back to a number, and when.
 - The times of the earlier record of the same day are given there as UTC; the bridge's log
   agrees with local time in this session.

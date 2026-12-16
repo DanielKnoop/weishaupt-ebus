@@ -77,7 +77,8 @@ comment; not pushed, not released). What is open is listed under
    note on #717 that the write topics no longer depend on #1825 or #8 (`docs/upstream-topics.md`),
    on the owner's word.
 5. **Low priority, next vendor service-tool pass:** program selector `12 01` (*defined read only
-   2026-11-27, item 8; one read of a unit in standby or setback left*), `e6fd` lower bound,
+   2026-11-27, item 8; one read of a unit in standby or setback left*), `e6fd` lower bound
+   (*8.0 from the manual, 2026-12-16*),
    the installer parameters left out of `InstallerParameters1`–`5`.
 6. **Housekeeping:** the GitHub support request to purge pre-rewrite commits
    (`out/github-support-request.md`, to be sent by the owner). *Done (2026-11-27, owner's word):* merged
@@ -358,7 +359,13 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   and the companion (which left the setting out for lack of a meaning) by their own sessions.*
   Still open:
   (b) `DeCoupleMaxTemp` writable with maximum 78.0, after one `50 23` write from `ff` at or below
-  78.0 (owner's test, tool disconnected) and a lower bound from the manual. Seen in passing: the
+  78.0 (owner's test, tool disconnected) and a lower bound from the manual. *Prepared for 3.1
+  (2026-12-16), not integrated: fork branch `defs31-decouple` makes it a setting, 8.0 to 78.0
+  step 0.5 (lower bound from 83258404 p. 92), metadata `write` from `ff`, risk regulation;
+  notice table 93 settings. Waits for the owner's `50 23` write of 77.5 and restore (protocol in
+  section 4 of the record); its two telegrams become the write fixture. A read of 78.0 after the
+  write drops the branch. Seen in the manual: 552 (`DeCoupleMinTemp`) is 8.0 to 78.0 there, 0 to
+  50 in the definition.* Seen in passing: the
   tool's "Write" on the room-unit tab rewrites the whole tab and left `3b 01` (start optimisation
   in effect) at `ff ff` on `f5`; open whether and when the unit computes it again.
 - *Adapter:* the owner switched its watchdog off on 2026-11-29 at about 22:35 (it restarted the
@@ -999,7 +1006,9 @@ to `weishaupt-1.3.0` on the test installation (`out/ha-deploy-log.md`):
 - Program selector `12 01` — *defined read only as `OperatingMode` on 2026-11-27 (roadmap item 8),
   value list from the gateway manual; values other than 11 not yet seen on this installation.*
 - `e6fd` de-couple maximum lower value — `DeCoupleMaxTemp` stays read-only (no `[WCRC]`); requires
-  a raw `ff` write below 78.0 °C via the service tool / operator.
+  a raw `ff` write below 78.0 °C via the service tool / operator. *77.5 taken through the tool on
+  2026-12-01; range 8.0–78.0 from the manual; writable on branch `defs31-decouple` for 3.1,
+  waiting for the owner's `50 23` test (item (b) of 2026-12-01).*
 - `copy-in-use` (`fs` vs `em` copies) — resolved 2026-11-23 on circuit 2 during active heating:
   regulation strictly follows the room-unit (`fs`) copy (`SupplyHCSetTemp` moved from 58.1 to 60.9 °C;
   module write did not move flow setpoint); `evidence/settings-writes.md`.
