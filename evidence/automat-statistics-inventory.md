@@ -30,6 +30,10 @@ Short answer:
   addresses.
 - **Neither firmware keeps a minimum / maximum memory.** The tool's min / max captions belong to
   the solar module's form, not to an automat.
+- **The graph window** (section 5) plots live values, not statistics: 30 channels on the WTC-GB,
+  all resolved and tied to the tool's requests on the bus earlier, 10 of them defined (the 13 inputs
+  and outputs are bits of two RAM bytes whose bit numbers are not confirmed); 39 channels on the
+  WTC-OB, all resolved in XRAM, 8 read by a message (one of them as an ignored byte).
 - **The service PC pass of this inventory was not made** (section 4): the remote-desktop client could
   not be reached from the session that wrote this record; the pass stays open. The developer window of the second boiler is the one tool screen that
   would add values (a second boiler for `EEA_WRONG_ADR`, `EEA_FCODE_NOT` and the event counters).
@@ -182,6 +186,66 @@ session that wrote this record, so nothing was read; the pass stays open. What t
   boiler window's error-history tab only read (`50 00`, `0x200`–`0x231`, on 2026-11-16); the
   selector writes (`09 03`, register 2970) were seen on the room units' history tabs.
 
+### 5. The graph window (data logger): live channels, not statistics
+
+The tool's graph window (Extras, Datalogger) plots live values of a device against time; the
+developer window has a second chart (tab "Logger", fed by the variables chosen in its tab
+"Funktionen", any RAM / XRAM symbol, with a min / max button that marks the chart). Neither
+stores anything in the automat: they are live reads, so this section lists them for
+completeness, not as statistics. The channels of the graph window come from the tool's channel
+file (`DL.Ini`), one section per automat form; each variable name was resolved in the symbol
+table. "Bus-tied" means the tool's own request for that channel was captured with an answer that
+fits ([service-tool-log.md](service-tool-log.md), 2026-11-16, 17:30–17:45, boiler A).
+
+**WTC-GB, section of the hardware-5 automat, 30 channels, table `WH11928`.** All 30 were resolved
+and every request the tool sent while plotting is accounted for (14 RAM bytes, 5 XRAM bytes, no
+page item). Sizes: 1 byte each.
+
+| Channels (our words) | Symbol, area, address | Our message | Status |
+|---|---|---|---|
+| flow (NTC), return, flue gas, outside | `TVIST` RAM `0x68`, `TRLIST` `0x62`, `TABGAS` `0x63`, `TAUSSEN` `0x6c` | `Temperatures` | defined, bus-tied |
+| load (modulation), ionisation, pump rating | `MODULATIONSGRAD` XRAM `0xf0b2`, `Z_IondmueA` XRAM `0xf0d5`, `PUHZPWM` RAM `0xed` | `Operation` | defined, bus-tied |
+| fan set speed, actual speed, fan PWM | `MODI_NGSOLL` XRAM `0xf0de`, `NGIST` RAM `0x77`, `YPWM` RAM `0x7e` | `FanOperation` | defined, bus-tied |
+| supply / modulation setpoint | `TVSOLL` RAM `0x6e` | – | left out (holds the manager's modulation demand in cascade, discoveries 2026-11-17), bus-tied |
+| hot-water actual, de-couple (B11) | `TWWIST` RAM `0x6a`, `TWEICHEIST` XRAM `0xf07c` | – (the registers `DHWTemp`, `HydraulicSeparatorTemp` are defined) | memory copy not defined, bus-tied (both −40: no sensor) |
+| hot-water setpoint | `TWWSOLL_HS` RAM `0x6f` | – | located, not defined |
+| 0–10 V input N1 | `Ain_0_10V` XRAM `0xf077`, mask `0x7f` | – | located, not defined |
+| flow at the safety limiter (eSTB, i30) | `T_ESTB2` RAM `0x5e` | – | located, not defined, bus-tied ([boiler-firing-values.md](boiler-firing-values.md)) |
+| fault code shown as lockout | `F_CODE` RAM `0x65` | – | located, not defined, bus-tied (0) |
+| six inputs: gas pressure switch, air pressure switch, siphon, water pressure switch, H1, H2 | bits `0x38`–`0x3d` = RAM `0x27` bits 0–5 | – | located, not defined; bit numbers from the bit-addressable layout, not confirmed against a state |
+| seven outputs: MFA1, MFA2, VA, ignition, valve 1, valve 2, pump | bits `0x59`–`0x5f` = RAM `0x2b` bits 1–7 | – | as above |
+
+**WTC-OB, section of the oil form, 39 channels, table `WH04370`.** All 39 names resolve, all in
+XRAM (pages `0xe1`–`0xe4` and `0xfd`, so each read needs a `06 <page>` item,
+[wtc-ob-xram-reads.md](wtc-ob-xram-reads.md)). Never seen plotting on a bus: no channel is
+bus-tied.
+
+| Channels (our words) | Symbol, XRAM address, size | Our message | Status |
+|---|---|---|---|
+| flow (eSTB, i30), flue gas, return, combustion air, system pressure, combustion-chamber pressure | `USER_B_K1_USER_C_st.K1_…` `0xe316`, `0xe317`, `0xe318`, `0xe319`, `0xe31b`, `0xe31c`, 1 each | `SensorValues` | defined |
+| water-pocket temperature | `…K1_t_wt_s8` `0xe31a`, 1 | `SensorValues.ign1` (ignored) | defined as an ignored byte; read −40 on the tested boiler |
+| pump set rating (i22) | `WBV_DA_st.hydrsoll_s8` `0xe245`, 1 | `PumpLoad` | defined |
+| flame, air pressure switch, condensate-pump alarm, oil-temperature release, solenoid valves 1 and 2 | `…K1_status1_un8` `0xe31d`, 1, masks `0x20`, `0x10`, `0x40`, `0x08`, `0x01`, `0x02` | – (flame and valves come from the `Status` broadcast) | located, not defined |
+| fan, ignition, nozzle heater, oil pump, anti-siphon valve | `…K1_status2_un8` `0xe31e`, 1, masks `0x80`, `0x10`, `0x40`, `0x20`, `0x02` | – | located, not defined |
+| fan actual speed | `…K1_ng_ist_u16` `0xe312`, 2, gain 1/60 | – | located, not defined |
+| VA, internal heating pump, MFA1, MFA2 | `WBV_DA_st.ab_un8` `0xe246`, 1, masks `0x20`, `0x01`, `0x10`, `0x08` | – (`PumpStatus` register for the pump) | located, not defined |
+| diverter valve | `WBV_NFS_st.hy_man_state_uvw_u8` `0xe454`, 1, mask `0x01` | – (`Status.DiverterHeating` / `DiverterDHW`) | located, not defined |
+| inputs H1, H2 | `DE_NFS_PA_st.eb_0_u8` `0xe1fe`, 1, mask `0x01` (H2: no mask in the file) | – (`Status.HeatingRelease`) | located, not defined |
+| effective flow setpoint, hot-water setpoint | `WBV_NFS_st.tvl_soll_eff_s16` `0xe462`, `…en_man_WW_tsoll_s16` `0xe416`, 2 each, × 0.1 | – (`HeatDemandTemp` register) | located, not defined |
+| outside (B1), hot water (B3), buffers B10, B11, outlet B12 | `DE_NFS_PA_st.t_b1_ist_s8` `0xe20e`, `t_b3` `0xe216`, `t_b10` `0xe21e`, `t_b11` `0xe226`, `t_b12` `0xe22e`, 1 each | – (`OutsideTemp`, `DHWTemp` registers) | located, not defined |
+| outside weighted, outside averaged | `wbv_nfs_st.t_af_gewi_s16` `0xe468` (× 0.1), `t_af_ged_s16` `0xe464` (× 0.001), 2 each | – (`OutsideWeightedTemp` register) | located, not defined |
+| load, kW (i11) | `I11_Laststellung_kW_u8` `0xfdba`, 1, × 0.5 | – (`Load` register) | located, not defined |
+| 4–20 mA input | `WBV_NFS_st.i_4_20mA_ist_u8` `0xe3c2`, 1 | – | located, not defined |
+| fault code | `FCODE_u8` `0xfdad`, 1 | – (`ErrorStatus` register) | located, not defined |
+
+The two status bytes `0xe31d` / `0xe31e` follow the `SensorValues` block directly
+(`0xe316`–`0xe31c`), and the fan speed precedes it (`0xe312`–`0xe313`).
+
+What a live capture of the graph window on the service PC would still add: for the WTC-GB, the
+bit numbers of RAM `0x27` and `0x2b`, by plotting the on / off channels while the burner starts
+and matching each trace with the byte the tool reads at the same moment (the addresses are
+already bus-tied). The WTC-OB channels can only be tied on an oil automat.
+
 ## Equipment
 
 - Here: two WTC-GB automats, scan `W`, software `1104`, hardware `0501` (table `WH11928`), with a
@@ -226,7 +290,14 @@ session that wrote this record, so nothing was read; the pass stays open. What t
 6. **WTC-OB, the system statistic `0x18`–`0x2f`**: the layout of the entries is not established
    (other symbols in the same range) and nothing tells what an entry holds. Needs: a third-party
    read of the 23 bytes `0x18`–`0x2e` and the vendor's description; not worth a definition before.
-7. **WTC-GB, a name for `EventCounters.Ukn6` (`EEA_N_KON`)**: not a new message, a rename. Needs
+7. **WTC-OB, the status bytes `0xe31d`–`0xe31e`** (graph channels: flame, valves, fan,
+   ignition, nozzle heater, oil pump, alarms; section 5), one 2-byte XRAM read with the page item
+   `06 e3`: live values, not statistics, but the bits the `Status` broadcast does not carry
+   (ignition, fan, nozzle heater). Needs: a third-party read with the burner running, the panel or
+   the broadcast at the same moment.
+8. **WTC-GB, the bits of RAM `0x27` / `0x2b`** (graph channels for inputs and outputs, section 5):
+   needs the graph window plotting on the service PC during a burner start, with the bus captured.
+9. **WTC-GB, a name for `EventCounters.Ukn6` (`EEA_N_KON`)**: not a new message, a rename. Needs
    the value to change once, with what happened (a mains interruption, a reset, a cold start).
 
 Not candidates: the counters of the day of the WTC-GB (defined; only 0 seen, so their meaning
