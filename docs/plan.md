@@ -1100,10 +1100,22 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   `ka/Status` moved last in `15.w.ka`, unchanged; only it is left out there. New check:
   `scripts/scancheck.py`, run by `scripts/check.sh` (local mode), loads every combination of lot
   files as after a scan. Contract: "Whether a device is there" and "Who decodes the status
-  broadcast from `f1`" in `docs/companion-contract.md`. Open, proposal B: a condition on the
-  boiler files' `Status` that makes it unavailable when a system manager answers the scan, so
-  that `ka/Status` loads too. Not known whether an ebusd condition can test an absent scan
-  answer; try it offline in Docker before proposing a change.
+  broadcast from `f1`" in `docs/companion-contract.md`.
+- **Status broadcast from `f1`, proposal B: done on fork branch `defs-propb-status` (`7b7e115`
+  on `weishaupt` `bb6ddee`), for 3.1.3, waiting for the owner's word to land and release**
+  ([record](../evidence/status-broadcast-owner.md), section "Proposal B"). An ebusd condition
+  cannot test an absent scan answer (no negation; a condition on an address that never answered
+  is false), so the boilers' `Status` cannot be switched off under a manager. Instead
+  `ka/Status` moves from `15.w.ka` to `broadcast.csv` (read before any scan file) with
+  `[id_15_mf=80]`, and the `Status` of `ob`, `ga12`, `ga315` gets `[id_08_mf=80]` (always true
+  where the file loads; it keeps both messages in either load order). Stock ebusd 26.1: under a
+  manager `ka/Status` decodes next to WTC-GB, WTC-OB and both WTC-A, without one the boiler's
+  `Status` or `KaStatus`; no file cut, also with the manager's file loaded first. Client impact:
+  none for ha-weishaupt and the bridge (they read `-c ka`); ebusd prints the circuit `Ka`.
+  Workbench: `scancheck.py` (with and without manager, decode check, no known refusal),
+  `fixtures.py` (applies the conditions in its `--scanconfig=off` runs), `metadata.py` (reads
+  condition prefixes and the `ka` row of the broadcast file). To do on the owner's word: land
+  the commit on `weishaupt`, release 3.1.3.
 - **Boiler status byte 6: `storagetemp`, half degrees, for 3.1.0 (owner's choice 2026-12-16;
   in the 3.1.0 candidate `next-310`, with `GasAStatus` of the WTC-A files too)** ([record](../evidence/boiler-status-byte6.md)).
   Boilers with a working flue gas sensor send `ff` there on five series, firing included; the one

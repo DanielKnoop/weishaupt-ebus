@@ -125,6 +125,11 @@ def is_carrier(m):
     return any("fills" in f for f in m["fields"])
 
 
+def strip_condition(kind):
+    """The type of a CSV row without its conditions (`[id_15_mf=80]u` -> `u`)."""
+    return re.sub(r"^(\[[^\]]*\])+", "", kind)
+
+
 def read_tree(tree):
     """Messages of the lot files: {key: message}, key = <circuit>/<name>, in file order.
     The read and the write line of a setting are one message."""
@@ -135,6 +140,10 @@ def read_tree(tree):
     if os.path.exists(bc):
         files.append(bc)
     out, lines, problems = {}, 0, []
+    # A circuit's address, for a row of the broadcast file that names a circuit of a lot file
+    # (ka/Status, from 3.1.3).
+    addr_of = {os.path.basename(f).split(".")[2]: os.path.basename(f)[:2] for f in files
+               if os.path.basename(f) != "broadcast.csv"}
     for path in files:
         base = os.path.basename(path)
         if base == "broadcast.csv":
@@ -168,7 +177,11 @@ def read_tree(tree):
         for row in rows[1:]:
             if not row or row[0].startswith(("*", "#")) or len(row) < 9:
                 continue
-            if base == "broadcast.csv" and row[3] not in LOT_BROADCAST:
+            row = [strip_condition(row[0])] + row[1:]
+            circuit_here, address_here = circuit, address
+            if base == "broadcast.csv" and row[1].lower() in addr_of:
+                circuit_here, address_here = row[1].lower(), addr_of[row[1].lower()]
+            elif base == "broadcast.csv" and row[3] not in LOT_BROADCAST:
                 continue
             lines += 1
             comment = row[4].strip()
@@ -199,10 +212,10 @@ def read_tree(tree):
                     fld["fills"] = c[o_fills]
                 fld["comment"] = c[o_cmt].strip()
                 fields.append(fld)
-            key = f"{circuit}/{row[3]}"
+            key = f"{circuit_here}/{row[3]}"
             kind = row[0][0]
             msg = out.setdefault(key, {
-                "circuit": circuit, "address": address, "file": base[:-4], "name": row[3],
+                "circuit": circuit_here, "address": address_here, "file": base[:-4], "name": row[3],
                 "comment": comment, "fields": fields, "read": False, "write": False,
                 "passive": False, "wcrc": False, "ids": {},
                 "qq": row[5].lower(), "zz": (row[6] or address).lower(),

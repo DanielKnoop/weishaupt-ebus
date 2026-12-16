@@ -41,6 +41,7 @@ build runs the same check and writes the fixtures file; format in docs/companion
 
 EVIDENCE_DIR  folder of the evidence records (default: evidence/ of the workbench)
 """
+import csv
 import json
 import itertools
 import os
@@ -275,6 +276,51 @@ def agrees(want, got):
     return got == want
 
 
+COND_DEF = re.compile(r"^\*\[([^\]=]+)\],scan,,,,MF,([0-9a-f]{2})$", re.I)
+COND_USE = re.compile(r"\[([^\]=]+)=([^\]]*)\]")
+
+
+def apply_conditions(lot, present):
+    """Has the lot files of a set say what ebusd makes of their conditions after a scan.
+
+    A condition of the lot tests the manufacturer in the scan answer of an address (from 3.1.3:
+    ka/Status of the broadcast file, available with a system manager at 15; the Status of the boiler
+    files, with an automat at 08). ebusd resolves conditions only when it loads a file after a
+    scan, which these runs (--scanconfig=off, --inject=stop) do not: a conditional message would
+    stay unavailable. So a row whose conditions hold for the addresses of the set (a device of
+    the lot, Kromschroeder, answers there) loses them, the others are left out; and a passive row
+    of a scan file whose key a kept conditional row of the broadcast file has is left out, as ebusd
+    decodes a telegram with the first available message and reads the broadcast file first.
+    scripts/scancheck.py checks the conditions themselves, in ebusd's scan mode."""
+    taken = set()
+    names = sorted(os.listdir(lot), key=lambda n: (n != "broadcast.csv", n))
+    for name in names:
+        path = os.path.join(lot, name)
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        where = {m.group(1).lower(): m.group(2).lower() for m in map(COND_DEF.match, lines) if m}
+        out = []
+        for line in lines:
+            if COND_DEF.match(line):
+                continue
+            m = re.match(r"^((?:\[[^\]]*\])+)(.*)$", line)
+            if m:
+                conds = COND_USE.findall(m.group(1))
+                if not all(where.get(c.lower()) in present and v == "80" for c, v in conds):
+                    continue
+                line = m.group(2)
+            if line.startswith("u,"):
+                cells = next(csv.reader([line]))
+                key = (cells[5].lower(), cells[6].lower(), (cells[7] + cells[8]).lower())
+                if name == "broadcast.csv" and m:
+                    taken.add(key)
+                elif name != "broadcast.csv" and key in taken:
+                    continue
+            out.append(line)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(out) + "\n")
+
+
 def run_ebusd(binary, tree, args, exclude=()):
     """Starts ebusd without a bus on the lot files of the tree, less exclude, and injects args.
     Returns its log."""
@@ -285,9 +331,13 @@ def run_ebusd(binary, tree, args, exclude=()):
         if name.endswith(".csv"):
             shutil.copy(os.path.join(tree, name), cfg)
     lot = os.path.join(tree, md.LOT)
+    present = set()
     for name in os.listdir(lot):
         if re.fullmatch(r"..\.w\..*\.csv|broadcast\.csv", name) and name not in exclude:
             shutil.copy(os.path.join(lot, name), os.path.join(cfg, md.LOT))
+            if name != "broadcast.csv":
+                present.add(name[:2])
+    apply_conditions(os.path.join(cfg, md.LOT), present)
     opts = ["-f", "--scanconfig=off", "-d", "/dev/null", "--inject=stop", "--log=all:notice"]
     binary = os.path.abspath(binary)
     if sys.platform.startswith("linux") and os.access(binary, os.X_OK):

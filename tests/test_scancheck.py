@@ -33,15 +33,37 @@ class ScanCheck(unittest.TestCase):
             self.assertEqual({c["08"][0] for c in combos}, {"08.w.bc1.SW1104.csv", "08.w.ob.HW5103.csv"})
             self.assertTrue(all(c["15"] == ("15.w.ka.csv", None, None) for c in combos))
 
-    def test_known_refusal_is_the_last_line_only(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as f:
-            f.write("type,circuit,level,name\n*u,\nr,,,First\nu,,,Status\n")
-        try:
-            self.assertEqual(sc.last_line(f.name), (4, "Status"))
-        finally:
-            os.unlink(f.name)
-        self.assertIn(("15.w.ka.csv", "Status"), sc.KNOWN)
+    def lot(self, d):
+        hdr = "type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type\n"
+        files = {
+            "broadcast.csv": hdr + "*[id_15_mf],scan,,,,MF,15\n"
+                               "[id_15_mf=80]u,Ka,,Status,manager,f1,fe,500a,,s,,UCH\n"
+                               "u,Broadcast,,KaStatus,any,,fe,500a,,s,,UCH\n",
+            "08.w.ob.HW5103.csv": hdr + "*[id_08_mf],scan,,,,MF,08\n[id_08_mf=80]u,,,Status,oil,f1,fe,500a,,s,,UCH\n",
+            "08.w.bc1.SW1104.csv": hdr + "r,,,Other,x,,,5022,,s,,UCH\n",
+            "15.w.ka.csv": hdr + "r,,,Other,x,,,5022,,s,,UCH\n",
+        }
+        for name, text in files.items():
+            with open(os.path.join(d, name), "w") as f:
+                f.write(text)
 
+    def test_status_messages_read_conditions_and_circuits(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.lot(d)
+            got = {(s[1], s[2], s[3], frozenset(s[4])) for s in sc.status_messages(d)}
+            self.assertEqual(got, {("ka", "Status", "f1", frozenset({"15"})),
+                                   ("broadcast", "KaStatus", "", frozenset()),
+                                   ("ob", "Status", "f1", frozenset({"08"}))})
+
+    def test_expected_status_follows_the_sender(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.lot(d)
+            st = sc.status_messages(d)
+        self.assertEqual(sc.expected_status(st, {"08.w.ob.HW5103.csv", "15.w.ka.csv"}), "ka/Status")
+        self.assertEqual(sc.expected_status(st, {"08.w.bc1.SW1104.csv", "15.w.ka.csv"}), "ka/Status")
+        self.assertEqual(sc.expected_status(st, {"08.w.ob.HW5103.csv"}), "ob/Status")
+        self.assertEqual(sc.expected_status(st, {"08.w.bc1.SW1104.csv"}), "broadcast/KaStatus")
+        self.assertIn("ka", sc.MANAGERS)
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,6 +3,30 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.1.3 (draft)
+
+Compatible with 3.1.2: no message added, renamed or removed, no field changed. Clients as for
+3.1.0; ha-weishaupt and the bridge / add-on Weishaupt2MQTT need no change (they read
+`-c ka`, which ebusd matches without regard to case).
+
+- **System manager: its status broadcast is decoded as `ka/Status` next to any automat
+  ("proposal B", [record](evidence/status-broadcast-owner.md)).** Up to 3.1.2, under a system
+  manager with a WTC-OB or a WTC-A 12.00 / 03.15 at `08`, ebusd loaded the boiler's file first,
+  refused `ka/Status` (same source `f1`, target and ID as the boiler's `Status`) and decoded the
+  manager's broadcast with the boiler's meaning. An ebusd condition cannot test that a device is
+  absent, so the boilers' `Status` cannot be switched off under a manager; instead `ka/Status`
+  moves to `broadcast.csv`, which ebusd reads before any scan file, with the condition that `15`
+  answered the scan with manufacturer Kromschröder (0x50). The `Status` of `08.w.ob.HW5103`,
+  `08.w.ga12.SW1200` and `08.w.ga315.SW0315` gets the condition that `08` answered the same way,
+  true wherever the file loads: two conditional messages with one key are both kept, so no file
+  is cut in either load order (a boiler file loaded after the manager's would otherwise stop at its
+  `Status` and not be listed as loaded). Checked offline in stock ebusd 26.1, every combination
+  with and without a manager, the broadcast injected after the load. ebusd prints the circuit of
+  this one message as `Ka`; a topic built from ebusd's spelling (ebusd's own MQTT) reads
+  `Ka/Status`. Workbench: `scripts/scancheck.py` checks who decodes the broadcast, with and
+  without the manager, and accepts no refusal; `scripts/fixtures.py` and `scripts/metadata.py`
+  read the conditions.
+
 ## 3.1.2 (2026-12-16)
 
 Compatible with 3.1.1: one message added, nothing renamed or removed. Clients as for 3.1.0. The integration

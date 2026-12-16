@@ -391,13 +391,14 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   and `powerrequesttaken` were never set there (names and labels are those of the boiler status), and the bits not
   named were never seen set or are not explained. Not known: another manager software, one
   boiler or more than two under a manager.
-- **System manager with a WTC-A (software 12.00 or 03.15) or a WTC-OB.** The boiler's file and
-  the manager's file both define the status broadcast from `f1`, and ebusd keeps the one loaded
-  first, the boiler's: the manager's status is decoded as `ga12/Status`, `ga315/Status` or
-  `ob/Status`, with the boiler's meaning, and `ka/Status` is not loaded (ebusd logs
-  `duplicate entry` for `15.w.ka.csv`). Every other message of `ka` loads. Checked offline with
-  the scan answers on record; no such installation was read
+- **System manager with a WTC-A (software 12.00 or 03.15) or a WTC-OB.** The status broadcast
+  from `f1` goes to `ka/Status`, the manager's, whichever automat sits at `08`, once ebusd has the
+  manager's scan answer; before that, and on a bus without a manager, to the boiler's `Status`
+  (or `KaStatus`). Checked offline in ebusd 26.1 with the scan answers on record, both load
+  orders; no such installation was read
   ([record](https://github.com/aghulas/weishaupt-ebus/blob/main/evidence/status-broadcast-owner.md)).
+  `ka/Status` is defined in `broadcast.csv` with a condition on the scan answer at `15`, and
+  ebusd prints its circuit `Ka`; it reads `-c ka` as before.
 - **Room-unit hot-water and circulation programs** are stored only: on the test installation hot
   water follows the system manager's program (`50.w.em1`).
 - **Boiler status: `powerrequested` and `powerrequesttaken`** (`fan` and `burnerstatus` up to
@@ -529,6 +530,13 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.1.3, the system manager's status broadcast is decoded as `ka/Status` next to any
+  automat.** Up to 3.1.2, with a WTC-OB or a WTC-A 12.00 / 03.15 at `08`, ebusd kept the
+  boiler's `Status` and left `ka/Status` out: the manager's broadcast was read with the
+  boiler's meaning. `ka/Status` now sits in `broadcast.csv`, available where a Kromschröder
+  device answers the scan at `15`, and the boilers' `Status` carry a condition that keeps both
+  loaded in either order (see "Known limits"). Names and fields unchanged; compatible with
+  3.1.2.
 - **Since 3.1.2, on the oil boiler WTC-OB:** `ob/PumpLoad`, read only, one message more: the
   set value of the heating pump in percent (i22), read from the automat's memory as the vendor
   tool does (see "Known limits"). Nothing else changes; compatible with 3.1.1.
