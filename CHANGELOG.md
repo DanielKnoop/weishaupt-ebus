@@ -3,6 +3,44 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 4.0.0 (draft)
+
+Breaking, so a major version: two names of the oil boiler WTC-OB change. Everything else as in
+3.1.2 (same messages, registers, labels and comments). Clients: a release of the
+Home Assistant integration and of the bridge / add-on Weishaupt2MQTT that ship 4.0.0 goes out
+with it (see `docs/plan.md`); on 3.1.2 with an older client.
+
+- **Breaking, WTC-OB: water pressure, not system pressure.** The field `systempressure` of
+  `ob/SensorValues` (i19) is `waterpressure`, the message `ob/SystemPressureMin` (P39) is
+  `ob/WaterPressureMin`. ebusd's stock Home Assistant discovery (`mqtt-hassio.cfg`) matches its
+  rules against message name, field name and unit, and its first number rule, "temp"
+  anywhere, matched "sys**temp**ressure" before the rule for `bar`: both were announced as
+  temperatures in bar, and Home Assistant refused them, as the owner of a WTC-OB 35-B reported.
+  With the new names the same rules give the class pressure (checked offline against ebusd
+  26.1, [record](evidence/ha-discovery-pressure-names.md)). Register, type, unit, comments and
+  labels do not change; the metadata names the former field and message in `renamed_from`.
+  Renaming even if it breaks installations was the owner's decision of 2026-12-16; names
+  proposed in [terms](evidence/terms.md).
+- **New check.** `scripts/hassio-classes.py` (step 5 of `scripts/check.sh`) runs the stock
+  discovery rules of ebusd 26.1 over every field and fails where a field with a unit would get a
+  device class that unit does not fit. Seventeen fields without a unit get a class they do not
+  carry (`PowerDemand.status`, `.ukn2`, `.ukn9`; `Temperatures.firstbyte`): listed in the
+  record, not renamed.
+
+What a user must change:
+
+| Where | Up to 3.1.2 | From 4.0.0 |
+|---|---|---|
+| ebusd MQTT (stock), topic `ebusd/ob/SensorValues` | JSON key `systempressure` | `waterpressure` (same topic) |
+| ebusd MQTT (stock) | topic `ebusd/ob/SystemPressureMin` | `ebusd/ob/WaterPressureMin` |
+| ebusd TCP / `ebusctl` | `read -c ob SystemPressureMin`, field `systempressure` | `read -c ob WaterPressureMin`, field `waterpressure` |
+| Home Assistant, stock ebusd discovery | refused (class temperature, unit bar): no entity existed | i19 a pressure sensor (unique id `…_SensorValues_waterpressure`); `WaterPressureMin` is not announced by the stock `filter-name` (widen it to have it) |
+| Bridge Weishaupt2MQTT, `weishaupt/ob/state` | keys `/SensorValues/systempressure`, `/SystemPressureMin` | `/SensorValues/waterpressure`, `/WaterPressureMin` |
+| Integration ha-weishaupt | entities of the former names | moved by `renamed_from` (the integration's release for 4.0.0) |
+
+Automations, templates or dashboards that name the former keys or topics are to be edited by
+hand; the history of a stock-discovery entity does not exist (it was refused).
+
 ## 3.1.2 (2026-12-16)
 
 Compatible with 3.1.1: one message added, nothing renamed or removed. Clients as for 3.1.0. The integration

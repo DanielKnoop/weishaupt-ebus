@@ -1077,6 +1077,21 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **4.0.0 draft, WTC-OB pressures renamed (breaking), prepared 2026-12-16, not pushed:** fork
+  branch `defs-pressure-rename` (`89e528d` on `weishaupt` `bb6ddee`): `ob/SensorValues` field
+  `systempressure` → `waterpressure`, `ob/SystemPressureMin` → `ob/WaterPressureMin`, so that
+  ebusd's stock Home Assistant discovery stops announcing them as temperatures in bar (report
+  on `aghulas/weishaupt-ebus#2`; [record](../evidence/ha-discovery-pressure-names.md)).
+  `renamed_from` on both; labels and comments unchanged. Workbench: new check
+  `scripts/hassio-classes.py` in step 5 of `scripts/check.sh` (stock rules of ebusd 26.1),
+  changelog draft with the migration table, notice. **Owner:** accept the two names
+  ([terms](../evidence/terms.md), "WTC-OB pressures renamed"), version (4.0.0: a renamed name
+  is breaking, `docs/companion-contract.md`), and whether proposal B and `DeCoupleMinTemp`
+  join the same release. **Order:** land the fork commit on `weishaupt` before the check
+  reaches the workbench `main`, or every fork branch without it fails step 5. **Clients:**
+  ha-weishaupt names a message to the bridge by its former name only below definitions 3.0
+  (`_bridge_name`); with integration metadata 4.0 and a bridge still on 3.x, `ob/WaterPressureMin`
+  is unknown to the bridge: ship add-on and integration for 4.0.0 together, as for 3.1.
 - **3.1.2 released 2026-12-16 (owner's word), Latest:** [weishaupt-3.1.2](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.2), fork `weishaupt` `bb6ddee` (i22 `ob/PumpLoad`, after 3.1.1 `ob/SensorValues`); downloaded assets match their sums, 1206 messages in stock ebusd 26.1. Clients: add-on 0.2.2 and integration 2.1.1 to vendor 3.1.2.
 - **3.1.0 released 2026-12-16 (owner's word):** [weishaupt-3.1.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.0),
   `weishaupt` fast-forwarded to `next-310` `5b90073`, tag `weishaupt-3.1.0`; the downloaded assets
