@@ -16,7 +16,7 @@ supervision tools — operates the heating installation exclusively through this
    to `null` and invalid memory reads (`firstbyte != 0`) discarded. Weekly programs are exposed
    and written by day, not as raw slot telegrams.
 3. **Circuit-keyed topics.** Topics are keyed by ebusd circuit (`ka`, `em1`, `em2`, `em3`, `fs1`,
-   `fs2`, `fs3`, `bc1`, `bc2`, `broadcast`) so message names never collide (e.g. `ka/SupplyMaxTemp`
+   `fs2`, `fs3`, `bc1`, `bc2`, `ob`, `broadcast`) so message names never collide (e.g. `ka/SupplyMaxTemp`
    vs `em1/SupplyMaxTemp`). Device grouping (`manager` → `ka` + `em1`) is published in
    `bridge/metadata`.
 4. **Configurable base topic.** Default is `weishaupt` (configurable via `base_topic`). Every
@@ -66,8 +66,8 @@ Published at startup and whenever any field changes (looked at after each readin
 
 ```json
 {
-  "bridge_version": "0.1.9",
-  "definitions_version": "1.3.1",
+  "bridge_version": "0.2.0",
+  "definitions_version": "3.0.1",
   "ebusd_version": "26.1.p20261120",
   "run_time_checksum": "present",
   "bus_signal": true,
@@ -94,6 +94,9 @@ Published at startup and whenever any field changes (looked at after each readin
 }
 ```
 
+- `definitions_version`: the release of the metadata the bridge reads. The bridge reads 0.6.0 up to, not
+  including, 4.0.0 (from 0.2.0 on; 0.1.12 and earlier were made for up to 2.x); another version is
+  logged at start.
 - `bus_signal`: ebusd answers and says it has a signal on the bus.
 - `run_time_checksum`: whether ebusd computes the run-time checksum of a register write (`present`),
   compares it as written (`absent`), or `unknown`. Found without sending anything to the bus, from
@@ -135,8 +138,8 @@ loop: setpoint, measured value, actuator) and gives, for each of its parameters,
 read and where it is written. A client can draw the view of a regulation and write a setting from
 this document alone, without a table of topics of its own.
 
-The format is specified in [`regulation-descriptor.md`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.1.12/docs/regulation-descriptor.md), with its JSON
-Schema [`regulation-descriptor.schema.json`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.1.12/docs/regulation-descriptor.schema.json) and a trimmed
+The format is specified in [`regulation-descriptor.md`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.2.0/docs/regulation-descriptor.md), with its JSON
+Schema [`regulation-descriptor.schema.json`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.2.0/docs/regulation-descriptor.schema.json) and a trimmed
 example of what this bridge builds. This section says what this bridge puts in it.
 
 **Status: first version, published from 0.1.9 on.** The descriptor covers every device whose circuit
@@ -287,10 +290,17 @@ Accepted keys (one or more per payload, optional `correlation_id`):
   ebusd was not free within 2 s of second `00` (`clock_late`: a late broadcast would set the
   installation behind, so it is given up).
 - `refresh` (`"<circuit>/<message>"` or `["<circuit>/<message>", ...]`): forces an on-demand
-  `read -f` of the listed message(s) and republishes `<circuit>/state`.
+  `read -f` of the listed message(s) and republishes `<circuit>/state`. A message is read as the
+  reading loop reads it: by its former name, or from the broadcast it was decoded as, when ebusd
+  runs older definitions than the metadata. `changed.refreshed` lists the messages read (by their
+  names of now); each item that was not read is in `not_refreshed`, as `{"item": <as sent>,
+  "reason": …, "detail": …}`, with `reason` `invalid_payload` (not `"<circuit>/<message>"`),
+  `unknown_message` (not a message of the metadata) or `read_failed` (ebusd or the device gave no
+  valid value). `not_refreshed` is absent when every item was read.
 
 Outcome is published on `weishaupt/bridge/result`: `status` (`ok`, `refused` or `error`),
-`changed` (the keys that were applied) and, for `sync_clock`, `clock`: the journal entry below.
+`changed` (the keys that were applied), for `refresh`, `not_refreshed` (above), and, for
+`sync_clock`, `clock`: the journal entry below.
 
 The bridge option `clock_sync_enabled` sends the same broadcast by itself, one
 `clock_sync_interval` (30 minutes) after the start and then at that interval, under the same
@@ -354,6 +364,19 @@ are aggregated under `/program/<program_id>`, and raw fault slots, which are agg
   fields).
 - Memory reads (`50 00`) with `firstbyte != 0` are discarded and never overwrite valid values.
 - Includes `"_updated"` (ISO-8601 timestamp of the last update).
+- Published when a value changed. A device whose reads fail keeps the state retained before:
+  nothing replaces it.
+- A state an earlier run left retained, which the bridge has not published on this connection yet,
+  is republished at once without the keys under a name the metadata no longer gives them: a
+  message or a field a release renamed (`renamed_from`), the four fields of `ka/Status` that
+  `broadcast/KaStatus` named otherwise (`flame`, `dhwpump`, `supplytemp`, `supplysettemp`), and
+  `broadcast/KaStatus` where `ka/Status` or `ob/Status` takes it over (looked at again when a
+  device becomes readable late). Every other key stays, a message the metadata no longer knows
+  included. For this the bridge subscribes to `weishaupt/+/state` too; it never answers there, and
+  leaves alone a state it published itself. Without read access to these topics nothing is taken
+  out, and nothing else changes.
+- Keys and field names are those of the metadata the bridge reads. A message or a field a release
+  renamed (`renamed_from`) is published under its name of now only.
 
 Example (`weishaupt/ka/state`):
 
@@ -371,6 +394,58 @@ Example (`weishaupt/ka/state`):
     "error": 0
   },
   "_updated": "2026-11-24T16:30:05+01:00"
+}
+```
+
+#### With the definitions 3.0.0 and later
+
+| Topic | Definitions 2.x | Definitions 3.x |
+|---|---|---|
+| `fs1`–`fs3/state` | `HolidayStartThird`, `HolidayEndThird` | `HolidayStartYear`, `HolidayEndYear` (same values, `renamed_from`) |
+| `fs1`–`fs3/state` | `ControlVariation`: a number, 0 to 3 | `ControlVariation`: `"ConstantFlow"`, `"Outside"`, `"OutsideAndRoom"` or `"Room"` |
+| `ka/state` | — | `Status`, under a system manager: the status the manager broadcasts (below) |
+| `broadcast/state`, `ka/state` | `fan`, `burnerstatus` in `KaStatus`, `Boiler1Status`, `Boiler2Status` | `powerrequested`, `powerrequesttaken` (same bits, `renamed_from`; also in `ka/Status`) |
+| `ob/state` | — | `Status`, on an oil boiler WTC-OB (below) |
+| `broadcast/state` | `KaStatus` | `KaStatus` only where neither `ka` nor `ob` is on the bus; else it is not read, and a `KaStatus` retained by an earlier run is taken out of `broadcast/state` |
+
+From the definitions 3.0.0 ebusd decodes the status broadcast (`50 0a`) as a message of the device
+that sends it, and leaves `broadcast/KaStatus` empty on that installation. A gas boiler without a
+system manager keeps `broadcast/KaStatus`, fields as before.
+
+- **`ka/Status`** has the fields of `KaStatus`, four of them named for what the manager sends:
+  `flame` → `boilerdemand` (the manager asks a boiler for power), `dhwpump` → `dhwload` (hot-water
+  load of the manager), `supplytemp` → `decoupletemp` (sensor B22), `supplysettemp` →
+  `heatdemandtemp` (heat demand of the circuits). No `renamed_from` says this (`KaStatus` stays for
+  a boiler alone): the bridge holds it. With an ebusd still on definitions 2.x (external ebusd),
+  which knows no `ka/Status`, the bridge reads the manager's status where that ebusd puts it,
+  `broadcast/KaStatus`, and publishes it as `ka/Status` under these names.
+- **`ob/Status`**: `operatingphase` from the oil automat's list (`BurnerOff`, `StandbyCheckFan`,
+  `OilPreheating`, `PrepurgePreignition`, `SafetyTime`, `PostIgnition`, `FlameStabilisation`,
+  `ControlRelease`, `PostPurge`, `ForcedVenting`, `Cutoff`), `flame`, `solenoidvalve1`,
+  `solenoidvalve2`, `cutoff`, `heatingrelease`, `diverterheating`, `diverterdhw` (`on`/`off`),
+  `load`, `supplytemp`, `fluegastemp`, `dhwtemp`, `outsidetemp`, `outsideweightedtemp`,
+  `supplysettemp`, and `status1`. With an ebusd on 2.x the bridge reads nothing for it: that
+  ebusd would decode the oil phases with the gas automat's names. Nor does it read
+  `broadcast/KaStatus` there (a retained one is taken out): an oil boiler then has no status at
+  all until ebusd is updated, where 0.1.12 published `KaStatus` under the gas automat's names.
+- **The renamed status bits.** `fan` is `powerrequested` (bit 0x20) and `burnerstatus` is
+  `powerrequesttaken` (bit 0x02) in `broadcast/KaStatus`, `ka/Boiler1Status` and
+  `ka/Boiler2Status` (`renamed_from`), and in `ka/Status`. They are published under the new names
+  only; an ebusd still on definitions 2.x, which has the former names, is read by position.
+
+Example (`weishaupt/ka/state`, definitions 3.0.0, values of the fixtures):
+
+```json
+{
+  "Status": {
+    "status1": 1, "operatingphase": "BurnerOff", "boilerdemand": "off", "gasvalve1": "off",
+    "gasvalve2": "off", "pump": "on", "error": "off", "manualstartup": "off",
+    "powerrequesttaken": "off", "service": "off", "powerrequested": "off", "circpump": "off",
+    "dhwload": "off",
+    "load": null, "decoupletemp": 40, "fluegastemp": null, "dhwtemp": 25.5,
+    "outsidetemp": 11.0, "outsideweightedtemp": 12.801, "heatdemandtemp": 36
+  },
+  "_updated": "2026-12-15T21:30:05+01:00"
 }
 ```
 
@@ -442,8 +517,8 @@ measured values below are invented for the example:
   slot order whatever the pointer says.
 - **`counters`**: one entry per fault counter of the automat, in the order of the definitions.
   `number` is the fault number, `count` its count (a number; `null` while the counter has not been
-  read), `text` the line of the manual's fault list in English and French (`null` when the
-  definitions carry none), `key` the message of `<circuit>/state` the count is read in.
+  read), `text` the line of the manual's fault list in the languages of the definitions (`null`
+  when the definitions carry none), `key` the message of `<circuit>/state` the count is read in.
 - **Age.** The pointer and the counters are read with the other `<circuit>/state` values; the slots
   are asked of the device once a day (`faults_cache_age`). For up to that cache age after a new
   fault, the pointer can name a slot whose cached contents are older, which would put a stale entry
@@ -494,6 +569,22 @@ Payload: one or more *End user level* `<MessageName>: <value>` pairs, plus optio
 Sending a *Heating engineer level* setting on `/set` is refused before any bus traffic
 (`status: "refused", reason: "installer_topic_required"`).
 
+A setting may be named by the name it had before a release renamed it (`renamed_from`):
+`HolidayStartThird` is `HolidayStartYear` with the definitions 3.0.0. The command acts on the
+setting of now, with its guards; the result's `target` is the name of now and `requested_as` the
+name sent. The same holds for `refresh`.
+
+A setting with a value list takes the ebusd name of an entry, as `<circuit>/state` publishes it:
+`{"ControlVariation": "Outside", "confirm": true}` on `fs1/installer/set` (definitions 3.0.0 and
+later; with 2.x it is a number, 0 to 3). The raw value of an entry, a whole number, is taken too.
+A name that is not an entry is refused as `invalid_payload`, a number that is none as
+`out_of_range`.
+
+`NaN`, `Infinity` and `-Infinity` (some JSON parsers take them), and a whole number too large for
+a float, are no value of any setting: they are refused as `out_of_range` before anything is sent.
+`requested` (and `item` in `not_refreshed`) gives `NaN` and `Infinity` back as text (`"NaN"`), so
+that the result stays strict JSON.
+
 ### Heating engineer level settings: `weishaupt/<circuit>/installer/set`
 
 Payload: one or more *Heating engineer level* `<MessageName>: <value>` pairs (e.g.
@@ -511,7 +602,9 @@ Payload: one or more *Heating engineer level* `<MessageName>: <value>` pairs (e.
 - If `installer_writes_enabled` is `false`, nothing is sent (`status: "refused",
   reason: "installer_writes_disabled"`).
 - If `"confirm": true` is omitted, nothing is sent and `result` returns
-  `"status": "confirmation_required"` along with `current`, `requested`, `min`, `max`, and `unit`.
+  `"status": "confirmation_required"` along with `current`, `requested`, `min`, `max`, and `unit`;
+  for a setting with a value list, `values` (the names of its entries, in the order of their raw
+  values) instead of `min` and `max`.
 - Sending an *End user level* setting on `/installer/set` is refused
   (`status: "refused", reason: "wrong_level_topic"`).
 - Boiler automat parameters (`bc1`, `bc2`, `ob`) are always read-only.
@@ -627,7 +720,9 @@ intended interface; until one side is changed, clients should expect the followi
   `register_interval` (the same register written less than 10 s ago), `read_failed`,
   `linked_unknown`, `source_not_own`, `capability_unknown`, `not_writable`, `clock_unknown`,
   `clock_late`, and the `bad_day_…` family for a malformed day of a program. A message name the
-  bridge does not know is refused as `read_only`.
+  bridge does not know is refused as `read_only`. `not_refreshed` of `refresh` uses
+  `invalid_payload`, `unknown_message` (a message name the metadata does not know: `refresh`
+  refuses nothing else, so `read_only` would mislead) and `read_failed`.
 - **Units of `SwitchOnRuntime` (definitions 2.0.0).** `fs1`/`fs2`/`fs3` `SwitchOnRuntime` is in
   minutes (`UIN`, divisor `-15`, 0 to 240, step 15) in `state`, `result` (`before`, `after`, `min`,
   `max`) and `/set`: `45` sets register value 3. With definitions up to 1.6.0 the same field was
@@ -637,6 +732,27 @@ intended interface; until one side is changed, clients should expect the followi
   Settings and counters: every hour. Programs and the fault memory: from the devices once a day.
   A setting changed on a controller itself therefore shows up to an hour later; `refresh` reads
   it at once.
+
+### Where 0.1.12 differs from this contract
+
+Found while the bridge was made to read the definitions 3.0.0 (2026-12-15). Corrected in 0.2.0.
+
+- **With the definitions 3.x**, which it was not made for (its add-on bundles 2.x): it publishes
+  `ka/Status`, `ob/Status`, the holiday years and ControlVariation as the metadata names them, but
+  reads and describes `broadcast/KaStatus` wherever it is defined, also where ebusd leaves it
+  empty, reads nothing of a renamed message from an ebusd on older definitions, and keeps a value
+  heard before its device was read.
+- **A retained `<circuit>/state` of an earlier run is left whole.** Keys under former names stay
+  next to the new ones until the circuit's next change, and a `broadcast/KaStatus` no longer read
+  stays for good.
+- **A former name** (`renamed_from`) on `/set`, `/installer/set` or `refresh` is refused as
+  `read_only`, or skipped by `refresh`.
+- **`refresh`** reads a message by its name only, and leaves an item it cannot read out of
+  `changed.refreshed` without a word (no `not_refreshed`).
+- **`NaN`, `Infinity` or a whole number too large for a float as the value of a setting** is
+  answered `error` / `internal_error` (nothing is sent).
+- **`confirmation_required` of a value-list setting** gives the raw bounds as `min` and `max`, and
+  takes a fraction (`1.5`) as the entry of its whole part.
 
 ### Where 0.1.11 differs from this contract
 
