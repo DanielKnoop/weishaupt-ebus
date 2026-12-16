@@ -1047,6 +1047,14 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   slope (Radiator60, the only one whose range reaches 9.5) to 9.5 then 10 and leave each an
   hour; compare with the jump of about 7 K that the chart shows ([`heating-curve.md`](../evidence/heating-curve.md)).
 
+- **Definitions 3.0.1 published 2026-12-16, not Latest (owner's word).** Fork `next-300` pushed
+  to `3a560bf` (German and Dutch labels, heating curves, `HcMode` roomtemp without range), annotated
+  tags `weishaupt-3.0.1` on `3a560bf` (fork) and `13abf90` (workbench), GitHub release with the
+  seven assets (checksums verified on the download), `--latest=false`: 2.5.1 stays Latest and
+  `weishaupt` stays at `3fea758`. The notice names the clients that read 3.x (integration 2.0.0,
+  bridge 0.2.0). *Next:* the bridge 0.2.0 and the integration 2.0.0 take the final assets; when the
+  integration is released, `gh release edit weishaupt-3.0.1 --latest` and fast-forward `weishaupt`
+  to `next-300` (no rebuild). Open: a `roomtemp` below -50 means none sent (metadata threshold).
 - **Definitions 3.0.0: pre-release published, final waits for the clients (owner's decision;
   prepared 2026-12-15).** *Pre-release `weishaupt-3.0.0` published 2026-12-15 on the owner's word,
   for the owner of the WTC-OB to check `ob/Status`:* branch `next-300` pushed to the fork (new

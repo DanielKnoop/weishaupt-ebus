@@ -3,10 +3,11 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 3.0.1 (draft, not released)
+## 3.0.1 (2026-12-16)
 
-The final of 3.0, planned as Latest once the Home Assistant integration and the MQTT bridge
-read 3.x. Everything of 3.0.0 below, and:
+The final of 3.0, published without the Latest mark: it becomes Latest, with `weishaupt`
+fast-forwarded, once the Home Assistant integration (2.0.0) and the MQTT bridge (0.2.0) that
+read 3.x are released; until then 2.5.1 stays Latest. Everything of 3.0.0 below, and:
 
 - **German and Dutch labels (metadata).** Every label of the metadata file (devices, menus,
   messages, fields, groups, value-list entries, fault codes) has a German and a Dutch text
