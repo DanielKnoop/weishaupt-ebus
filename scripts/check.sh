@@ -259,6 +259,12 @@ if checkconfig "$csv" checkconfig; then
   count=$(grep -o 'found messages: [0-9]*' "$OUT/checkconfig.log" | tail -1)
   echo "on $RELEASE: ${count:-ok}"
 else echo "FAIL: see out/checkconfig.log"; tail -5 "$OUT/checkconfig.log" 2>/dev/null; fail=1; fi
+# Scan mode: one file per address as after a scan, where ebusd refuses a message whose key is
+# already loaded and stops reading that file (scripts/scancheck.py). Local only.
+if [ "$mode" = local ]; then
+  case "$(uname -m)" in arm64|aarch64) sarch=aarch64 ;; *) sarch=amd64 ;; esac
+  python3 "$ROOT/scripts/scancheck.py" "$OUT/cfg" --ebusd "$OUT/ebusd-$RELEASE-$sarch" --lot "$LOT" || fail=1
+else echo "scan selection: not checked (local mode only)"; fi
 
 echo "== 6/7 translations"
 rm -rf "$OUT"/csv.?? "$OUT"/cfg.?? "$OUT"/checkconfig.??.log "$OUT"/base.??.yaml

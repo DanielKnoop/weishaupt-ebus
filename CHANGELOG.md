@@ -62,6 +62,15 @@ with automat software 12.00 or 03.15 the status moves to a device of the new typ
   and pump off ([record](evidence/wtc25a-sw0315-third-party-reads.md)). The comment at
   `CircPump` and the description of `PowerRequestTaken` now say that what the bit follows on a
   single boiler without manager is not established (four languages). Bit and name unchanged.
+- **The system manager's file is no longer cut short next to a WTC-OB or a WTC-A.** After a
+  scan, ebusd refuses a message whose source, target and ID are already loaded and stops reading
+  the file there. With a system manager and a WTC-OB (since 2.4.0), or a WTC-A with software 12.00
+  or 03.15, the boiler's file is loaded first with its own status from `f1`, and `15.w.ka` stopped
+  at `ka/Status`, line 9: `ka` had 4 messages instead of 51. `ka/Status` is now the last message
+  of the file, unchanged: only it is left out there, and the manager's status is decoded with the
+  boiler's meaning (a known limit). Checked offline in ebusd 26.1 with the scan answers on record
+  ([record](evidence/status-broadcast-owner.md)); `scripts/check.sh` now loads every combination
+  of lot files as after a scan (`scripts/scancheck.py`) and fails on a file cut short.
 
 ## 3.0.2 (2026-12-16)
 

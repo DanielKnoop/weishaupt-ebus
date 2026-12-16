@@ -133,6 +133,8 @@ manager's file left out (`without = ["ka"]`).
 - `dhwpump` as the load pump or the load request.
 - Other manager software than 66.18, other cascades (one boiler under a manager, three or more).
 - A WTC-OB under a system manager: both `ka/Status` and `ob/Status` take `f1` with a fixed
-  source; which one ebusd gives the telegram, and who sends it there, is not known.
+  source. ebusd keeps `ob/Status` and refuses `ka/Status` after a scan (from 3.1.0 only that
+  message of `15.w.ka` is lost, see [status-broadcast-owner.md](status-broadcast-owner.md)); who
+  sends the status there is not known.
 - The precedence of `ka/Status` over `KaStatus` was checked through the fixtures (ebusd with the
   manager's file loaded or left out), not with a scan answer injected as for `ob/Status`.

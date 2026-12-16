@@ -385,8 +385,14 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   and flue gas never carried a value (phase 0, `load` and `fluegastemp` empty); `powerrequested`
   and `powerrequesttaken` were never set there (names and labels are those of the boiler status), and the bits not
   named were never seen set or are not explained. Not known: another manager software, one
-  boiler or more than two under a manager, and a WTC-OB under a manager (both `ka/Status` and
-  `ob/Status` take the same telegram there).
+  boiler or more than two under a manager.
+- **System manager with a WTC-A (software 12.00 or 03.15) or a WTC-OB.** The boiler's file and
+  the manager's file both define the status broadcast from `f1`, and ebusd keeps the one loaded
+  first, the boiler's: the manager's status is decoded as `ga12/Status`, `ga315/Status` or
+  `ob/Status`, with the boiler's meaning, and `ka/Status` is not loaded (ebusd logs
+  `duplicate entry` for `15.w.ka.csv`). Every other message of `ka` loads. Checked offline with
+  the scan answers on record; no such installation was read
+  ([record](https://github.com/aghulas/weishaupt-ebus/blob/main/evidence/status-broadcast-owner.md)).
 - **Room-unit hot-water and circulation programs** are stored only: on the test installation hot
   water follows the system manager's program (`50.w.em1`).
 - **Boiler status: `powerrequested` and `powerrequesttaken`** (`fan` and `burnerstatus` up to
@@ -533,6 +539,11 @@ The history of every release is in
   WTC-OB since 3.0.0. In the metadata file, a device of a new
   type `gas_boiler_a`: a client that validates against a copy of the JSON Schema needs the 3.1.0
   copy.
+- **Since 3.1.0, the system manager's file is no longer cut short next to a WTC-OB or a WTC-A.**
+  Up to 3.0.2, with a system manager and a WTC-OB (since 2.4.0), ebusd stopped reading
+  `15.w.ka` at `ka/Status` after a scan, and `ka` had 4 messages instead of 51. `ka/Status` is now
+  the last message of the file: only it is left out there (see "Known limits"). Nothing else
+  changes.
 - **Since 3.0.2, in the metadata file:** `absent_below` (new, optional, on a field): a reading
   below it means that the device sent no value. `roomtemp` of `HcMode` (`em1`–`em3`) carries
   -50: a room unit that sends no room temperature puts about -100 there. A client that

@@ -1055,6 +1055,18 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   strings were accepted by the owner on 2026-12-16 ([terms](../evidence/terms.md), "Gas boilers of
   the WTC-A series and other 3.1.0 strings"; German and Dutch without a native reader). Left: the
   main session pushes, fast-forwards `weishaupt` and releases.
+- **Status broadcast from `f1` under a system manager: option A done in the 3.1.0 candidate,
+  owner's word 2026-12-16** ([record](../evidence/status-broadcast-owner.md)). After a scan,
+  ebusd refused `ka/Status` (same key as `ob/Status`, `ga12/Status`, `ga315/Status`) and stopped
+  reading `15.w.ka` at line 9 when a WTC-OB or a WTC-A 12.00 / 03.15 sits at `08` under a manager:
+  4 of 51 messages, a defect present for the WTC-OB since 2.4.0. Fork commit on `next-310`:
+  `ka/Status` moved last in `15.w.ka`, unchanged; only it is left out there. New check:
+  `scripts/scancheck.py`, run by `scripts/check.sh` (local mode), loads every combination of lot
+  files as after a scan. Contract: "Whether a device is there" and "Who decodes the status
+  broadcast from `f1`" in `docs/companion-contract.md`. Open, proposal B: a condition on the
+  boiler files' `Status` that makes it unavailable when a system manager answers the scan, so
+  that `ka/Status` loads too. Not known whether an ebusd condition can test an absent scan
+  answer; try it offline in Docker before proposing a change.
 - **Boiler status byte 6: `storagetemp`, half degrees, for 3.1.0 (owner's choice 2026-12-16;
   in the 3.1.0 candidate `next-310`, with `GasAStatus` of the WTC-A files too)** ([record](../evidence/boiler-status-byte6.md)).
   Boilers with a working flue gas sensor send `ff` there on five series, firing included; the one

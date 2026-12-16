@@ -111,6 +111,32 @@ device type and the message (`boiler_supplytemp`); `scripts/metadata.py check` f
 key would get two labels. Where one automat gives a message name another meaning, its device
 gets a type of its own: the WTC-OB reads info value i30 as `SupplyTemp`, the WTC-GB i35.
 
+**Whether a device is there.** A scan answer at an address is not enough: at `08` ebusd loads
+upstream's Wolf file `08..hc` for any automat software that has no file of its own (it decodes
+nothing of a Weishaupt automat), and a file can be cut short (below). A consumer treats a device
+as present only when ebusd loaded the file of its circuit at its address (`info`, or `find`
+listing messages of that circuit), and shows no Weishaupt device for a circuit `hc` at `08`: an
+automat there is one the definitions do not cover yet (see "Known limits" of the release notice).
+
+**Who decodes the status broadcast from `f1`** (`50 0a` to `fe`, from 3.1.0;
+`evidence/status-broadcast-owner.md`). `ka/Status`, `ob/Status`, `ga12/Status` and
+`ga315/Status` take the same telegram, and ebusd keeps one of them; `broadcast/KaStatus` gets it
+only when none is loaded.
+
+| Installation | Decoded as | Empty |
+|---|---|---|
+| System manager, boilers WTC-GB (`bc1`, `bc2`) | `ka/Status`, the manager's state | `KaStatus` |
+| No manager, WTC-A software 12.00 / 03.15 | `ga12/Status` / `ga315/Status` | `KaStatus` |
+| No manager, WTC-OB (hardware 5103) | `ob/Status` | `KaStatus` |
+| No manager, any other boiler | `KaStatus` | – |
+| System manager and a WTC-A 12.00 / 03.15 or a WTC-OB | `ga12/Status`, `ga315/Status` or `ob/Status`, with the boiler's meaning, though the manager sends it | `ka/Status` (not loaded), `KaStatus` |
+
+In the last case ebusd refuses `ka/Status` when it loads the manager's file after the scan; it
+is the last message of `15.w.ka` from 3.1.0, so the other messages of `ka` load (up to 3.0.2
+the file stopped there and `ka` had 4 messages; with a WTC-OB since 2.4.0). A consumer should
+not read the manager's state from the boiler's status message in that case, and may tell the
+user that this combination is not established. No installation of that kind is on record.
+
 ### Menu
 
 A tree per device type, as a flat list with `parent` (empty at the root). `source` names the
