@@ -3,6 +3,29 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.0.2 (draft, not released)
+
+Compatible with 3.0.1: no name, type, value list, ID or file changes; the CSV changes in two
+comments only.
+
+- **"None sent" below a threshold (metadata).** A new optional key on a field, `absent_below`:
+  a decoded value strictly below it means that the device sent no value. `roomtemp` of `HcMode`
+  (`em1`–`em3`) carries -50.0: a room unit that sends no room temperature puts about -100
+  there, not one exact value (-99.2 to -99.9 on two other installations), so `absent` could not
+  say it ([record](evidence/em-hcmode.md)). A client checks `absent`, then `absent_below`; see
+  "Fields" in the [contract](docs/companion-contract.md). The integration 2.0.0 already treats
+  that field so by its own code; the bridge 0.2.0 publishes the number. The schema number stays
+  1; a validator needs the 3.0.2 copy of the schema.
+- **The boiler status on the WTC-A series (comments).** The comment of `OperatingPhase` of
+  `KaStatus` says that on a WTC-A boiler (WTC 15-A to 45-A) phases 7 and 8 are the checks of gas
+  valves V1 and V2 and 9 the post-purge, after the manual of the WTC 15-A to 32-A; the value
+  list keeps the WTC-GB's names (`GasValveCheck`, `PostPurge`, `ForcedVenting`) and labels. The
+  comment of `CircPump` says that on a WTC-GB it equals `Pump` and on a single gas boiler
+  WTC 25-A or 45-A it is on exactly while the burner fires, not a circulation pump. The WTC-A
+  observations are third-party data of two installations
+  ([record](evidence/wtc45a-third-party-data.md)); translations proposed
+  ([terms](evidence/terms.md)).
+
 ## 3.0.1 (2026-12-16)
 
 The final of 3.0. Published first without the Latest mark; Latest the same day, with `weishaupt`

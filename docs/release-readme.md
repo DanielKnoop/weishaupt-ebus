@@ -492,6 +492,15 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.0.2, in the metadata file:** `absent_below` (new, optional, on a field): a reading
+  below it means that the device sent no value. `roomtemp` of `HcMode` (`em1`–`em3`) carries
+  -50: a room unit that sends no room temperature puts about -100 there. A client that
+  validates the metadata file against a copy of its JSON Schema needs the 3.0.2 copy.
+- **Since 3.0.2, in the CSV (comments only):** the status broadcast `KaStatus` says what its
+  phases 7 to 9 and its bit `circpump` mean on a boiler of the WTC-A series (WTC 15-A to 45-A):
+  7 and 8 are the checks of gas valves V1 and V2, 9 the post-purge (vendor manual of the
+  WTC 15-A to 32-A); `circpump` follows the burner there, not a circulation pump (third-party
+  data of two installations). Names, value lists, types and IDs are those of 3.0.1.
 - **Since 3.0.1, compatible with 3.0.0:** German and Dutch labels in the metadata file, proposed
   (see "Languages"), and their status in `status.languages`: a client that validates the
   metadata file against a copy of its JSON Schema needs the 3.0.1 copy.

@@ -496,6 +496,21 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   2.1.1 deploy the add-on had gone 0.1.9 → 0.1.14 (definitions 2.2.0, 2.4.0, 2.4.1, 2.5.0) and the
   companion 1.6.0 → 1.7.0 by other sessions. Record in `out/ha-deploy-log.md`.
 
+- *3.0.1 deployed on the installation (2026-12-16, deployment session, owner's yes in the window):* the
+  installation moves to `weishaupt-3.0.1` (first major). Bridge add-on 0.1.14 → `0.2.0` (bridge `v0.2.0`,
+  `DEFS_VERSION=3.0.1`, SHA-256 pinned; bump already pushed `429f6e8..467df0f`, noreply), updated through the
+  store (backup first, no core restart). Companion `v1.7.0` → `v2.0.0` through the Marketplace (bundles 3.0.1):
+  the `2.5.0` metadata file moved out of `/config/weishaupt/` first, then a core restart (shared HA rules,
+  `ha_taches` clear). `bridge/info` reports `definitions_version 3.0.1`, bridge `0.2.0`, health ok, ten circuits,
+  `run_time_checksum: present`, write guards off. Entity migration (`renamed_from`) verified: 730/300 → 733/303,
+  no entity_id removed or duplicated; the renames carried their entity_id and history
+  (`burnerstatus`→`powerrequested`, `fan`→`powerrequesttaken` on the installation and boilers;
+  `HolidayThird`→`HolidayYear`; the Installation entities re-pointed from `broadcast/KaStatus` to the new
+  `ka/Status`). `ControlVariation` (fs1–fs3) became a value list: three new `select` entities (+3), the three old
+  disabled `sensor` ones left as orphans (no history lost, not deleted — owner's call). No `units_changed` or
+  weishaupt repair; one benign `marketplace restart_required v2.0.0`. « In use 3.0.1 ». Record in
+  `out/ha-deploy-log.md`.
+
 - *Outside (2026-12-13, owner's word):* answer on `aghulas/weishaupt-ebus#2` (an oil WTC-OB 35-B,
   automat software 0520, no system manager): why the boiler files do not load for it, where its
   readings agree with ours (four `50 22` IDs, `50 03`, the bits of `50 0a`; its H1 release and DHW
@@ -1047,6 +1062,25 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   slope (Radiator60, the only one whose range reaches 9.5) to 9.5 then 10 and leave each an
   hour; compare with the jump of about 7 K that the chart shows ([`heating-curve.md`](../evidence/heating-curve.md)).
 
+- **Definitions 3.0.2 prepared (2026-12-16, owner's request; local, not pushed, nothing
+  published).** Two compatible topics on the fork's `next-300` above `3a560bf` (tag
+  `weishaupt-3.0.1` unmoved, `weishaupt` unchanged): `4b56c69` (metadata: `roomtemp` of
+  `HcMode` takes `absent_below = -50.0`) and `525b0e7` (comments of `OperatingPhase` and
+  `CircPump` of `KaStatus` for the WTC-A series, in four languages). Workbench: the new
+  optional key `absent_below` (`scripts/metadata.py`, schema, contract "Fields",
+  `tests/test_absent_below.py`), records `em-hcmode` (with the survey of other fields: only
+  `roomtemp` has evidence, `fs1`–`fs3` `RoomTemp` is a candidate), `broadcast-kastatus`,
+  `wtc45a-third-party-data`, `terms`; changelog "3.0.2 (draft, not released)" and the notice.
+  **Owner:** accept the two comments and their translations (`terms.md`, proposed), then push
+  `next-300`, fast-forward `weishaupt`, tag and release 3.0.2. The integration 2.0.0 and the
+  bridge 0.2.0 ignore the new key (they read fields with `get`); next releases of each may read
+  it in place of the integration's own -50 and map it to `null` on MQTT as for `absent`.
+- **Proposed for a 3.1 (not started): a read-only boiler file for automat software 12.00**,
+  `08.w.<circuit>.SW1200` (WTC 15-A to 45-A), proposal 1 of
+  [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md): EEPROM `0x17`–`0x20`
+  (P31, P32, P34, P37, P41, P42) and a `Status` of the WTC-A's own with names for byte 3 and
+  phases 7 to 9. A new file, so not in 3.0.x. Waits for a request and answer of the exact ID,
+  the scale of P37 at another value, and a second automat 12.00.
 - **3.x out, 2026-12-16 (owner's word): 3.0.1 Latest, `weishaupt` fast-forwarded to `3a560bf`;
   bridge `weishaupt2mqtt` v0.2.0 (`f1bdd68`), add-on 0.2.0 on `aghulas/ha-addons` `weishaupt`
   (`467df0f`), integration `ha-weishaupt` v2.0.0 (`4c9feb4`).** Deferred by the owner: a refresh behind
