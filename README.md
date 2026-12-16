@@ -107,7 +107,8 @@ reviews from their own installations; what they provided is marked as third-part
   ([issue 1](https://github.com/aghulas/weishaupt-ebus/issues/1)); the memory block and display
   values the file for automat software 03.15 rests on.
 - [@ThomasPietrzak](https://github.com/ThomasPietrzak): the scan answers and a status
-  broadcast of a second WTC 25-A (automat software 03.15) with its display values
+  broadcast of a second WTC 25-A (automat software 03.15) with its display values, which showed
+  byte 6 of the status to be a temperature in half degrees
   ([issue 8](https://github.com/aghulas/weishaupt-ebus/issues/8)).
 
 ## License

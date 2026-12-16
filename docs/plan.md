@@ -1044,6 +1044,16 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **3.1.0 release candidate, integrated locally 2026-12-16 (not pushed, not tagged).** Fork branch
+  `next-310` on `next-300` (`e3ee4bb`): the topics weekday, WRSol, byte 6, the two WTC-A files
+  (not `defs31-decouple`, which waits for the owner's write test), plus `GasAStatus` byte 6 as
+  `StorageTemp` and the corrected comment of `PowerRequestTaken`. Workbench branch
+  `integrate-310`: the four workbench topics merged, one record for the second WTC 25-A
+  ([wtc25a-sw0315-third-party-reads.md](../evidence/wtc25a-sw0315-third-party-reads.md)), the
+  WTC-A status fixtures decoded only under `ga12` / `ga315`, notice and changelog for the clients
+  (ha-weishaupt 2.1.0, bridge / add-on 0.2.1). **Owner:** the WTC-A labels and the 3.1 comment
+  strings ([terms](../evidence/terms.md), "Gas boilers of the WTC-A series and other 3.1.0
+  strings"); then the main session pushes, fast-forwards `weishaupt` and releases.
 - **Boiler status byte 6: `storagetemp`, half degrees, for 3.1.0 (owner's choice 2026-12-16;
   prepared on fork branch `defs31-fluegas`, not landed)** ([record](../evidence/boiler-status-byte6.md)).
   Boilers with a working flue gas sensor send `ff` there on five series, firing included; the one

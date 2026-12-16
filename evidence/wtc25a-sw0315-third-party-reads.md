@@ -96,7 +96,8 @@ the length byte, so it went out as an extra first data byte:
   of the same artefact until a read without `-n` shows two bytes.
 
 None of these reads is evidence about the `0315` memory layout or display slots. The reporter
-was asked to repeat them without `-n`.
+was asked to repeat them without `-n`. The commands proposed on #616 carried the length byte and did not
+say to leave out `-n`: the mistake was in the instructions, not in the reads.
 
 ## 4. What release 3.0.2 would load for this scan
 
@@ -114,6 +115,8 @@ the longer name.
 | `f6` | none | the `50 0a` broadcast decodes with `KaStatus` of the common broadcast file |
 
 Not tested with ebusd (no injected scan answer as in [bc-automat-software.md](bc-automat-software.md)).
+With the 3.1 lot, `08` loads `08.w.ga315.SW0315`, `15` loads `tem/15..sol.SW2522`, and the
+broadcast decodes as `ga315/Status`; that selection was run in ebusd (section 7).
 
 ## 5. Status broadcast `50 0a`, burner off
 
@@ -150,17 +153,27 @@ byte is always `ff`; the other two values seen on WTC-A boilers are in
 and the forum record. Asked: which screen shows "Calorifer", and two or three broadcasts while
 the burner fires, with the flue-gas value the boiler shows at the same moment.
 
+*Update, same day:* together with the values of three other installations, this telegram led to
+reading byte 6 as a storage tank temperature in half degrees from definitions 3.1
+(`StorageTemp`, in `KaStatus` and in `GasAStatus` of section 7), where 3.0.2 showed 96 °C;
+[boiler-status-byte6.md](boiler-status-byte6.md) holds the argument. Which display "Calorifer"
+belongs to stays open.
+
 ## 6. Consequences, proposed
 
 1. **`35.w.fs1`, `75.w.fs2`, `51.w.em2`**: first reads from a second installation agree on seven
    values (section 2); no change. Recorded as third-party confirmation only.
-2. **A file for automat `0315`** (`08.w.<circuit>.SW0315`): nothing from this installation yet;
-   waits for the repeated memory reads and display slots, and for the other `0315` boiler's
-   memory blocks (asked on `aghulas/weishaupt-ebus#1`).
-3. **WRSol**: a file under `tem/`, selected by software (`15..sol.SW2522` would tie with upstream's
-   `tem/15` on the ident match and win on the longer name); the release would have to ship `tem/`.
-   Waits for register reads against the WRSol display.
-4. **Byte 6 of `50 0a`**: no change on one point; see section 5.
+2. **A file for automat `0315`** (`08.w.<circuit>.SW0315`): done in 3.1 on the other `0315`
+   boiler's memory block and display slots (section 7); from this installation only the status
+   broadcast. The repeated reads would make it rest on two boilers.
+3. **WRSol**: a file under `tem/`, selected by software (`15..sol.SW2522` ties with upstream's
+   `tem/15` on the ident match and wins on the longer name); in 3.1 with the identification only,
+   and the release ships `tem/` ([sol-identification.md](sol-identification.md)). Registers wait
+   for reads against the WRSol display.
+4. **Byte 6 of `50 0a`**: `StorageTemp` in half degrees from 3.1, on this and three other
+   installations' values ([boiler-status-byte6.md](boiler-status-byte6.md)); see section 5.
+5. **The comment of `PowerRequestTaken`** (byte 3 bit `02`), which said it is on in every telegram
+   of a single WTC 25-A or 45-A: corrected in 3.1 after the telegram of section 5 (section 7).
 
 ## 7. Definitions 3.1: the file `08.w.ga315.SW0315` (prepared 2026-12-16, not released)
 
@@ -179,12 +192,15 @@ its fixtures.
 | `OutsideTempCorrection` (P20) | `50 03`, `01 14` | the telegram of the other 25-A: −1 K, equal to its display | – |
 
 `Status` uses one model, `GasAStatus`, with the file `08.w.ga12.SW1200` of the WTC 45-A. Byte 6
-keeps the field of release 3.0.2 there; its name and scale are settled apart (section 5). Two
+is `StorageTemp` in half degrees there too, as in `KaStatus` (section 5): this telegram decodes
+48.0. Two
 differences from the other two gas boilers, from the telegram of section 5:
 
 - **Byte 3 is `00`.** On the other 25-A and on the 45-A bit `02` is set in every telegram, burner
   off included. So it is not "always on" on these boilers, as the comment of `PowerRequestTaken`
-  in the shared `Status` of 3.0.2 says; `GasAStatus` leaves it unnamed.
+  in the shared `Status` of 3.0.2 says; `GasAStatus` leaves it unnamed, and in 3.1 the comment
+  of `Status` and the description of `PowerRequestTaken` say that what it follows on a single
+  boiler without manager is not established.
 - **The pump bit is off** with the burner off; on the 45-A it is on throughout. Both agree with a
   pump run-on parameter (P40) set differently.
 

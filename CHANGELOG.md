@@ -5,6 +5,10 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## 3.1.0 (draft)
 
+Clients: ha-weishaupt 2.1.0 and the bridge / add-on Weishaupt2MQTT 0.2.1 or later. With an
+older client stay on 3.0.2: the status field `fluegastemp` is gone (below), and on gas boilers
+with automat software 12.00 or 03.15 the status moves to a device of the new type `gas_boiler_a`.
+
 - **Day of the week of the room unit clock (`fs1`).** `SystemWeekday` (register 289, `21 01`),
   read only, next to the five clock registers: Monday = 1 to Sunday = 7, the value list of the
   system manager's message on the same register; read 4, 2 and 3 on a Thursday, a Tuesday and a
@@ -25,9 +29,9 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   "Calorifer 48.0" in half degrees, where 3.0.2 showed 96 °C. The field is now `storagetemp`,
   type `D1C` (half degrees), label "Storage tank temperature" (« Température du réservoir de
   stockage », „Speichertemperatur", "Temperatuur opslagvat"), in `KaStatus`, `ka/Boiler1Status`,
-  `ka/Boiler2Status`, `ka/Status` and `ob/Status`. Which sensor it is (buffer B10 or B11 on a
-  WTC 15-A to 32-A, vendor manual 83053005 p. 40) is not established; the comment says so in
-  four languages. The metadata file has no `renamed_from` for it: an entity of `fluegastemp`
+  `ka/Boiler2Status`, `ka/Status`, `ob/Status` and the new `ga12/Status`, `ga315/Status`. Which
+  sensor it is (buffer B10 or B11 on a WTC 15-A to 32-A, vendor manual 83053005 p. 40) is not
+  established; the comment says so in four languages. The metadata file has no `renamed_from` for it: an entity of `fluegastemp`
   is retired, not moved. The flue gas of the boilers stays `FlueGasTemp` of `bc1` / `bc2`
   (i31). Name and label chosen by the owner on 2026-12-16
   ([record](evidence/boiler-status-byte6.md)).
@@ -51,6 +55,12 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   | Before (3.0.2) | From 3.1.0 | Where |
   |---|---|---|
   | `broadcast/KaStatus` on a single gas boiler with automat software 1200 or 0315 | `ga12/Status` or `ga315/Status` (`KaStatus` stays empty there) | those boilers only |
+
+- **Comment of `PowerRequestTaken` corrected (WTC-A).** 3.0.2 said that on a single gas boiler
+  WTC 25-A or 45-A this bit is on in every telegram; a second WTC 25-A sent it off, with burner
+  and pump off ([record](evidence/wtc25a-sw0315-third-party-reads.md)). The comment at
+  `CircPump` and the description of `PowerRequestTaken` now say that what the bit follows on a
+  single boiler without manager is not established (four languages). Bit and name unchanged.
 
 ## 3.0.2 (2026-12-16)
 

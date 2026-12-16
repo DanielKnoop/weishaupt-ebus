@@ -9,9 +9,15 @@ Kromschröder.
 **Clients.** 3.0 renames values a client reads or writes ("Changes" at the end of this notice
 says which). The Home Assistant integration [ha-weishaupt](https://github.com/aghulas/ha-weishaupt)
 reads 3.x from 2.0.0 on, the MQTT bridge [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt)
-from 0.2.0 on; with an earlier integration or bridge, stay on 2.5.1. On an oil boiler WTC-OB, the
-status it broadcasts is decoded as `ob/Status` with the meaning of the oil automat (see "Known
-limits").
+from 0.2.0 on; with an earlier integration or bridge, stay on 2.5.1. **3.1 needs ha-weishaupt
+2.1.0 and the bridge / add-on Weishaupt2MQTT 0.2.1, or later.** With an older integration or
+bridge, stay on 3.0.2: otherwise the "flue gas temperature" of the boiler status (key
+`fluegastemp`) disappears and its entity goes unavailable without a replacement, because 3.1
+reads that byte as `storagetemp`. On a gas boiler of the WTC-A series whose automat has software
+12.00 or 03.15, the boiler status moves from `KaStatus` to `ga12/Status` or `ga315/Status`, in a
+device of the new type `gas_boiler_a`, which only those versions know. On an oil boiler WTC-OB,
+the status it broadcasts is decoded as `ob/Status` with the meaning of the oil automat (see
+"Known limits").
 
 **Checked on one installation:** two Weishaupt WTC-GB 250 condensing boilers in cascade
 (automat software 11.04), a WCM-KA 3.0 system manager, two WCM-EM heating modules and two WCM-FS
@@ -423,7 +429,9 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
 
 - `kromschroeder/` — one file per device address: `08.w.bc1.SW1104`, `18.w.bc2.SW1104` (boiler
   automats 1 and 2, software 1104), `08.w.ob.HW5103` (oil boiler automat WTC-OB, hardware 5103,
-  read only, from 2.4.0), `15.w.ka` (system manager), `50.w.em1` (heating circuit 1, the system manager's own direct
+  read only, from 2.4.0), `08.w.ga12.SW1200` and `08.w.ga315.SW0315` (gas boiler automats of the
+  WTC-A series, software 12.00 and 03.15, read only, third-party data, from 3.1.0), `15.w.ka`
+  (system manager), `50.w.em1` (heating circuit 1, the system manager's own direct
   circuit), `51.w.em2`, `52.w.em3` (heating modules EM#2 and EM#3, circuits 2 and 3), `35.w.fs1`,
   `75.w.fs2`, `f5.w.fs3` (the room-unit addresses of circuits 1, 2 and 3), and `broadcast.csv`.
   The numbers are the vendor's circuit numbers. The folder also holds the upstream Wolf files that
@@ -662,7 +670,8 @@ reviews from their own installations; what they provided is marked as third-part
   ([issue 1](https://github.com/aghulas/weishaupt-ebus/issues/1)); the memory block and display
   values the file for automat software 03.15 rests on.
 - [ThomasPietrzak](https://github.com/ThomasPietrzak): the scan answers and a status
-  broadcast of a second WTC 25-A (automat software 03.15) with its display values
+  broadcast of a second WTC 25-A (automat software 03.15) with its display values, which showed
+  byte 6 of the status to be a temperature in half degrees
   ([issue 8](https://github.com/aghulas/weishaupt-ebus/issues/8)).
 
 ## Checked with
