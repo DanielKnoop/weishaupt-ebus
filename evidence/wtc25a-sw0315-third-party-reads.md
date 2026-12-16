@@ -1,0 +1,172 @@
+# WTC 25-A with automat software 03.15: scan and first reads from another installation
+
+## What
+
+Read-only results that the owner of a gas WTC 25-A posted on `aghulas/weishaupt-ebus#8`
+(2026-12-16 10:55 UTC), in answer to the checks proposed on `john30/ebusd-configuration#616`
+the same morning. **Every row below is third-party data, read on another installation** with the
+reporter's own ebusd and definitions (not a release of this project), from ebusd's address `31`.
+Nothing was sent from here. By rule 3 of `AGENTS.md` these reads confirm or question definitions
+that exist; they add none on their own.
+
+The installation, as the reporter describes it: WTC 25-A gas boiler (automat software 3.15),
+WCM-EM 2.0 mixer module (software 23.05), WCM-FS room unit (software 196.33), WRSol 2.0 solar
+module (software 2.51), WES 900-C tank. No system manager.
+
+Reply sent on the issue the same day (2026-12-16): the cause of the failed reads (section 3), the
+commands to repeat, and questions on the `50 0a` byte of section 5.
+
+## 1. Scan
+
+`ebusctl scan result`, as posted:
+
+| Slave | Manufacturer | Ident | SW | HW | Device |
+|---|---|---|---|---|---|
+| `08` | Kromschroeder | `W ` | `0315` | `0301` | the boiler automat |
+| `0c` | – | `??` | – | – | unknown; a master `07` is also seen |
+| `15` | TEM | `19146` | `2522` | `1112` | the WRSol 2.0 |
+| `35` | Kromschroeder | `W ` | `9633` | – | the WCM-FS (196.33), first circuit address |
+| `51` | Kromschroeder | `W ` | `2305` | – | the WCM-EM 2.0 (23.05) |
+| `75` | Kromschroeder | `W ` | `9633` | – | the WCM-FS, second circuit address |
+| `f6` | Kromschroeder | `WWST?` | `0315` | `0301` | the boiler automat's second participant |
+
+Masters seen by ebusd: `00`, `03`, `07`, `10`, `30`, `31` (ebusd), `70`, `f1`.
+
+- **`f1` / `f6` is the boiler automat**, not the room unit the reporter first named there: `f6`
+  answers with the automat's own software and hardware. Same on the other WTC 25-A with software
+  `0315/0301` on record, where `f6` answers `WWST1`
+  ([second-installation-ebus2mqtt.md](second-installation-ebus2mqtt.md)).
+- **The WCM-FS answers at `35` and `75`**, with masters `30` and `70`: the addresses of
+  `35.w.fs1` and `75.w.fs2`. Its software `9633` is the 196.33 the reporter reads on the unit.
+- **Two WRSol 2.0 with the same versions answer with different idents**: `19146` here, `17929`
+  on another installation with the same software `2522` and hardware `1112`, which a vendor-tool
+  `ControllerMap.ini` maps to a WRSol 2.0, version 2.51
+  ([third-party-forum-and-repositories.md](third-party-forum-and-repositories.md)). Whether the
+  ident is per unit or per variant is not known; either way a file keyed on one ident would miss
+  the other, so it would be selected by software (section 6).
+- **`0c` with master `07`**: the same pair is on four installations of the forum record, there
+  with manufacturer `ff`; what device it is nobody knows.
+
+## 2. Register reads `50 22`: room unit `35` and module `51`
+
+All requests were sent with `ebusctl hex -n` (section 3), so each carried one data byte more
+than our files send; the answers have four data bytes where ours have two. In every answer the
+last two bytes, low byte first, give the value the reporter reads on the display.
+
+| Slave | Request ID | Our message | Answer as posted | Last two bytes | Display |
+|---|---|---|---|---|---|
+| `35` | `ec 11 00` | `fs1` `RoomTemp` | `00 80 ca 00` | 20.2 °C | 20.2 |
+| `35` | `08 12 00` | `fs1` `RoomSetpointTemp` | `00 80 c8 00` | 20.0 °C | 20.0 |
+| `35` | `09 12 01` | `fs1` `OperatingMode` | `00 80 0b 00` | 11, `HeatingProgram1` | not found by the reporter |
+| `35` | `70 05 00` | `fs1` `RoomNormalTemp` | `00 80 c8 00` | 20.0 °C | not found by the reporter |
+| `35` | `cd 0e 01` | `fs1` `GradientCurve` | `00 80 96 00` | 15.0 | 15.0 |
+| `51` | `90 0f 00` | `em2` `SupplyHCTemp` | `00 80 7d 01` | 38.1 °C | 38.1 ("supply #2") |
+| `51` | `2c 04 00` | `em2` `SupplyHCSetTemp` | `00 80 86 01` | 39.0 °C | not found by the reporter |
+| `51` | `09 12 01` | `em2` `OperatingMode` | `00 80 0b 00` | 11, `HeatingProgram1` | not found by the reporter |
+
+The same register by the other service, `09 02` (register `0x0011`, two bytes), answered
+`00 80`, that is `0x8000`, no value. With the extra byte the address and length of that request
+were shifted (section 3), so this says nothing yet about whether the room unit answers `09 02`.
+
+Program selector 11 on both the room unit and the module, the same value the three room units
+of the test site read under heating program 1 ([operating-mode.md](operating-mode.md)).
+
+## 3. Why the boiler did not answer: `ebusctl hex -n`
+
+`ebusctl hex -n ZZPBSB[DD]*` makes ebusd compute the length byte itself (`MainLoop::parseHexMaster`
+in `src/ebusd/mainloop.cpp` of ebusd: with `-n` the length is the number of bytes after `ZZ PB
+SB`, and every byte from there on is sent as data). The strings proposed on #616 already held
+the length byte, so it went out as an extra first data byte:
+
+| Proposed | Sent in fact | Result |
+|---|---|---|
+| `35 50 22 03 ec 11 00` | `31 35 50 22 04 03 ec 11 00` | answered, four bytes (section 2) |
+| `08 50 00 03 e3 b2 27`, `f7 b2 33`, `fb b2 3f` | `31 08 50 00 04 03 e3 b2 27` … | read timeout, three times |
+| `08 50 03 01 1e`, `14`, `9f` (P30, P20, i31) | `31 08 50 03 02 01 1e` … | `06 30 ff 49 0b 00 00`, the same for all three |
+
+- **Memory reads**: the `03` sits where the automat expects the check byte. A memory read with a
+  wrong check byte gets no answer from an automat with software `0315` on the other installation
+  either ([second-installation-ebus2mqtt.md](second-installation-ebus2mqtt.md), "A wrong check
+  byte on a memory read").
+- **Display slots**: three different slots gave one answer, so the automat did not read the slot
+  from the byte that carried it; most likely it took the `01` as the slot. The answer is not
+  decoded here.
+- **Room unit and module** answered despite the extra byte, with the right values in the last two
+  bytes. How they parse a four-byte request is not known; the `00 80` in front is taken as part
+  of the same artefact until a read without `-n` shows two bytes.
+
+None of these reads is evidence about the `0315` memory layout or display slots. The reporter
+was asked to repeat them without `-n`.
+
+## 4. What release 3.0.2 would load for this scan
+
+Checked against the file names in `weishaupt-ebusd-config-3.0.2.tar.gz` and the selection in
+`src/ebusd/scan.cpp` (lines 452–487): a file loads when address, software and hardware match;
+an ident in the name must match the scan's; among candidates the longest ident match wins, then
+the longer name.
+
+| Slave | File loaded | Note |
+|---|---|---|
+| `35`, `75` | `kromschroeder/35.w.fs1.csv`, `75.w.fs2.csv` | no software condition |
+| `51` | `kromschroeder/51.w.em2.csv` | no software condition |
+| `08` | `kromschroeder/08..hc.csv` | the upstream Wolf boiler file: `08.w.bc1.SW1104` and `08.w.ob.HW5103` do not match `0315`/`0301` |
+| `15` | none | the archive has no `tem/` folder |
+| `f6` | none | the `50 0a` broadcast decodes with `KaStatus` of the common broadcast file |
+
+Not tested with ebusd (no injected scan answer as in [bc-automat-software.md](bc-automat-software.md)).
+
+## 5. Status broadcast `50 0a`, burner off
+
+One broadcast as logged by the reporter's ebusd (no CRC in the log line), with the panel values
+read at the same time:
+
+```text
+f1 fe 50 0a 0d 01 00 07 00 00 4e 60 68 00 0b f6 0b 08
+```
+
+Decoded here by hand with the layout of `KaStatus` of the broadcast file (release 3.0.2, model
+`Status` of `wtc_inc.tsp`):
+
+| Byte | Raw | Field | Value | Panel |
+|---|---|---|---|---|
+| 0 | `01` | status byte | 1 | |
+| 1 | `00` | `OperatingPhase` | 0 | burner off |
+| 2 | `07` | `Ukn2_1`–`Ukn2_3` set, flame and valves off | | |
+| 3 | `00` | no bit set | | |
+| 4 | `00` | `Load` | 0 % | |
+| 5 | `4e` | `SupplyTemp` (half degrees) | 39.0 °C | "boiler 39" |
+| 6 | `60` | `FlueGasTemp` (whole degrees) | **96 °C** | – |
+| 7 | `68` | `DHWTemp` (half degrees) | 52.0 °C | "warm water 52.0" |
+| 8–9 | `00 0b` | `OutsideTemp` | 11.0 °C | 11.0 (max 12.0, min 10.0) |
+| 10–11 | `f6 0b` | `OutsideWeightedTemp` | 11.96 °C | |
+| 12 | `08` | `SupplySetTemp` | 8 °C | |
+
+The panel also showed "Calorifer 48.0" and "supply #2 34.7". Byte 6 read in half degrees is
+48.0, the "Calorifer" value; read as whole degrees it is 96 °C with the burner off and the boiler
+at 39 °C, which is not plausible for flue gas. This is one data point: it questions the scale and
+the name of byte 6 on a WTC 25-A without a manager, and settles neither. On the WTC-GB here the
+byte is always `ff`; the other two values seen on WTC-A boilers are in
+[third-party-typespec-conversion.md](third-party-typespec-conversion.md) (`66`, burner firing)
+and the forum record. Asked: which screen shows "Calorifer", and two or three broadcasts while
+the burner fires, with the flue-gas value the boiler shows at the same moment.
+
+## 6. Consequences, proposed
+
+1. **`35.w.fs1`, `75.w.fs2`, `51.w.em2`**: first reads from a second installation agree on seven
+   values (section 2); no change. Recorded as third-party confirmation only.
+2. **A file for automat `0315`** (`08.w.<circuit>.SW0315`): nothing from this installation yet;
+   waits for the repeated memory reads and display slots, and for the other `0315` boiler's
+   memory blocks (asked on `aghulas/weishaupt-ebus#1`).
+3. **WRSol**: a file under `tem/`, selected by software (`15..sol.SW2522` would tie with upstream's
+   `tem/15` on the ident match and win on the longer name); the release would have to ship `tem/`.
+   Waits for register reads against the WRSol display.
+4. **Byte 6 of `50 0a`**: no change on one point; see section 5.
+
+## Not verified
+
+- Nothing was read here. Addresses, versions and display values are as posted; the panel values
+  were read by the reporter, not photographed.
+- The extra data byte is derived from ebusd's source, not from a bus trace of the reporter's
+  requests.
+- The file selection of section 4 was not run in ebusd.
+- Where "Calorifer" is shown (boiler, room unit or solar module) and what it measures is not known.

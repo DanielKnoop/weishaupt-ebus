@@ -796,6 +796,10 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   answered on `john30/ebusd-configuration#616`). No definition taken from them; their proposals
   (read-only checks here, questions to their authors, a WRSol file under `tem/`, a file for the
   WTC 25-A automat 3.15) wait for the owner.
+- *Third-party reads of a WTC 25-A with automat 3.15 (2026-12-16):* scan, `50 22` reads and a boiler
+  status from `aghulas/weishaupt-ebus#8`, in [wtc25a-sw0315-third-party-reads.md](../evidence/wtc25a-sw0315-third-party-reads.md).
+  Third-party data: confirms existing definitions, adds none. The failed boiler reads came from
+  `ebusctl hex -n` and prove nothing about the automat.
 
 ### Needs from the Home Assistant forum (2026-11-28)
 
