@@ -390,6 +390,45 @@ What this settles and what it does not:
   under the assumed order) and bit 5 (H2) does the reverse. Bits 6 and 7 lie outside the
   assumed inputs (bits 0–5). Bits 0, 2, 3 stay set. A burner start in bytes is needed.
 
+**A start of boiler A in bytes, 2026-12-17 (tool clock 00:36:48–00:37:33).** The next cycle
+came by itself a few minutes later and was captured the same way (B idle throughout):
+
+| Tool clock | `0x27` | `0x2b` | `0x5e` (°C) | `0x77` (speed) | load | Step |
+|---|---|---|---|---|---|---|
+| 00:36:48 | `0d` | `f0` | 51 | `18` | – | first sample of the cycle |
+| 00:36:51 | `1d` | `f0` | 50 | `18` | `17` | |
+| 00:36:56 | `1d` | `f0` | 49 | `0c` | `17` | |
+| 00:36:59 | `1d` | `f0` | 47 | `06` | – | |
+| 00:37:02 | `1d` | `f0` | 43 | `10` | `1d` | fan speeding up |
+| 00:37:08 | `9f` | `f0` | 41 | `26` | `29` | pre-purge speed |
+| 00:37:11–00:37:14 | `1f` | `f0` | 41–42 | `27` | `2b` / `29` | |
+| 00:37:17 | `9f` | `f0` | 42 | `24` | `27` | |
+| 00:37:20 | `df` | `ff` | 43 | `24` | `27` | ignition |
+| 00:37:23 | `df` | `fd` | 44 | `24` | – | |
+| 00:37:33 | `df` | `fd` | 48 | `22` | `23` | firing |
+
+Start and stop together (`0x2b` = outputs, `0x27` = inputs):
+
+- `0x2b` bit 1 is set at one sample only, 00:37:20, and clears by 00:37:23: **the ignition**.
+  Bits 0, 2, 3 set at that same sample and clear together at the first step of the stop: **the
+  valve outputs** (three bits for valve 1, valve 2 and one more; which is which is not
+  separable here, they move together). Bit 4 is set from the first sample of the cycle and
+  clears at the end of the post-purge; bits 5 and 6 are set from the first sample and clear
+  about a minute after the post-purge. Bit 7 never moved in either capture. Against the
+  traces of 21:45 (MFA1 and MFA2 on at the start, MFA1 off before MFA2 at the stop): bit 4 is
+  MFA1, bits 5 and 6 are MFA2 and the output drawn as A's pump. The assumed order (bits 1–7 =
+  MFA1, MFA2, VA, ignition, valve 1, valve 2, pump) is wrong for `0x2b`; the ignition bit and
+  the valve group are settled, the names of bits 5–7 are not.
+- `0x27` bit 1 is set when the fan reaches its pre-purge speed (00:37:08, 38 → 39) and stays
+  set through ignition and the first seconds of the flame at that speed; it is clear at the
+  steady low speed (`17`, 00:31) and set again during the post-purge: **the air pressure
+  switch**, as assumed. Bit 6 sets at the ignition sample and clears at the first step of the
+  stop: **the flame** (outside the assumed inputs). Bit 4 sets at the start of the cycle and
+  clears at the end of the post-purge, bit 5 does the reverse: the heat request pair (H1 / H2
+  under the assumed order). Bit 7 toggles during the pre-purge (`9f` / `1f`) and its meaning
+  stays open. Bits 0, 2, 3 never moved (gas pressure switch, siphon, water pressure switch
+  under the assumed order: closed on a running boiler, as expected, but not proven by a change).
+
 ## Equipment
 
 - Here: two WTC-GB automats, scan `W`, software `1104`, hardware `0501` (table `WH11928`), with a
@@ -442,10 +481,12 @@ What this settles and what it does not:
    the broadcast at the same moment.
 8. **WTC-GB, the bits of RAM `0x27` / `0x2b`** (graph channels for inputs and outputs, section 5):
    the graph window's requests are now tied (one grouped `50 00` request of one-byte RAM items),
-   `0x5e` is tied to the flow at the safety limiter and `0x77` follows the fan. A run and stop of
-   boiler A were captured in bytes (2026-12-17): the assumed order of `0x2b` does not fit, and a
-   reading that fits the bytes and the traces is given in section 5. Needs: a burner start in
-   bytes (ignition, air switch and valves one after the other) to confirm each bit.
+   `0x5e` is tied to the flow at the safety limiter and `0x77` follows the fan. A start, a run
+   and a stop of boiler A were captured in bytes (2026-12-17): settled are the ignition
+   (`0x2b` bit 1), the valve group (`0x2b` bits 0, 2, 3), MFA1 (`0x2b` bit 4), the air pressure
+   switch (`0x27` bit 1), the flame (`0x27` bit 6) and the heat request pair (`0x27` bits 4, 5);
+   the assumed order of `0x2b` is wrong. Open: the names of `0x2b` bits 5–7 and `0x27` bit 7,
+   and which valve bit is which.
 9. **WTC-GB, a name for `EventCounters.Ukn6` (`EEA_N_KON`)**: not a new message, a rename. Needs
    the value to change once, with what happened (a mains interruption, a reset, a cold start).
 
@@ -457,9 +498,9 @@ and the flags.
 
 - **What was read for this record** is in sections 4 and 5 only (2026-12-16, the tool's
   requests and answers on the service PC); the rest rests on earlier records and the tables.
-- **The graph's bit numbers**: a run and stop of boiler A were captured in bytes, a start was
-  not; the bit reading of section 5 is a fit to the stop order and the traces, not a
-  confirmation.
+- **The graph's bit numbers**: one start and one stop of boiler A, in bytes; bits that move
+  together (the valve group, `0x2b` bits 5 and 6) are not separated, and the names given to
+  `0x2b` bits 4–6 rest on the trace colours of an earlier run.
 - The oil addresses are those of `WH04370` (software 04.xx); 05.20 is confirmed only for
   `0x33e`–`0x357`, `0x372`–`0x375`, the history pointer and entry 5.
 - The meaning of every counter that has no panel value comes from its symbol name (our
