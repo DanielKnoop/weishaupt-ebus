@@ -475,13 +475,19 @@ and `ka` have none (`module_and_manager_curves`).
   `room_normal` and `room_setback` (and `room_frost` if it wants). It marks the operating point
   (`outside`, `computed`).
 - **Preview.** It previews a change by evaluating with the new slope or setpoint.
-- **Range.**
-  - Within `established.x`, it draws the curve as established.
-  - From there up to `chart.x`, it draws the curve as taken from the chart (dashed, for example).
-  - It draws nothing beyond `chart.x` and nothing above `chart.flow_max`.
-  - When the slope is outside `chart.slope`, it draws only the established part. Slopes 25 to 40
-    are drawn in the vendor chart but were not read.
-  - When the slope is also outside `established.slope`, it says that the curve is from the chart.
+- **Range.** A point is established only when both its slope is within `established.slope`
+  and its x within `established.x`: the bus saw slopes 19 to 21 only.
+  - Established (slope and x): it draws the curve as established (solid, for example).
+  - Covered by the chart (slope within `chart.slope`, x within `chart.x`) but not established:
+    it draws the curve as taken from the chart (dashed, for example) and says so.
+  - Neither (a slope outside `established.slope` at an x below `chart.x`, or a slope beyond
+    `chart.slope` inside `established.x`): it may draw the formula carried over, marked as an
+    assumption (dotted, for example), or leave it out. Slopes 25 to 40 are drawn in the vendor
+    chart but were not read.
+  - It draws nothing beyond the upper end of `chart.x` and nothing above `chart.flow_max`.
+  - It shows each item of `not_established` it can place, apart from the curve (hatched, for
+    example: the step of c0 between slopes 9.5 and 10), and names the others in words. An id it
+    does not know it shows as it is.
 - **Limits.** It does not clamp the curve at `flow_min`, because the published setpoint goes
   under it (5.2 °C with a minimum of 8.0 °C, in frost mode). It may draw `flow_min`,
   `flow_max` and `changeover` as reference lines, since their effect is not established.
