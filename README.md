@@ -21,7 +21,9 @@ the message and field names, types and the metadata structure are stable (they c
 new first number): 2.0.x is that new first number, for one value only (`SwitchOnRuntime` is now in minutes, raw times 15; see the changelog); the Home Assistant integration reads it from 1.6.0 and the MQTT bridge from 0.1.5. A stock ebusd 26.1 writes the settings published here end to end (they are all
 on non-boiler controllers, which take a placeholder checksum); the write-capable build is for the
 composite reads, not required to write. Problems and reports from
-other installations: [issues](https://github.com/aghulas/weishaupt-ebus/issues) of this repository.
+other installations: [issues](https://github.com/aghulas/weishaupt-ebus/issues) of this repository, or
+[issues](https://github.com/aghulas/ebusd-configuration/issues) of the configuration fork, where the
+releases are.
 
 The definitions cover Weishaupt WTC condensing boilers and their Kromschröder WCM controllers:
 the system manager (WCM-KA, also called cascade manager), the heating modules (WCM-EM) and the

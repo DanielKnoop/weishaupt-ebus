@@ -289,7 +289,7 @@ the workbench.
 
 ### Report a problem
 
-On https://github.com/aghulas/weishaupt-ebus/issues, with: the release you use, the output of
+On https://github.com/aghulas/weishaupt-ebus/issues (or https://github.com/aghulas/ebusd-configuration/issues, beside the releases), with: the release you use, the output of
 `ebusctl scan result` and of `ebusctl info` (replace the adapter's address and any host name),
 what you ran and what it answered. A device that answers another identification than those
 above, or gets no file, is worth a report: it is how the definitions reach another installation.
