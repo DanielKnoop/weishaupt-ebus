@@ -16,8 +16,12 @@ same telegram (`D1C`). The byte is very probably **not** the boiler's flue gas s
 whose flue gas sensor works send `ff` in it, firing or not; it carries a value only on
 installations with a storage or buffer tank, and the one value compared with a display matches
 a display named "Calorifer", the word this project uses for a buffer or storage tank
-([terms.md](terms.md)). No definition is changed by this record: renaming and retyping the field
-is a breaking change and the name is the owner's call.
+([terms.md](terms.md)).
+
+**Decision (2026-12-16).** The owner chose proposal 1 below: from 3.1.0 byte 6 is `storagetemp`,
+type `D1C` (half degrees), label "Storage tank temperature", in every model of the telegram
+(`KaStatus`, `ka/Boiler1Status`, `ka/Boiler2Status`, `ka/Status`, `ob/Status`), without
+`renamed_from` ([terms.md](terms.md)).
 
 ## How it was established
 
@@ -69,12 +73,12 @@ hot-water tank alone does not fill it.
 | not named (forum, msg1330261; the poster asks for solar data) | `50` | 80 °C | 40.0 °C | burner off, flow 41.0 |
 | not named; the same account names a WTC25 elsewhere (ebusd#311) | `78` | 120 °C | 60.0 °C | burner off just after a hot-water load, flow 85.0, hot water 54.0 |
 
-The full telegram of `aghulas/weishaupt-ebus#8`, data after the length byte, decoded with 3.0.2:
+The full telegram of `aghulas/weishaupt-ebus#8` (`f1` → `fe`, `50 0a`), data after the length
+byte, 2026-12-16:
 
-```
-f1 fe 50 0a 0d : 01 00 07 00 00 4e 60 68 00 0b f6 0b 08
-phase 0, load 0, flow 39.0, byte 6 60, hot water 52.0, outside 11.0, weighted 11.96, setpoint 8
-```
+| Data | Decoded (byte 6 in half degrees) | Panel at the same time |
+|---|---|---|
+| `01 00 07 00 00 4e 60 68 00 0b f6 0b 08` | phase 0, load 0, flow 39.0, byte 6 48.0, hot water 52.0, outside 11.0, weighted 11.96, setpoint 8 | boiler 39, Calorifer 48.0, warm water 52.0, outside 11.0 |
 
 Against the scale:
 

@@ -400,6 +400,9 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   interface of the vendor's service tool, left connected (its version registers hold the version
   the tool displays for its interface); it is not a part of the heating system and no file is
   defined for it.
+- **`storagetemp` of the boiler status:** a storage tank temperature in half degrees, compared
+  with a display once (third-party data). Which sensor it is (buffer top B10 or bottom B11 on a
+  WTC 15-A … 32-A) is not established; without such a sensor it is not available.
 - **Absent temperature sensors** read as an ordinary number (-100.0 on the system manager and the
   modules, -40.0 on the boilers), not the eBUS replacement value.
 - **Memory reads (`50 00`), field `firstbyte`:** `0` in a normal answer. Rarely the boiler returns
@@ -492,6 +495,14 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Breaking in 3.1.0: the field `fluegastemp` of the boiler status is removed.** It never
+  carried the flue gas: boilers whose flue gas sensor works send no value in that byte, firing
+  or not. The same byte is now `storagetemp`, a storage tank temperature in half degrees
+  (`D1C`), in `KaStatus`, `ka/Boiler1Status`, `ka/Boiler2Status`, `ka/Status` and `ob/Status`.
+  Where it was not available it still is not; where a value came, 3.0.2 showed twice the tank
+  temperature (96 for 48.0). The boiler's flue gas is `FlueGasTemp` of `bc1` / `bc2` (info value
+  i31), unchanged. In Home Assistant an entity of the old field is to be removed, not moved to
+  the new one ([record](https://github.com/aghulas/weishaupt-ebus/blob/main/evidence/boiler-status-byte6.md)).
 - **Since 3.0.2, in the metadata file:** `absent_below` (new, optional, on a field): a reading
   below it means that the device sent no value. `roomtemp` of `HcMode` (`em1`–`em3`) carries
   -50: a room unit that sends no room temperature puts about -100 there. A client that

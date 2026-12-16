@@ -1170,6 +1170,21 @@ boiler has a power request of the cascade manager, from the request to its end, 
 burner does"; for `ka/Status` "same bit as in the boiler status; never seen set in the manager's
 broadcast"); German and Dutch not read by a speaker.
 
+## Boiler status byte 6, `storagetemp` (3.1.0, 2026-12-16)
+
+After the record [boiler-status-byte6.md](boiler-status-byte6.md) (byte 6 is not the flue gas,
+and fits half degrees), the owner chose on 2026-12-16 the name `StorageTemp` and the label
+"Storage tank temperature", neutral (a tank, not specifically a buffer or hot water), for every
+model of the status telegram, without `renamed_from`.
+
+| | Byte | Before (up to 3.0.2) | From 3.1.0 | English | French | German | Dutch |
+|---|---|---|---|---|---|---|---|
+| ☑ name, English; proposed the rest | 6 | `fluegastemp`, whole degrees | `storagetemp`, half degrees | Storage tank temperature | Température du réservoir de stockage | Speichertemperatur | Temperatuur opslagvat |
+
+The French, German and Dutch labels and the comment of the field are new wording, not put to the
+owner word by word nor read by a German or Dutch speaker; no vendor term for a neutral storage
+tank was found (the WTC-A manual says « stock tampon », the buffer).
+
 ## German and Dutch labels of the metadata (3.0.1, proposed 2026-12-15)
 
 Decided by the owner on 2026-12-15: the final 3.0.x gives every label of the metadata sidecar
