@@ -1043,8 +1043,11 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 - **Raw read probe of 2026-12-16: done, proposals for the owner.** Through the VPN tunnel the
   stock ebusd failed to send (7 of 8 requests); on site, a stock eBUSd add-on polling 34 read
   definitions read them all with 1 error in 74 (bridge stopped about six minutes; the add-on
-  uninstalled after) ([record](../evidence/raw-probe-2026-12-16.md)). Proposals: a read-only
-  `SystemWeekday` (`21 01`) on `fs1` (three days fit Monday = 1); read-only circuit settings on
+  uninstalled after) ([record](../evidence/raw-probe-2026-12-16.md)). `SystemWeekday` (`21 01`)
+  on `fs1`, read only, owner's word: fork branch `defs31-weekday` (`8306440`, on `next-300`
+  `e3ee4bb`, local, not pushed), with fixtures on workbench branch `claude/defs31-weekday`;
+  `integrate.sh` passes. To be taken into `next-300` with the other 3.1 topics. Proposals left:
+  read-only circuit settings on
   `em2` (pump speed max / min, building, reduced operation, adaptation, room influence, screed
   drying), each after a display comparison; `35` answers `09 02` as `50 22`, nothing to define,
   a fact for the reply to ebusd#1814. Raw reads here go through an on-site add-on, never the
