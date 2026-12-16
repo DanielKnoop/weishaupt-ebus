@@ -346,7 +346,10 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   in memory order: the most recent is the one `FaultHistoryPointer` names, not entry 1. The
   other history entries share the layout of entry 5 but no F code was read yet. The nine
   registers added in 2.5.0 (i11 load, i12, i13, i31, i33, i34, register 466, register 1, P31)
-  rest on one raw answer each from the same boiler, compared with its panel. `ErrorStatus` is
+  rest on one raw answer each from the same boiler, compared with its panel. So does
+  `SensorValues` (3.1.1: i19 system pressure, i16, i30, i31, i36, i37 from the automat's
+  memory), one answer with burner and pump off; the system pressure moves by 0.1–0.2 bar with
+  the pump on or off. `ErrorStatus` is
   the raw value of register 1, read 0 only: no fault has been pending there, so how the oil
   automat codes a pending fault is not known. The status this
   boiler broadcasts (`50 0a` from `f1`) decodes, from 3.0.0, as `ob/Status` with the oil
@@ -525,6 +528,11 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.1.1, on the oil boiler WTC-OB:** `ob/SensorValues`, read only, one message more: the
+  system pressure (i19), the combustion-chamber pressure (i16), the combustion air temperature
+  (i37), and flow, flue gas and return in whole degrees (i30, i31, i36) beside the registers
+  `SupplyTemp`, `FlueGasTemp` and `ReturnTemp`, read from the automat's memory as the vendor
+  tool does (see "Known limits"). Nothing else changes; compatible with 3.1.0.
 - **Breaking in 3.1.0: the field `fluegastemp` of the boiler status is removed.** It never
   carried the flue gas: boilers whose flue gas sensor works send no value in that byte, firing
   or not. The same byte is now `storagetemp`, a storage tank temperature in half degrees

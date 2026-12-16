@@ -1170,6 +1170,31 @@ boiler has a power request of the cascade manager, from the request to its end, 
 burner does"; for `ka/Status` "same bit as in the boiler status; never seen set in the manager's
 broadcast"); German and Dutch not read by a speaker.
 
+## Oil boiler XRAM block, `ob/SensorValues` (3.1.1, accepted 2026-12-16)
+
+Name and labels of `SensorValues` of `08.w.ob.HW5103` ([wtc-ob-xram-reads.md](wtc-ob-xram-reads.md),
+[wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md), section "XRAM block"), proposed and
+accepted by the owner on 2026-12-16 (« Garde les libellés et le nom SensorValues »), after the
+owner chose distinct labels for the three values that registers of the same circuit also give
+(« Distinct labels »). German and Dutch were accepted without the reading of a German- or
+Dutch-speaking reader: they stay `provisional` in the sense of this file.
+
+| | Where | English | French | German | Dutch | Source |
+|---|---|---|---|---|---|---|
+| ☑ | entry `ob/SensorValues` | Temperatures and pressures (i30, i31, i36, i37, i19, i16) | Températures et pressions (i30, i31, i36, i37, i19, i16) | Temperaturen und Drücke (i30, i31, i36, i37, i19, i16) | Temperaturen en drukken (i30, i31, i36, i37, i19, i16) | proposed |
+| ☑ | field `systempressure` | System pressure (i19) | Pression de l'installation (i19) | Anlagendruck (i19) | Installatiedruk (i19) | as `SystemPressureMin` (P39) |
+| ☑ | field `supplytemp` | Flow temperature, whole degrees (i30) | Température de départ, degrés entiers (i30) | Vorlauftemperatur, ganze Grad (i30) | Vertrektemperatuur, hele graden (i30) | proposed |
+| ☑ | field `fluegastemp` | Flue gas temperature, whole degrees (i31) | Température des fumées, degrés entiers (i31) | Abgastemperatur, ganze Grad (i31) | Rookgastemperatuur, hele graden (i31) | proposed |
+| ☑ | field `returntemp` | Return temperature, whole degrees (i36) | Température retour, degrés entiers (i36) | Rücklauftemperatur, ganze Grad (i36) | Teruglooptemperatuur, hele graden (i36) | proposed |
+
+`combustionairtemp` (i37) and `combustionchamberpressure` (i16) take the accepted labels of the
+fault history. Comment strings, new in 3.1.1 (translation files of the fork):
+
+| | English | French | German | Dutch |
+|---|---|---|---|---|
+| ☑ | info values i30, i31, i36, i37, i19 and i16, XRAM 0xe316 to 0xe31c | valeurs d'information … XRAM 0xe316 à 0xe31c | Anlagenwerte … XRAM 0xe316 bis 0xe31c | installatiewaarden … XRAM 0xe316 tot 0xe31c |
+| ☑ | system pressure (info value i19); moves by 0.1 to 0.2 bar with the pump on or off, so a step of that size is no leak | pression de l'installation (valeur d'information i19) ; varie de 0,1 à 0,2 bar selon que le circulateur tourne ou non … | Anlagendruck (Anlagenwert i19); ändert sich um 0,1 bis 0,2 bar … | installatiedruk (installatiewaarde i19); verandert 0,1 tot 0,2 bar … |
+
 ## Boiler status byte 6, `storagetemp` (3.1.0, 2026-12-16)
 
 After the record [boiler-status-byte6.md](boiler-status-byte6.md) (byte 6 is not the flue gas,

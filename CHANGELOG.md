@@ -3,6 +3,27 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.1.1 (draft)
+
+Compatible with 3.1.0: one message added, nothing renamed or removed. Clients as for 3.1.0.
+
+- **Oil boiler WTC-OB: system pressure i19 and five other info values, read only
+  (`ob/SensorValues`), third-party data.** The vendor tool's oil form reads i19 (system
+  pressure), i16 (combustion-chamber pressure), i30, i31, i36 and i37 as one XRAM block,
+  `0xe316`–`0xe31c`, not as registers. How the tool addresses XRAM outside its default page
+  (a `06 e3` page item before area 3) was traced from its code
+  ([record](evidence/wtc-ob-xram-reads.md)); the owner of a WTC-OB 35-B (automat software
+  05.20) sent that one read-only request (`50 00`, ID `4e 06 e3 63 16`) and every byte with a
+  reference matched the owner's panel or the registers read at the same moment, i19 1.9 bar included
+  ([record](evidence/wtc-ob-third-party-reads.md), section "XRAM block"). Fields:
+  `systempressure` (i19, 0.1 bar; it moves by 0.1–0.2 bar with the pump on or off, which is
+  not a leak), `combustionchamberpressure` (i16, 0.1 mbar), `combustionairtemp` (i37), and
+  `supplytemp`, `fluegastemp`, `returntemp` in whole degrees from the automat's memory, next
+  to the existing registers `SupplyTemp`, `FlueGasTemp`, `ReturnTemp` in tenths (labelled
+  "…, whole degrees" so a client tells them apart). Byte 4 of the block, named after a
+  water-pocket sensor in the tool's table, read `d8` and is ignored. Name and labels accepted
+  by the owner on 2026-12-16 (German and Dutch without a native speaker's reading).
+
 ## 3.1.0 (2026-12-16)
 
 Clients: ha-weishaupt 2.1.0 and the bridge / add-on Weishaupt2MQTT 0.2.1 or later, released
