@@ -330,3 +330,19 @@ read here 2026-12-15.
 - Who `07` is, and what `09 02` reads at `0x0199` on this automat.
 - The room temperature about −100 in `50 14`: whether the WCM-FS sends it for "no room sensor"
   or for room influence off.
+
+## What 3.0.2 takes from the proposals (2026-12-16, prepared, not released)
+
+Only what is compatible in 3.x: comments and metadata, no name, type, value list or file. All of
+it rests on third-party data except the phase list of the WTC 15-A to 32-A, which is the
+vendor's manual (83053005 p. 41, [broadcast-kastatus.md](broadcast-kastatus.md)).
+
+| Proposal | In 3.0.2 | Left |
+|---|---|---|
+| 1. `08.w.<circuit>.SW1200` | nothing: a new file, proposed for a 3.1 in `docs/plan.md` | as listed in proposal 1 |
+| 2. byte 3 and phase 8 | comments of `KaStatus` (fork `next-300` `525b0e7`): `OperatingPhase` says that on a WTC-A boiler 7 and 8 are the checks of gas valves V1 and V2 and 9 the post-purge; `CircPump` says that on a WTC-GB it equals `Pump` and on a single gas boiler WTC 25-A or 45-A it is on exactly while the burner fires, not a circulation pump; a `//` comment says that `PowerRequestTaken` is on in every telegram there | the names `PostPurge`, `GasValveCheck`, `ForcedVenting`, `CircPump`, `PowerRequestTaken` and their labels (the WTC-GB's); phases 12 to 14 (no name in any source, and the byte carries fault numbers from 11); the "winter" reading of bit `02`; a `Status` of the WTC-A's own (with proposal 1) |
+| 3. `HcMode` `roomtemp` | in 3.0.1 (range); in 3.0.2 the metadata says that a reading below -50 is none sent (`absent_below`, [em-hcmode.md](em-hcmode.md)) | — |
+
+What a label change would need: a name for bit `40` that holds on both series (it equals `Pump` on
+the WTC-GB and follows the burner on the WTC-A), and the WTC-A manual's own terms for phases 7 to
+9 in German and Dutch. Owner's decision.
