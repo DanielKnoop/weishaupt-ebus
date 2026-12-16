@@ -34,9 +34,12 @@ Short answer:
   all resolved and tied to the tool's requests on the bus earlier, 10 of them defined (the 13 inputs
   and outputs are bits of two RAM bytes whose bit numbers are not confirmed); 39 channels on the
   WTC-OB, all resolved in XRAM, 8 read by a message (one of them as an ignored byte).
-- **The service PC pass of this inventory was not made** (section 4): the remote-desktop client could
-  not be reached from the session that wrote this record; the pass stays open. The developer window of the second boiler is the one tool screen that
-  would add values (a second boiler for `EEA_WRONG_ADR`, `EEA_FCODE_NOT` and the event counters).
+- **The service PC pass** (section 4, 2026-12-16, read only) tied the boiler window's statistics
+  tab to its eleven requests on both boilers, and opened the developer window on boiler B for the
+  first time: every value it shows equals the bytes; `EEA_WRONG_ADR` and `EEA_FCODE_NOT` are 0 on
+  B too, and only the developer window reads them. The graph window was run idle on both boilers
+  (section 5): its requests are tied, the idle bytes of RAM `0x27` / `0x2b` fit the assumed bit
+  order, but no burner start was seen, so the bit numbers stay unconfirmed.
 
 ## How it was established
 
@@ -294,10 +297,38 @@ bus-tied.
 The two status bytes `0xe31d` / `0xe31e` follow the `SensorValues` block directly
 (`0xe316`–`0xe31c`), and the fan speed precedes it (`0xe312`–`0xe313`).
 
-What a live capture of the graph window on the service PC would still add: for the WTC-GB, the
-bit numbers of RAM `0x27` and `0x2b`, by plotting the on / off channels while the burner starts
-and matching each trace with the byte the tool reads at the same moment (the addresses are
-already bus-tied). The WTC-OB channels can only be tied on an oil automat.
+**Live, 2026-12-16 (21:18–21:27, both burners off).** Extras, Datalogger, channel selection
+(the toolbar's selection button: device list, then a checklist of the device's channels).
+Ticked for boiler B: actual speed, the six inputs, the seven outputs, lockout, flow at the
+safety limiter and load; the selection also held A's seven outputs, lockout, flow at the safety
+limiter and load from an earlier session. Then Start. The plot sends one grouped `50 00` request
+per boiler per sample, several one-byte RAM items in one ID, plus a separate XRAM read:
+
+| Boiler | Request (wire bytes after `50 00`) | Items | Answer, idle |
+|---|---|---|---|
+| B (`18`) | `0b 33 01 27 01 2b 01 5e 01 65 01 77` | RAM `0x27`, `0x2b`, `0x5e`, `0x65`, `0x77` | `ad 80 48 00 00` |
+| B (`18`) | `03 56 03 b2` | XRAM `0xf0b2` sent as `b2` (load, `MODULATIONSGRAD`) | `00` |
+| A (`08`) | `07 a1 01 2b 01 5e 01 65` | RAM `0x2b`, `0x5e`, `0x65` | `80 49 00` |
+| A (`08`) | `03 56 03 b2` | as for B | `00` |
+
+The item code `01` is one byte of RAM, `03` one byte of XRAM (the high byte of the address is
+not sent: the tool reads `0xf0b2` as `b2`); the request carries only the items of the ticked
+channels (A had no input channel ticked, so no `0x27` for A). `0x5e` = 72 °C on B and 73 °C on A
+is the flow at the safety limiter (the traces at 72 / 73 on the graph; the system manager gave
+69–70 °C for the flows at the same time); `0x65` = 0 is the lockout code; `0x77` = 0 the fan
+speed.
+
+What the idle bytes say about the bits, **under the bit order of section 5's table (from the
+bit-addressable layout)**: `0x27` = `ad` = bits 0, 2, 3, 5 set, i.e. gas pressure switch,
+siphon, water pressure switch and H2 closed, air pressure switch and H1 open, which is what an
+idle boiler with gas and water pressure shows (the air switch closes only with the fan
+running). `0x2b` = `80` on both boilers = bit 7 only, the pump, with MFA1, MFA2, VA, ignition
+and both valves off. Fitting, but not a proof: a burner start would move the air switch, the
+ignition and the valves one after the other and pin each bit. **No burner start happened while
+the plot ran** (the cascade kept both boilers off, flows 69–70 °C against a demand of 72–74 °C),
+and the session lost the screen before one did. The traces of the graph were not matched to
+the bytes one by one (the on / off channels are drawn as small offsets near the bottom of the
+temperature axis and overlap). The WTC-OB channels can only be tied on an oil automat.
 
 ## Equipment
 
@@ -329,10 +360,11 @@ already bus-tied). The WTC-OB channels can only be tied on an oil automat.
    at least one non-zero counter other than W12 that the panel's fault memory explains (W22 after
    a flame loss would also separate i48 from the W22 counter).
 3. **WTC-GB, `EEA_WRONG_ADR` and `EEA_FCODE_NOT`** (`0x192`, 4 bytes, ID `2a 06 01 32 92`):
-   the tool's developer window already showed both equal to the bytes, so a definition would meet
-   rule 3 for boiler A, with value 0 only and a meaning that rests on the names. Needs: the
-   developer window on boiler B (section 4) or a read through ebusd on both; a non-zero value
-   before the names can be trusted.
+   the developer window showed both equal to the bytes on boiler A (2026-11-19); on boiler B it
+   showed 0 for both (2026-12-16), but the `0x192` request went by before the capture, so B's
+   value is the screen's, not tied to bytes. Only the developer window reads them (section 4).
+   A definition would meet rule 3 with value 0 only and a meaning that rests on the names.
+   Needs: a read through ebusd on both; a non-zero value before the names can be trusted.
 4. **WTC-GB, burner hours at the last service** (`0x305`, 2 bytes, high byte first, stored
    complemented): it reproduces the tool's "I46" and the register's service hours. Low value:
    `BurnerServiceHours` already gives the hours since service. Needs: a read after a service, when
@@ -349,7 +381,9 @@ already bus-tied). The WTC-OB channels can only be tied on an oil automat.
    (ignition, fan, nozzle heater). Needs: a third-party read with the burner running, the panel or
    the broadcast at the same moment.
 8. **WTC-GB, the bits of RAM `0x27` / `0x2b`** (graph channels for inputs and outputs, section 5):
-   needs the graph window plotting on the service PC during a burner start, with the bus captured.
+   the graph window's requests are now tied (one grouped `50 00` request of one-byte RAM items),
+   and the idle bytes (`ad`, `80`) fit the assumed bit order. Needs: the same capture during a
+   burner start (the air switch, ignition and valves change one after the other).
 9. **WTC-GB, a name for `EventCounters.Ukn6` (`EEA_N_KON`)**: not a new message, a rename. Needs
    the value to change once, with what happened (a mains interruption, a reset, a cold start).
 
@@ -359,7 +393,10 @@ and the flags.
 
 ## Not verified
 
-- **Nothing was read for this record**, on the bus or on the service PC.
+- **What was read for this record** is in sections 4 and 5 only (2026-12-16, the tool's
+  requests and answers on the service PC); the rest rests on earlier records and the tables.
+- **The graph's bit numbers**: no burner start during the capture; the traces were not matched to
+  the bytes one by one.
 - The oil addresses are those of `WH04370` (software 04.xx); 05.20 is confirmed only for
   `0x33e`–`0x357`, `0x372`–`0x375`, the history pointer and entry 5.
 - The meaning of every counter that has no panel value comes from its symbol name (our
