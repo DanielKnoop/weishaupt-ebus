@@ -382,12 +382,13 @@ What this settles and what it does not:
   6 = MFA2 and the output drawn as A's pump, bit 7 = an output never switched here (VA's trace
   never moved). Not confirmed: the start was not captured in bytes, and the traces' colours
   overlap.
-- `0x27`: bit 4 is set only while A fires and clears at the first step of the stop, like a heat
-  request input (H1 under the assumed order); bit 5 (H2) does the reverse; bit 1 (the air
-  pressure switch under the assumed order) is set only at 00:32:34, with the fan at its
-  post-purge speed; bits 6 and 7 clear at the first steps of the stop and bit 7 is set again when
-  idle. Bits 0, 2, 3 stay set. Only partly consistent with the assumed order; a burner start in
-  bytes is needed.
+- `0x27` (`dd` = bits 0, 2, 3, 4, 6, 7 while firing; `ad` = bits 0, 2, 3, 5, 7 idle): bit 6
+  clears and bit 1 sets at the first step of the stop (00:32:27), bit 7 clears at 00:32:32,
+  bit 4 clears and bit 1 is still set at 00:32:34, bit 1 clears and bit 5 sets at 00:32:37,
+  bit 7 sets again before 00:32:53. Bit 1 is set only while the fan runs at its post-purge speed
+  (an air pressure switch, as assumed); bit 4 is set only while A fires (a heat request, H1
+  under the assumed order) and bit 5 (H2) does the reverse. Bits 6 and 7 lie outside the
+  assumed inputs (bits 0–5). Bits 0, 2, 3 stay set. A burner start in bytes is needed.
 
 ## Equipment
 
