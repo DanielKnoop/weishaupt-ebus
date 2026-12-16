@@ -1047,6 +1047,10 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   slope (Radiator60, the only one whose range reaches 9.5) to 9.5 then 10 and leave each an
   hour; compare with the jump of about 7 K that the chart shows ([`heating-curve.md`](../evidence/heating-curve.md)).
 
+- **3.x out, 2026-12-16 (owner's word): 3.0.1 Latest, `weishaupt` fast-forwarded to `3a560bf`;
+  bridge `weishaupt2mqtt` v0.2.0 (`f1bdd68`), add-on 0.2.0 on `aghulas/ha-addons` `weishaupt`
+  (`467df0f`), integration `ha-weishaupt` v2.0.0 (`4c9feb4`).** Deferred by the owner: a refresh behind
+  'Read now' in MQTT mode showing the bridge's `not_refreshed`.
 - **Definitions 3.0.1 published 2026-12-16, not Latest (owner's word).** Fork `next-300` pushed
   to `3a560bf` (German and Dutch labels, heating curves, `HcMode` roomtemp without range), annotated
   tags `weishaupt-3.0.1` on `3a560bf` (fork) and `13abf90` (workbench), GitHub release with the

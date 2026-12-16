@@ -5,9 +5,9 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## 3.0.1 (2026-12-16)
 
-The final of 3.0, published without the Latest mark: it becomes Latest, with `weishaupt`
-fast-forwarded, once the Home Assistant integration (2.0.0) and the MQTT bridge (0.2.0) that
-read 3.x are released; until then 2.5.1 stays Latest. Everything of 3.0.0 below, and:
+The final of 3.0. Published first without the Latest mark; Latest the same day, with `weishaupt`
+fast-forwarded, once the Home Assistant integration 2.0.0 and the MQTT bridge 0.2.0 (add-on
+0.2.0), which read 3.x, were released. Everything of 3.0.0 below, and:
 
 - **German and Dutch labels (metadata).** Every label of the metadata file (devices, menus,
   messages, fields, groups, value-list entries, fault codes) has a German and a Dutch text
