@@ -79,7 +79,7 @@ Status words of the tables:
 ### 2. Gas automat WTC-GB, table `WH11928`
 
 Addresses are EEPROM (`50 00`, area 2) unless said. "Boiler window" is the tab "Statistic" of the
-automat's own window; "developer window" is the tab "Statistik" of `Development`, Test data
+automat's own window; "developer window" is the tab "Statistik" of the window that `Development`, EEPROM opens
 (second build only). Types of the boiler window: 7 = 16 bit, 8 = 24 bit, low byte first.
 
 | Statistic | Symbol | Area, address, size | Where the tool shows it | Our message / field | Status | Evidence |
@@ -170,21 +170,74 @@ used, not traced further.
 parameters (limits, ranges) or run-time working values; the form captions with a minimum and a
 maximum temperature and their days belong to the solar module's form.
 
-### 4. The service PC pass: not made
+### 4. The service PC pass (2026-12-16, read only)
 
-The plan of this inventory was a read-only walk of the boiler windows on the service PC
-(tab "Statistic" with `Read` on each WTC-GB, the developer window's "Statistik" on the second
-boiler, never `Reset`, no history tab). The remote-desktop client could not be reached from the
-session that wrote this record, so nothing was read; the pass stays open. What the pass would add, given the earlier ones:
+A read-only walk of the tool on the service PC, both WTC-GB connected, clock of the PC. Pressed:
+`Read` on the boiler windows' tab "Statistic" (three times on A, once on B), tabs and menus. Not
+pressed: any `Reset`, any button of the developer window, no history tab, no parameter. The
+requests were captured with the tool's own bus monitor (Extras, Terminal), which prints the
+bytes as sent on the wire (eBUS escaping: `A9 01` is `AA`, `A9 00` is `A9`). The tool is
+master `FF`; boiler A answers as `08`, boiler B as `18`.
 
-- **Developer window, boiler B**: never opened on B. It would give a second value for
-  `EEA_WRONG_ADR`, `EEA_FCODE_NOT`, the counters of the day and `EEA_N_KON` (3 on B through the
-  bus), against the bytes the tool reads at the same moment.
-- **Boiler window, both boilers**: the counter fields stayed empty on every earlier pass of the
-  second build; a new pass would only confirm the versions, the service figure and P70.
-- **History tabs**: not needed for the boiler (the history is defined). For the record, the
-  boiler window's error-history tab only read (`50 00`, `0x200`–`0x231`, on 2026-11-16); the
-  selector writes (`09 03`, register 2970) were seen on the room units' history tabs.
+**Boiler window, tab "Statistic", `Read`.** The counter fields stayed empty on both boilers, as
+on every earlier pass of this build; shown were the versions (I44, I45 "11.0e"), the service
+figure (I46 −19 752 on A, −19 659 on B) and P70 4 000. On 2026-11-29 I44 showed "1.0". What the
+tab reads, the same on both boilers and in this order:
+
+| Request (`50 00`, ID) | Address, size | A (`08`), 21:10–21:13 | B (`18`), 21:14:10 |
+|---|---|---|---|
+| `e2 06 01 92 96` | `0x196`, 10 | `14 00 01 00 01 00 00 00 00 00` | `0b 00 00 00 03 00 00 00 00 00` |
+| `d4 06 01 92 a0` | `0x1a0`, 10 | `00 00 00 00 06 00 00 00 01 00` | `00 00 30 09 06 00 00 00 00 00` |
+| `de 06 01 92 aa` | `0x1aa`, 10 | zeros | `00 00 23 00 00 00 00 00 00 00` |
+| `c0 06 01 92 b4` | `0x1b4`, 10 | not captured | `00 00 35 01 00 00 00 00 00 00` |
+| `ca 06 01 92 be` | `0x1be`, 10 | zeros | `00 00 00 00 01 00 00 00 00 00` |
+| `bc 06 01 92 c8` | `0x1c8`, 10 | `11 00 18 00 00 00 00 00 01 00` | `0e 00 13 00 03 00 00 00 00 00` |
+| `a6 06 01 92 d2` | `0x1d2`, 10 | `00 00 06 00 01 00 00 00 de 00` | `00 00 05 00 03 00 00 00 e4 00` |
+| `a8 06 01 92 dc` | `0x1dc`, 10 | `00 04 00 00 d3 05 00 01 00 00` | `00 03 00 00 08 05 00 01 00 00` |
+| `9c 06 01 72 e6 06 00 02 24` | `0x1e6`, 8, and `0x24`, 1 (second item `06 00 02 24`) | `31 57 01 9c 4f e7 e0 02` `28` | `c0 46 01 30 4f 18 23 02` `28` |
+| `a5 06 03 12 05` | `0x305`, 2 | `4d 27` | `4c ca` |
+| `50 22` `a9 01 00 9a 01` (registers `0x0001`, `0x019a`) | – | `00 00 11 04` | `00 00 11 04` |
+
+The second item of the counters read is one EEPROM byte at `0x24`, `WARTUNGSINTERVALL`: its
+answer `28` (40) is the P70 the tab shows (4 000 h), on both boilers. On A, the bytes `de 00 00`
+at `0x1da` give 222 mains switch-ons (221 on 2026-11-19).
+
+So the boiler window's tab reads the fault counters from `0x196`, not from `0x192`: `EEA_WRONG_ADR`
+and `EEA_FCODE_NOT` are read by the developer window only. The service figure is `0x305`
+unchanged on both boilers since 2026-11-16 (A `4d 27` = 19 751, B `4c ca` = 19 658, shown
+complemented). On B, opening the tab first sent three other reads (`03 f7 b2 33`, `03 fb b2 3f`,
+`07 ab 62 4b 02 44 02 37`, answered with 12, 12 and 9 bytes), before the sequence above; they
+were not followed further (not statistics, by their addresses).
+
+**Developer window, boiler B (first time on B).** Route: Development, EEPROM, question "load the
+symbol file from the working folder?" answered yes; the window is titled with the symbol file
+(`WH11928.syc`), the address `2$13` (master `13`, boiler B) selected in its tab "Funktionen".
+(The record of 2026-11-19 names the menu item "Test data": that item opens a different form, the
+test-bench data form, with write and erase buttons; it was opened by mistake today and closed at
+once without pressing anything.) The tab "Statistik" reads `0x192`–`0x1ed` in ten-byte steps
+(`0x1a6` … `0x1e2` captured, then `68 06 01 12 ec`, 2 bytes at `0x1ec`); the earlier steps
+(`0x192`, `0x19c`) went by before the capture. Every value shown equals the bytes of the boiler
+window's reads above:
+
+| Symbol | B | Bytes | Symbol | B | Bytes |
+|---|---|---|---|---|---|
+| `EEA_WRONG_ADR` | 0 | (`0x192`) | `EEA_FCODE_NOT` | 0 | (`0x194`) |
+| `EEA_FC_57` | 11 | `0x196` `0b 00` | `EEA_FC_53` | 3 | `0x19a` `03 00` |
+| `EEA_FC_48` | 2 352 | `0x1a2` `30 09` | `EEA_FC_47` | 6 | `0x1a4` `06 00` |
+| `EEA_FC_43` | 35 | `0x1ac` `23 00` | `EEA_FC_36` | 309 | `0x1b6` `35 01` |
+| `EEA_FC_30` | 1 | `0x1c2` `01 00` | `EEA_FC_22` | 14 | `0x1c8` `0e 00` |
+| `EEA_FC_21` | 19 | `0x1ca` `13 00` | `EEA_FC_18` | 3 | `0x1cc` `03 00` |
+| `EEA_FC_12` | 5 | `0x1d4` `05 00` | `EEA_FC_11` | 3 | `0x1d6` `03 00` |
+| `EEA_HBRONTAG` | 0 | `0x1d8` `00` | `EEA_NZUENDTAG` | 0 | `0x1d9` `00` |
+| `EEA_N_PON` | 228 | `0x1da` `e4 00 00` | `EEA_N_KON` | 3 | `0x1dd` `03 00 00` |
+| `EEA_RES_CNT` | 1 288 | `0x1e0` `08 05 00` | `EEA_SHUT_OFF` | 1 | `0x1e3` `01 00 00` |
+| `EEA_H_PON` | 83 648 | `0x1e6` `c0 46 01` | `EEA_H_BON` | 20 272 | `0x1e9` `30 4f` |
+| `EEA_N_ZUE` | 140 056 | `0x1eb` `18 23 02` | all other `EEA_FC_…` | 0 | |
+
+What this adds: `EEA_WRONG_ADR` and `EEA_FCODE_NOT` are 0 on the second boiler too (only
+zero seen, on both); `EEA_N_KON` is still 3 on B (never seen to move); `EEA_N_PON` is 228 on B
+(226 earlier), so the mains switch-ons moved by two since; the counters of the day are 0 again.
+The fault counters of B are not small: F48 2 352, F36 309, F43 35.
 
 ### 5. The graph window (data logger): live channels, not statistics
 

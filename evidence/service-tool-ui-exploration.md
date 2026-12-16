@@ -450,7 +450,13 @@ F15/W15, W16, F18/W18, F21, W22, F23, W24, F30, F31, F32, W34, F35, F36, F37, F3
 F44, F45, F46, W47, F48/W48, F49, F51, F52, F53, F55, F57, then I42 (burner starts), I43 (burner
 hours), I44–I46, P70, number of mains-on, operating hours of the boiler. `Reset` not used.
 
-## Developer window of the second build (`Development`, Test data)
+## Developer window of the second build (`Development`, EEPROM)
+
+Correction (2026-12-16, [automat-statistics-inventory.md](automat-statistics-inventory.md),
+section 4): this window is opened by `Development`, EEPROM, through the symbol-file question
+below. `Test data` opens a different form, the test-bench data form (with write and erase
+buttons). This section first named the menu item `Test data`, and the end of the next paragraph
+says `EEPROM` showed nothing; neither matches what the tool did on 2026-12-16.
 
 After a question whether to load the symbol file of the automat from the tool's own folder
 (answered yes; nothing goes to the bus), a window named after that symbol file opens. Tabs:
