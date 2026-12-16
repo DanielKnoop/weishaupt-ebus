@@ -1044,6 +1044,14 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **Boiler status byte 6: `storagetemp`, half degrees, for 3.1.0 (owner's choice 2026-12-16;
+  prepared on fork branch `defs31-fluegas`, not landed)** ([record](../evidence/boiler-status-byte6.md)).
+  Boilers with a working flue gas sensor send `ff` there on five series, firing included; the one
+  display match is "Calorifer 48.0" for `60`. `fluegastemp` removed from `KaStatus`,
+  `ka/Boiler1Status`, `ka/Boiler2Status`, `ka/Status`, `ob/Status`, no `renamed_from`. Bridge and
+  companion: the key `storagetemp` replaces `fluegastemp` in those status payloads; the old "flue
+  gas" entity is retired, not reused. Open: which sensor (B10 / B11), a firing broadcast on
+  `aghulas/weishaupt-ebus#8`.
 - **Raw read probe of 2026-12-16: done, proposals for the owner.** Through the VPN tunnel the
   stock ebusd failed to send (7 of 8 requests); on site, a stock eBUSd add-on polling 34 read
   definitions read them all with 1 error in 74 (bridge stopped about six minutes; the add-on

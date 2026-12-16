@@ -17,6 +17,20 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   IDs (19146, 17929). No value of the controller yet: the two published register lists disagree
   on the addresses and neither was read against the controller's display
   ([record](evidence/sol-identification.md)). Not in the metadata file (no entry for `tem/`).
+- **Breaking: the boiler status's `fluegastemp` is removed; byte 6 is `storagetemp`, in half
+  degrees.** Boilers whose flue gas sensor works send no value in byte 6 of the status `50 0a`,
+  on five boiler series and firing included (on the test site i31 read 49 °C while the byte read
+  `ff`; 142 657 status telegrams of ten days all `ff`). Four installations send a value, each
+  with a storage tank or possibly one; the one compared with a display, `60`, is the panel's
+  "Calorifer 48.0" in half degrees, where 3.0.2 showed 96 °C. The field is now `storagetemp`,
+  type `D1C` (half degrees), label "Storage tank temperature" (« Température du réservoir de
+  stockage », „Speichertemperatur", "Temperatuur opslagvat"), in `KaStatus`, `ka/Boiler1Status`,
+  `ka/Boiler2Status`, `ka/Status` and `ob/Status`. Which sensor it is (buffer B10 or B11 on a
+  WTC 15-A to 32-A, vendor manual 83053005 p. 40) is not established; the comment says so in
+  four languages. The metadata file has no `renamed_from` for it: an entity of `fluegastemp`
+  is retired, not moved. The flue gas of the boilers stays `FlueGasTemp` of `bc1` / `bc2`
+  (i31). Name and label chosen by the owner on 2026-12-16
+  ([record](evidence/boiler-status-byte6.md)).
 
 ## 3.0.2 (2026-12-16)
 
