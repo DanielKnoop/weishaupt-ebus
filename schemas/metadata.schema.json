@@ -253,7 +253,7 @@
       "required": ["type", "label", "circuits"],
       "additionalProperties": false,
       "properties": {
-        "type": { "enum": ["boiler", "oil_boiler", "manager", "module", "room", "system"] },
+        "type": { "enum": ["boiler", "oil_boiler", "gas_boiler_a", "manager", "module", "room", "system"] },
         "label": { "$ref": "#/$defs/localizedString" },
         "circuits": {
           "type": "array",

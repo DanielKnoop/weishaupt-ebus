@@ -1099,12 +1099,27 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   `main` and `next-300`, fast-forward `weishaupt`, tag and release 3.0.2. The integration 2.0.0 and the
   bridge 0.2.0 ignore the new key (they read fields with `get`); next releases of each may read
   it in place of the integration's own -50 and map it to `null` on MQTT as for `absent`.
-- **Proposed for a 3.1 (not started): a read-only boiler file for automat software 12.00**,
-  `08.w.<circuit>.SW1200` (WTC 15-A to 45-A), proposal 1 of
-  [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md): EEPROM `0x17`–`0x20`
-  (P31, P32, P34, P37, P41, P42) and a `Status` of the WTC-A's own with names for byte 3 and
-  phases 7 to 9. A new file, so not in 3.0.x. Waits for a request and answer of the exact ID,
-  the scale of P37 at another value, and a second automat 12.00.
+- **3.1, boiler files of the WTC-A series (2026-12-16, prepared on the fork branch
+  `defs31-automats`, local, not pushed; the main session integrates).** Two read-only files,
+  one device of a new type `gas_boiler_a` (schema copy and contract updated):
+  `08.w.ga12.SW1200` (WTC 15-A to 45-A, software 12.00; proposal 1 of
+  [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md)): `Status` and
+  `InstallerParameters` (`ef 92 17`: P31, P32, P41, P42); `08.w.ga315.SW0315` (WTC 15-A / 25-A,
+  software 03.15, [wtc25a-sw0315-third-party-reads.md](../evidence/wtc25a-sw0315-third-party-reads.md)):
+  `Status`, `InstallerParameters` (`df b2 1b`: P42, P43), `SupplyMinTemp` (P30) and
+  `OutsideTempCorrection` (P20) through the display slots `50 03`. Both `Status` share
+  `GasAStatus` (phase names of 83053005 p. 41, `BurnerRunning` = bit `40` of byte 3). Scan
+  selection checked offline; `scripts/integrate.sh` green (1 201 messages), unit tests green.
+  **Open:** a request and answer of `ef 92 17` on a 12.00 automat (asked of the 45-A's owner; no fixture yet), the scale
+  of P37, P34 (a four-bit field ebusd types cannot carry), a second automat 12.00; the ten other
+  bytes of the 0315 block and the reads of the second 25-A without `-n`
+  (`aghulas/weishaupt-ebus#8`); byte 3 bit `02` (clear on the second 25-A, so the 3.0.2 comment
+  of `PowerRequestTaken` "on in every telegram" on these boilers is contradicted); byte 6 (the
+  half-degree topic). **Owner:** accept the labels (device, menus, phases, fields: proposed);
+  the new device type for clients (integration 2.1.0, bridge); the circuit names `ga12` /
+  `ga315`; the move of the `f1` broadcast from `KaStatus` to `ga12` / `ga315` `Status` on
+  those boilers (clients); credit: ThomasPietrzak added and turbolooser's line extended in both
+  Contributors sections, jdanion / B-o-r-i-s-M wait for their consent.
 - **3.0.2 published 2026-12-16 (owner's word), Latest:** fork `next-300` and `weishaupt` at
   `e3ee4bb`, tags `weishaupt-3.0.2` on `e3ee4bb` (fork) and `3a1ce4b` (workbench), seven assets
   verified on the download. `absent_below` on `HcMode` `roomtemp`; WTC-A comments of the boiler

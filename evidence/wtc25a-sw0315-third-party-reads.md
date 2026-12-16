@@ -162,11 +162,59 @@ the burner fires, with the flue-gas value the boiler shows at the same moment.
    Waits for register reads against the WRSol display.
 4. **Byte 6 of `50 0a`**: no change on one point; see section 5.
 
+## 7. Definitions 3.1: the file `08.w.ga315.SW0315` (prepared 2026-12-16, not released)
+
+A read-only file for an automat that answers the scan `W`, software `0315`: four boilers on
+record (this one, the WTC 25-A of [second-installation-ebus2mqtt.md](second-installation-ebus2mqtt.md),
+and a WTC 15 and a WTC 25-A of the forum record,
+[third-party-forum-and-repositories.md](third-party-forum-and-repositories.md)), all hardware
+`0301`. Nothing in it rests on the reads of sections 2 and 3; the telegram of section 5 is one of
+its fixtures.
+
+| Message | Request | Backed by | Not taken |
+|---|---|---|---|
+| `Status` (passive, `50 0a` from `f1`) | – | the layout of `KaStatus` on three single gas boilers: the telegram of section 5, the three of the other 25-A, the 357 of the WTC 45-A ([wtc45a-third-party-data.md](wtc45a-third-party-data.md)); phase names from the manual of the WTC 15-A to 32-A (83053005, p. 41) | byte 3 bits `02` and `10`, byte 6 (section 5), phases above 9 |
+| `InstallerParameters` | `50 00`, `df b2 1b` | request and answer of the other 25-A (its section 7): P42 at `0x20` and P43 at `0x21` equal its display (60 and 70 %), and `0x21` followed a change of P43 | the ten other bytes: placed by the vendor tool's table and inside the manual's ranges ([automat-firmware-tables.md](automat-firmware-tables.md)), compared with nothing |
+| `SupplyMinTemp` (P30) | `50 03`, `01 1e` | the telegram of the other 25-A: 41, equal to its display | – |
+| `OutsideTempCorrection` (P20) | `50 03`, `01 14` | the telegram of the other 25-A: −1 K, equal to its display | – |
+
+`Status` uses one model, `GasAStatus`, with the file `08.w.ga12.SW1200` of the WTC 45-A. Byte 6
+keeps the field of release 3.0.2 there; its name and scale are settled apart (section 5). Two
+differences from the other two gas boilers, from the telegram of section 5:
+
+- **Byte 3 is `00`.** On the other 25-A and on the 45-A bit `02` is set in every telegram, burner
+  off included. So it is not "always on" on these boilers, as the comment of `PowerRequestTaken`
+  in the shared `Status` of 3.0.2 says; `GasAStatus` leaves it unnamed.
+- **The pump bit is off** with the burner off; on the 45-A it is on throughout. Both agree with a
+  pump run-on parameter (P40) set differently.
+
+**Scan selection, run in ebusd** (this answers the open point of section 4 for the 3.1 lot, not
+for 3.0.2). The compiled lot (branch `defs31-automats` of the configuration fork) was loaded into
+a stock ebusd 26.1 (image `john30/ebusd:v26.1`, no bus) with `--scanconfig`, and the scan answer
+of `08` injected (`--inject ff08070400/<answer>`):
+
+| Answer injected | Printed | Loaded at `08` |
+|---|---|---|
+| `0a 50 57 0f 00 0f b1 03 15 03 01` (the raw answer of the forum's WTC 15) | `W ;0315;0301` | `08.w.ga315.SW0315.csv` |
+| `0a 50 57 20 20 20 20 03 15 03 01` (`W` padded with spaces) | `W    ;0315;0301` | `08.w.ga315.SW0315.csv` |
+| `0a 50 57 2d 00 2d 31 12 00 04 01` (the WTC 45-A) | `W-;1200;0401` | `08.w.ga12.SW1200.csv` |
+| `0a 50 57 20 20 20 20 12 00 03 02` (built from the versions `W ;1200;0302` of the forum record, not a recorded telegram) | `W    ;1200;0302` | `08.w.ga12.SW1200.csv` |
+| `0a 50 57 20 20 20 20 11 04 05 01` | `W    ;1104;0501` | `08.w.bc1.SW1104.csv` (unchanged) |
+| `0a 50 57 20 20 20 20 03 06 03 01` | `W    ;0306;0301` | `08..hc.csv` (unchanged: no file for 0306) |
+
+With the files of a single-boiler installation only (`--scanconfig=off`), the same image decoded
+the telegram of section 5 as `ga315 Status` (`BurnerOff`, flow 39.0, hot water 52.0, outside
+11.000), the other 25-A's memory answer as `0;60;70` and its two slot answers as 41 and −1.
+
+What would make the file rest on two boilers instead of one: `df b2 1b` and the two slots read
+again on this boiler without `-n`.
+
 ## Not verified
 
 - Nothing was read here. Addresses, versions and display values are as posted; the panel values
   were read by the reporter, not photographed.
 - The extra data byte is derived from ebusd's source, not from a bus trace of the reporter's
   requests.
-- The file selection of section 4 was not run in ebusd.
+- The file selection of section 4 (release 3.0.2) was not run in ebusd; that of the 3.1 lot was
+  (section 7).
 - Where "Calorifer" is shown (boiler, room unit or solar module) and what it measures is not known.

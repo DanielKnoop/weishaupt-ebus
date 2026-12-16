@@ -3,6 +3,29 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.1.0 (draft, not released)
+
+- **Two read-only boiler files for the WTC-A series (gas WTC 15-A to 45-A), third-party data.**
+  A scan answer `W` with automat software `1200` loads `08.w.ga12.SW1200`, with software `0315`
+  `08.w.ga315.SW0315`, in place of upstream's controller file `08..hc` (not meant for these
+  boilers; checked offline with the scan answers on record). One device of a new type,
+  `gas_boiler_a`, with the menus of the manual of the WTC 15-A to 32-A (83053005); the
+  schema copy of 3.1.0 lists the type. Both files take the status broadcast from `KaStatus` with
+  `Status` (model `GasAStatus`): the phases of the manual (7 and 8 the checks of gas valves V1
+  and V2, 9 the post-purge; new values `GasValve1Check`, `GasValve2Check`) and `BurnerRunning`
+  (the bit `CircPump` of `KaStatus`, on in phase 6). `ga12/InstallerParameters` (`ef 92 17`, EEPROM `0x17`–`0x20`) reads
+  P31, P32, P41 and P42, each seen to change with one panel change on a WTC 45-A
+  ([record](evidence/wtc45a-third-party-data.md)); `ga315/InstallerParameters` reads P42 and P43,
+  `ga315/SupplyMinTemp` (P30) and `ga315/OutsideTempCorrection` (P20, through the display slots
+  `50 03`), each equal to the display of a WTC 25-A
+  ([record](evidence/second-installation-ebus2mqtt.md),
+  [record](evidence/wtc25a-sw0315-third-party-reads.md), section 7). Left out until a value
+  backs them: P34, P37 and the other bytes of both blocks. Labels proposed, not yet accepted by the owner.
+
+  | Before (3.0.2) | From 3.1.0 | Where |
+  |---|---|---|
+  | `broadcast/KaStatus` on a single gas boiler with automat software 1200 or 0315 | `ga12/Status` or `ga315/Status` (`KaStatus` stays empty there) | those boilers only |
+
 ## 3.0.2 (2026-12-16)
 
 Compatible with 3.0.1: no name, type, value list, ID or file changes; the CSV changes in two
