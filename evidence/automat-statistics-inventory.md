@@ -330,6 +330,26 @@ and the session lost the screen before one did. The traces of the graph were not
 the bytes one by one (the on / off channels are drawn as small offsets near the bottom of the
 temperature axis and overlap). The WTC-OB channels can only be tied on an oil automat.
 
+**Later the same night (tool clock 21:59 to 00:27, unattended).** A's input channels and
+actual speed were added to the selection; A's request then became the same as B's,
+`0b 33 01 27 01 2b 01 5e 01 65 01 77`, answered `ad 80 48 00 00` idle at 21:59. Two burner runs
+of boiler A came while the Mac's screen was locked, so no bytes were captured while A fired:
+
+- about 21:45–21:54 (before the restart, seen only on the traces): MFA1, MFA2 and one more output
+  on at the start, a short ignition blip, then both valves open; at the stop the valves close
+  first, then MFA1, then MFA2 and the other output about a minute later; VA never moved; load
+  0 → about 25 % with peaks near 40 %. The other output's colour is the legend's for the pump of
+  A, yet the pump bit (`0x2b` bit 7, assumed order) is already set while idle: this conflict
+  stays open until bytes are taken during a run.
+- ending about 00:24:45: load held at 25 %, rose to about 38 % at 00:24:20, then fell to 0;
+  the system manager had shown boiler A in pre-purge at 41 % shortly before.
+
+After the second run, at 00:26, the idle answers were A `ad 80 32 00 00` and B `ad 80 30 00 00`:
+`0x27` and `0x2b` unchanged, `0x5e` = 50 °C on A and 48 °C on B, matching the two safety-limiter
+flow traces at that time (50 and 48). This ties `0x5e` to the flow at the safety limiter a
+second time, at another temperature. The plot was stopped at 00:27; it keeps only the last
+interval on screen, and a restart clears it.
+
 ## Equipment
 
 - Here: two WTC-GB automats, scan `W`, software `1104`, hardware `0501` (table `WH11928`), with a
@@ -382,8 +402,11 @@ temperature axis and overlap). The WTC-OB channels can only be tied on an oil au
    the broadcast at the same moment.
 8. **WTC-GB, the bits of RAM `0x27` / `0x2b`** (graph channels for inputs and outputs, section 5):
    the graph window's requests are now tied (one grouped `50 00` request of one-byte RAM items),
-   and the idle bytes (`ad`, `80`) fit the assumed bit order. Needs: the same capture during a
-   burner start (the air switch, ignition and valves change one after the other).
+   and the idle bytes (`ad`, `80`) fit the assumed bit order; `0x5e` is tied to the flow at the
+   safety limiter at two temperatures. Two runs of boiler A were plotted but not captured on the
+   bus (screen locked); the traces leave one conflict (the trace of A's pump moves with the run
+   while bit 7 of `0x2b` is set when idle). Needs: the bytes during a burner run, ideally across
+   a start (the air switch, ignition and valves change one after the other).
 9. **WTC-GB, a name for `EventCounters.Ukn6` (`EEA_N_KON`)**: not a new message, a rename. Needs
    the value to change once, with what happened (a mains interruption, a reset, a cold start).
 
@@ -395,8 +418,9 @@ and the flags.
 
 - **What was read for this record** is in sections 4 and 5 only (2026-12-16, the tool's
   requests and answers on the service PC); the rest rests on earlier records and the tables.
-- **The graph's bit numbers**: no burner start during the capture; the traces were not matched to
-  the bytes one by one.
+- **The graph's bit numbers**: no bytes captured during a burner run (two runs of boiler A fell
+  while the capture was impossible); the traces were not matched to the bytes one by one, and
+  the pump trace conflicts with the idle `0x2b` bit 7.
 - The oil addresses are those of `WH04370` (software 04.xx); 05.20 is confirmed only for
   `0x33e`–`0x357`, `0x372`–`0x375`, the history pointer and entry 5.
 - The meaning of every counter that has no panel value comes from its symbol name (our
