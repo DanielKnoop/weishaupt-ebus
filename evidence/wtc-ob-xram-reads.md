@@ -15,7 +15,9 @@ code of the tool, and proposes one read-only request to the owner of a WTC-OB to
 answered with the seven bytes of this layout, each matching the panel or the registers
 ([wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md), section "XRAM block"). Defined
 read only as `SensorValues` of `08.w.ob.HW5103`. The "Not verified" list below is the state
-before that answer; byte 4 (`0xe31a`) stays open.
+before that answer; byte 4 (`0xe31a`) stays open. *Optional reads (16:11 UTC):* i22 at
+`0xe245` matched the panel (raw byte; defined as `PumpLoad`); `0xfdba`–`0xfdbb` (i11 / i21 by the
+04.xx table) did not match on 05.20 (same record, section "i22 and `0xfdba`").
 
 **Vendor files only, nothing read on a bus, no definition changed.** Method and tools:
 [vendor-software-analysis.md](vendor-software-analysis.md) (the intact executable of the

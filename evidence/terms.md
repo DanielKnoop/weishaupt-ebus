@@ -1170,6 +1170,23 @@ boiler has a power request of the cascade manager, from the request to its end, 
 burner does"; for `ka/Status` "same bit as in the boiler status; never seen set in the manager's
 broadcast"); German and Dutch not read by a speaker.
 
+## Oil boiler i22, `ob/PumpLoad` (3.1.2, accepted 2026-12-16)
+
+Name and labels of `PumpLoad` of `08.w.ob.HW5103` ([wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md),
+section "i22 and `0xfdba`"), proposed and accepted by the owner on 2026-12-16 (« Oui, accepte-les »). They follow the pump
+rating parameters of the same file (P42 to P45, "Heating pump rating …", `PumpLoad…` fields).
+German and Dutch `provisional`, as all German and Dutch strings.
+
+| | Where | English | French | German | Dutch | Source |
+|---|---|---|---|---|---|---|
+| ☑ | entry `ob/PumpLoad` and its field `value` | Heating pump rating (i22) | Puissance circulateur chauffage (i22) | Pumpenleistung Heizbetrieb (i22) | Pompvermogen verwarming (i22) | as P42 / P43 of the same file |
+
+Comment string, new in 3.1.2 (translation files of the fork):
+
+| | English | French | German | Dutch |
+|---|---|---|---|---|
+| ☑ | heating pump rating set value (info value i22), XRAM 0xe245: 0 with the pump off, the rating of parameter P44 just after the pump started with the burner off | consigne de puissance du circulateur de chauffage (valeur d'information i22), XRAM 0xe245 : 0 circulateur arrêté, la puissance du paramètre P44 juste après le démarrage du circulateur, brûleur arrêté | Sollwert der Leistung der Heizungspumpe (Anlagenwert i22), XRAM 0xe245: 0 bei ausgeschalteter Pumpe, … | gewenst vermogen van de verwarmingspomp (installatiewaarde i22), XRAM 0xe245: 0 met de pomp uit, … |
+
 ## Oil boiler XRAM block, `ob/SensorValues` (3.1.1, accepted 2026-12-16)
 
 Name and labels of `SensorValues` of `08.w.ob.HW5103` ([wtc-ob-xram-reads.md](wtc-ob-xram-reads.md),

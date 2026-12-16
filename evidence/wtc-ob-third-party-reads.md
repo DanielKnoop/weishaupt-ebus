@@ -757,6 +757,46 @@ burning and 2.0 just after, pump running, against 1.9 now with the pump off: it 
 - Not defined: i11 / i21 (`0xfdba`–`0xfdbb`) and i22 (`0xe245`), whose reads were proposed in
   the same comment and are not answered yet.
 
+## i22 and `0xfdba`–`0xfdbb` (answer of 2026-12-16, 16:11 UTC)
+
+The two optional reads proposed with the XRAM block ([wtc-ob-xram-reads.md](wtc-ob-xram-reads.md),
+proposal rows 2 and 3), sent by the reporter with `ebusctl hex`, one request at a time, times
+local (CET), compared with the panel.
+
+**i22, XRAM `0xe245`** (`ebusctl hex 08500005e506e20345`: `50 00` to `08`, ID `e5 06 e2 03 45`,
+page item `06 e2`, one byte of area 3 from low byte `0x45`):
+
+| Time | Request ID | Answer | After the length byte | Byte | Panel i22 | State |
+|---|---|---|---|---|---|---|
+| 17:04 | `e5 06 e2 03 45` | `020000` | `00 00` | 0 | 0 | pump off since 17:00:26, no heat demand |
+| 17:06 | `e5 06 e2 03 45` | `020023` | `00 23` | 35 | 35 | pump just started (register 466 = 1 at 17:06:27), burner off |
+
+The panel shows the byte itself, the second of the two items the vendor table gives for it
+(100 − byte, and byte; [wtc-ob-history-statistics.md](wtc-ob-history-statistics.md), section 5).
+35 is the boiler's P44 (heating pump rating with the burner off, read 35 % in
+`InstallerParameters4`). So page `0xe2` holds on 05.20 too.
+
+**i11 / i21, XRAM `0xfdba`–`0xfdbb`: do not match on 05.20** (`ebusctl hex 085000059606fd13ba`:
+ID `96 06 fd 13 ba`, two bytes from `0xfdba`):
+
+| Time | Answer | Byte 0 | Byte 1 | State |
+|---|---|---|---|---|
+| 17:09 | `0300382c` | 56 | 44 | oil preheating, flame off, valves off, load 0 |
+| 17:10:47 | `03002d22` | 45 | 34 | `ControlRelease` since 17:10:16, valve 1 on, valve 2 off, load 77 → 74 (stage 1) |
+
+By the 04.xx table byte 0 is i11 (load, × 0.2 or × 0.5 kW) and byte 1 i21 (solenoid valves).
+Byte 0 is not 0 with the burner off, and with the burner on neither factor gives the load
+(9 or 22.5 kW against about 25.5 kW on stage 1); byte 1 is never 0, 1 or 2. Both bytes change
+between the two moments, so they hold live values, not these. The 04.xx addresses of page
+`0xfd` do not hold on 05.20, at least these two; i11 stays the register `Load`, i21 the bits of
+`Status`. Nothing is defined from them.
+
+### What `08.w.ob.HW5103` defines from this section, and what not
+
+- `PumpLoad` (read only, `50 00`, ID `e5 06 e2 03 45`): i22, the byte in percent, as the panel
+  shows it. Both answers above are its fixtures.
+- Nothing from `0xfdba`–`0xfdbb`.
+
 ## How it was established
 
 By the reporter, on their installation, with a stock ebusd 26.1 and an eBUS adapter (source
@@ -784,7 +824,8 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 
 2026-12-14 (answers reported at 09:23, 09:25, 11:05, 13:39, 14:54, 15:15, 15:27 and 20:08 UTC;
 2026-12-15 at 17:04 and 18:39 UTC (the nine reads at about 19:35 local time); 2026-12-16 at 14:53 UTC (the status log of that afternoon, about four
-hours) and 16:03 UTC (the XRAM block, read at about 17:00 local time); the flow and return reads at
+hours), 16:03 UTC (the XRAM block, read at about 17:00 local time) and 16:11 UTC (i22 and
+`0xfdba`, read 17:04 to 17:10:47 local time); the flow and return reads at
 13:32:27 UTC); the flow comparison covers the week before, the status log the 13 days before.
 
 ## Not verified
@@ -817,6 +858,10 @@ hours) and 16:03 UTC (the XRAM block, read at about 17:00 local time); the flow 
   as the boiler pump rests on the reporter's statement and logs, not on a read here; how
   register 1 codes a pending fault on the oil automat (only 0 seen).
 - **`Status` (3.0.0 draft) on another WTC-OB**: source `f1` and the bits from one boiler without manager.
+- **i22** (`PumpLoad`): two answers, pump off and pump just started with the burner off; not
+  read while firing (the pump rating of P42 / P43); which condition makes the vendor form show
+  100 − byte instead is not traced. **`0xfdba`–`0xfdbb` on 05.20**: two live bytes, meaning
+  not known.
 - **The XRAM block** (`SensorValues`): one answer, burner and pump off, one automat (05.20).
   Byte 4 (`d8`) not established; the other XRAM addresses of the 04.xx table (i11, i21, i22)
   not read; i16 and i37 compared with the panel at rest only.

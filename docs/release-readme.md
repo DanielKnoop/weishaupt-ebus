@@ -349,7 +349,8 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   rest on one raw answer each from the same boiler, compared with its panel. So does
   `SensorValues` (3.1.1: i19 system pressure, i16, i30, i31, i36, i37 from the automat's
   memory), one answer with burner and pump off; the system pressure moves by 0.1–0.2 bar with
-  the pump on or off. `ErrorStatus` is
+  the pump on or off. And `PumpLoad` (3.1.2: i22, the heating pump's set value in percent), two
+  answers, pump off and pump just started with the burner off; not read while firing. `ErrorStatus` is
   the raw value of register 1, read 0 only: no fault has been pending there, so how the oil
   automat codes a pending fault is not known. The status this
   boiler broadcasts (`50 0a` from `f1`) decodes, from 3.0.0, as `ob/Status` with the oil
@@ -528,6 +529,9 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.1.2, on the oil boiler WTC-OB:** `ob/PumpLoad`, read only, one message more: the
+  set value of the heating pump in percent (i22), read from the automat's memory as the vendor
+  tool does (see "Known limits"). Nothing else changes; compatible with 3.1.1.
 - **Since 3.1.1, on the oil boiler WTC-OB:** `ob/SensorValues`, read only, one message more: the
   system pressure (i19), the combustion-chamber pressure (i16), the combustion air temperature
   (i37), and flow, flue gas and return in whole degrees (i30, i31, i36) beside the registers

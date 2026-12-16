@@ -588,8 +588,15 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   `SensorValues`, the entry "Temperatures and pressures (i30, i31, i36, i37, i19, i16)", the
   field "System pressure (i19)" (fr "Pression de l'installation (i19)"), and flow, flue gas and
   return labelled "…, whole degrees (i30 / i31 / i36)" so a client tells them from the
-  registers; combustion air and i16 reuse accepted labels. Open:
-  the optional reads i11 / i21 (`0xfdba`) and i22 (`0xe245`), not answered yet.
+  registers; combustion air and i16 reuse accepted labels.
+  *Optional reads answered (2026-12-16, 16:11 UTC):* i22 at `0xe245` matched the panel (raw
+  byte, 0 pump off, 35 = P44 just after the pump started); `0xfdba`–`0xfdbb` (i11 / i21 by the
+  04.xx table) did not match on 05.20 (record, section "i22 and `0xfdba`"). On the owner's word
+  (« oui, ajoute i22 en lecture seule »): `PumpLoad` of `08.w.ob.HW5103`, read only, fork
+  branch `defs312-i22` `bb6ddee` on `weishaupt` `ef89cb3` (local, not pushed), two fixtures,
+  **for 3.1.2** (drafted in `CHANGELOG.md`, the notice and `evidence/terms.md`; archives built
+  locally, publishing by the main session). Name `PumpLoad` and label "Heating pump rating
+  (i22)" accepted by the owner the same day (« Oui, accepte-les »).
   *Raw answers (reporter, 2026-12-14 13:39 UTC), recorded and defined:* transcribed into
   [wtc-ob-third-party-reads.md](../evidence/wtc-ob-third-party-reads.md), section "Raw answers"
   (third-party data): flow / return raw (`0x0016` = i36 exactly), the eight oil-form registers

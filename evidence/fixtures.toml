@@ -940,6 +940,19 @@ readings = [
   { message = "SensorValues", master = "4e 06 e3 63 16", slave = "00 32 1c 1b 19 d8 13 02", expect = { firstbyte = 0, supplytemp = 50, fluegastemp = 28, returntemp = 27, combustionairtemp = 25, systempressure = 1.9, combustionchamberpressure = 0.2 } },
 ]
 
+# wtc-ob-third-party-reads: i22 (XRAM 0xe245) of an oil WTC-OB, third-party data (answer of
+# 16:11 UTC on issue 2, ebusctl hex 08500005e506e20345, the length byte left out): pump off, then
+# just started with the burner off (35 = P44).
+[[block]]
+evidence = "wtc-ob-third-party-reads"
+date = "2026-12-16"
+circuit = "ob"
+where = "row"
+readings = [
+  { message = "PumpLoad", master = "e5 06 e2 03 45", slave = "00 00", expect = { firstbyte = 0, value = 0 }, note = "17:04 local, pump off" },
+  { message = "PumpLoad", master = "e5 06 e2 03 45", slave = "00 23", expect = { firstbyte = 0, value = 35 }, note = "17:06 local, pump just started, burner off" },
+]
+
 # wtc-ob-third-party-reads: the nine registers polled by the owner of an oil WTC-OB, third-party
 # data (answer of 18:39 UTC on issue 2, ebusctl hex, the length byte left out). Read at about
 # 19:35 local time with the burner at stage 1; the panel a minute or two later, burner off, so

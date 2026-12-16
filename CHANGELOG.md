@@ -3,6 +3,21 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.1.2 (draft)
+
+Compatible with 3.1.1: one message added, nothing renamed or removed. Clients as for 3.1.0.
+
+- **Oil boiler WTC-OB: heating pump rating i22, read only (`ob/PumpLoad`), third-party data.**
+  The vendor tool's oil form reads i22, the set value of the variable-speed heating pump in
+  percent, as XRAM `0xe245` (page item `06 e2`, [record](evidence/wtc-ob-xram-reads.md)). The
+  owner of the WTC-OB 35-B read it twice with `50 00`, ID `e5 06 e2 03 45`: 0 with the pump off,
+  35 just after it started with the burner off, the boiler's P44; the panel's i22 showed the
+  same ([record](evidence/wtc-ob-third-party-reads.md), section "i22 and `0xfdba`"). The panel
+  shows the byte itself, not the table's other item (100 − byte). The i11 / i21 addresses of the
+  same table (`0xfdba`–`0xfdbb`) did not match on that automat (software 05.20) and are not
+  defined. Name and labels accepted by the owner on 2026-12-16 (German and Dutch without a
+  native speaker's reading).
+
 ## 3.1.1 (2026-12-16)
 
 Compatible with 3.1.0: one message added, nothing renamed or removed. Clients as for 3.1.0.
