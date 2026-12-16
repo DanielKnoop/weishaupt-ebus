@@ -659,6 +659,58 @@ and off without demand. Hence the comment of `PumpStatus` (2.5.1, [terms.md](ter
 **Register 1:** 0 in every read so far; no fault has been pending since the reporter's adapter
 went in. How it codes a pending fault stays open.
 
+## Status broadcast with its decode in 3.0.2 (answer of 2026-12-16, 14:53 UTC)
+
+The reporter logged the status broadcast of the boiler for about four hours on 2026-12-16 with
+definitions 3.0.2, each telegram paired with ebusd's decode of `ob/Status`: 426 pairs, radiator
+runs and one hot-water charge. They posted 13 of them, one or two per phase seen, on both
+positions of the diverter valve (times local, CET; the raw telegram with its checksum, the decode
+as ebusd printed it):
+
+| Phase | Diverter | Time | Raw | `ob/Status` (3.0.2) |
+|---|---|---|---|---|
+| 0 | heating | 12:11:40 | `f1 fe 50 0a 0d 01 00 00 42 00 76 ff 72 00 09 cc 09 31 f9` | `1;BurnerOff;0;0;0;off;off;off;0;off;0;on;0;0;0;0;on;off;0;59.0;-;57.0;9.000;9.797;49` |
+| 0 | hot water | 15:17:07 | `f1 fe 50 0a 0d 01 00 00 80 00 a4 ff 62 00 09 b3 09 41 0f` | `1;BurnerOff;0;0;0;off;off;off;0;off;0;off;0;0;0;0;off;on;0;82.0;-;49.0;9.000;9.699;65` |
+| 2 | heating | 12:38:35 | `f1 fe 50 0a 0d 01 02 00 42 00 4e ff 6e 00 09 cc 09 31 23` | `1;OilPreheating;0;0;0;off;off;off;0;off;0;on;0;0;0;0;on;off;0;39.0;-;55.0;9.000;9.797;49` |
+| 2 | hot water | 15:04:09 | `f1 fe 50 0a 0d 01 02 00 82 00 3a ff 62 00 09 b3 09 41 e5` | `1;OilPreheating;0;0;0;off;off;off;0;off;0;on;0;0;0;0;off;on;0;29.0;-;49.0;9.000;9.699;65` |
+| 3 | heating | 12:41:05 | `f1 fe 50 0a 0d 01 03 00 42 64 4c ff 6e 00 09 cc 09 31 6a` | `1;PrepurgePreignition;0;0;0;off;off;off;0;off;0;on;0;0;0;0;on;off;100;38.0;-;55.0;9.000;9.797;49` |
+| 3 | hot water | 15:27:35 | `f1 fe 50 0a 0d 01 03 00 80 64 7e ff 6c 00 09 b3 09 41 a1` | `1;PrepurgePreignition;0;0;0;off;off;off;0;off;0;off;0;0;0;0;off;on;100;63.0;-;54.0;9.000;9.699;65` |
+| 5 | heating | 12:55:02 | `f1 fe 50 0a 0d 01 05 38 42 66 44 ff 6e 00 09 cc 09 31 86` | `1;PostIgnition;0;0;0;on;on;on;0;off;0;on;0;0;0;0;on;off;102;34.0;-;55.0;9.000;9.797;49` |
+| 6 | heating | 12:41:35 | `f1 fe 50 0a 0d 01 06 38 42 66 4e ff 6e 00 09 cc 09 31 86` | `1;FlameStabilisation;0;0;0;on;on;on;0;off;0;on;0;0;0;0;on;off;102;39.0;-;55.0;9.000;9.797;49` |
+| 7 | heating | 11:51:44 | `f1 fe 50 0a 0d 01 07 18 42 4a 5e ff 72 00 09 cc 09 31 63` | `1;ControlRelease;0;0;0;on;on;off;0;off;0;on;0;0;0;0;on;off;74;47.0;-;57.0;9.000;9.797;49` |
+| 7 | hot water | 15:07:38 | `f1 fe 50 0a 0d 01 07 38 82 65 3c ff 60 00 09 b3 09 41 a4` | `1;ControlRelease;0;0;0;on;on;on;0;off;0;on;0;0;0;0;off;on;101;30.0;-;48.0;9.000;9.699;65` |
+| 8 | heating | 12:11:10 | `f1 fe 50 0a 0d 01 08 00 42 46 78 ff 72 00 09 cc 09 31 3b` | `1;PostPurge;0;0;0;off;off;off;0;off;0;on;0;0;0;0;on;off;70;60.0;-;57.0;9.000;9.797;49` |
+| 8 | heating | 13:11:29 | `f1 fe 50 0a 0d 01 08 08 42 4a 78 ff 6e 00 09 cc 09 31 58` | `1;PostPurge;0;0;0;on;off;off;0;off;0;on;0;0;0;0;on;off;74;60.0;-;55.0;9.000;9.797;49` |
+| 8 | hot water | 15:16:37 | `f1 fe 50 0a 0d 01 08 00 80 46 b0 ff 62 00 09 b3 09 41 05` | `1;PostPurge;0;0;0;off;off;off;0;off;0;off;0;0;0;0;off;on;70;88.0;-;49.0;9.000;9.699;65` |
+
+Checked here on 2026-12-16: the 13 checksums are right; every field of the 3.0.2 decode is what
+the bytes give with `Status` of `08.w.ob.HW5103` in 3.1.0 (byte 6, `fluegastemp` in 3.0.2 and
+`storagetemp` in 3.1.0, is `ff` and reads `-` in both); no bit outside the named ones is set (byte
+2 only `08`, `10`, `20`, byte 3 only `02`, `40`, `80`). The 13 are fixtures of `ob/Status` in
+`fixtures.toml`, decoded under the `ob` circuit as on a scanned installation.
+
+What the reporter saw, and the telegrams show:
+
+- **Phase 6** (`FlameStabilisation`), never seen before on this boiler: twice (12:41:35 and
+  14:34:14), flame and both valves on, load 102. Phases 1 and 4 did not appear, probably shorter
+  than the 30 s between two broadcasts; no cutoff (12) and no forced venting (9).
+- **Valve 2 follows the second stage of the burner.** In the hot-water charge, phase 7 began
+  with flags `38` (flame, valve 1, valve 2) at load 101 from 15:07:38 to 15:10:08, then `18`
+  (valve 2 closed) at load 74 from 15:10:38. The radiator runs stayed at `18` and load 74. As read
+  in the earlier series (start: valve 2 on top during phase 5 and the first telegram of phase 7).
+- **One `PostPurge` telegram with the flame bit on** (13:11:29, flags `08`, load 74): the first
+  broadcast after the valves closed, once in the 426. Recorded as seen; the flame bit is not
+  defined as off in phase 8.
+- **H1 (`HeatingRelease`) during the hot-water charge**: on in the telegrams of phases 2 and 7
+  (15:04:09, 15:07:38), off in those of phases 8, 0 and 3 (15:16:37, 15:17:07, 15:27:35); on in
+  every radiator telegram. The bit follows the room-thermostat relay, not the charge (charges
+  were seen to start with it off before).
+- The diverter turned to hot water at 15:04:09 and back to the radiators at 15:33:34. Phase,
+  flame, valves and diverter matched the boiler's panel throughout, by the reporter's account.
+
+Nothing in `08.w.ob.HW5103` changes from this section: names, bits and comments agree with
+these telegrams.
+
 ## How it was established
 
 By the reporter, on their installation, with a stock ebusd 26.1 and an eBUS adapter (source
@@ -685,7 +737,8 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 ## Date
 
 2026-12-14 (answers reported at 09:23, 09:25, 11:05, 13:39, 14:54, 15:15, 15:27 and 20:08 UTC;
-2026-12-15 at 17:04 and 18:39 UTC (the nine reads at about 19:35 local time); the flow and return reads at
+2026-12-15 at 17:04 and 18:39 UTC (the nine reads at about 19:35 local time); 2026-12-16 at 14:53 UTC (the status log of that afternoon, about four
+hours); the flow and return reads at
 13:32:27 UTC); the flow comparison covers the week before, the status log the 13 days before.
 
 ## Not verified
@@ -718,3 +771,5 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
   as the boiler pump rests on the reporter's statement and logs, not on a read here; how
   register 1 codes a pending fault on the oil automat (only 0 seen).
 - **`Status` (3.0.0 draft) on another WTC-OB**: source `f1` and the bits from one boiler without manager.
+- **Phases 1 and 4, and the flame bit in phase 8**: 1 and 4 never seen in the broadcast (shorter
+  than 30 s?); the flame bit on in one `PostPurge` telegram of 426, cause not known.
