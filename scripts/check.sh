@@ -265,6 +265,10 @@ if [ "$mode" = local ]; then
   case "$(uname -m)" in arm64|aarch64) sarch=aarch64 ;; *) sarch=amd64 ;; esac
   python3 "$ROOT/scripts/scancheck.py" "$OUT/cfg" --ebusd "$OUT/ebusd-$RELEASE-$sarch" --lot "$LOT" || fail=1
 else echo "scan selection: not checked (local mode only)"; fi
+# Stock Home Assistant discovery of ebusd (mqtt-hassio.cfg): no field may get a device class its
+# unit does not fit, as a name containing "temp" with a unit in bar did (scripts/hassio-classes.py).
+hrep=$(python3 "$ROOT/scripts/hassio-classes.py" "$csv") || fail=1
+grep -v '^note: ' <<<"$hrep" || true
 
 echo "== 6/7 translations"
 rm -rf "$OUT"/csv.?? "$OUT"/cfg.?? "$OUT"/checkconfig.??.log "$OUT"/base.??.yaml
