@@ -789,6 +789,14 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   other WTC boilers asked for read-only checks through issues on `aghulas/weishaupt-ebus`, and
   the contributor converting the J0EK3R files to TypeSpec asked how far it got.
 
+- *Third-party data, records merged (2026-12-16, owner's word):* Weishaupt data in the official
+  ebusd issues (`evidence/upstream-issues-third-party-data.md`), the FHEM forum thread and three
+  public repositories (`evidence/third-party-forum-and-repositories.md`), and a TypeSpec
+  conversion of the J0EK3R files (`evidence/third-party-typespec-conversion.md`; its author was
+  answered on `john30/ebusd-configuration#616`). No definition taken from them; their proposals
+  (read-only checks here, questions to their authors, a WRSol file under `tem/`, a file for the
+  WTC 25-A automat 3.15) wait for the owner.
+
 ### Needs from the Home Assistant forum (2026-11-28)
 
 Review of past Weishaupt and eBUS discussions on `community.home-assistant.io` (topics `352824`,
