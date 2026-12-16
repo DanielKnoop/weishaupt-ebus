@@ -71,6 +71,14 @@ with automat software 12.00 or 03.15 the status moves to a device of the new typ
   boiler's meaning (a known limit). Checked offline in ebusd 26.1 with the scan answers on record
   ([record](evidence/status-broadcast-owner.md)); `scripts/check.sh` now loads every combination
   of lot files as after a scan (`scripts/scancheck.py`) and fails on a file cut short.
+- **System manager: `DeCoupleMaxTemp` is a setting (`ka`).** Register `e6 fd` (parameter 553,
+  de-couple maximum) becomes writable from source `ff`, 8.0 to 78.0 °C in steps of 0.5, range
+  of the manual (83258404 p. 92). A `50 23` write of 77.5 from `ff` was taken and read back,
+  and the restore to 78.0 taken; 78.5 is acknowledged and not taken
+  ([record](evidence/service-tool-control-variation-decouple-max.md), section 4). Metadata:
+  `write` from `ff`, risk regulation, proof change observed. The notice lists 93 settings. A
+  client offers it as a number once it reads 3.1; the name, ID and read are those of 3.0.
+  Fixtures: the two `50 23` telegrams (77.5 and 78.0) and the read of 77.5.
 
 ## 3.0.2 (2026-12-16)
 

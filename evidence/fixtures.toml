@@ -63,6 +63,29 @@ readings = [
   { message = "RegulationI", master = "90 9e 02 64 00", slave = "", expect = { value = 100 } },
 ]
 
+# service-tool-control-variation-decouple-max: the operator's 50 23 write of the de-couple maximum
+[[block]]
+evidence = "service-tool-control-variation-decouple-max"
+date = "2026-12-16"
+circuit = "ka"
+type = "write"
+qq = "ff"
+where = "row"
+readings = [
+  { message = "DeCoupleMaxTemp", master = "7b e6 fd 07 03", slave = "", expect = { value = 77.5 } },
+  { message = "DeCoupleMaxTemp", master = "c7 e6 fd 0c 03", slave = "", expect = { value = 78.0 } },
+]
+
+# service-tool-control-variation-decouple-max: ebusd's read-back after the write of 77.5
+[[block]]
+evidence = "service-tool-control-variation-decouple-max"
+date = "2026-12-16"
+circuit = "ka"
+where = "row"
+readings = [
+  { message = "DeCoupleMaxTemp", master = "dd e6 fd", slave = "07 03", expect = { value = 77.5 } },
+]
+
 # settings-writes: the captured 50 23 telegram of each setting, acknowledged; source ff
 [[block]]
 evidence = "settings-writes"
