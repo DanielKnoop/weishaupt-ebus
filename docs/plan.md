@@ -1065,15 +1065,16 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 - **Definitions 3.0.2 prepared (2026-12-16, owner's request; local, not pushed, nothing
   published).** Two compatible topics on the fork's `next-300` above `3a560bf` (tag
   `weishaupt-3.0.1` unmoved, `weishaupt` unchanged): `4b56c69` (metadata: `roomtemp` of
-  `HcMode` takes `absent_below = -50.0`) and `cc2d77a` (comments of `OperatingPhase` and
+  `HcMode` takes `absent_below = -50.0`) and `e3ee4bb` (comments of `OperatingPhase` and
   `CircPump` of the boiler status `Status`, so of `KaStatus`, `ka/Boiler1Status` and
   `ka/Boiler2Status`, for the WTC-A series, in four languages). Workbench: the new
   optional key `absent_below` (`scripts/metadata.py`, schema, contract "Fields",
   `tests/test_absent_below.py`), records `em-hcmode` (with the survey of other fields: only
   `roomtemp` has evidence, `fs1`–`fs3` `RoomTemp` is a candidate), `broadcast-kastatus`,
   `wtc45a-third-party-data`, `terms`; changelog "3.0.2 (draft, not released)" and the notice.
-  **Owner:** accept the two comments and their translations (`terms.md`, proposed), then push
-  `next-300`, fast-forward `weishaupt`, tag and release 3.0.2. The integration 2.0.0 and the
+  The two comments accepted by the owner on 2026-12-16 with the cautious wording (phase range of
+  the manual only, WTC 15-A to 32-A; no "exactly" for `CircPump`). **Owner:** push workbench
+  `main` and `next-300`, fast-forward `weishaupt`, tag and release 3.0.2. The integration 2.0.0 and the
   bridge 0.2.0 ignore the new key (they read fields with `get`); next releases of each may read
   it in place of the integration's own -50 and map it to `null` on MQTT as for `absent`.
 - **Proposed for a 3.1 (not started): a read-only boiler file for automat software 12.00**,

@@ -1263,20 +1263,23 @@ once each (`{n}`, `{day}` and `{slot}` patterns as one). Grouped:
    "Naventilatie"; printed with the speed step, as for French); P38 of the WTC-OB "Betriebsweise
    Brenner" (printed "Betriebsweise" under the burner heading).
 
-## Two comments of the boiler status on the WTC-A series (3.0.2, proposed 2026-12-16)
+## Two comments of the boiler status on the WTC-A series (3.0.2, accepted 2026-12-16)
 
 Comments of the fields `OperatingPhase` and `CircPump` of `Status` (`KaStatus`, `ka/Boiler1Status`,
-`ka/Boiler2Status`), fork `next-300` `cc2d77a`; evidence [broadcast-kastatus.md](broadcast-kastatus.md) (phase list of the
+`ka/Boiler2Status`), fork `next-300` `e3ee4bb`; evidence [broadcast-kastatus.md](broadcast-kastatus.md) (phase list of the
 WTC 15-A to 32-A, manual 83053005 p. 41) and [wtc45a-third-party-data.md](wtc45a-third-party-data.md)
-(third party). No name or label changes. Status: proposed, waiting for the owner.
+(third party). No name or label changes. Status: accepted by the owner 2026-12-16, with the cautious
+wording: the phase comment names the range of the manual (WTC 15-A to 32-A) only, as the 45-A
+reading is third-party data; "exactly" dropped from the `CircPump` comment. German and Dutch
+stay provisional, as all German and Dutch strings.
 
 | English | French | German (provisional) | Dutch (provisional) |
 |---|---|---|---|
-| burner operating phase; on a WTC-A boiler (WTC 15-A to 45-A) 7 and 8 are the checks of gas valves V1 and V2 and 9 the post-purge | phase de fonctionnement du brûleur ; sur une chaudière de la série WTC-A (WTC 15-A à 45-A), 7 et 8 sont les contrôles des vannes gaz V1 et V2 et 9 la post-ventilation | Betriebsphase des Brenners; bei einem Kessel der Reihe WTC-A (WTC 15-A bis 45-A) sind 7 und 8 die Prüfungen der Gasventile V1 und V2 und 9 die Nachbelüftung | bedrijfsfase van de brander; bij een ketel van de reeks WTC-A (WTC 15-A tot 45-A) zijn 7 en 8 de controles van de gasventielen V1 en V2 en 9 de naventilatie |
-| on a WTC-GB equal to Pump; on a single gas boiler WTC 25-A or 45-A on exactly while the burner fires, not a circulation pump (seen on two other installations) | sur une WTC-GB, égal à Pump ; sur une chaudière gaz seule WTC 25-A ou 45-A, actif exactement pendant que le brûleur fonctionne, pas une pompe de circulation (vu sur deux autres installations) | bei einem WTC-GB gleich Pump; bei einem einzelnen Gaskessel WTC 25-A oder 45-A genau dann ein, wenn der Brenner in Betrieb ist, keine Zirkulationspumpe (auf zwei anderen Anlagen gesehen) | bij een WTC-GB gelijk aan Pump; bij een alleenstaande gasketel WTC 25-A of 45-A aan precies zolang de brander in werking is, geen circulatiepomp (gezien op twee andere installaties) |
+| burner operating phase; on a WTC-A boiler (WTC 15-A to 32-A, vendor manual) 7 and 8 are the checks of gas valves V1 and V2 and 9 the post-purge | phase de fonctionnement du brûleur ; sur une chaudière de la série WTC-A (WTC 15-A à 32-A, notice du fabricant), 7 et 8 sont les contrôles des vannes gaz V1 et V2 et 9 la post-ventilation | Betriebsphase des Brenners; bei einem Kessel der Reihe WTC-A (WTC 15-A bis 32-A, Herstelleranleitung) sind 7 und 8 die Prüfungen der Gasventile V1 und V2 und 9 die Nachbelüftung | bedrijfsfase van de brander; bij een ketel van de reeks WTC-A (WTC 15-A tot 32-A, handleiding van de fabrikant) zijn 7 en 8 de controles van de gasventielen V1 en V2 en 9 de naventilatie |
+| on a WTC-GB equal to Pump; on a single gas boiler WTC 25-A or 45-A on while the burner fires, not a circulation pump (seen on two other installations) | sur une WTC-GB, égal à Pump ; sur une chaudière gaz seule WTC 25-A ou 45-A, actif pendant que le brûleur fonctionne, pas une pompe de circulation (vu sur deux autres installations) | bei einem WTC-GB gleich Pump; bei einem einzelnen Gaskessel WTC 25-A oder 45-A ein, solange der Brenner in Betrieb ist, keine Zirkulationspumpe (auf zwei anderen Anlagen gesehen) | bij een WTC-GB gelijk aan Pump; bij een alleenstaande gasketel WTC 25-A of 45-A aan zolang de brander in werking is, geen circulatiepomp (gezien op twee andere installaties) |
 
 Terms reused from the labels: "vannes gaz" / "Gasventile" / "gasventielen" (gas valve labels),
 "post-ventilation" / "Nachbelüftung" / "naventilatie" (label of phase 8), "pompe de
 circulation", "Zirkulationspumpe", "circulatiepomp" (the circulation pump). The WTC-A manual
 was read in its 2005 edition (83053005); its German and Dutch terms for the two valve checks
-were not looked up: "Prüfung" / "controle" are proposed. `Pump` is the field name, left as is.
+were not looked up: "Prüfung" / "controle" are provisional. `Pump` is the field name, left as is.

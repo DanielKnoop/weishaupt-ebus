@@ -17,14 +17,14 @@ comments only.
   that field so by its own code; the bridge 0.2.0 publishes the number. The schema number stays
   1; a validator needs the 3.0.2 copy of the schema.
 - **The boiler status on the WTC-A series (comments).** The comment of `OperatingPhase` of the
-  boiler status (`KaStatus`, and `ka/Boiler1Status`, `ka/Boiler2Status` under a manager) says that on a WTC-A boiler (WTC 15-A to 45-A) phases 7 and 8 are the checks of gas
+  boiler status (`KaStatus`, and `ka/Boiler1Status`, `ka/Boiler2Status` under a manager) says that on a WTC-A boiler (WTC 15-A to 32-A, vendor manual) phases 7 and 8 are the checks of gas
   valves V1 and V2 and 9 the post-purge, after the manual of the WTC 15-A to 32-A; the value
   list keeps the WTC-GB's names (`GasValveCheck`, `PostPurge`, `ForcedVenting`) and labels. The
   comment of `CircPump` says that on a WTC-GB it equals `Pump` and on a single gas boiler
-  WTC 25-A or 45-A it is on exactly while the burner fires, not a circulation pump. The WTC-A
+  WTC 25-A or 45-A it is on while the burner fires, not a circulation pump. The WTC-A
   observations are third-party data of two installations
-  ([record](evidence/wtc45a-third-party-data.md)); translations proposed
-  ([terms](evidence/terms.md)).
+  ([record](evidence/wtc45a-third-party-data.md)); wording and translations accepted by the owner on 2026-12-16
+  ([terms](evidence/terms.md)); the 45-A reading of phase 8 is third-party data.
 
 ## 3.0.1 (2026-12-16)
 

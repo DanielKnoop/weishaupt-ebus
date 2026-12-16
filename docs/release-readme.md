@@ -498,7 +498,7 @@ The history of every release is in
   validates the metadata file against a copy of its JSON Schema needs the 3.0.2 copy.
 - **Since 3.0.2, in the CSV (comments only):** the boiler status (`KaStatus`, and `ka/Boiler1Status`,
   `ka/Boiler2Status` under a manager) says what its
-  phases 7 to 9 and its bit `circpump` mean on a boiler of the WTC-A series (WTC 15-A to 45-A):
+  phases 7 to 9 and its bit `circpump` mean on a boiler of the WTC-A series (WTC 15-A to 32-A, vendor manual):
   7 and 8 are the checks of gas valves V1 and V2, 9 the post-purge (vendor manual of the
   WTC 15-A to 32-A); `circpump` follows the burner there, not a circulation pump (third-party
   data of two installations). Names, value lists, types and IDs are those of 3.0.1.
