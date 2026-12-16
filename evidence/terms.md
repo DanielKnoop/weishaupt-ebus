@@ -1187,6 +1187,23 @@ Comment string, new in 3.1.2 (translation files of the fork):
 |---|---|---|---|---|
 | ☑ | heating pump rating set value (info value i22), XRAM 0xe245: 0 with the pump off, the rating of parameter P44 just after the pump started with the burner off | consigne de puissance du circulateur de chauffage (valeur d'information i22), XRAM 0xe245 : 0 circulateur arrêté, la puissance du paramètre P44 juste après le démarrage du circulateur, brûleur arrêté | Sollwert der Leistung der Heizungspumpe (Anlagenwert i22), XRAM 0xe245: 0 bei ausgeschalteter Pumpe, … | gewenst vermogen van de verwarmingspomp (installatiewaarde i22), XRAM 0xe245: 0 met de pomp uit, … |
 
+## WTC-OB pressures renamed for Home Assistant discovery (4.0.0, proposed 2026-12-16)
+
+Identifiers of `08.w.ob.HW5103` renamed so that stock ebusd discovery announces them as
+pressures ([ha-discovery-pressure-names.md](ha-discovery-pressure-names.md)); renaming even if it
+breaks existing installations was the owner's decision of 2026-12-16. Only the names change:
+labels and comment strings stay as accepted for 3.1.1, so no translation key changes. Open (☐)
+until the owner accepts the names; the labels repeat the accepted ones for reference.
+
+| | Where | Before | From 4.0.0 | English label (unchanged) | French label (unchanged) | Why this name |
+|---|---|---|---|---|---|---|
+| ☐ | field of `ob/SensorValues` | `systempressure` | `waterpressure` | System pressure (i19) | Pression de l'installation (i19) | no "temp" in message + field; the ebusd name of a heating water pressure (`WaterPressure` of the Vaillant files) |
+| ☐ | message of `ob` | `SystemPressureMin` | `WaterPressureMin` | Minimum system pressure (P39) | Pression minimale de l'installation (P39) | the same, for the warning threshold of that pressure |
+
+German (Anlagendruck, Minimaler Anlagendruck) and Dutch (Installatiedruk, Minimale
+installatiedruk) labels also stay. Not chosen: `SystemPressure` with any suffix (the "temp" is in
+"systempressure" itself), `PlantPressure` / `InstallationPressure` (no ebusd precedent).
+
 ## Oil boiler XRAM block, `ob/SensorValues` (3.1.1, accepted 2026-12-16)
 
 Name and labels of `SensorValues` of `08.w.ob.HW5103` ([wtc-ob-xram-reads.md](wtc-ob-xram-reads.md),

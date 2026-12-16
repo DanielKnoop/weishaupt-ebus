@@ -347,9 +347,9 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   other history entries share the layout of entry 5 but no F code was read yet. The nine
   registers added in 2.5.0 (i11 load, i12, i13, i31, i33, i34, register 466, register 1, P31)
   rest on one raw answer each from the same boiler, compared with its panel. So does
-  `SensorValues` (3.1.1: i19 system pressure, i16, i30, i31, i36, i37 from the automat's
-  memory), one answer with burner and pump off; the system pressure moves by 0.1–0.2 bar with
-  the pump on or off. And `PumpLoad` (3.1.2: i22, the heating pump's set value in percent), two
+  `SensorValues` (3.1.1: i19 system pressure, field `waterpressure` from 4.0.0, i16, i30, i31,
+  i36, i37 from the automat's memory), one answer with burner and pump off; the system pressure
+  moves by 0.1–0.2 bar with the pump on or off. And `PumpLoad` (3.1.2: i22, the heating pump's set value in percent), two
   answers, pump off and pump just started with the burner off; not read while firing. `ErrorStatus` is
   the raw value of register 1, read 0 only: no fault has been pending there, so how the oil
   automat codes a pending fault is not known. The status this
@@ -529,6 +529,16 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Breaking in 4.0.0, on the oil boiler WTC-OB: water pressure, not system pressure.** The
+  field `systempressure` of `ob/SensorValues` (i19) is `waterpressure`, and
+  `ob/SystemPressureMin` (P39) is `ob/WaterPressureMin`. ebusd's stock Home Assistant discovery
+  read "temp" in "systempressure" and announced both as temperatures in bar, which Home
+  Assistant refused; with the new names it announces i19 as a pressure. Its stock filters
+  leave `WaterPressureMin` out (widen `filter-name` to have it). With plain ebusd or MQTT, a
+  script or automation that names `systempressure`, `SystemPressureMin` or the topic
+  `ebusd/ob/SystemPressureMin` is to be changed to the new name; with the integration
+  ha-weishaupt, its release for 4.0.0 moves the entities. Nothing else changes: same registers,
+  labels and comments ([record](https://github.com/aghulas/weishaupt-ebus/blob/main/evidence/ha-discovery-pressure-names.md)).
 - **Since 3.1.2, on the oil boiler WTC-OB:** `ob/PumpLoad`, read only, one message more: the
   set value of the heating pump in percent (i22), read from the automat's memory as the vendor
   tool does (see "Known limits"). Nothing else changes; compatible with 3.1.1.

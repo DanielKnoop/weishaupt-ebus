@@ -752,6 +752,9 @@ burning and 2.0 just after, pump running, against 1.9 now with the pump off: it 
   `ReturnTemp`, `CombustionAirTemp` (signed °C), `SystemPressure` (i19, × 0.1 bar, with the
   pump-state remark in its comment) and `CombustionChamberPressure` (i16, × 0.1 mbar). The answer
   above is its fixture.
+  *`SystemPressure` is `WaterPressure` from 4.0.0 (draft), and P39 `SystemPressureMin`
+  `WaterPressureMin`: stock ebusd discovery took both for temperatures
+  ([record](ha-discovery-pressure-names.md)).*
 - Byte 4 is ignored: one reading, `d8` (−40 as a signed byte), possibly what an absent sensor
   reads; meaning not established.
 - Not defined: i11 / i21 (`0xfdba`–`0xfdbb`) and i22 (`0xe245`), whose reads were proposed in
