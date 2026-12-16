@@ -31,6 +31,11 @@ read 3.x. Everything of 3.0.0 below, and:
   0.5.0 ([record](evidence/em-hcmode.md)); name, position and type (`D2B`) are unchanged, so a
   value read before reads the same. An interface should treat a room temperature below -50 as
   "none sent".
+- **Test telegrams from two more installations.** Seven telegrams of a gas WTC 45-A (automat
+  software 12.00) from a public repository join the fixtures file, decoded with these files
+  ([record](evidence/wtc45a-third-party-data.md)); a second WTC-OB (18-B) from another public
+  repository is compared with them, without a fixture
+  ([record](evidence/wtc-ob-18b-public-repository.md)). No definition changes.
 - **Metadata format.** `status.languages` (new, optional): the status of the labels of each
   language beyond English and French. A consumer falls back to `en` where a label lacks its
   language. `curve_formulas` and `curves` (new, optional top-level keys), see "Curves" in the

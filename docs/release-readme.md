@@ -6,13 +6,12 @@ the heating modules (WCM-EM) and the room units (WCM-FS). These devices identify
 the bus as manufacturer `Kromschroeder`. Unofficial: not made or endorsed by Weishaupt or
 Kromschröder.
 
-**Pre-release.** 3.0.0 is a pre-release, for plain ebusd use and for testing; in particular, on
-an oil boiler WTC-OB, the status it broadcasts is decoded as `ob/Status` with the meaning of the
-oil automat (see "Known limits"). 3.0 renames values a client reads or writes ("Changes" at the
-end of this notice says which). The Home Assistant integration
-[ha-weishaupt](https://github.com/aghulas/ha-weishaupt) and the MQTT bridge
-[weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt) accept definitions below 3.0 only:
-with them, stay on 2.5.1 until they are updated.
+**Clients.** 3.0 renames values a client reads or writes ("Changes" at the end of this notice
+says which). The Home Assistant integration [ha-weishaupt](https://github.com/aghulas/ha-weishaupt)
+reads 3.x from 2.0.0 on, the MQTT bridge [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt)
+from 0.2.0 on; with an earlier integration or bridge, stay on 2.5.1. On an oil boiler WTC-OB, the
+status it broadcasts is decoded as `ob/Status` with the meaning of the oil automat (see "Known
+limits").
 
 **Checked on one installation:** two Weishaupt WTC-GB 250 condensing boilers in cascade
 (automat software 11.04), a WCM-KA 3.0 system manager, two WCM-EM heating modules and two WCM-FS
