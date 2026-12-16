@@ -495,8 +495,10 @@ The history of every release is in
 
 - **Since 3.0.1, compatible with 3.0.0:** German and Dutch labels in the metadata file, proposed
   (see "Languages"), and their status in `status.languages`: a client that validates the
-  metadata file against a copy of its JSON Schema needs the 3.0.1 copy. The CSV archives, names
-  and values are those of 3.0.0.
+  metadata file against a copy of its JSON Schema needs the 3.0.1 copy.
+- **Since 3.0.1, in the CSV:** `HcMode` of `em1`–`em3` decodes when the room unit sends no room
+  temperature: the field `roomtemp` reads about -100 then, where ebusd refused the whole
+  message; it has no range any more. Names, types, IDs and every other value are those of 3.0.0.
 - **Since 3.0.1, in the metadata file:** the heating curve of the room units (`curve_formulas`,
   `curves`): how `fs1`–`fs3` compute their flow setpoint from slope, room setpoint and mixed
   outside temperature, so that an interface can draw the curve. The formula is empirical

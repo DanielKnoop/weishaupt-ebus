@@ -1039,7 +1039,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   Parameters P31, P32, P34, P37, P41, P42 sit at EEPROM `0x17`–`0x20`, with a check byte at
   `0x3c` by the WTC-GB rule; only the WTC 25-A fragment of layout fits. Proposals ranked in the
   record: a read-only `08.w.<circuit>.SW1200` file, gas names of byte 3 and phase 8, the range of
-  `HcMode` `roomtemp`. The log holds no `50 22`, so the claim that `08` ignores it stays the
+  `HcMode` `roomtemp` (in 3.0.1, see the 3.0.0 item). The log holds no `50 22`, so the claim that `08` ignores it stays the
   source's.
 
 - **Heating curve: the jump between slopes 9.5 and 10 (optional, owner).** The curve is in
@@ -1125,6 +1125,16 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
     `tests/test_curves.py`), `ec283c0` (contract "Curves", changelog, notice). Two ranges:
     established on the bus (slopes 19–21) and chart only (2.5–22.5); nine `not_established`
     ids. A validator with a schema copy older than 3.0.1 rejects `curve_formulas` and `curves`.
+  - **`HcMode` room temperature without range for the final (owner's decision of 2026-12-16;
+    local, not pushed).** A room unit that sends no room temperature puts about −100
+    (`b3 9c` … `4d 9c`) into `roomtemp`, and ebusd refused the whole exchange: the WTC 45-A log
+    (1 080 telegrams) and one forum exchange of a WTC-32A. `RoomTemp` takes the type `otemp2` of
+    `OutsideTemp`, as in 0.5.0 ([record](../evidence/em-hcmode.md), addition of 2026-12-16); no
+    name, type or ID change. `next-300` `3a560bf` (above `a24c7bf`). Third-party evidence only,
+    accepted by the owner on it; the case was not seen on the test site (ebusd log checked
+    read-only on 2026-12-16: no `HcMode` refused for range, room temperatures 24.0, 24.6 and
+    24.3 °C). **Open:** the integration should treat a `roomtemp` below −50 as "none sent";
+    `absent` cannot say it (one exact value, these vary), so the metadata is unchanged for now.
   - Left with the former names on purpose (dated records and design notes of their day):
     `on-site-displays-2026-11-29.md`, `composite-reads.md`, `register-candidates.csv`,
     `docs/ebusd-extension-spec.md`, `docs/design-register-layer.md`,

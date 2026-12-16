@@ -24,6 +24,13 @@ read 3.x. Everything of 3.0.0 below, and:
   only the chart supports, and what is not established; `curves` names, for `fs1`–`fs3`, the
   messages of the inputs. An interface can draw the curve and preview a change. No message
   changes.
+- **`HcMode` decodes when the room unit sends no room temperature.** A room unit WCM-FS that
+  has no room temperature to send puts about -100 into the room-temperature field of its
+  exchange with the heating module, and ebusd refused the whole message ("argument value out of
+  valid range"). The field `roomtemp` of `em1`–`em3` loses its range, as `outsidetemp` did in
+  0.5.0 ([record](evidence/em-hcmode.md)); name, position and type (`D2B`) are unchanged, so a
+  value read before reads the same. An interface should treat a room temperature below -50 as
+  "none sent".
 - **Metadata format.** `status.languages` (new, optional): the status of the labels of each
   language beyond English and French. A consumer falls back to `en` where a label lacks its
   language. `curve_formulas` and `curves` (new, optional top-level keys), see "Curves" in the
