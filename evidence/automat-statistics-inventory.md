@@ -350,6 +350,45 @@ flow traces at that time (50 and 48). This ties `0x5e` to the flow at the safety
 second time, at another temperature. The plot was stopped at 00:27; it keeps only the last
 interval on screen, and a restart clears it.
 
+**Bytes during a run of boiler A, 2026-12-17 (tool clock 00:31–00:34, screen unlocked).** The
+plot was restarted at 00:31:28 while A fired at 25 % load (the stopped plot had shown that run
+start at about 00:19:55: load and speed up, then a dip, then 40 % and settling at 25 %). The
+Terminal showed the grouped request to A, answered `<0x27> <0x2b> <0x5e> <0x65> <0x77>`, and
+the load read `03 56 03 b2`; B stayed idle throughout (`ad 80 2e`–`31 00 00`):
+
+| Tool clock | `0x27` | `0x2b` | `0x5e` (°C) | `0x77` (speed) | load (`0xf0b2`) | Phase |
+|---|---|---|---|---|---|---|
+| 00:31:32–00:32:11 | `dd` | `fd` | 56 | `17` (23) | `19` (25 %) | firing, steady |
+| 00:32:27 | `9f` | `f0` | 54 | `23` (35) | `26` (38 %) | stop: first step |
+| 00:32:29 | `9f` | `f0` | 54 | `24` | `27` | |
+| 00:32:32 | `1f` | `f0` | 53 | `20` | – | |
+| 00:32:34 | `0f` | `e0` | 53 | `1c` | `1c` | |
+| 00:32:37 | `2d` | `e0` | 52 | `16` | `17` | |
+| 00:32:42–00:32:53 | `2d` → `ad` | `e0` | 52 | `0e` → `00` | `17` | fan running down |
+| 00:33:09–00:33:11 | `ad` | `e0` | 50 | `00` | `00` | |
+| 00:33:38 on | `ad` | `80` | 50 | `00` | `00` | idle |
+
+What this settles and what it does not:
+
+- `0x77` follows the fan: it climbs at the stop (post-purge at a higher speed, as the plot's
+  speed trace did at 00:24) and falls to 0; `0x5e` falls with the flow at the safety limiter.
+- `0x2b`: while firing, every bit but bit 1 is set; at the stop bits 0, 2 and 3 clear together,
+  then bit 4 about 7 s later, then bits 5 and 6 about a minute later; bit 7 never changes. This
+  is the order the traces showed at 21:45 (valves first, then MFA1, then MFA2 and one more output
+  a minute later). **The assumed order (bits 1–7 = MFA1, MFA2, VA, ignition, valve 1, valve 2,
+  pump) does not fit**: under it MFA1 (bit 1) would be off while firing and the two valves
+  (bits 5, 6) would close last. A reading that fits the bytes and the traces: bit 1 = ignition
+  (off once the flame is established), bits 0, 2, 3 = the valve group, bit 4 = MFA1, bits 5 and
+  6 = MFA2 and the output drawn as A's pump, bit 7 = an output never switched here (VA's trace
+  never moved). Not confirmed: the start was not captured in bytes, and the traces' colours
+  overlap.
+- `0x27`: bit 4 is set only while A fires and clears at the first step of the stop, like a heat
+  request input (H1 under the assumed order); bit 5 (H2) does the reverse; bit 1 (the air
+  pressure switch under the assumed order) is set only at 00:32:34, with the fan at its
+  post-purge speed; bits 6 and 7 clear at the first steps of the stop and bit 7 is set again when
+  idle. Bits 0, 2, 3 stay set. Only partly consistent with the assumed order; a burner start in
+  bytes is needed.
+
 ## Equipment
 
 - Here: two WTC-GB automats, scan `W`, software `1104`, hardware `0501` (table `WH11928`), with a
@@ -402,11 +441,10 @@ interval on screen, and a restart clears it.
    the broadcast at the same moment.
 8. **WTC-GB, the bits of RAM `0x27` / `0x2b`** (graph channels for inputs and outputs, section 5):
    the graph window's requests are now tied (one grouped `50 00` request of one-byte RAM items),
-   and the idle bytes (`ad`, `80`) fit the assumed bit order; `0x5e` is tied to the flow at the
-   safety limiter at two temperatures. Two runs of boiler A were plotted but not captured on the
-   bus (screen locked); the traces leave one conflict (the trace of A's pump moves with the run
-   while bit 7 of `0x2b` is set when idle). Needs: the bytes during a burner run, ideally across
-   a start (the air switch, ignition and valves change one after the other).
+   `0x5e` is tied to the flow at the safety limiter and `0x77` follows the fan. A run and stop of
+   boiler A were captured in bytes (2026-12-17): the assumed order of `0x2b` does not fit, and a
+   reading that fits the bytes and the traces is given in section 5. Needs: a burner start in
+   bytes (ignition, air switch and valves one after the other) to confirm each bit.
 9. **WTC-GB, a name for `EventCounters.Ukn6` (`EEA_N_KON`)**: not a new message, a rename. Needs
    the value to change once, with what happened (a mains interruption, a reset, a cold start).
 
@@ -418,9 +456,9 @@ and the flags.
 
 - **What was read for this record** is in sections 4 and 5 only (2026-12-16, the tool's
   requests and answers on the service PC); the rest rests on earlier records and the tables.
-- **The graph's bit numbers**: no bytes captured during a burner run (two runs of boiler A fell
-  while the capture was impossible); the traces were not matched to the bytes one by one, and
-  the pump trace conflicts with the idle `0x2b` bit 7.
+- **The graph's bit numbers**: a run and stop of boiler A were captured in bytes, a start was
+  not; the bit reading of section 5 is a fit to the stop order and the traces, not a
+  confirmation.
 - The oil addresses are those of `WH04370` (software 04.xx); 05.20 is confirmed only for
   `0x33e`–`0x357`, `0x372`–`0x375`, the history pointer and entry 5.
 - The meaning of every counter that has no panel value comes from its symbol name (our
