@@ -3,6 +3,16 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.1.0 (draft, not released)
+
+- **WRSol solar controller (new file, `tem/`).** `tem/15..sol.SW2522`, for the WRSol 2.0 with
+  software 2522 (version 2.51) at `15`: the identification read only (`sol/Id`). The archives get
+  a `tem/` folder, the one ebusd searches for a device that scans as manufacturer TEM. The file is
+  chosen by the software version because two units of that version answer with different device
+  IDs (19146, 17929). No value of the controller yet: the two published register lists disagree
+  on the addresses and neither was read against the controller's display
+  ([record](evidence/sol-identification.md)). Not in the metadata file (no entry for `tem/`).
+
 ## 3.0.2 (2026-12-16)
 
 Compatible with 3.0.1: no name, type, value list, ID or file changes; the CSV changes in two
