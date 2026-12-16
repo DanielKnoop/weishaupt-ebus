@@ -1046,9 +1046,10 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   second (owner's word, 30 s wait) on its first request, while ebusd received the bus without
   error ([record](../evidence/raw-probe-2026-12-16.md)). The bridge's log shows the same kinds
   of send errors on about 3 % of its reads, none at `35`; the probe ran through the VPN tunnel
-  (11–32 ms round trip), the likeliest cause. Next, owner's choice: the remaining 32 reads from
-  a host on the site network (the bridge host, or a raw-read path in the bridge), not a third
-  stop from the workbench. Register 289
+  (11–32 ms round trip), one lead; the adapter's firmware changed after 2026-11-29 (`6b09` to
+  `6c0a`), the other. Planned, owner's word needed (install of a stock eBUSd add-on on the
+  Home Assistant host, about three minutes without the bridge): 34 polled read definitions from
+  an ebusd on the site network, which also tells the two leads apart (record, "On-site run"). Register 289
   already fits a weekday on two days (4 on a Thursday, 2 on a Tuesday).
 
 - **Second WTC-OB, public repository (compared 2026-12-15, read only; owner's word needed to ask
