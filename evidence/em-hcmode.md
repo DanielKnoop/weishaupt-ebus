@@ -139,3 +139,66 @@ the answer's flag byte that holds `Pump`, `ValveClosing`, `ValveOpening`, not bi
 `Opmode`, which their former name suggested. No meaning is claimed for any of them. Lot G,
 `kromschroeder: unknown bits of HcMode named Ukn<byte>_<bit>`; the metadata gives each its former
 name (`renamed_from` on the field).
+
+## Addition of 2026-12-16 — a room unit that sends no room temperature
+
+**What other installations show.** The room unit sends about -100 in the room-temperature
+field of the master part (bytes 4–5, `D2B`), and ebusd refuses the whole message for it, as it
+refused the outside temperature of a module without outside sensor (above). Two sources, both
+third-party, no bus read of this project:
+
+| Source | Equipment | Exchange | Room temperature as `D2B` |
+|---|---|---|---|
+| [wtc45a-third-party-data.md](wtc45a-third-party-data.md): public log, MIT licence, 2026-10-22, 1 080 telegrams | gas WTC 45-A, room unit WCM-FS, no module | `30 50 50 14 07 03 00 1f b3 9c 00 ff`, also `cd 9c`, `1a 9c`; never answered | -99.3, -99.2, -99.9 |
+| FHEM forum, topic 61017, [msg1334012](https://forum.fhem.de/index.php/topic,61017.msg1334012.html) | WTC-32A, WCM-EM 2.1, WCM-FS 2.0 | `70 51 50 14 07 03 00 2a 4d 9c 00 ff / 09 00 01 33 28 00 9c 04 96 10` | -99.7 |
+
+The fraction byte differs from telegram to telegram, so the value is about -100, never exactly
+-100.0 as the outside temperature of the modules. Whether these room units have no room
+sensor, have it switched off, or send this value for another reason, the sources do not say.
+
+**The change.** In `src/wolf/wtc_inc.tsp` the field `RoomTemp` of `HcMode` takes the type
+`otemp2` of `OutsideTemp` (`D2B` in °C without range), and its comment says that it reads about
+-100 when the room unit sends none. In the compiled CSV the field loses its range
+(`-50-127:0.5`) and gains the sentence, in `50.w.em1`, `51.w.em2`, `52.w.em3`; name, position
+and type (`D2B`) are the same, so a value read before reads the same. Translations of the
+comment in French, German and Dutch.
+
+**Proof.** Diagnostic runs, not fixtures: the ebusd of `scripts/check.sh` (`v26.1-weishaupt.2`)
+without a bus, loaded with the root files and the three `em` lot files, each telegram injected
+and read back (`read -v -c <circuit> HcMode`, then `… HcMode roomtemp`), on a CSV compiled before
+the change (`roomtemp` with the range -50 … 127) and on the CSV compiled with it:
+
+| Telegram | Before | After |
+|---|---|---|
+| WTC-32A, `70 51 …` above (complete) | "argument value out of valid range" | decodes: roomtemp -99.699, supplyhcsettemp 42.000, supplyhctemp 40.199, outsidetemp -100.000 |
+| WTC 45-A, `30 50 50 14 07 03 00 1f b3 9c 00 ff`, no answer | "argument value out of valid range" | "invalid position": the master part reads (roomtemp -99.301), the answer is missing |
+| test site em1, `01 00 06 4d 17 08 ff` / `00 00 00 80 00 0b 04 a4 10` | roomtemp 23.301 | 23.301 |
+| test site em2, `01 00 05 e6 17 08 ff` / `00 00 00 19 00 9c 04 96 10` | roomtemp 23.898 | 23.898 |
+| test site em3, `03 00 1b b3 17 00 ff` / `00 01 cd 19 00 9c 02 96 10` | roomtemp 23.699 | 23.699 |
+
+The three exchanges of the test site (table "The three exchanges", 2026-11-18) carry the room
+temperatures 23.3 (`4d 17`), 23.9 (`e6 17`) and 23.7 (`b3 17`): every other field reads as
+before too. Their readings in [fixtures.toml](fixtures.toml) now state `roomtemp`, so step 7 of
+`scripts/check.sh` checks at every run that a normal room temperature reads unchanged.
+
+**No fixture of the third-party telegrams.** The 45-A telegram is never answered (`50` is
+absent on that installation): it cannot decode with any definition, and completing it with an
+answer would be inventing one. The forum post has no licence, and fixtures are not taken from
+such sources. Both stay above as citations.
+
+**What a reader of the value must know.** About -100 is a number like any other in the
+telegram; an interface should treat a room temperature below -50 as "none sent". The metadata
+gives no `absent` value for `roomtemp`: `absent` is one exact value, and these vary.
+
+**Decision.** Accepted by the owner on 2026-12-16 for 3.0.1, on the third-party telegrams
+above.
+
+**Read-only check on the test site (2026-12-16).** The log of the ebusd of the test site (last
+5 000 lines, 09:38–09:40) shows no `HcMode` refused for range, and `em1`–`em3` decode with room
+temperatures 24.0, 24.6 and 24.3 °C: the case does not occur on this installation, and normal
+values are unchanged.
+
+**Not verified.** On the test site the three room units send real room temperatures; the case
+was not seen on this bus, and producing it would need a change to a room unit, which is not
+done from here. Whether a room unit that does not send a room temperature has other fields of
+the exchange that differ was not established.
