@@ -10,6 +10,13 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   system manager's message on the same register; read 4, 2 and 3 on a Thursday, a Tuesday and a
   Wednesday, Sunday not yet seen on the bus ([record](evidence/raw-probe-2026-12-16.md)). Not on
   `fs2`, `fs3`: not read there.
+- **WRSol solar controller (new file, `tem/`).** `tem/15..sol.SW2522`, for the WRSol 2.0 with
+  software 2522 (version 2.51) at `15`: the identification read only (`sol/Id`). The archives get
+  a `tem/` folder, the one ebusd searches for a device that scans as manufacturer TEM. The file is
+  chosen by the software version because two units of that version answer with different device
+  IDs (19146, 17929). No value of the controller yet: the two published register lists disagree
+  on the addresses and neither was read against the controller's display
+  ([record](evidence/sol-identification.md)). Not in the metadata file (no entry for `tem/`).
 
 ## 3.0.2 (2026-12-16)
 

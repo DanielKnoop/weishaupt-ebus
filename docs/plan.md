@@ -1102,6 +1102,16 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   `main` and `next-300`, fast-forward `weishaupt`, tag and release 3.0.2. The integration 2.0.0 and the
   bridge 0.2.0 ignore the new key (they read fields with `get`); next releases of each may read
   it in place of the integration's own -50 and map it to `null` on MQTT as for `absent`.
+- **3.1, WRSol (branch `defs31-wrsol` on the fork, prepared 2026-12-16, not pushed):**
+  `tem/15..sol.SW2522` with the identification read only; `tem/` in the archives
+  (`scripts/release.sh`) and in the checks (`OWN_FILES` of `scripts/check.sh`: format,
+  `--checkconfig`); scan selection checked by injecting both known answers on stock ebusd 26.1
+  ([record](../evidence/sol-identification.md)). *Open:* the registers (two third-party lists,
+  addresses shifted by 6 / 12, none read against a display: one read of the buffer top both
+  ways settles it, the commands are in the record); translations (`i18n-keys.py` and
+  `metadata.py` look at the lot folder only, so the file's comment stays English in the fr / de /
+  nl archives and the file has no metadata entry); fixtures for `tem/`. **Owner:** ship the
+  identification-only file in 3.1, or keep the branch until a register read arrives.
 - **Proposed for a 3.1 (not started): a read-only boiler file for automat software 12.00**,
   `08.w.<circuit>.SW1200` (WTC 15-A to 45-A), proposal 1 of
   [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md): EEPROM `0x17`–`0x20`
