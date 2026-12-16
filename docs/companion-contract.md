@@ -190,7 +190,9 @@ and `step` 15 (the register counts quarter hours; the field is in minutes). Befo
 read-only fields had a negative divisor (`serviceinterval`, -100). A consumer that turns a
 value into a register value as `round(value x divisor)` must use `round(value / -divisor)` for a
 negative one, and read back with `raw x -divisor`. The schema number stays 1; a client states
-the definitions versions it reads (the first number changes with a breaking change).
+the definitions versions it reads (the first number changes with a breaking change; one exception,
+the owner's choice: 3.2.0 renames two WTC-OB names, `renamed_from` given, because only third-party
+users of stock ebusd MQTT or TCP read them by name).
 
 - A message with one field is one value: its label is the message's.
 - A message with several fields has per field a `label` and a `kind`, or `skip: true` for a
