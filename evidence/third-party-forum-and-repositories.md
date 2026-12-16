@@ -42,7 +42,7 @@ marked). Equipment is what the poster says; "–" where nothing is said.
 | `08` | `W ;0306;0301` | WTC 15-A (mwolle) | msg1214493 (2022-03-21) |
 | `08` | `W ;0315;0301` | WTC 15 with room unit (mb201); WTC 25-A with WCM-FS (lunzet) | msg1296172 (raw answer `0a 50 57 0f 00 0f b1 03 15 03 01`), msg1372220 |
 | `08` | `W ;0510;5101` | WCM-COM, oil consumption and solar wanted (Tiff1112) | msg1323246, msg1330261 |
-| `08` | `W ;0520;5103` | WTC-OB 14 (EOSSCHFRE) | issue #6, 2026-08-19 |
+| `08` | `W ;0520;5103` | WTC-OB 18-B H-O (EOSSCHFRE; first reported as "WTC-OB 14") | issue #6, 2026-08-19 |
 | `f6` | `WWST?;0140;0101` | WTC 15 (ulibeyer) | msg528841 (2016-11-26) |
 | `f6` | `WWST?;0216;0101` | as `08` `0216` (J0EK3R); on misc2000's bus the scan of `f6` failed with a range error | msg529439, msg565978 |
 | `f6` | `WWST?;1200;0302` | as `08` `1200` (timo74, Spassat35i, carlos, rob, coisarica) | msg565448, msg749385, msg801870, msg1185639, msg1369309 |
@@ -51,7 +51,7 @@ marked). Equipment is what the poster says; "–" where nothing is said.
 | `f6` | `WWST?;0315;0301` | mb201 | msg1296172 (raw `0a 50 57 57 53 54 b1 03 15 03 01`) |
 | `f6` | `WWST?;0410;5000` | WTC-OW 15-A, WCM-FS 2.0 (benoti) | msg1329664 (raw `0a 50 57 57 53 54 b1 04 10 50 00`) |
 | `f6` | `WWST?;0405;5103` | WTC-OB 20-A W-PEA, WRSol (dnai92) | issue #6, 2026-03-06 |
-| `f6` | `WWST?;0520;5103` | WTC-OB 14 (EOSSCHFRE) | issue #6 (raw `0a 50 57 57 53 54 a1 05 20 51 03`) |
+| `f6` | `WWST?;0520;5103` | WTC-OB 18-B H-O (EOSSCHFRE; first reported as "WTC-OB 14") | issue #6 (raw `0a 50 57 57 53 54 a1 05 20 51 03`) |
 | `f6` | `W ;4241;5100` | Tiff1112 | msg1330261 |
 | `15` | `W ;4241;5100` | Tiff1112 (a manager at `10` / `15`: the boiler sends it its status `03` → `10`) | msg1330261 |
 | `15` | TEM `WRSOL;0201;6521` | WRSol 2.1 (Spassat35i) | msg749385, quoted in msg1321480 |
@@ -83,7 +83,7 @@ heating modules `7203`, system manager `6618`; from earlier third-party records,
   WTC-OB), `0410/5000` (a "WTC-OW 15-A" as posted). By the selection rule of the vendor tool in
   [automat-firmware-tables.md](automat-firmware-tables.md) (section 1), hardware `0x50` and
   `0x51` get its oil forms. The third-party WTC-OB 35-B of
-  [wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md) and EOSSCHFRE's WTC-OB 14 report
+  [wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md) and EOSSCHFRE's WTC-OB 18-B H-O report
   the same `0520/5103`.
 - **Room units**: software `2621`, `2633`–`2635` (hardware `0000`), `2724`, `2726`, `2730`
   (hardware `-`), `9634`. Ours, `2726`, is the most frequent.
@@ -304,7 +304,7 @@ or a document of the vendor; no reading of `evidence/fixtures.toml` is added.
 ## Equipment
 
 Third-party installations only (section 1): WTC 15-A, 25-A and 32-A gas condensing boilers with
-WCM-FB / WCM-FS room units, WCM-EM heating modules and WRSol solar controllers; WTC-OB 14,
+WCM-FB / WCM-FS room units, WCM-EM heating modules and WRSol solar controllers; WTC-OB 18-B H-O,
 20-A, an unnamed WTC-OB with WCM-SOL and WCM-COM, and a WTC-OW 15-A (oil). Decoding: stock ebusd
 26.1 in Docker, no bus.
 
@@ -347,7 +347,7 @@ anyone is the owner's call (rule 8).
    ([wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md)), who already answers read
    requests there, for one read of `0x0c7c`–`0x0c7f` (burner starts and hours) and `0x0ed0` /
    `0x0ed1` (oil counter), with the panel's values. Two lists from WCM-COM gateways name them;
-   the 35-B has the same software as EOSSCHFRE's WTC-OB 14; dnai92 asks for the oil consumption
+   the 35-B has the same software as EOSSCHFRE's WTC-OB 18-B H-O; dnai92 asks for the oil consumption
    in issue #6. `0x0c1d` is already proposed in `docs/plan.md`.
 4. **`75` answering `7203`**: on this installation, look at the scan answer of `75` if room
    unit 2 is ever disconnected; two installations of the thread without `51` suggest that a
