@@ -4,7 +4,7 @@
 
 `ob/SensorValues` field `systempressure` (i19, 0.1 bar) and `ob/SystemPressureMin` (P39,
 `68 33 00`, 0.1 bar) of `08.w.ob.HW5103`, both in 3.1.1 and 3.1.2, renamed `waterpressure` and
-`WaterPressureMin` (draft 4.0.0). Register, ID, type, divisor, unit, comments and labels do not
+`WaterPressureMin` (3.2.0). Register, ID, type, divisor, unit, comments and labels do not
 change; the metadata names the former field and message in `renamed_from`.
 
 ## How it was established

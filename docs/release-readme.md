@@ -18,6 +18,10 @@ reads that byte as `storagetemp`. On a gas boiler of the WTC-A series whose auto
 device of the new type `gas_boiler_a`, which only those versions know. On an oil boiler WTC-OB,
 the status it broadcasts is decoded as `ob/Status` with the meaning of the oil automat (see
 "Known limits").
+**3.2 renames two values of the oil boiler WTC-OB** (`systempressure` → `waterpressure`,
+`SystemPressureMin` → `WaterPressureMin`): use it with the ha-weishaupt and Weishaupt2MQTT
+releases that ship 3.2.0, which move the entities; with an older client stay on 3.1.2. With plain
+ebusd, scripts that name the former keys or topics are to be changed ("Changes").
 
 **Checked on one installation:** two Weishaupt WTC-GB 250 condensing boilers in cascade
 (automat software 11.04), a WCM-KA 3.0 system manager, two WCM-EM heating modules and two WCM-FS
@@ -347,7 +351,7 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   other history entries share the layout of entry 5 but no F code was read yet. The nine
   registers added in 2.5.0 (i11 load, i12, i13, i31, i33, i34, register 466, register 1, P31)
   rest on one raw answer each from the same boiler, compared with its panel. So does
-  `SensorValues` (3.1.1: i19 system pressure, field `waterpressure` from 4.0.0, i16, i30, i31,
+  `SensorValues` (3.1.1: i19 system pressure, field `waterpressure` from 3.2.0, i16, i30, i31,
   i36, i37 from the automat's memory), one answer with burner and pump off; the system pressure
   moves by 0.1–0.2 bar with the pump on or off. And `PumpLoad` (3.1.2: i22, the heating pump's set value in percent), two
   answers, pump off and pump just started with the burner off; not read while firing. `ErrorStatus` is
@@ -391,13 +395,14 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   and `powerrequesttaken` were never set there (names and labels are those of the boiler status), and the bits not
   named were never seen set or are not explained. Not known: another manager software, one
   boiler or more than two under a manager.
-- **System manager with a WTC-A (software 12.00 or 03.15) or a WTC-OB.** The boiler's file and
-  the manager's file both define the status broadcast from `f1`, and ebusd keeps the one loaded
-  first, the boiler's: the manager's status is decoded as `ga12/Status`, `ga315/Status` or
-  `ob/Status`, with the boiler's meaning, and `ka/Status` is not loaded (ebusd logs
-  `duplicate entry` for `15.w.ka.csv`). Every other message of `ka` loads. Checked offline with
-  the scan answers on record; no such installation was read
+- **System manager with a WTC-A (software 12.00 or 03.15) or a WTC-OB.** The status broadcast
+  from `f1` goes to `ka/Status`, the manager's, whichever automat sits at `08`, once ebusd has the
+  manager's scan answer; before that, and on a bus without a manager, to the boiler's `Status`
+  (or `KaStatus`). Checked offline in ebusd 26.1 with the scan answers on record, both load
+  orders; no such installation was read
   ([record](https://github.com/aghulas/weishaupt-ebus/blob/main/evidence/status-broadcast-owner.md)).
+  `ka/Status` is defined in `broadcast.csv` with a condition on the scan answer at `15`, and
+  ebusd prints its circuit `Ka`; it reads `-c ka` as before.
 - **Room-unit hot-water and circulation programs** are stored only: on the test installation hot
   water follows the system manager's program (`50.w.em1`).
 - **Boiler status: `powerrequested` and `powerrequesttaken`** (`fan` and `burnerstatus` up to
@@ -529,16 +534,24 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
-- **Breaking in 4.0.0, on the oil boiler WTC-OB: water pressure, not system pressure.** The
+- **Breaking in 3.2.0, on the oil boiler WTC-OB: water pressure, not system pressure.** The
   field `systempressure` of `ob/SensorValues` (i19) is `waterpressure`, and
   `ob/SystemPressureMin` (P39) is `ob/WaterPressureMin`. ebusd's stock Home Assistant discovery
   read "temp" in "systempressure" and announced both as temperatures in bar, which Home
-  Assistant refused; with the new names it announces i19 as a pressure. Its stock filters
-  leave `WaterPressureMin` out (widen `filter-name` to have it). With plain ebusd or MQTT, a
-  script or automation that names `systempressure`, `SystemPressureMin` or the topic
-  `ebusd/ob/SystemPressureMin` is to be changed to the new name; with the integration
-  ha-weishaupt, its release for 4.0.0 moves the entities. Nothing else changes: same registers,
-  labels and comments ([record](https://github.com/aghulas/weishaupt-ebus/blob/main/evidence/ha-discovery-pressure-names.md)).
+  Assistant refused (so no entity of the former names exists to migrate); with the new names it
+  announces i19 as a pressure. Its stock filters leave `WaterPressureMin` out (widen
+  `filter-name` to have it). With plain ebusd or MQTT, a script or automation that names
+  `systempressure`, `SystemPressureMin` or the topic `ebusd/ob/SystemPressureMin` is to be
+  changed to the new name; with the integration ha-weishaupt, its release for 3.2.0 moves the
+  entities. Nothing else changes: same registers, labels and comments ([record](https://github.com/aghulas/weishaupt-ebus/blob/main/evidence/ha-discovery-pressure-names.md)).
+- **Since 3.2.0, the system manager's status broadcast is decoded as `ka/Status` next to any
+  automat.** Up to 3.1.2, with a WTC-OB or a WTC-A 12.00 / 03.15 at `08`, ebusd kept the
+  boiler's `Status` and left `ka/Status` out: the manager's broadcast was read with the
+  boiler's meaning. `ka/Status` now sits in `broadcast.csv`, available where a Kromschröder
+  device answers the scan at `15`, and the boilers' `Status` carry a condition that keeps both
+  loaded in either order (see "Known limits"). Fields unchanged; ebusd spells the circuit of
+  this one message `Ka`, so ebusd's own MQTT publishes it as `ebusd/Ka/Status` (ebusd TCP and
+  `-c ka` match it without regard to case).
 - **Since 3.1.2, on the oil boiler WTC-OB:** `ob/PumpLoad`, read only, one message more: the
   set value of the heating pump in percent (i22), read from the automat's memory as the vendor
   tool does (see "Known limits"). Nothing else changes; compatible with 3.1.1.

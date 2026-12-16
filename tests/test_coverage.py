@@ -341,6 +341,57 @@ readings = [
             self.assertTrue(any("without" in b for b in bad), (value, bad))
 
 
+class TestConditionalStatus(unittest.TestCase):
+    """From 3.2.0: ka/Status in the broadcast file, conditional on a scan answer at 15, and the
+    Status of a boiler file conditional on one at 08 (evidence/status-broadcast-owner.md)."""
+    HDR = "type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type,divisor/values,range,unit,comment\n"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.lot = os.path.join(self.tmp.name, md.LOT)
+        os.makedirs(self.lot)
+        files = {
+            "broadcast.csv": self.HDR + "*[id_15_mf],scan,,,,MF,15\n"
+            "[id_15_mf=80]u,Ka,,Status,\"status, manager\",f1,fe,500a,,status1,,UCH,,,,\n"
+            "u,Broadcast,,KaStatus,any,,fe,500a,,status1,,UCH,,,,\n",
+            "08.w.ob.HW5103.csv": self.HDR + "*[id_08_mf],scan,,,,MF,08\n"
+            "[id_08_mf=80]u,,,Status,oil,f1,fe,500a,,status1,,UCH,,,,\n"
+            "r,,,Other,x,,,5022,0100,value,,UCH,,,,\n",
+            "15.w.ka.csv": self.HDR + "r,,,Other,x,,,5022,0100,value,,UCH,,,,\n",
+        }
+        for name, text in files.items():
+            with open(os.path.join(self.lot, name), "w", encoding="utf-8") as f:
+                f.write(text)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def read(self, name):
+        with open(os.path.join(self.lot, name), encoding="utf-8") as f:
+            return f.read()
+
+    def test_metadata_reads_the_row_of_ka_in_the_broadcast_file(self):
+        msgs, _, problems = md.read_tree(self.tmp.name)
+        self.assertEqual(problems, [])
+        self.assertEqual(msgs["ka/Status"]["address"], "15")
+        self.assertTrue(msgs["ka/Status"]["passive"])
+        self.assertTrue(msgs["ob/Status"]["passive"])
+        self.assertEqual(md.strip_condition("[a=80][b]u"), "u")
+
+    def test_fixtures_with_the_manager(self):
+        fx.apply_conditions(self.lot, {"08", "15"})
+        self.assertIn("u,Ka,,Status,", self.read("broadcast.csv"))
+        self.assertNotIn("[", self.read("broadcast.csv").split("\n", 2)[1])
+        self.assertNotIn("Status", self.read("08.w.ob.HW5103.csv"))  # ka/Status takes the key
+        self.assertIn("Other", self.read("08.w.ob.HW5103.csv"))
+
+    def test_fixtures_without_the_manager(self):
+        fx.apply_conditions(self.lot, {"08"})
+        self.assertNotIn(",Status,", self.read("broadcast.csv"))
+        self.assertIn("KaStatus", self.read("broadcast.csv"))
+        self.assertIn("u,,,Status,oil", self.read("08.w.ob.HW5103.csv"))
+
+
 class TestI18nAndPatternsInProcess(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

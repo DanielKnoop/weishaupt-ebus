@@ -23,7 +23,9 @@
 #             text (default): each stands somewhere in the record
 #   without   circuits of lot files the installation of the capture does not have, left out
 #             when ebusd decodes (["ka"]: a boiler without a system manager, so that the
-#             manager's Status does not take the broadcast from f1)
+#             manager's Status does not take the broadcast from f1). The conditions of the lot
+#             (from 3.2.0, on a scan answer) hold for the addresses of the files kept
+#             (scripts/fixtures.py, apply_conditions)
 # A reading:
 #   message   name of the message
 #   master    data bytes the source sent, after the length byte: for a read the ID of the

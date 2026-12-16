@@ -3,12 +3,16 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 4.0.0 (draft)
+## 3.2.0 (draft)
 
-Breaking, so a major version: two names of the oil boiler WTC-OB change. Everything else as in
-3.1.2 (same messages, registers, labels and comments). Clients: a release of the
-Home Assistant integration and of the bridge / add-on Weishaupt2MQTT that ship 4.0.0 goes out
-with it (see `docs/plan.md`); on 3.1.2 with an older client.
+Two names of the oil boiler WTC-OB change (breaking for anyone who reads them by name), and the
+system manager's status broadcast is decoded next to any automat. Everything else as in 3.1.2
+(same registers, labels and comments). A minor version, not a major one: the owner chose it on
+2026-12-16 because the rename affects only third-party users of ebusd's own MQTT or of its TCP
+interface, and the stock Home Assistant discovery had refused both values, so no stock entity
+exists to migrate. Clients: a release of the Home Assistant integration and of the bridge /
+add-on Weishaupt2MQTT that ship 3.2.0 goes out with it (see `docs/plan.md`); with an older client
+stay on 3.1.2.
 
 - **Breaking, WTC-OB: water pressure, not system pressure.** The field `systempressure` of
   `ob/SensorValues` (i19) is `waterpressure`, the message `ob/SystemPressureMin` (P39) is
@@ -20,26 +24,45 @@ with it (see `docs/plan.md`); on 3.1.2 with an older client.
   26.1, [record](evidence/ha-discovery-pressure-names.md)). Register, type, unit, comments and
   labels do not change; the metadata names the former field and message in `renamed_from`.
   Renaming even if it breaks installations was the owner's decision of 2026-12-16; names
-  proposed in [terms](evidence/terms.md).
-- **New check.** `scripts/hassio-classes.py` (step 5 of `scripts/check.sh`) runs the stock
+  accepted by the owner the same day ([terms](evidence/terms.md)).
+- **System manager: its status broadcast is decoded as `ka/Status` next to any automat
+  ("proposal B", [record](evidence/status-broadcast-owner.md)).** Up to 3.1.2, under a system
+  manager with a WTC-OB or a WTC-A 12.00 / 03.15 at `08`, ebusd loaded the boiler's file first,
+  refused `ka/Status` (same source `f1`, target and ID as the boiler's `Status`) and decoded the
+  manager's broadcast with the boiler's meaning. An ebusd condition cannot test that a device is
+  absent, so the boilers' `Status` cannot be switched off under a manager; instead `ka/Status`
+  moves to `broadcast.csv`, which ebusd reads before any scan file, with the condition that `15`
+  answered the scan with manufacturer Kromschröder (0x50). The `Status` of `08.w.ob.HW5103`,
+  `08.w.ga12.SW1200` and `08.w.ga315.SW0315` gets the condition that `08` answered the same way,
+  true wherever the file loads: two conditional messages with one key are both kept, so no file
+  is cut in either load order (a boiler file loaded after the manager's would otherwise stop at its
+  `Status` and not be listed as loaded). Checked offline in stock ebusd 26.1, every combination
+  with and without a manager, the broadcast injected after the load. ebusd prints the circuit of
+  this one message as `Ka` (the circuit name of `broadcast.csv` is taken from its own spelling);
+  ebusd TCP and `-c ka` match it without regard to case, but a topic built from ebusd's spelling
+  (ebusd's own MQTT) reads `ebusd/Ka/Status` instead of `ebusd/ka/Status`.
+- **New checks.** `scripts/hassio-classes.py` (step 5 of `scripts/check.sh`) runs the stock
   discovery rules of ebusd 26.1 over every field and fails where a field with a unit would get a
   device class that unit does not fit. Seventeen fields without a unit get a class they do not
   carry (`PowerDemand.status`, `.ukn2`, `.ukn9`; `Temperatures.firstbyte`): listed in the
-  record, not renamed.
+  record, not renamed. `scripts/scancheck.py` checks who decodes the broadcast, with and
+  without the manager, and accepts no refusal; `scripts/fixtures.py` and `scripts/metadata.py`
+  read the conditions.
 
 What a user must change:
 
-| Where | Up to 3.1.2 | From 4.0.0 |
+| Where | Up to 3.1.2 | From 3.2.0 |
 |---|---|---|
 | ebusd MQTT (stock), topic `ebusd/ob/SensorValues` | JSON key `systempressure` | `waterpressure` (same topic) |
 | ebusd MQTT (stock) | topic `ebusd/ob/SystemPressureMin` | `ebusd/ob/WaterPressureMin` |
+| ebusd MQTT (stock), system manager present | topic `ebusd/ka/Status` | `ebusd/Ka/Status` |
 | ebusd TCP / `ebusctl` | `read -c ob SystemPressureMin`, field `systempressure` | `read -c ob WaterPressureMin`, field `waterpressure` |
-| Home Assistant, stock ebusd discovery | refused (class temperature, unit bar): no entity existed | i19 a pressure sensor (a new entity: its unique id is built from topic and field); `WaterPressureMin` is not announced by the stock `filter-name` (widen it to have it) |
+| Home Assistant, stock ebusd discovery | refused (class temperature, unit bar): no entity existed, none to migrate | i19 a pressure sensor (a new entity); `WaterPressureMin` (P39) is outside the stock `filter-name` (it passed before only through "temp"; widen the filter to have it) |
 | Bridge Weishaupt2MQTT, `weishaupt/ob/state` | keys `/SensorValues/systempressure`, `/SystemPressureMin` | `/SensorValues/waterpressure`, `/WaterPressureMin` |
-| Integration ha-weishaupt | entities of the former names | moved by `renamed_from` (the integration's release for 4.0.0) |
+| Integration ha-weishaupt | entities of the former names | moved by `renamed_from` (the integration's release for 3.2.0) |
 
 Automations, templates or dashboards that name the former keys or topics are to be edited by
-hand; the history of a stock-discovery entity does not exist (it was refused).
+hand.
 
 ## 3.1.2 (2026-12-16)
 

@@ -113,29 +113,39 @@ gets a type of its own: the WTC-OB reads info value i30 as `SupplyTemp`, the WTC
 
 **Whether a device is there.** A scan answer at an address is not enough: at `08` ebusd loads
 upstream's Wolf file `08..hc` for any automat software that has no file of its own (it decodes
-nothing of a Weishaupt automat), and a file can be cut short (below). A consumer treats a device
-as present only when ebusd loaded the file of its circuit at its address (`info`, or `find`
-listing messages of that circuit), and shows no Weishaupt device for a circuit `hc` at `08`: an
-automat there is one the definitions do not cover yet (see "Known limits" of the release notice).
+nothing of a Weishaupt automat), and a file can be cut short (up to 3.1.2, below). A consumer
+treats a device as present only when ebusd loaded the file of its circuit at its address
+(`info`, or `find` listing messages of that circuit), and shows no Weishaupt device for a
+circuit `hc` at `08`: an automat there is one the definitions do not cover yet (see "Known
+limits" of the release notice). From 3.2.0 one message of `ka`, `ka/Status`, is defined in the
+broadcast file with a condition on the scan answer at `15`: without a manager ebusd holds it as
+unavailable and lists it only with `find -a`, never with `find` or `find -f`; `info` is
+unchanged. A consumer that lists a circuit with `find -a` must not take that for a device.
 
 **Who decodes the status broadcast from `f1`** (`50 0a` to `fe`, from 3.1.0;
 `evidence/status-broadcast-owner.md`). `ka/Status`, `ob/Status`, `ga12/Status` and
-`ga315/Status` take the same telegram, and ebusd keeps one of them; `broadcast/KaStatus` gets it
-only when none is loaded.
+`ga315/Status` take the same telegram, and ebusd gives it to one of them; `broadcast/KaStatus`
+gets it only when none is available. From 3.2.0:
 
 | Installation | Decoded as | Empty |
 |---|---|---|
-| System manager, boilers WTC-GB (`bc1`, `bc2`) | `ka/Status`, the manager's state | `KaStatus` |
+| System manager, any automat at `08` (WTC-GB, WTC-OB, WTC-A 12.00 / 03.15, or `08..hc`) | `ka/Status`, the manager's state | the boiler's `Status` where its file has one, `KaStatus` |
 | No manager, WTC-A software 12.00 / 03.15 | `ga12/Status` / `ga315/Status` | `KaStatus` |
 | No manager, WTC-OB (hardware 5103) | `ob/Status` | `KaStatus` |
 | No manager, any other boiler | `KaStatus` | – |
-| System manager and a WTC-A 12.00 / 03.15 or a WTC-OB | `ga12/Status`, `ga315/Status` or `ob/Status`, with the boiler's meaning, though the manager sends it | `ka/Status` (not loaded), `KaStatus` |
 
-In the last case ebusd refuses `ka/Status` when it loads the manager's file after the scan; it
-is the last message of `15.w.ka` from 3.1.0, so the other messages of `ka` load (up to 3.0.2
-the file stopped there and `ka` had 4 messages; with a WTC-OB since 2.4.0). A consumer should
-not read the manager's state from the boiler's status message in that case, and may tell the
-user that this combination is not established. No installation of that kind is on record.
+`ka/Status` is available once ebusd has the scan answer of a Kromschröder device at `15`: in
+the seconds after ebusd starts, before that answer, the boiler's `Status` (or `KaStatus`) may
+take a broadcast the manager sent. Every message of `ka` loads in every case. ebusd prints the
+circuit of `ka/Status` as `Ka` (it is named in a row of the broadcast file); its commands match
+circuits without regard to case, so `read -c ka Status` and the key `ka/Status` are unchanged.
+
+Up to 3.1.2, with a system manager and a WTC-A 12.00 / 03.15 or a WTC-OB, ebusd refused
+`ka/Status` when it loaded the manager's file after the scan, and the broadcast was decoded as
+`ga12/Status`, `ga315/Status` or `ob/Status`, with the boiler's meaning; from 3.1.0 only
+`ka/Status` was missing, up to 3.0.2 `ka` stopped at 4 messages (with a WTC-OB since 2.4.0). A
+consumer still serving those releases should not read the manager's state from the boiler's
+status message in that case.
 
 ### Menu
 
@@ -162,7 +172,7 @@ menu of the vendor manual or the tab of the vendor service tool the grouping fol
 | `part_of` | (from 2.4.0) key of the member of a family this message continues, see "Families" |
 | `compose` | for a message with several fields, see "Fields" |
 | `vendor_codes` | (from 1.4.0) the numbers a vendor manual prints for this value, see "Vendor codes". Absent where none is established, and on a message whose codes sit on its fields |
-| `renamed_from` | former key (`<circuit>/<name>`), when a release renames a message. Kept in later releases. First case: `ka/DHWLoadingPriority`, `ka/DHWOperationMode` up to 0.4.3; second: `ka/DHWExcessTemp`, `ka/DHWExceeded` up to 0.5.15; from 3.0.0 `fs1`–`fs3` `HolidayStartYear` and `HolidayEndYear`, `HolidayStartThird` and `HolidayEndThird` up to 2.x (in the sidecar `"{circuit}/HolidayStartThird"`, the circuit of each match); from 4.0.0 `ob/WaterPressureMin`, `ob/SystemPressureMin` up to 3.x |
+| `renamed_from` | former key (`<circuit>/<name>`), when a release renames a message. Kept in later releases. First case: `ka/DHWLoadingPriority`, `ka/DHWOperationMode` up to 0.4.3; second: `ka/DHWExcessTemp`, `ka/DHWExceeded` up to 0.5.15; from 3.0.0 `fs1`–`fs3` `HolidayStartYear` and `HolidayEndYear`, `HolidayStartThird` and `HolidayEndThird` up to 2.x (in the sidecar `"{circuit}/HolidayStartThird"`, the circuit of each match); from 3.2.0 `ob/WaterPressureMin`, `ob/SystemPressureMin` up to 3.1.2 |
 | `fields` | list, in the order of the telegram |
 
 `kind` on the message is the default for its fields; a field may carry its own.
@@ -227,8 +237,8 @@ the definitions versions it reads (the first number changes with a breaking chan
   (`"ukn([12])_(\d)" = { …, renamed_from = "ink\1_\2" }`); `scripts/metadata.py` checks that
   it gives a field name the message no longer has. First case: the 18 unknown bits of
   `HcMode` (`em1`, `em2`, `em3`), `ink1_n` → `ukn1_n`, `ink2_n` → `ukn2_n`, `opmode_n` →
-  `ukn3_n`, all `skip: true`. From 4.0.0 `waterpressure` of `ob/SensorValues`, `systempressure` up to
-  3.x (a value a client shows: its entity moves).
+  `ukn3_n`, all `skip: true`. From 3.2.0 `waterpressure` of `ob/SensorValues`, `systempressure` up to
+  3.1.2 (a value a client shows: its entity moves).
 
 **Labels of the value-list entries** (from release 0.5.0 on). A field that has `values` also
 has `value_labels`, with the same raw values as keys:

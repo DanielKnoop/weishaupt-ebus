@@ -1077,21 +1077,28 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
-- **4.0.0 draft, WTC-OB pressures renamed (breaking), prepared 2026-12-16, not pushed:** fork
-  branch `defs-pressure-rename` (`89e528d` on `weishaupt` `bb6ddee`): `ob/SensorValues` field
-  `systempressure` → `waterpressure`, `ob/SystemPressureMin` → `ob/WaterPressureMin`, so that
-  ebusd's stock Home Assistant discovery stops announcing them as temperatures in bar (report
-  on `aghulas/weishaupt-ebus#2`; [record](../evidence/ha-discovery-pressure-names.md)).
-  `renamed_from` on both; labels and comments unchanged. Workbench: new check
+- **3.2.0 integrated locally 2026-12-16 (owner's word: "accepte les noms et regroupe en 3.2.0"),
+  not pushed, waiting for the owner's word to publish:** fork branch `next-320` on `weishaupt`
+  `bb6ddee`, two commits, one topic each: the WTC-OB pressures renamed (from `defs-pressure-rename`
+  `89e528d`: `ob/SensorValues` field `systempressure` → `waterpressure`, `ob/SystemPressureMin` →
+  `ob/WaterPressureMin`, `renamed_from` on both, labels and comments unchanged, so that ebusd's stock
+  Home Assistant discovery stops announcing them as temperatures in bar; report on
+  `aghulas/weishaupt-ebus#2`, [record](../evidence/ha-discovery-pressure-names.md)), then proposal B
+  of the status broadcast (from `defs-propb-status` `7b7e115`, below). Workbench: new check
   `scripts/hassio-classes.py` in step 5 of `scripts/check.sh` (stock rules of ebusd 26.1),
-  changelog draft with the migration table, notice. **Owner:** accept the two names
-  ([terms](../evidence/terms.md), "WTC-OB pressures renamed"), version (4.0.0: a renamed name
-  is breaking, `docs/companion-contract.md`), and whether proposal B and `DeCoupleMinTemp`
-  join the same release. **Order:** land the fork commit on `weishaupt` before the check
-  reaches the workbench `main`, or every fork branch without it fails step 5. **Clients:**
-  ha-weishaupt names a message to the bridge by its former name only below definitions 3.0
-  (`_bridge_name`); with integration metadata 4.0 and a bridge still on 3.x, `ob/WaterPressureMin`
-  is unknown to the bridge: ship add-on and integration for 4.0.0 together, as for 3.1.
+  `scripts/scancheck.py` with and without a manager, one changelog entry with the migration table,
+  notice. Names accepted by the owner ([terms](../evidence/terms.md), "WTC-OB pressures renamed").
+  **Version:** a renamed name is breaking (`docs/companion-contract.md`) and would ask for 4.0.0;
+  the owner chose a minor version, 3.2.0, because only third-party users of stock ebusd MQTT or
+  TCP are affected (the stock discovery refused both values, so no stock Home Assistant entity
+  exists to migrate; the integration moves its entities by `renamed_from`). The bridge reads
+  metadata up to, not including, 4.0.0, so 3.2.0 stays in its range. `DeCoupleMinTemp`
+  (`defs-decouplemin`) is not in 3.2.0: its range waits for an operator write test.
+  **Order:** land `next-320` on `weishaupt` before the check reaches the workbench `main`, or every
+  fork branch without the rename fails step 5. **Clients:** ha-weishaupt names a message to the
+  bridge by its former name only below definitions 3.0 (`_bridge_name`); with integration metadata
+  3.2.0 and a bridge still on 3.1.x metadata, `ob/WaterPressureMin` is unknown to the bridge: ship
+  add-on and integration for 3.2.0 together, as for 3.1.
 - **3.1.2 released 2026-12-16 (owner's word), Latest:** [weishaupt-3.1.2](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.2), fork `weishaupt` `bb6ddee` (i22 `ob/PumpLoad`, after 3.1.1 `ob/SensorValues`); downloaded assets match their sums, 1206 messages in stock ebusd 26.1. Clients: add-on 0.2.2 and integration 2.1.1 to vendor 3.1.2.
 - **3.1.0 released 2026-12-16 (owner's word):** [weishaupt-3.1.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.0),
   `weishaupt` fast-forwarded to `next-310` `5b90073`, tag `weishaupt-3.1.0`; the downloaded assets
@@ -1115,10 +1122,22 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   `ka/Status` moved last in `15.w.ka`, unchanged; only it is left out there. New check:
   `scripts/scancheck.py`, run by `scripts/check.sh` (local mode), loads every combination of lot
   files as after a scan. Contract: "Whether a device is there" and "Who decodes the status
-  broadcast from `f1`" in `docs/companion-contract.md`. Open, proposal B: a condition on the
-  boiler files' `Status` that makes it unavailable when a system manager answers the scan, so
-  that `ka/Status` loads too. Not known whether an ebusd condition can test an absent scan
-  answer; try it offline in Docker before proposing a change.
+  broadcast from `f1`" in `docs/companion-contract.md`.
+- **Status broadcast from `f1`, proposal B: done on fork branch `defs-propb-status` (`7b7e115`
+  on `weishaupt` `bb6ddee`), integrated in the 3.2.0 candidate `next-320`**
+  ([record](../evidence/status-broadcast-owner.md), section "Proposal B"). An ebusd condition
+  cannot test an absent scan answer (no negation; a condition on an address that never answered
+  is false), so the boilers' `Status` cannot be switched off under a manager. Instead
+  `ka/Status` moves from `15.w.ka` to `broadcast.csv` (read before any scan file) with
+  `[id_15_mf=80]`, and the `Status` of `ob`, `ga12`, `ga315` gets `[id_08_mf=80]` (always true
+  where the file loads; it keeps both messages in either load order). Stock ebusd 26.1: under a
+  manager `ka/Status` decodes next to WTC-GB, WTC-OB and both WTC-A, without one the boiler's
+  `Status` or `KaStatus`; no file cut, also with the manager's file loaded first. Client impact:
+  none for ha-weishaupt and the bridge (they read `-c ka`); ebusd prints the circuit `Ka`.
+  Workbench: `scancheck.py` (with and without manager, decode check, no known refusal),
+  `fixtures.py` (applies the conditions in its `--scanconfig=off` runs), `metadata.py` (reads
+  condition prefixes and the `ka` row of the broadcast file). To do on the owner's word: land
+  `next-320` on `weishaupt`, release 3.2.0.
 - **Boiler status byte 6: `storagetemp`, half degrees, for 3.1.0 (owner's choice 2026-12-16;
   in the 3.1.0 candidate `next-310`, with `GasAStatus` of the WTC-A files too)** ([record](../evidence/boiler-status-byte6.md)).
   Boilers with a working flue gas sensor send `ff` there on five series, firing included; the one
