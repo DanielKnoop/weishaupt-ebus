@@ -1077,7 +1077,8 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
-- **3.1.0 released 2026-12-16 (owner's word), Latest:** [weishaupt-3.1.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.0),
+- **3.1.2 released 2026-12-16 (owner's word), Latest:** [weishaupt-3.1.2](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.2), fork `weishaupt` `bb6ddee` (i22 `ob/PumpLoad`, after 3.1.1 `ob/SensorValues`); downloaded assets match their sums, 1206 messages in stock ebusd 26.1. Clients: add-on 0.2.2 and integration 2.1.1 to vendor 3.1.2.
+- **3.1.0 released 2026-12-16 (owner's word):** [weishaupt-3.1.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.0),
   `weishaupt` fast-forwarded to `next-310` `5b90073`, tag `weishaupt-3.1.0`; the downloaded assets
   match `sha256sums-3.1.0.txt` and each archive loads 1204 messages in stock `john30/ebusd:v26.1`.
   Next: ha-weishaupt 2.1.0 and bridge / add-on 0.2.1, then the announcements by the contact sessions.
