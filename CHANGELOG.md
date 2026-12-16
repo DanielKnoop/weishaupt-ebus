@@ -34,7 +34,7 @@ What a user must change:
 | ebusd MQTT (stock), topic `ebusd/ob/SensorValues` | JSON key `systempressure` | `waterpressure` (same topic) |
 | ebusd MQTT (stock) | topic `ebusd/ob/SystemPressureMin` | `ebusd/ob/WaterPressureMin` |
 | ebusd TCP / `ebusctl` | `read -c ob SystemPressureMin`, field `systempressure` | `read -c ob WaterPressureMin`, field `waterpressure` |
-| Home Assistant, stock ebusd discovery | refused (class temperature, unit bar): no entity existed | i19 a pressure sensor (unique id `…_SensorValues_waterpressure`); `WaterPressureMin` is not announced by the stock `filter-name` (widen it to have it) |
+| Home Assistant, stock ebusd discovery | refused (class temperature, unit bar): no entity existed | i19 a pressure sensor (a new entity: its unique id is built from topic and field); `WaterPressureMin` is not announced by the stock `filter-name` (widen it to have it) |
 | Bridge Weishaupt2MQTT, `weishaupt/ob/state` | keys `/SensorValues/systempressure`, `/SystemPressureMin` | `/SensorValues/waterpressure`, `/WaterPressureMin` |
 | Integration ha-weishaupt | entities of the former names | moved by `renamed_from` (the integration's release for 4.0.0) |
 
