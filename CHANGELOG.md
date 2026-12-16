@@ -5,7 +5,8 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## 3.1.2 (2026-12-16)
 
-Compatible with 3.1.1: one message added, nothing renamed or removed. Clients as for 3.1.0.
+Compatible with 3.1.1: one message added, nothing renamed or removed. Clients as for 3.1.0. The integration
+2.1.1 and the add-on 0.2.2, released the same day, ship 3.1.2 and show the oil boiler's new values.
 
 - **Oil boiler WTC-OB: heating pump rating i22, read only (`ob/PumpLoad`), third-party data.**
   The vendor tool's oil form reads i22, the set value of the variable-speed heating pump in

@@ -1207,6 +1207,9 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   status (wording accepted by the owner). Clients unchanged (they ignore the key); the add-on
   stays on 3.0.1. *Next for the clients:* the integration reads `absent_below` instead of its
   constant, the bridge maps a value below it to `null`.
+- **Clients of 3.1.2 out, 2026-12-16 (owner's word):** add-on 0.2.2 on `aghulas/ha-addons` `weishaupt`
+  (`29a5537`: definitions 3.1.2, bridge 0.2.1 unchanged), integration `ha-weishaupt` v2.1.1 (`d140467` tag,
+  definitions 3.1.2 vendored: `ob/SensorValues`, `ob/PumpLoad`, pressure device class for bar and mbar).
 - **Clients of 3.1 out, 2026-12-16 (owner's word):** bridge `weishaupt2mqtt` v0.2.1 (`312310a`),
   add-on 0.2.1 on `aghulas/ha-addons` `weishaupt` (`431820c`, definitions 3.1.0), integration
   `ha-weishaupt` v2.1.0 (`aa66509`: definitions 3.1.0 vendored, storage tank temperature, gas boiler
