@@ -1044,8 +1044,11 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   (third-party registers at `35` and `51`, `09 02` at `35`, `3b 01` on `f5`, registers 288 and
   289) is built and checked. The first run ended on a `SYN received` at the seventh read; the
   second (owner's word, 30 s wait) on its first request, while ebusd received the bus without
-  error ([record](../evidence/raw-probe-2026-12-16.md)). Next: read the bridge's add-on log for
-  send errors since the adapter's firmware of 2026-12-10, before any third stop. Register 289
+  error ([record](../evidence/raw-probe-2026-12-16.md)). The bridge's log shows the same kinds
+  of send errors on about 3 % of its reads, none at `35`; the probe ran through the VPN tunnel
+  (11–32 ms round trip), the likeliest cause. Next, owner's choice: the remaining 32 reads from
+  a host on the site network (the bridge host, or a raw-read path in the bridge), not a third
+  stop from the workbench. Register 289
   already fits a weekday on two days (4 on a Thursday, 2 on a Tuesday).
 
 - **Second WTC-OB, public repository (compared 2026-12-15, read only; owner's word needed to ask
