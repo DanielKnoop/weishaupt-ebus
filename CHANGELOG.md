@@ -76,9 +76,9 @@ with automat software 12.00 or 03.15 the status moves to a device of the new typ
   of the manual (83258404 p. 92). A `50 23` write of 77.5 from `ff` was taken and read back,
   and the restore to 78.0 taken; 78.5 is acknowledged and not taken
   ([record](evidence/service-tool-control-variation-decouple-max.md), section 4). Metadata:
-  `write` from `ff`, risk regulation, proof change observed. The notice lists 93 settings. A
-  client offers it as a number once it reads 3.1; the name, ID and read are those of 3.0.
-  Fixtures: the two `50 23` telegrams (77.5 and 78.0) and the read of 77.5.
+  `write` from `ff`, risk regulation, proof change observed; the notice lists one setting more.
+  A client offers it as a number once it reads 3.1.0; name, ID and read are those of 3.0.2.
+  Fixtures: the two `50 23` telegrams (77.5, 78.0) and the read of 77.5.
 
 ## 3.0.2 (2026-12-16)
 

@@ -545,6 +545,10 @@ The history of every release is in
   `15.w.ka` at `ka/Status` after a scan, and `ka` had 4 messages instead of 51. `ka/Status` is now
   the last message of the file: only it is left out there (see "Known limits"). Nothing else
   changes.
+- **Since 3.1.0, `DeCoupleMaxTemp` of the system manager (`ka`) is a setting**, 8.0 to 78.0 °C
+  in steps of 0.5, written from `ff` (it was read only). The manager took a `50 23` write of
+  77.5 and returned it; 78.5 is not taken. Name, ID and read are unchanged: a client offers it
+  as a number from 3.1.0 on.
 - **Since 3.0.2, in the metadata file:** `absent_below` (new, optional, on a field): a reading
   below it means that the device sent no value. `roomtemp` of `HcMode` (`em1`–`em3`) carries
   -50: a room unit that sends no room temperature puts about -100 there. A client that
