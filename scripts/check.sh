@@ -7,6 +7,9 @@
 #   scripts/check.sh hygiene   commit hygiene only (lot branch and this repository)
 #
 # LOT_DIR      folder under src/ that holds the definitions (default: wolf)
+# OWN_FILES    the fork's own files outside the lot folder, as stems relative to src/ (default:
+#              tem/15..sol.*, the solar controller, which scans as manufacturer TEM). Checked for
+#              format and loaded with the lot folder by --checkconfig.
 # LOT_BASE     ref the lot branch is rebased on (default: upstream/master, detected otherwise)
 # EXPECT_NAME, EXPECT_EMAIL
 #              author and committer identity every checked commit must carry (default: user.name
@@ -47,6 +50,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CFG="${CFG_REPO:-$ROOT/repos/ebusd-configuration}"
 LOT="${LOT_DIR:-wolf}"
+OWN="${OWN_FILES-tem/15..sol.*}"
 OUT="$ROOT/out"
 RELEASE="${EBUSD_RELEASE:-v26.1-weishaupt.2}"
 # The build that checks the standard set: a standard ebusd that rejects message IDs longer than
@@ -108,6 +112,23 @@ hygiene() {
 # GitHub CLI installed on Windows but not yet on the PATH of this shell
 command -v gh >/dev/null 2>&1 || { [ -x "/c/Program Files/GitHub CLI/gh.exe" ] && PATH="$PATH:/c/Program Files/GitHub CLI"; }
 
+# own_list <csv tree>: the compiled OWN_FILES, relative to the tree, one per line.
+own_list() {
+  local stem f
+  for stem in $OWN; do
+    for f in "$1"/$stem.csv; do [ -f "$f" ] && echo "${f#"$1"/}"; done
+  done
+  return 0
+}
+
+# own_csv <csv tree> <config folder>: copies the compiled OWN_FILES into the folder, same layout.
+own_csv() {
+  local f
+  for f in $(own_list "$1"); do
+    mkdir -p "$2/$(dirname "$f")" && cp "$1/$f" "$2/$f" || return 1
+  done
+}
+
 # checkconfig <csv tree> <name>: loads the root files and the lot folder of the tree in ebusd.
 # Log in out/<name>.log; returns 0 when ebusd ran, the caller reads the log.
 checkconfig() {
@@ -130,13 +151,13 @@ checkconfig() {
       cfail=1
     else
       chmod +x "$bin" 2>/dev/null
-      rm -rf "$cfg" && mkdir -p "$cfg" && COPYFILE_DISABLE=1 cp "$csv"/*.csv "$cfg/" && COPYFILE_DISABLE=1 cp -r "$csv/$LOT" "$cfg/" && find "$cfg" -name '._*' -delete
+      rm -rf "$cfg" && mkdir -p "$cfg" && COPYFILE_DISABLE=1 cp "$csv"/*.csv "$cfg/" && COPYFILE_DISABLE=1 cp -r "$csv/$LOT" "$cfg/" && own_csv "$csv" "$cfg" && find "$cfg" -name '._*' -delete
       docker run --rm -v "$bin":/ebusd:ro -v "$cfg":/cfg:ro debian:trixie-slim \
         /ebusd --checkconfig --configpath=/cfg >"$log" 2>&1 || cfail=1
     fi
   else
     # CSV root files and the lot folder only, sent as a workflow input: nothing is pushed.
-    payload=$(cd "$csv" && COPYFILE_DISABLE=1 tar czf - ./*.csv "$LOT" | base64 | tr -d '\n')
+    payload=$(cd "$csv" && COPYFILE_DISABLE=1 tar czf - ./*.csv "$LOT" $(own_list "$csv") | base64 | tr -d '\n')
     label="$(git branch --show-current)@$(git rev-parse --short HEAD) $(date -u +%Y%m%dT%H%M%SZ)-$RANDOM"
     if gh workflow run checkconfig.yml -R "$WORKBENCH" --ref main -f csv_tgz_b64="$payload" \
          -f label="$label" -f ebusd_fork="$FORK" -f ebusd_release="$RELEASE" >/dev/null; then
@@ -206,7 +227,9 @@ extra=$(find "src/$LOT/" -type f ! -name '*.tsp' ! -name '*.yaml')
 if [ -n "$extra" ]; then echo "FAIL:"; echo "$extra"; fail=1; else echo "ok"; fi
 
 echo "== 3/7 format"
-if npx tsp format --check "src/$LOT/*.tsp" >"$OUT/format.log" 2>&1; then echo "ok"
+own_tsp=()
+for stem in $OWN; do for f in src/$stem.tsp; do [ -f "$f" ] && own_tsp+=("$f"); done; done
+if npx tsp format --check "src/$LOT/*.tsp" ${own_tsp[@]+"${own_tsp[@]}"} >"$OUT/format.log" 2>&1; then echo "ok${own_tsp[0]+ (with ${own_tsp[*]})}"
 else echo "FAIL: $(grep -oE '[0-9]+ need format' "$OUT/format.log" | head -1), see out/format.log (fix: npx tsp format \"src/$LOT/*.tsp\"; on Windows check core.autocrlf=false first)"; fail=1; fi
 
 # All definitions live in a single unified TypeSpec tree (src/main.tsp), with 7-byte composite-read

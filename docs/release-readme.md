@@ -415,13 +415,17 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   `75.w.fs2`, `f5.w.fs3` (the room-unit addresses of circuits 1, 2 and 3), and `broadcast.csv`.
   The numbers are the vendor's circuit numbers. The folder also holds the upstream Wolf files that
   share it (the official configuration keeps Kromschröder and Wolf definitions in one folder).
+- `tem/` — `15..sol.SW2522`, the WRSol 2.0 solar controller with software 2522 (version 2.51),
+  which scans as manufacturer `TEM`: its identification only, no value of the controller yet
+  (from 3.1.0). Selected by the software version, since the device ID differs from unit to
+  unit; a WRSol with other software gets no file. Upstream's own `tem/` files are not included.
 - `broadcast.csv`, `memory.csv` — general files of the official configuration.
 - `sha256sums.txt` — checksums of the files of the archive.
 
 Counts, and where each comes from:
 
 - **@COUNT@ messages** loaded by ebusd (`--checkconfig`): every read, write and passive line of the
-  folder, the Wolf and general files included.
+  folders, the Wolf and general files included.
 - **@META_COUNT@ messages** in the metadata file: the Weishaupt messages by name, a read and a write line of
   the same name counting once.
 - **Written: 92 settings** of `15.w.ka`, `35.w.fs1`, `75.w.fs2`, `f5.w.fs3`, `50.w.em1`,
