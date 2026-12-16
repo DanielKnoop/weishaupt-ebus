@@ -583,7 +583,7 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   matched every byte with a reference (record, section "XRAM block"); `SensorValues` of
   `08.w.ob.HW5103` (read only: i30, i31, i36, i37, i19, i16; byte 4 ignored) committed on
   `weishaupt` (ef89cb3, local, not pushed), fixture in `fixtures.toml`, `scripts/integrate.sh`
-  green. **For 3.1.1** (the owner's word; drafted in `CHANGELOG.md`, the notice and `evidence/terms.md`, archives built locally, publishing by the main session); the reporter was promised an
+  green. **Released in 3.1.1 (2026-12-16, Latest:** [weishaupt-3.1.1](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.1), fork `weishaupt` `ef89cb3`; downloaded assets match their sums, each archive loads 1205 messages in stock ebusd 26.1; clients: add-on 0.2.2 and integration 2.1.1 to vendor it**); the reporter was promised an
   announcement when it ships. Name and new metadata labels accepted by the owner the same day:
   `SensorValues`, the entry "Temperatures and pressures (i30, i31, i36, i37, i19, i16)", the
   field "System pressure (i19)" (fr "Pression de l'installation (i19)"), and flow, flue gas and
