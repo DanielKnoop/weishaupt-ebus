@@ -1040,6 +1040,13 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **Raw read probe of 2026-12-16 stopped after seven reads (owner's word for a second attempt).**
+  The 36-read list (third-party registers at `35` and `51`, `09 02` at `35`, `3b 01` on `f5`,
+  registers 288 and 289) is built and checked; the run started one second after the signal and
+  ended on a `SYN received` at the seventh read ([record](../evidence/raw-probe-2026-12-16.md)).
+  A second stop of the bridge, with a 20–30 s wait, would send the rest. Register 289 already
+  fits a weekday on two days (4 on a Thursday, 2 on a Tuesday).
+
 - **Second WTC-OB, public repository (compared 2026-12-15, read only; owner's word needed to ask
   its author anything).** `B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant` (MIT, commit
   `8285317`) describes a WTC-OB 18-B with a WCM-FS 327.30 and a WCM-COM
