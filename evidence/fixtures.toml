@@ -2622,3 +2622,28 @@ readings = [
   { message = "PowerDemand", master = "bb ff fb 01 00 80 ff ff ff", expect = { status = 187, heatdemandtemp = 31.69, modulation = "-", dhwsettemp = "-" }, case = "not-available", note = "gas WTC 45-A, single boiler: the broadcast setpoint reads 31" },
   { message = "PowerDemand", master = "bb ff 3d 02 00 80 ff ff ff", expect = { status = 187, heatdemandtemp = 35.81, modulation = "-", dhwsettemp = "-" }, case = "not-available", note = "the broadcast setpoint reads 35" },
 ]
+
+# raw-probe-2026-12-01, neighbours of the clock block on the room unit 35: register 289, the day
+# of the week, read 2 on a Tuesday
+[[block]]
+evidence = "raw-probe-2026-12-01"
+date = "2026-12-01"
+circuit = "fs1"
+where = "row"
+readings = [
+  { message = "SystemWeekday", master = "61 21 01", slave = "02 00", expect = { value = "Tuesday" } },
+]
+
+# raw-probe-2026-12-16, on-site run (polled read definitions on the bridge host): the day of the
+# week on a Wednesday, and the room temperatures read the same by 50 22 as by 09 02
+[[block]]
+evidence = "raw-probe-2026-12-16"
+date = "2026-12-16"
+circuit = "fs1"
+readings = [
+  { message = "SystemWeekday", master = "61 21 01", slave = "03 00", expect = { value = "Wednesday" } },
+  { message = "RoomTemp", master = "ec 11 00", slave = "fc 00", expect = { value = 25.2 } },
+  { message = "RoomNormalTemp", master = "70 05 00", slave = "d2 00", expect = { value = 21.0 } },
+  { message = "RoomSetbackTemp", master = "58 08 00", slave = "8c 00", expect = { value = 14.0 } },
+  { message = "SwitchOnRuntime", master = "b1 10 01", slave = "03 00", expect = { value = 45 } },
+]
