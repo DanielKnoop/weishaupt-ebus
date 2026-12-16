@@ -11,6 +11,12 @@ The oil table `WH04370` spreads its XRAM list over `0xe0xx` … `0xffxx`, so tha
 how the tool addresses an XRAM byte such as i19 at `0xe31b`. This record answers it from the
 code of the tool, and proposes one read-only request to the owner of a WTC-OB to confirm it.
 
+*Confirmed on a bus (2026-12-16, 16:03 UTC):* the owner sent the request; the automat (05.20)
+answered with the seven bytes of this layout, each matching the panel or the registers
+([wtc-ob-third-party-reads.md](wtc-ob-third-party-reads.md), section "XRAM block"). Defined
+read only as `SensorValues` of `08.w.ob.HW5103`. The "Not verified" list below is the state
+before that answer; byte 4 (`0xe31a`) stays open.
+
 **Vendor files only, nothing read on a bus, no definition changed.** Method and tools:
 [vendor-software-analysis.md](vendor-software-analysis.md) (the intact executable of the
 installer, version 5.5.19; code named by its address in that executable). Request grammar:

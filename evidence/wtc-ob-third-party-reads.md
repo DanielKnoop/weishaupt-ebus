@@ -711,6 +711,52 @@ What the reporter saw, and the telegrams show:
 Nothing in `08.w.ob.HW5103` changes from this section: names, bits and comments agree with
 these telegrams.
 
+## XRAM block `0xe316`–`0xe31c`, i19 included (answer of 2026-12-16, 16:03 UTC)
+
+The reporter asked for the system pressure i19. The oil form of the vendor tool reads it, with
+i16, i30, i31, i36 and i37, as XRAM bytes of one block of its oil table `WH04370`; how the tool
+addresses XRAM outside its default page was traced from its code
+([wtc-ob-xram-reads.md](wtc-ob-xram-reads.md)), and the one read-only request it gives was
+proposed on the issue. The reporter sent it, burner off and pump off (register 466 = 0), at about
+17:00 local time:
+
+```
+ebusctl hex 085000054e06e36316
+0800321c1b19d81302
+```
+
+Request `50 00` to `08` with ID `4e 06 e3 63 16`, answer after its length byte `00 32 1c 1b 19 d8 13 02`.
+The ID is the check byte `4e`, the page item `06 e3`, then 7 bytes of area 3 from low byte
+`0x16`; the answer is the status byte `00` and seven data bytes:
+
+| Byte | Address | Raw | Decoded | At the same moment |
+|---|---|---|---|---|
+| 0 | `0xe316` | `32` | flow 50 °C (signed) | `SupplyTemp` 50 |
+| 1 | `0xe317` | `1c` | flue gas 28 °C (signed) | i31 28 |
+| 2 | `0xe318` | `1b` | return 27 °C (signed) | `ReturnTemp` (i36) 26 |
+| 3 | `0xe319` | `19` | combustion air 25 °C (signed) | panel i37 25 |
+| 4 | `0xe31a` | `d8` | −40 as a signed byte | nothing to compare: the table names it after a water-pocket sensor |
+| 5 | `0xe31b` | `13` | i19 1.9 bar (× 0.1) | panel i19 1.9 |
+| 6 | `0xe31c` | `02` | i16 0.2 mbar (× 0.1) | panel i16 0.2 |
+
+Every byte with a reference matches it; the return is one degree above the register read at the
+same moment (a whole-degree byte against a register in tenths, not established which rounds).
+So the page item works on area 3 of this automat, and the addresses of the 04.xx table hold for
+this block on software 05.20. The reporter adds that i19 read 2.1 bar on the panel while
+burning and 2.0 just after, pump running, against 1.9 now with the pump off: it moves by about
+0.1–0.2 bar with the pump state.
+
+### What `08.w.ob.HW5103` defines from this section, and what not
+
+- `SensorValues` (read only, `50 00`, ID `4e 06 e3 63 16`): `SupplyTemp`, `FlueGasTemp`,
+  `ReturnTemp`, `CombustionAirTemp` (signed °C), `SystemPressure` (i19, × 0.1 bar, with the
+  pump-state remark in its comment) and `CombustionChamberPressure` (i16, × 0.1 mbar). The answer
+  above is its fixture.
+- Byte 4 is ignored: one reading, `d8` (−40 as a signed byte), possibly what an absent sensor
+  reads; meaning not established.
+- Not defined: i11 / i21 (`0xfdba`–`0xfdbb`) and i22 (`0xe245`), whose reads were proposed in
+  the same comment and are not answered yet.
+
 ## How it was established
 
 By the reporter, on their installation, with a stock ebusd 26.1 and an eBUS adapter (source
@@ -738,7 +784,7 @@ vendor tool finds the oil parameters: [oil-series-vendor-table.md](oil-series-ve
 
 2026-12-14 (answers reported at 09:23, 09:25, 11:05, 13:39, 14:54, 15:15, 15:27 and 20:08 UTC;
 2026-12-15 at 17:04 and 18:39 UTC (the nine reads at about 19:35 local time); 2026-12-16 at 14:53 UTC (the status log of that afternoon, about four
-hours); the flow and return reads at
+hours) and 16:03 UTC (the XRAM block, read at about 17:00 local time); the flow and return reads at
 13:32:27 UTC); the flow comparison covers the week before, the status log the 13 days before.
 
 ## Not verified
@@ -771,5 +817,8 @@ hours); the flow and return reads at
   as the boiler pump rests on the reporter's statement and logs, not on a read here; how
   register 1 codes a pending fault on the oil automat (only 0 seen).
 - **`Status` (3.0.0 draft) on another WTC-OB**: source `f1` and the bits from one boiler without manager.
+- **The XRAM block** (`SensorValues`): one answer, burner and pump off, one automat (05.20).
+  Byte 4 (`d8`) not established; the other XRAM addresses of the 04.xx table (i11, i21, i22)
+  not read; i16 and i37 compared with the panel at rest only.
 - **Phases 1 and 4, and the flame bit in phase 8**: 1 and 4 never seen in the broadcast (shorter
   than 30 s?); the flame bit on in one `PostPurge` telegram of 426, cause not known.

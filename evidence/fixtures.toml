@@ -928,6 +928,18 @@ readings = [
   { message = "FaultHistoryEntry6Values", master = "c0 06 02 b2 10", slave = "00 06 01 01 5e 36 0b 3b 1c ff 00 00 00", expect = { firstbyte = 0, combustionchamberpressure = 0.6, divertervalve = 1, solenoidvalves = 1, supplytemp = 94, fluegastemp = 54, outsidetemp = 11, dhwtemp = 59, combustionairtemp = 28, startssincelastfault = "-" }, case = "not-available", note = "bytes 4-11 of the read of 0x20c and the 4 bytes of the read of 0x218" },
 ]
 
+# wtc-ob-third-party-reads: the XRAM block 0xe316 to 0xe31c of an oil WTC-OB, third-party data
+# (answer of 16:03 UTC on issue 2, ebusctl hex 085000054e06e36316, the length byte left out),
+# the request proposed in wtc-ob-xram-reads. Burner off, pump off; byte 4 (0xd8) is ignored.
+[[block]]
+evidence = "wtc-ob-third-party-reads"
+date = "2026-12-16"
+circuit = "ob"
+where = "row"
+readings = [
+  { message = "SensorValues", master = "4e 06 e3 63 16", slave = "00 32 1c 1b 19 d8 13 02", expect = { firstbyte = 0, supplytemp = 50, fluegastemp = 28, returntemp = 27, combustionairtemp = 25, systempressure = 1.9, combustionchamberpressure = 0.2 } },
+]
+
 # wtc-ob-third-party-reads: the nine registers polled by the owner of an oil WTC-OB, third-party
 # data (answer of 18:39 UTC on issue 2, ebusctl hex, the length byte left out). Read at about
 # 19:35 local time with the burner at stage 1; the panel a minute or two later, burner off, so

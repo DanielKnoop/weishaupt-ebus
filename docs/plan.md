@@ -579,6 +579,17 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   `50 00` `4e 06 e3 63 16` (flow, flue gas, return, combustion air, water pocket, i19, i16),
   self-checked against the flow / return / flue-gas registers and the panel's i19. Definitions
   of i19 and the others wait for that answer (3.1.x).
+  *Answered and defined (2026-12-16):* the owner's answer (16:03 UTC, burner and pump off)
+  matched every byte with a reference (record, section "XRAM block"); `SensorValues` of
+  `08.w.ob.HW5103` (read only: i30, i31, i36, i37, i19, i16; byte 4 ignored) committed on
+  `weishaupt` (ef89cb3, local, not pushed), fixture in `fixtures.toml`, `scripts/integrate.sh`
+  green. **For the next 3.1.x release** (the owner's word); the reporter was promised an
+  announcement when it ships. Name and new metadata labels accepted by the owner the same day:
+  `SensorValues`, the entry "Temperatures and pressures (i30, i31, i36, i37, i19, i16)", the
+  field "System pressure (i19)" (fr "Pression de l'installation (i19)"), and flow, flue gas and
+  return labelled "…, whole degrees (i30 / i31 / i36)" so a client tells them from the
+  registers; combustion air and i16 reuse accepted labels. Open:
+  the optional reads i11 / i21 (`0xfdba`) and i22 (`0xe245`), not answered yet.
   *Raw answers (reporter, 2026-12-14 13:39 UTC), recorded and defined:* transcribed into
   [wtc-ob-third-party-reads.md](../evidence/wtc-ob-third-party-reads.md), section "Raw answers"
   (third-party data): flow / return raw (`0x0016` = i36 exactly), the eight oil-form registers
