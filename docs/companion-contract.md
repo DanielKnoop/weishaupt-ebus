@@ -170,6 +170,22 @@ the definitions versions it reads (the first number changes with a breaking chan
   fixtures as `null`), so ebusd cannot mark it: an interface shows "no sensor" for a reading
   equal to `absent`, and not a temperature. Present only where an evidence record shows or
   states that value for that read.
+- `absent_below` (from 3.0.2): a threshold. A decoded value strictly below it means that the
+  sender gave no value (no sensor, or none sent), though it varies from telegram to telegram,
+  so `absent` cannot name it. ebusd decodes it as an ordinary number; an interface shows "none
+  sent" (or nothing) for it, and not a temperature, and keeps it out of statistics. A client
+  checks `absent` first (equal), then `absent_below` (below); a value equal to the threshold is
+  a reading. Present only on a field whose CSV has no lower bound at or above it, and only
+  where an evidence record shows such values. First case: `roomtemp` of `HcMode` (`em1` to
+  `em3`), -50.0: a room unit that sends no room temperature puts about -100 there (-99.2 to
+  -99.9 seen, record `em-hcmode`), and no room is colder than -50 °C. The key is optional: a
+  client that reads metadata before 3.0.2 keeps its own rule (the integration 2.0.0 treats a
+  `roomtemp` of `HcMode` below -50 as "none sent" by its own code), and a client that does not
+  know the key shows the number. The bridge `weishaupt2mqtt` 0.2.0 maps `absent` to `null` on
+  MQTT and publishes a value below `absent_below` as the number: an MQTT consumer applies the
+  threshold itself from the metadata until a bridge maps it. The schema number stays 1; a
+  validator with a copy of `schemas/metadata.schema.json` older than 3.0.2 rejects the key
+  (fields allow no other key), the two clients above do not validate against it.
 - A field matched by a pattern carries `group`, the numbers of its name (`code57` gives
   `{ "n": 57 }`).
 - `vendor_codes` (from 1.4.0) on a field: the numbers a vendor manual prints for this field,

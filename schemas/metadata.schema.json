@@ -330,6 +330,7 @@
         "skip": { "type": "boolean" },
         "guard": { "type": "boolean" },
         "absent": { "type": "number" },
+        "absent_below": { "type": "number" },
         "group": {
           "type": "object",
           "additionalProperties": { "type": ["integer", "string"] }

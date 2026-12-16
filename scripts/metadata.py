@@ -30,6 +30,9 @@ check fails (exit 1) when
   - an entry of a value list of the lot files has no label in every language, or a label
     names an entry no value list has, or a weekday is labelled in [values] as well as [days];
   - the sidecar repeats a range the CSV already has;
+  - absent (one value, from 0.5.12) or absent_below (a threshold, from 3.0.2) is not a number,
+    sits on an entry of a message of several fields, or absent_below sits on a field with a
+    value list or with a lower bound of the CSV at or above it;
   - a field's renamed_from (a template on the key of a field set, groups as \\1) does not give
     a field name, or gives one the message still has;
   - a message's renamed_from ("{circuit}" for the circuit of each match) names a message
@@ -819,8 +822,12 @@ def resolve(side, msgs):
                 if w is not None and any(k in w for k in WRITE_RANGE) and any(
                         k in f for f in m["fields"] for k in WRITE_RANGE if k in w):
                     bad.append(f"{key}: write range repeats a bound the CSV already has")
-                if "absent" in e and (len([f for f in m["fields"] if not f["type"].startswith("IGN")]) != 1 or fs is not None):
-                    bad.append(f"{key}: absent on the entry needs a message of one field; put it on the field set")
+                for ak in ("absent", "absent_below"):
+                    if ak in e and (len([f for f in m["fields"] if not f["type"].startswith("IGN")]) != 1 or fs is not None):
+                        bad.append(f"{key}: {ak} on the entry needs a message of one field; put it on the field set")
+                if "absent_below" in e and fs is None:
+                    bad += absent_below_fits(key, next((f for f in m["fields"] if not f["type"].startswith("IGN")), None),
+                                             e["absent_below"])
                 if "same_as" in e and e["same_as"].format(circuit=c, name=m["name"]) not in msgs:
                     bad.append(f"{key}: same_as names a message that does not exist")
                 if "renamed_from" in e and e["renamed_from"].format(circuit=c, name=m["name"]) in msgs:
@@ -845,6 +852,8 @@ def resolve(side, msgs):
                     if len(ks) != 1:
                         bad.append(f"{key}: field {f['name']} matches {len(ks)} keys of field set {fs}")
                     hit_keys.update(ks)
+                    if len(ks) == 1 and "absent_below" in fieldsets[fs][ks[0]]:
+                        bad += absent_below_fits(key, f, fieldsets[fs][ks[0]]["absent_below"])
                     rf = fieldsets[fs][ks[0]].get("renamed_from") if len(ks) == 1 else None
                     if rf is not None:
                         old = re.fullmatch(ks[0], f["name"]).expand(rf) if isinstance(rf, str) else ""
@@ -871,6 +880,10 @@ def resolve(side, msgs):
             (f"fields.{fs}.{k}", f.get("absent")) for fs, t in fieldsets.items() for k, f in t.items()]:
         if a is not None and (isinstance(a, bool) or not isinstance(a, (int, float))):
             bad.append(f"{where}: absent must be a number, the decoded value of a sensor not fitted")
+    for where, a in [(f"entry {n}", e.get("absent_below")) for n, e in enumerate(side.get("entry", []), 1)] + [
+            (f"fields.{fs}.{k}", f.get("absent_below")) for fs, t in fieldsets.items() for k, f in t.items()]:
+        if a is not None and (isinstance(a, bool) or not isinstance(a, (int, float))):
+            bad.append(f"{where}: absent_below must be a number, below which a reading means no value sent")
     for fs, table in fieldsets.items():
         for k, f in table.items():
             if f.get("skip"):
@@ -889,6 +902,18 @@ def resolve(side, msgs):
     bad += code_lists(side, msgs)[3]
     bad += curves(side, msgs)[2]
     return resolved, bad
+
+
+def absent_below_fits(key, f, threshold):
+    """Problems of an absent_below on field f: a value list has no reading below a number, and a
+    lower bound of the CSV at or above the threshold leaves no reading below it."""
+    if f is None or isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
+        return []
+    if "values" in f:
+        return [f"{key}: field {f['name']} has a value list, absent_below needs a number"]
+    if "min" in f and f["min"] >= threshold:
+        return [f"{key}: field {f['name']} has the lower bound {f['min']} of the CSV, nothing reads below absent_below {threshold}"]
+    return []
 
 
 def assemble(side, msgs, resolved, langs):
@@ -939,12 +964,16 @@ def assemble(side, msgs, resolved, langs):
                     o["guard"] = True
                 if meta.get("absent") is not None:
                     o["absent"] = float(meta["absent"])
+                if meta.get("absent_below") is not None:
+                    o["absent_below"] = float(meta["absent_below"])
                 if mm.groupdict():
                     o["group"] = group_values(mm.groupdict(), days)
             if len(real) == 1 and "min" not in f and e.get("range"):
                 o["min"], o["max"] = e["range"]
             if len(real) == 1 and e.get("absent") is not None:
                 o["absent"] = float(e["absent"])
+            if len(real) == 1 and e.get("absent_below") is not None:
+                o["absent_below"] = float(e["absent_below"])
             if len(real) == 1 and "step" not in f and e.get("step") is not None:
                 o["step"] = e["step"]
             if f["name"] in vfield.get(key, {}):
