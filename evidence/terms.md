@@ -1265,8 +1265,8 @@ once each (`{n}`, `{day}` and `{slot}` patterns as one). Grouped:
 
 ## Two comments of the boiler status on the WTC-A series (3.0.2, proposed 2026-12-16)
 
-Comments of the fields `OperatingPhase` and `CircPump` of `Status` (`KaStatus`), fork
-`next-300` `525b0e7`; evidence [broadcast-kastatus.md](broadcast-kastatus.md) (phase list of the
+Comments of the fields `OperatingPhase` and `CircPump` of `Status` (`KaStatus`, `ka/Boiler1Status`,
+`ka/Boiler2Status`), fork `next-300` `cc2d77a`; evidence [broadcast-kastatus.md](broadcast-kastatus.md) (phase list of the
 WTC 15-A to 32-A, manual 83053005 p. 41) and [wtc45a-third-party-data.md](wtc45a-third-party-data.md)
 (third party). No name or label changes. Status: proposed, waiting for the owner.
 

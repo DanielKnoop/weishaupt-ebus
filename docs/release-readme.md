@@ -496,7 +496,8 @@ The history of every release is in
   below it means that the device sent no value. `roomtemp` of `HcMode` (`em1`–`em3`) carries
   -50: a room unit that sends no room temperature puts about -100 there. A client that
   validates the metadata file against a copy of its JSON Schema needs the 3.0.2 copy.
-- **Since 3.0.2, in the CSV (comments only):** the status broadcast `KaStatus` says what its
+- **Since 3.0.2, in the CSV (comments only):** the boiler status (`KaStatus`, and `ka/Boiler1Status`,
+  `ka/Boiler2Status` under a manager) says what its
   phases 7 to 9 and its bit `circpump` mean on a boiler of the WTC-A series (WTC 15-A to 45-A):
   7 and 8 are the checks of gas valves V1 and V2, 9 the post-purge (vendor manual of the
   WTC 15-A to 32-A); `circpump` follows the burner there, not a circulation pump (third-party

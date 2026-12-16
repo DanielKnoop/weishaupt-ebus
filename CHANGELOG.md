@@ -16,8 +16,8 @@ comments only.
   "Fields" in the [contract](docs/companion-contract.md). The integration 2.0.0 already treats
   that field so by its own code; the bridge 0.2.0 publishes the number. The schema number stays
   1; a validator needs the 3.0.2 copy of the schema.
-- **The boiler status on the WTC-A series (comments).** The comment of `OperatingPhase` of
-  `KaStatus` says that on a WTC-A boiler (WTC 15-A to 45-A) phases 7 and 8 are the checks of gas
+- **The boiler status on the WTC-A series (comments).** The comment of `OperatingPhase` of the
+  boiler status (`KaStatus`, and `ka/Boiler1Status`, `ka/Boiler2Status` under a manager) says that on a WTC-A boiler (WTC 15-A to 45-A) phases 7 and 8 are the checks of gas
   valves V1 and V2 and 9 the post-purge, after the manual of the WTC 15-A to 32-A; the value
   list keeps the WTC-GB's names (`GasValveCheck`, `PostPurge`, `ForcedVenting`) and labels. The
   comment of `CircPump` says that on a WTC-GB it equals `Pump` and on a single gas boiler

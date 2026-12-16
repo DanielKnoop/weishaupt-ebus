@@ -101,7 +101,8 @@ sections 2 and 5); meanings in our words.
   no document read.
 
 - **The comment of the field says it (3.0.2, proposed 2026-12-16).** The value list keeps the
-  names of the WTC-GB; the CSV comment of `OperatingPhase` of `KaStatus` now says that on a
+  names of the WTC-GB; the CSV comment of `OperatingPhase` of `KaStatus` (and of `ka/Boiler1Status`,
+  `ka/Boiler2Status`, the same model) now says that on a
   WTC-A boiler (WTC 15-A to 45-A) 7 and 8 are the checks of gas valves V1 and V2 and 9 the
   post-purge, after the manual of the WTC 15-A to 32-A in the table above. The 45-A is not in
   that manual's range: one telegram of phase 8 on a WTC 45-A, after the flame and both valves

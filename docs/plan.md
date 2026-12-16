@@ -1065,8 +1065,9 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 - **Definitions 3.0.2 prepared (2026-12-16, owner's request; local, not pushed, nothing
   published).** Two compatible topics on the fork's `next-300` above `3a560bf` (tag
   `weishaupt-3.0.1` unmoved, `weishaupt` unchanged): `4b56c69` (metadata: `roomtemp` of
-  `HcMode` takes `absent_below = -50.0`) and `525b0e7` (comments of `OperatingPhase` and
-  `CircPump` of `KaStatus` for the WTC-A series, in four languages). Workbench: the new
+  `HcMode` takes `absent_below = -50.0`) and `cc2d77a` (comments of `OperatingPhase` and
+  `CircPump` of the boiler status `Status`, so of `KaStatus`, `ka/Boiler1Status` and
+  `ka/Boiler2Status`, for the WTC-A series, in four languages). Workbench: the new
   optional key `absent_below` (`scripts/metadata.py`, schema, contract "Fields",
   `tests/test_absent_below.py`), records `em-hcmode` (with the survey of other fields: only
   `roomtemp` has evidence, `fs1`–`fs3` `RoomTemp` is a candidate), `broadcast-kastatus`,
