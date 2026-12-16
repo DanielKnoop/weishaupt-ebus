@@ -30,8 +30,8 @@ Short answer:
   addresses.
 - **Neither firmware keeps a minimum / maximum memory.** The tool's min / max captions belong to
   the solar module's form, not to an automat.
-- **The service PC pass of this inventory was not made** (section 4): the remote session to the
-  service PC was not open. The developer window of the second boiler is the one tool screen that
+- **The service PC pass of this inventory was not made** (section 4): the remote-desktop client could
+  not be reached from the session that wrote this record; the pass stays open. The developer window of the second boiler is the one tool screen that
   would add values (a second boiler for `EEA_WRONG_ADR`, `EEA_FCODE_NOT` and the event counters).
 
 ## How it was established
@@ -68,6 +68,8 @@ Status words of the tables:
 - **located, not defined**: area, address and size are known from the symbol table (and the
   form, where it shows it); no message reads it.
 - **tool only**: the tool shows or names it, but no address could be tied to it.
+- **third-party source only**: named by another controller's published code, not by the vendor
+  tool; no value.
 - **left out**: known and readable, deliberately not defined (a duplicate, or not a statistic).
 
 ### 2. Gas automat WTC-GB, table `WH11928`
@@ -149,12 +151,12 @@ rows, then 8 counter rows); the third-party reads are of 2026-12-14 (burner off)
 | Counters not on the form: 4–20 mA input, six BCC counters, nine bus-communication counters (system manager, room unit, heating modules 1–7) | `EEA_FC_4_20MA_ERR`, `EEA_FC_BCC_*`, `EEA_FC_EBUS_COM_TO_*` | `0x3b8`–`0x3c5`, `0x3ca`–`0x3db`, 2 each | not on the form | – | located, not defined | table only; the last ends at `EEA_ERR_STATI_END` `0x3db` |
 | Fault history: pointer and 16 entries | `EEA_HIST_PTR`, `EEA_HIST_ENTRY_00` … `_15` | `0x2bc`, 1; `0x1bc`–`0x2bb`, 16 × 16 | tab "Error history" | `FaultHistoryPointer`, `FaultHistoryEntry1`–`16` (+ `Values`) | defined | third party: pointer 5, entry 5 = the panel's fault memory 1 |
 | History release byte | `EEA_HIST_RELEASE` | `0x2bd`, 1 | not read by the form | – | located, not defined | table only; not a count |
-| System statistic: ten 2-byte entries, pointer, reset counter | `EEA_SYS_STATI_ANF` … `eea_sys_stati_end`, `EEA_SYS_STATI_PTR`, `EEA_SYS_RES_CNT` | `0x18`–`0x2b`, `0x2c`, 1; `0x2d`, 2 (by the next symbol) | developer window, tab "BCC-ID" (not opened on an oil automat) | – | located, not defined | table and the developer form; the table puts other symbols (`EEA_APPL_IDF_ANF` `0x28`) inside the same range, so the entry layout is not established |
+| System statistic: ten 2-byte entries, pointer, reset counter | `EEA_SYS_STATI_ANF` … `eea_sys_stati_end`, `EEA_SYS_STATI_PTR`, `EEA_SYS_RES_CNT` | `0x18`–`0x2b`, `0x2c`, 1; `0x2d`, size open (the next symbol is at `0x2f`; the developer form lists three reset-counter fields) | developer window, tab "BCC-ID" (not opened on an oil automat) | – | located, not defined | table and the developer form; the table puts other symbols (`EEA_APPL_IDF_ANF` `0x28`) inside the same range, so the entry layout is not established |
 | Stored lockout and fault codes | `EEA_ZFM_LOCKOUT`, `EEA_ZFM_ERR_GERAET`, `EEA_ZFM_ERR_PROZESS`; `EEA_F50_*`, `EEA_F54_*` | `0x3b`, `0x3f`, `0x41`; `0x190`–`0x193` | not on the form | – | left out (stored state, not a count) | table only |
 | Service counter, live copy | `cnt_wart_I45_s16` | XRAM `0xfc84`, 2 | none | – | left out (volatile copy of `0x342`, by the name) | table only |
-| Burner starts, burner hours as register pairs (rest / thousands) | – | `50 22` 3196–3199 | none (a second WTC-OB's controller reads them) | – | tool only (seen in a third-party source) | [wtc-ob-18b-public-repository.md](wtc-ob-18b-public-repository.md); no value published |
-| Oil counter as a register pair (thousands / rest) | – | `50 22` 3792–3793 | none | – | as above | as above |
-| Time since service as a register | – | `50 22` 700 (`bc 02`) | none on the oil form | – (`BurnerServiceHours` is in `bc1` / `bc2` only) | as above | as above |
+| Burner starts, burner hours as register pairs (rest / thousands) | – | `50 22` 3196–3199 | none (a second WTC-OB's controller reads them) | – | third-party source only | [wtc-ob-18b-public-repository.md](wtc-ob-18b-public-repository.md); no value published |
+| Oil counter as a register pair (thousands / rest) | – | `50 22` 3792–3793 | none | – | third-party source only | as above |
+| Time since service as a register | – | `50 22` 700 (`bc 02`) | none on the oil form | – (`BurnerServiceHours` is in `bc1` / `bc2` only) | third-party source only | as above |
 
 **The oil form has a hidden statistics switch.** Its statistics tab carries a button bound to a
 handler that activates the statistics; the button is not visible. The gas form has none. Not
@@ -166,10 +168,10 @@ maximum temperature and their days belong to the solar module's form.
 
 ### 4. The service PC pass: not made
 
-The brief of this inventory planned a read-only walk of the boiler windows on the service PC
+The plan of this inventory was a read-only walk of the boiler windows on the service PC
 (tab "Statistic" with `Read` on each WTC-GB, the developer window's "Statistik" on the second
-boiler, never `Reset`, no history tab). The remote session to the service PC was not open when
-this record was written, so nothing was read. What the pass would add, given the earlier ones:
+boiler, never `Reset`, no history tab). The remote-desktop client could not be reached from the
+session that wrote this record, so nothing was read; the pass stays open. What the pass would add, given the earlier ones:
 
 - **Developer window, boiler B**: never opened on B. It would give a second value for
   `EEA_WRONG_ADR`, `EEA_FCODE_NOT`, the counters of the day and `EEA_N_KON` (3 on B through the
@@ -223,7 +225,7 @@ this record was written, so nothing was read. What the pass would add, given the
    `OperatingStatistics1` / `2`.
 6. **WTC-OB, the system statistic `0x18`–`0x2f`**: the layout of the entries is not established
    (other symbols in the same range) and nothing tells what an entry holds. Needs: a third-party
-   read of the 24 bytes and the vendor's description; not worth a definition before.
+   read of the 23 bytes `0x18`–`0x2e` and the vendor's description; not worth a definition before.
 7. **WTC-GB, a name for `EventCounters.Ukn6` (`EEA_N_KON`)**: not a new message, a rename. Needs
    the value to change once, with what happened (a mains interruption, a reset, a cold start).
 
@@ -240,5 +242,9 @@ and the flags.
   translation): `EEA_WRONG_ADR`, `EEA_FCODE_NOT`, `EEA_N_KON`, the counters of the day, the oil
   shut-off and start counters, the counters not on the oil form.
 - Which block each reset of the tool clears (inferred from the length constants, not traced).
-- The size of `EEA_SYS_RES_CNT` (taken from the next symbol) and the layout of the oil system
-  statistic.
+- The size of `EEA_SYS_RES_CNT` and the layout of the oil system statistic.
+- **No counter per burner stage** (hours or starts of stage 1 / 2 of the two-stage oil burner):
+  none in either table, by a search of the EEPROM, RAM and XRAM symbol names; no field of the
+  tool's forms either. Name-based only.
+- **No window or tab named "Betriebsdaten"** (operating data) in any of the tool's forms; the
+  statistics are the tabs "Statistik" listed above. Searched in the forms' resources.
