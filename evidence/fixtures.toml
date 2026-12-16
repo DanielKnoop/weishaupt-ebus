@@ -2586,30 +2586,8 @@ readings = [
   { message = "SystemMinute", master = "a9 26 01", slave = "28 00", expect = { value = 40 } },
 ]
 
-# wtc45a-third-party-data: the status broadcast of a gas WTC 45-A (automat software 12.00)
-# without system manager, third-party data from the public repository
-# jdanion/Weishaupt-WTC-ebusd-Home-Assistant, commit 31315c8dec67ede745ed43a9bd081439e00cc810,
-# file testdaten/wtc45a-2026-10-22-0530-0830.log; MIT License, Copyright (c) 2026 B-o-r-i-s-M.
-# Byte 3 is left out of expect: on this boiler bit 40 follows the burner, not a pump. Phase 8
-# (PostPurge here, "gas valve check" in the source) is left out too.
-[[block]]
-evidence = "wtc45a-third-party-data"
-date = "2026-10-22"
-circuit = "broadcast"
-type = "passive"
-qq = "f1"
-where = "row"
-without = ["ka"]
-readings = [
-  { message = "KaStatus", master = "01 06 7f 42 1a 4c ff ff 00 09 de 0a 1f", expect = { status1 = 1, operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", error = "off", load = 26, supplytemp = 38.0, storagetemp = "-", dhwtemp = "-", outsidetemp = 9.0, outsideweightedtemp = 10.867, supplysettemp = 31 }, case = "not-available", note = "gas WTC 45-A, single boiler: burner on minimum load, no flue gas sensor, no tank" },
-  { message = "KaStatus", master = "01 00 47 02 1d 48 ff ff 00 09 de 0a 1f", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", gasvalve1 = "off", gasvalve2 = "off", pump = "on", error = "off", supplytemp = 36.0, storagetemp = "-", dhwtemp = "-", outsidetemp = 9.0, outsideweightedtemp = 10.867, supplysettemp = 31 }, case = "not-available", note = "burner off, the pump runs on" },
-  { message = "KaStatus", master = "01 06 7f 42 48 40 ff ff 00 09 d8 0a 23", expect = { status1 = 1, operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", error = "off", load = 72, supplytemp = 32.0, storagetemp = "-", dhwtemp = "-", outsidetemp = 9.0, outsideweightedtemp = 10.844, supplysettemp = 35 }, case = "not-available", note = "first broadcast after a start: load near the ignition load (73 %)" },
-  { message = "KaStatus", master = "01 00 47 02 00 4e ff ff 00 09 bd 0a 23", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", gasvalve1 = "off", gasvalve2 = "off", pump = "on", error = "off", load = 0, supplytemp = 39.0, storagetemp = "-", dhwtemp = "-", outsidetemp = 9.0, outsideweightedtemp = 10.738, supplysettemp = 35 }, case = "not-available" },
-  { message = "KaStatus", master = "01 00 47 02 00 48 ff ff 00 0a b9 0a 23", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", pump = "on", load = 0, supplytemp = 36.0, outsidetemp = 10.0, outsideweightedtemp = 10.723, supplysettemp = 35 }, note = "outside temperature 10.0 once in three hours (9.0 otherwise)" },
-]
-
 # wtc45a-third-party-data: the heat demand of the room unit WCM-FS to the boiler, same capture
-# and source (MIT License, Copyright (c) 2026 B-o-r-i-s-M)
+# and source as the Status block of ga12 below (MIT License, Copyright (c) 2026 B-o-r-i-s-M)
 [[block]]
 evidence = "wtc45a-third-party-data"
 date = "2026-10-22"
@@ -2648,16 +2626,78 @@ readings = [
   { message = "SwitchOnRuntime", master = "b1 10 01", slave = "03 00", expect = { value = 45 } },
 ]
 
-# boiler-status-byte6: byte 6 of the status in half degrees (storagetemp from 3.1.0), the one value
-# compared with a display (third-party data: a WTC 25-A automat 3.15 with a solar tank, burner off)
+# wtc45a-third-party-data: the status broadcast of a gas WTC 45-A (automat software 12.00)
+# without system manager, as Status of 08.w.ga12.SW1200, the file a scan of that automat loads
+# (from 3.1; up to 3.0.2 these telegrams were KaStatus fixtures). Third-party data from the public
+# repository jdanion/Weishaupt-WTC-ebusd-Home-Assistant, commit
+# 31315c8dec67ede745ed43a9bd081439e00cc810, file testdaten/wtc45a-2026-10-22-0530-0830.log; MIT
+# License, Copyright (c) 2026 B-o-r-i-s-M.
 [[block]]
-evidence = "boiler-status-byte6"
-date = "2026-12-16"
-circuit = "broadcast"
+evidence = "wtc45a-third-party-data"
+date = "2026-10-22"
+circuit = "ga12"
 type = "passive"
 qq = "f1"
 where = "row"
 without = ["ka"]
 readings = [
-  { message = "KaStatus", master = "01 00 07 00 00 4e 60 68 00 0b f6 0b 08", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", load = 0, supplytemp = 39.0, storagetemp = 48.0, dhwtemp = 52.0, outsidetemp = 11.0, supplysettemp = 8 }, note = "panel at the same time: Calorifer 48.0, warm water 52.0, boiler 39" },
+  { message = "Status", master = "01 06 7f 42 1a 4c ff ff 00 09 de 0a 1f", expect = { status1 = 1, operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", burnerrunning = "on", load = 26, supplytemp = 38.0, storagetemp = "-", dhwtemp = "-", outsidetemp = 9.0, outsideweightedtemp = 10.867, supplysettemp = 31 }, case = "not-available", note = "gas WTC 45-A, single boiler: burner on minimum load, no flue gas sensor, no tank" },
+  { message = "Status", master = "01 00 47 02 1d 48 ff ff 00 09 de 0a 1f", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", gasvalve1 = "off", gasvalve2 = "off", pump = "on", burnerrunning = "off", supplytemp = 36.0, outsidetemp = 9.0, outsideweightedtemp = 10.867, supplysettemp = 31 }, note = "burner off, the pump in continuous run" },
+  { message = "Status", master = "01 08 47 02 1a 54 ff ff 00 09 bd 0a 23", expect = { operatingphase = "GasValve2Check", flame = "off", gasvalve1 = "off", gasvalve2 = "off", pump = "on", burnerrunning = "off", load = 26, supplytemp = 42.0, supplysettemp = 35 }, note = "phase 8, seen once, after the flame and both gas valves went off" },
+  { message = "Status", master = "01 00 47 02 00 4e ff ff 00 09 bd 0a 23", expect = { operatingphase = "BurnerOff", burnerrunning = "off", load = 0, supplytemp = 39.0, outsidetemp = 9.0, outsideweightedtemp = 10.738, supplysettemp = 35 } },
+  { message = "Status", master = "01 06 7f 42 48 40 ff ff 00 09 d8 0a 23", expect = { status1 = 1, operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", burnerrunning = "on", load = 72, supplytemp = 32.0, storagetemp = "-", dhwtemp = "-", outsidetemp = 9.0, outsideweightedtemp = 10.844, supplysettemp = 35 }, case = "not-available", note = "first broadcast after a start: load near the ignition load (73 %)" },
+  { message = "Status", master = "01 00 47 02 00 48 ff ff 00 0a b9 0a 23", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", pump = "on", burnerrunning = "off", load = 0, supplytemp = 36.0, outsidetemp = 10.0, outsideweightedtemp = 10.723, supplysettemp = 35 }, note = "outside temperature 10.0 once in three hours (9.0 otherwise)" },
+]
+
+# second-installation-ebus2mqtt: the status broadcast of a gas WTC 25-A (automat software 03.15)
+# as Status of 08.w.ga315.SW0315 (from 3.1); third-party data from the public repository
+# turbolooser/ebus2mqtt (samples T1 to T3 of the record).
+[[block]]
+evidence = "second-installation-ebus2mqtt"
+date = "2026-11-23"
+circuit = "ga315"
+type = "passive"
+qq = "f1"
+where = "text"
+without = ["ka"]
+readings = [
+  { message = "Status", master = "01 06 7f 52 22 52 ff ff 00 03 02 03 2d", expect = { operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", burnerrunning = "on", load = 34, supplytemp = 41.0, outsidetemp = 3.0, outsideweightedtemp = 3.008, supplysettemp = 45 }, note = "gas WTC 25-A, single boiler, burner on" },
+  { message = "Status", master = "01 13 47 12 51 4a ff ff 00 03 02 03 2d", expect = { flame = "off", pump = "on", burnerrunning = "off", load = 81, supplytemp = 37.0 }, note = "phase 19, burner starting: a phase no manual names, ebusd prints the number" },
+  { message = "Status", master = "01 00 47 12 00 4e ff ff 00 03 02 03 2d", expect = { operatingphase = "BurnerOff", flame = "off", pump = "on", burnerrunning = "off", load = 0, supplytemp = 39.0 } },
+]
+
+# second-installation-ebus2mqtt: memory read and display slots of the same WTC 25-A (03.15), given
+# by the author of turbolooser/ebus2mqtt (section 7) and published in that repository (section 6)
+[[block]]
+evidence = "second-installation-ebus2mqtt"
+date = "2026-11-27"
+circuit = "ga315"
+where = "text"
+readings = [
+  { message = "InstallerParameters", master = "df b2 1b", slave = "00 82 51 51 99 83 3c 46 60 14 ff 04 00", expect = { firstbyte = 0, pumploadmin = 60, pumploadmax = 70 }, note = "P42 60 % and P43 70 %, as on the display" },
+]
+
+[[block]]
+evidence = "second-installation-ebus2mqtt"
+date = "2026-11-23"
+circuit = "ga315"
+where = "row"
+readings = [
+  { message = "SupplyMinTemp", master = "01 1e", slave = "36 29 17 1f 08 08", expect = { value = 41 }, note = "P30 41 °C, as on the display" },
+  { message = "OutsideTempCorrection", master = "01 14", slave = "37 ff 11 15 fc fc", expect = { value = -1 }, note = "P20 -1 K, as on the display" },
+]
+
+# wtc25a-sw0315-third-party-reads: the status broadcast of a second gas WTC 25-A (03.15), posted on
+# aghulas/weishaupt-ebus#8. Byte 6 as storagetemp in half degrees, the panel's "Calorifer 48.0"
+# (boiler-status-byte6; up to 3.0.2 this telegram decoded as KaStatus with 96 in whole degrees).
+[[block]]
+evidence = "wtc25a-sw0315-third-party-reads"
+date = "2026-12-16"
+circuit = "ga315"
+type = "passive"
+qq = "f1"
+where = "text"
+without = ["ka"]
+readings = [
+  { message = "Status", master = "01 00 07 00 00 4e 60 68 00 0b f6 0b 08", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", gasvalve1 = "off", gasvalve2 = "off", pump = "off", burnerrunning = "off", load = 0, supplytemp = 39.0, storagetemp = 48.0, dhwtemp = 52.0, outsidetemp = 11.0, outsideweightedtemp = 11.961, supplysettemp = 8 }, note = "burner and pump off; byte 3 reads 00 (bit 02 clear); panel at the same time: Calorifer 48.0, warm water 52.0, boiler 39" },
 ]

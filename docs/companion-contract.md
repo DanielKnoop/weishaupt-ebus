@@ -99,8 +99,9 @@ validate with unknown keys of `status` allowed. The schema accepts any two-lette
 
 One per controller, not per bus address: `manager` has the circuits `ka` (address `15`) and
 `em1` (address `50`), which are one device. `type` selects the menu tree: `boiler`,
-`oil_boiler` (from 2.4.0, the oil automat WTC-OB, circuit `ob`), `manager`, `module`, `room`,
-`system`. A device whose address is absent from the scan of ebusd gets no device in the
+`oil_boiler` (from 2.4.0, the oil automat WTC-OB, circuit `ob`), `gas_boiler_a` (from 3.1.0, the
+gas automats of the WTC-A series, circuits `ga12` and `ga315`, of which a scan loads one),
+`manager`, `module`, `room`, `system`. A device whose address is absent from the scan of ebusd gets no device in the
 interface. A consumer should show the device of a type it does not know with no type-specific
 handling rather than refuse the file; the oil boiler has no write line.
 

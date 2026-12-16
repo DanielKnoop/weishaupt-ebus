@@ -346,3 +346,25 @@ vendor's manual (83053005 p. 41, [broadcast-kastatus.md](broadcast-kastatus.md))
 What a label change would need: a name for bit `40` that holds on both series (it equals `Pump` on
 the WTC-GB and follows the burner on the WTC-A), and the WTC-A manual's own terms for phases 7 to
 9 in German and Dutch. Owner's decision.
+
+## What 3.1 takes from proposals 1 and 2 (2026-12-16, prepared, not released)
+
+A new read-only file `08.w.ga12.SW1200` on the configuration fork (branch `defs31-automats`),
+loaded by a scan answer `W` with software `1200` in place of upstream's `08..hc` (checked
+offline: [wtc25a-sw0315-third-party-reads.md](wtc25a-sw0315-third-party-reads.md), section 7).
+
+| Message | What backs it | Left out, open |
+|---|---|---|
+| `Status` (passive, `50 0a` from `f1`, model `GasAStatus` shared with `08.w.ga315.SW0315`) | the 357 broadcasts above; phase names from the manual of the WTC 15-A to 32-A (83053005, p. 41: 7 and 8 the checks of gas valves V1 and V2, 9 the post-purge); `BurnerRunning` (byte 3, bit `40`) on in exactly the 184 telegrams with phase 6 | byte 3 bit `02` (clear on a third installation: [wtc25a-third-party-reads.md](wtc25a-third-party-reads.md)), phases 12 to 14, byte 6 (unchanged from `Status`, `ff` here) |
+| `InstallerParameters` (`50 00`, `ef 92 17`, the ten bytes `0x17`–`0x20`) | P31 (`0x17`, °C), P32 (`0x18`, K), P41 (`0x1f`, six low bits, minutes; the vendor table of software 03.15 keeps P40 and P21 in the two high bits), P42 (`0x20`, %): each changed by one step with one panel change between two dumps | P34 (`0x19`, low four bits: ebusd types carry no four-bit field), P37 (`0x1e`, `ff` → `fc` for 100 → 99 %: the scale needs a second value), every byte no change moved |
+
+The read ID `ef 92 17` is the one of proposal 1 above, the ID the owner of the 45-A was asked
+to read with its panel values (2026-12-16); its check byte is correct by the routine of
+`docs/ebus-protocol.md`, and the same shape (code `b2`, twelve bytes from `0x17`) is answered by
+a WTC 15-A with software 03.06
+([third-party-forum-and-repositories.md](third-party-forum-and-repositories.md), section 5).
+**No request of that ID, nor of any ten-byte read, to a 12.00 automat has been seen**: the dumps were read eight bytes
+at a time, with IDs the source does not publish, and the only 12.00 request it shows is
+`c1 62 3d` (seven bytes from `0x3d`). So the message has no fixture: the dump rows are the bytes,
+not a telegram of this request. Still open from proposal 1: a request and answer of this ID on a
+12.00 automat, the scale of P37, and a second automat 12.00.

@@ -305,7 +305,7 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   scan with software `1104`; `SW1104` in the name makes ebusd load them for that software only.
   A WTC 25-A (software `0315`) is reported to answer the memory reads of `InstallerParameters1`
   to `5` with other contents, and the registers of other software are not established. An
-  automat with another software gets, at `08`, the upstream Wolf file `08..hc` (Wolf
+  automat with another software (except 1200 and 0315, below) gets, at `08`, the upstream Wolf file `08..hc` (Wolf
   definitions, which decode nothing of a Weishaupt automat), at `18` no file. Renaming the file
   to drop `SW1104` loads it again, unchecked: compare each value with the boiler's display first,
   and report it (see "Report a problem"). From the vendor service tool's symbol tables (static
@@ -313,6 +313,16 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   this automat generation; 10.xx differs in three live values of `Operation` and `FanOperation`;
   earlier versions also in the first fault counters and two temperatures; a WTC 25-A uses another
   layout altogether. Registers (`50 22`) are not covered by those tables.
+- **Gas boilers of the WTC-A series (`08.w.ga12.SW1200`, `08.w.ga315.SW0315`), read only,
+  third-party data.** This project has no such boiler. ebusd loads the first for an automat that
+  answers the scan with software `1200` (seen on WTC 15-A, 25-A and 45-A), the second for
+  software `0315` (WTC 15-A and 25-A); other software of this series still gets upstream's
+  `08..hc`. Both read the status broadcast, with the phase names of the vendor manual of the
+  WTC 15-A to 32-A. The 1200 file reads P31, P32, P41 and P42 from memory: established from
+  memory dumps of one WTC 45-A taken around changes on its panel; the request itself was never
+  seen answered by a 1200 automat. The 0315 file reads P42 and P43 from memory and P30 and P20
+  through the display, each compared with the display of one WTC 25-A. The flue gas byte of the
+  broadcast is not established on these boilers.
 - **Oil boiler WTC-OB (`08.w.ob.HW5103`), read only, third-party data.** This project has no
   oil boiler. The file rests on the reads that the owner of one WTC-OB 35-B (automat software
   05.20, hardware 5103, single boiler without system manager) reported on
@@ -507,6 +517,13 @@ The history of every release is in
   temperature (96 for 48.0). The boiler's flue gas is `FlueGasTemp` of `bc1` / `bc2` (info value
   i31), unchanged. In Home Assistant an entity of the old field is to be removed, not moved to
   the new one ([record](https://github.com/aghulas/weishaupt-ebus/blob/main/evidence/boiler-status-byte6.md)).
+- **Since 3.0.2, new files:** `08.w.ga12.SW1200` and `08.w.ga315.SW0315`, read only, for the gas
+  boilers of the WTC-A series with automat software 1200 or 0315 (see "Known limits"). They
+  replace upstream's `08..hc` at `08` for those automats. On such a boiler the status broadcast
+  is decoded as `ga12/Status` or `ga315/Status`, and `KaStatus` stays empty there, as on a
+  WTC-OB since 3.0.0. In the metadata file, a device of a new
+  type `gas_boiler_a`: a client that validates against a copy of the JSON Schema needs the 3.1.0
+  copy.
 - **Since 3.0.2, in the metadata file:** `absent_below` (new, optional, on a field): a reading
   below it means that the device sent no value. `roomtemp` of `HcMode` (`em1`–`em3`) carries
   -50: a room unit that sends no room temperature puts about -100 there. A client that
@@ -642,7 +659,11 @@ reviews from their own installations; what they provided is marked as third-part
 - [turbolooser](https://github.com/turbolooser): the captures of a WTC 25-A with a WCM-FS
   published with [ebus2mqtt](https://github.com/turbolooser/ebus2mqtt), the identification of
   `f6`, heat-demand and memory-block samples, compared with these definitions
-  ([issue 1](https://github.com/aghulas/weishaupt-ebus/issues/1)).
+  ([issue 1](https://github.com/aghulas/weishaupt-ebus/issues/1)); the memory block and display
+  values the file for automat software 03.15 rests on.
+- [ThomasPietrzak](https://github.com/ThomasPietrzak): the scan answers and a status
+  broadcast of a second WTC 25-A (automat software 03.15) with its display values
+  ([issue 8](https://github.com/aghulas/weishaupt-ebus/issues/8)).
 
 ## Checked with
 

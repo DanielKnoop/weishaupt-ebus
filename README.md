@@ -104,7 +104,11 @@ reviews from their own installations; what they provided is marked as third-part
 - [@turbolooser](https://github.com/turbolooser): the captures of a WTC 25-A with a WCM-FS
   published with [ebus2mqtt](https://github.com/turbolooser/ebus2mqtt), the identification of
   `f6`, heat-demand and memory-block samples, compared with these definitions
-  ([issue 1](https://github.com/aghulas/weishaupt-ebus/issues/1)).
+  ([issue 1](https://github.com/aghulas/weishaupt-ebus/issues/1)); the memory block and display
+  values the file for automat software 03.15 rests on.
+- [@ThomasPietrzak](https://github.com/ThomasPietrzak): the scan answers and a status
+  broadcast of a second WTC 25-A (automat software 03.15) with its display values
+  ([issue 8](https://github.com/aghulas/weishaupt-ebus/issues/8)).
 
 ## License
 
