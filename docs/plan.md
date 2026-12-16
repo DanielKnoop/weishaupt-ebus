@@ -1040,17 +1040,15 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
-- **Raw read probe of 2026-12-16: two runs, our own sends fail.** The 36-read list
-  (third-party registers at `35` and `51`, `09 02` at `35`, `3b 01` on `f5`, registers 288 and
-  289) is built and checked. The first run ended on a `SYN received` at the seventh read; the
-  second (owner's word, 30 s wait) on its first request, while ebusd received the bus without
-  error ([record](../evidence/raw-probe-2026-12-16.md)). The bridge's log shows the same kinds
-  of send errors on about 3 % of its reads, none at `35`; the probe ran through the VPN tunnel
-  (11–32 ms round trip), one lead; the adapter's firmware changed after 2026-11-29 (`6b09` to
-  `6c0a`), the other. Planned, owner's word needed (install of a stock eBUSd add-on on the
-  Home Assistant host, about three minutes without the bridge): 34 polled read definitions from
-  an ebusd on the site network, which also tells the two leads apart (record, "On-site run"). Register 289
-  already fits a weekday on two days (4 on a Thursday, 2 on a Tuesday).
+- **Raw read probe of 2026-12-16: done, proposals for the owner.** Through the VPN tunnel the
+  stock ebusd failed to send (7 of 8 requests); on site, a stock eBUSd add-on polling 34 read
+  definitions read them all with 1 error in 74 (bridge stopped about six minutes; the add-on
+  uninstalled after) ([record](../evidence/raw-probe-2026-12-16.md)). Proposals: a read-only
+  `SystemWeekday` (`21 01`) on `fs1` (three days fit Monday = 1); read-only circuit settings on
+  `em2` (pump speed max / min, building, reduced operation, adaptation, room influence, screed
+  drying), each after a display comparison; `35` answers `09 02` as `50 22`, nothing to define,
+  a fact for the reply to ebusd#1814. Raw reads here go through an on-site add-on, never the
+  tunnel.
 
 - **Second WTC-OB, public repository (compared 2026-12-15, read only; owner's word needed to ask
   its author anything).** `B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant` (MIT, commit
