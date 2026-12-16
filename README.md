@@ -86,9 +86,15 @@ Requires Node.js (LTS major pinned in `.nvmrc`), Docker and the GitHub CLI.
 
 ## Contributors
 
-Besides the owner of the test installation, these people contributed data and reviews from their
-own installations; what they provided is marked as third-party data in `evidence/`:
+Besides the owner of the test installation, these people contributed earlier work, and data and
+reviews from their own installations; what they provided is marked as third-party data in
+`evidence/`:
 
+- [@J0EK3R](https://github.com/J0EK3R): the 2016–2018 ebusd files for WTC boilers
+  ([ebusd-configuration-weishaupt](https://github.com/J0EK3R/ebusd-configuration-weishaupt))
+  that most Weishaupt setups started from, and the check byte of the Weishaupt requests
+  (CRC-8, polynomial `0x5C`), found on the FHEM forum in January 2017; every request of
+  these definitions uses it.
 - [@francisdb](https://github.com/francisdb): reads and checks on an oil boiler WTC-OB 35-B
   (automat software 05.20) against its panel, which the WTC-OB file rests on, and a review of
   the Dutch terms against the vendor's Dutch WTC-OB manual
