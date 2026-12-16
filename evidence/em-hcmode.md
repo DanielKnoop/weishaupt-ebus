@@ -202,3 +202,40 @@ values are unchanged.
 was not seen on this bus, and producing it would need a change to a room unit, which is not
 done from here. Whether a room unit that does not send a room temperature has other fields of
 the exchange that differ was not established.
+
+## Addition of 2026-12-16 (3.0.2) — the metadata names the threshold
+
+**Why.** The section above leaves the rule "a room temperature below -50 is none sent" to
+each interface: `absent` names one exact value, and the room unit sends -99.2 to -99.9. The
+integration 2.0.0 hard-codes the rule for `HcMode` `roomtemp`; the bridge 0.2.0 publishes the
+number.
+
+**The change.** A new optional key of the metadata, `absent_below` (contract
+`docs/companion-contract.md`, "Fields"; `scripts/metadata.py`, `schemas/metadata.schema.json`,
+`tests/test_absent_below.py`): a decoded value strictly below it means that no value was sent.
+On the fork, `[fields.hcmode]` `roomtemp` takes `absent_below = -50.0`, so the field of `em1`,
+`em2` and `em3` carries `"absent_below": -50.0` in the metadata file. Metadata only: the CSV is
+unchanged.
+
+**Why -50.** It is the lower bound the field had up to 3.0.0 (type `temp2`, -50 to 127); the
+values a room unit sends without a room temperature are at about -100 (the table above), and
+the room temperatures of the test site read 23.3 to 24.6 (the tables above and the check of
+2026-12-16). No reading of this project or of the two sources lies between -50 and -99.
+
+**Other fields with the same pattern (survey of the 3.0.1 metadata, 2026-12-16).** Fields in
+°C without a lower bound, read for a value that varies around a "no value" level:
+
+| Field | What is known | Key |
+|---|---|---|
+| `em1`–`em3` `HcMode` `roomtemp` | -99.2 to -99.9, two installations (above) | `absent_below = -50.0` |
+| `em1`–`em3` `HcMode` `outsidetemp` | exactly -100.0 (`00 9c`) on two modules | `absent = -100.0`, unchanged |
+| `ka`, `em2`, `em3`, `fs1`–`fs3` registers of signed tenths (`OutsideTemp`, `DHWTemp`, `DeCoupleTemp`, `PlateExchangerPrimaryTemp`, `SupplyHCTemp`, `OutsideMixedTemp`) | exactly -100.0 where read (the records of their entries) | `absent = -100.0`, unchanged |
+| `bc1`, `bc2` temperatures | exactly -40 | `absent = -40.0`, unchanged |
+| `fs1`–`fs3` `RoomTemp` (the room unit's own register) | the same quantity as `roomtemp`; on the test site real values only, no source for a room unit that has none | none: no evidence |
+| `fs1`, `em2` `FloorDryingTemp`, `RoomThermostatTemp` | `0x8000`, the replacement value of `SIN`, which ebusd prints as `-` | none needed |
+
+So the key is applied to `roomtemp` only. `fs1`–`fs3` `RoomTemp` is a candidate: a register read
+of a room unit that sends about -100 in `HcMode` would show whether it answers the same there.
+
+**Not verified.** As above: the case was not seen on the test site; the threshold rests on the
+two third-party sources and the former range of the field.
