@@ -3,6 +3,14 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.1.0 (draft)
+
+- **Day of the week of the room unit clock (`fs1`).** `SystemWeekday` (register 289, `21 01`),
+  read only, next to the five clock registers: Monday = 1 to Sunday = 7, the value list of the
+  system manager's message on the same register; read 4, 2 and 3 on a Thursday, a Tuesday and a
+  Wednesday, Sunday not yet seen on the bus ([record](evidence/raw-probe-2026-12-16.md)). Not on
+  `fs2`, `fs3`: not read there.
+
 ## 3.0.2 (2026-12-16)
 
 Compatible with 3.0.1: no name, type, value list, ID or file changes; the CSV changes in two

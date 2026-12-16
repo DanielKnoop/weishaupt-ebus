@@ -1044,8 +1044,8 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   stock ebusd failed to send (7 of 8 requests); on site, a stock eBUSd add-on polling 34 read
   definitions read them all with 1 error in 74 (bridge stopped about six minutes; the add-on
   uninstalled after) ([record](../evidence/raw-probe-2026-12-16.md)). `SystemWeekday` (`21 01`)
-  on `fs1`, read only, owner's word: fork branch `defs31-weekday` (`8306440`, on `next-300`
-  `e3ee4bb`, local, not pushed), with fixtures on workbench branch `claude/defs31-weekday`;
+  on `fs1`, read only, owner's word: fork branch `defs31-weekday` (`11e3e21`, on `next-300`
+  `e3ee4bb`, local, not pushed), with fixtures on workbench branch `defs31-weekday`;
   `integrate.sh` passes. To be taken into `next-300` with the other 3.1 topics. Proposals left:
   read-only circuit settings on
   `em2` (pump speed max / min, building, reduced operation, adaptation, room influence, screed
