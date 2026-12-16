@@ -1051,9 +1051,10 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   `integrate-310`: the four workbench topics merged, one record for the second WTC 25-A
   ([wtc25a-sw0315-third-party-reads.md](../evidence/wtc25a-sw0315-third-party-reads.md)), the
   WTC-A status fixtures decoded only under `ga12` / `ga315`, notice and changelog for the clients
-  (ha-weishaupt 2.1.0, bridge / add-on 0.2.1). **Owner:** the WTC-A labels and the 3.1 comment
-  strings ([terms](../evidence/terms.md), "Gas boilers of the WTC-A series and other 3.1.0
-  strings"); then the main session pushes, fast-forwards `weishaupt` and releases.
+  (ha-weishaupt 2.1.0, bridge / add-on 0.2.1). The WTC-A labels and the 3.1 comment
+  strings were accepted by the owner on 2026-12-16 ([terms](../evidence/terms.md), "Gas boilers of
+  the WTC-A series and other 3.1.0 strings"; German and Dutch without a native reader). Left: the
+  main session pushes, fast-forwards `weishaupt` and releases.
 - **Boiler status byte 6: `storagetemp`, half degrees, for 3.1.0 (owner's choice 2026-12-16;
   in the 3.1.0 candidate `next-310`, with `GasAStatus` of the WTC-A files too)** ([record](../evidence/boiler-status-byte6.md)).
   Boilers with a working flue gas sensor send `ff` there on five series, firing included; the one
@@ -1146,7 +1147,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   bytes of the 0315 block and the reads of the second 25-A without `-n`
   (`aghulas/weishaupt-ebus#8`); byte 3 bit `02` (clear on the second 25-A, so the 3.0.2 comment
   of `PowerRequestTaken` "on in every telegram" on these boilers is contradicted); byte 6 (the
-  half-degree topic). **Owner:** accept the labels (device, menus, phases, fields: proposed);
+  half-degree topic). Labels (device, menus, phases, fields) accepted by the owner 2026-12-16. **Owner:**
   the new device type for clients (integration 2.1.0, bridge); the circuit names `ga12` /
   `ga315`; the move of the `f1` broadcast from `KaStatus` to `ga12` / `ga315` `Status` on
   those boilers (clients); credit: ThomasPietrzak added and turbolooser's line extended in both

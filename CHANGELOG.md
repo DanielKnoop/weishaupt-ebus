@@ -50,7 +50,8 @@ with automat software 12.00 or 03.15 the status moves to a device of the new typ
   `50 03`), each equal to the display of a WTC 25-A
   ([record](evidence/second-installation-ebus2mqtt.md),
   [record](evidence/wtc25a-sw0315-third-party-reads.md), section 7). Left out until a value
-  backs them: P34, P37 and the other bytes of both blocks. Labels proposed, not yet accepted by the owner.
+  backs them: P34, P37 and the other bytes of both blocks. Labels accepted by the owner on
+  2026-12-16 (German and Dutch without a native speaker's reading).
 
   | Before (3.0.2) | From 3.1.0 | Where |
   |---|---|---|

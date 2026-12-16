@@ -1179,51 +1179,55 @@ model of the status telegram, without `renamed_from`.
 
 | | Byte | Before (up to 3.0.2) | From 3.1.0 | English | French | German | Dutch |
 |---|---|---|---|---|---|---|---|
-| ☑ name, English; proposed the rest | 6 | `fluegastemp`, whole degrees | `storagetemp`, half degrees | Storage tank temperature | Température du réservoir de stockage | Speichertemperatur | Temperatuur opslagvat |
+| ☑ | 6 | `fluegastemp`, whole degrees | `storagetemp`, half degrees | Storage tank temperature | Température du réservoir de stockage | Speichertemperatur | Temperatuur opslagvat |
 
-The French, German and Dutch labels and the comment of the field are new wording, not put to the
-owner word by word nor read by a German or Dutch speaker; no vendor term for a neutral storage
-tank was found (the WTC-A manual says « stock tampon », the buffer).
+Labels in the four languages and the comment of the field accepted by the owner on 2026-12-16
+(« Oui, accepte-les »). German and Dutch were accepted without the reading of a German- or
+Dutch-speaking reader: they stay `provisional` in the German and Dutch sense of this file. No
+vendor term for a neutral storage tank was found (the WTC-A manual says « stock tampon », the
+buffer).
 
-## Gas boilers of the WTC-A series and other 3.1.0 strings (proposed 2026-12-16)
+## Gas boilers of the WTC-A series and other 3.1.0 strings (accepted 2026-12-16)
 
-Labels and comment strings of definitions 3.1.0 that the owner has not read yet: the files
+Labels and comment strings of definitions 3.1.0, proposed and accepted by the owner on
+2026-12-16 (« Oui, accepte-les »), all rows of both tables: the files
 `08.w.ga12.SW1200` and `08.w.ga315.SW0315` (third-party data,
 [wtc45a-third-party-data.md](wtc45a-third-party-data.md),
 [wtc25a-sw0315-third-party-reads.md](wtc25a-sw0315-third-party-reads.md)) and the corrected
 description of `PowerRequestTaken`. Where a term is the manual's, the source is the WTC 15-A to
 32-A manual 83053005 (French edition; no English, German or Dutch edition at hand, so those
-columns are `provisional`). Tick a line when the owner accepts it.
+columns are `provisional`). German and Dutch were accepted by the owner without the reading of a
+German- or Dutch-speaking reader, so they stay `provisional` in the sense of this file.
 
 | | Where | English | French | German | Dutch | Source |
 |---|---|---|---|---|---|---|
-| ☐ | device `gas-boiler-a` (type `gas_boiler_a`) | Gas boiler WTC-A | Chaudière gaz WTC-A | Gas-Brennwertkessel WTC-A | Gascondensatieketel WTC-A | proposed |
-| ☐ | menu `gas_boiler_a.info` | Info | Info | Info | Info | manual p. 41 (Info mode) |
-| ☐ | menu `gas_boiler_a.specialist` | Heating specialist parameters | Paramètres chauffagiste | Parameter der Fachmann-Ebene | Parameters van het vakmanmenu | manual pp. 42–44 |
-| ☐ | phase 7, value `GasValve1Check` | Gas valve V1 check | Contrôle de la vanne gaz V1 | Prüfung Gasventil V1 | Controle gasventiel V1 | manual p. 41 |
-| ☐ | phase 8, value `GasValve2Check` | Gas valve V2 check | Contrôle de la vanne gaz V2 | Prüfung Gasventil V2 | Controle gasventiel V2 | manual p. 41 |
-| ☐ | entry `ga12`/`ga315` `Status` | Boiler status | État de la chaudière | Kesselstatus | Ketelstatus | labels of `KaStatus` |
-| ☐ | field `burnerrunning` | Burner in operation | Brûleur en fonctionnement | Brenner in Betrieb | Brander in werking | proposed |
-| ☐ | field `storagetemp` of `ga_status` | Storage tank temperature | Température du réservoir de stockage | Speichertemperatur | Temperatuur opslagvat | as in the other status messages (above) |
-| ☐ | entry `InstallerParameters` (`ga12`, `ga315`) | Flow limits and pump | Limites de départ et circulateur | Vorlaufgrenzen und Pumpe | Vertrekgrenzen en pomp | proposed |
-| ☐ | field `supplymaxtemp` | Maximum flow temperature (P31) | Température de départ maximale (P31) | Maximale Vorlauftemperatur (P31) | Maximale vertrektemperatuur (P31) | parameter list, manual pp. 42–44 |
-| ☐ | field `supplyswitchdiff` | Flow switching difference (P32) | Différentiel de départ (P32) | Schaltdifferenz Vorlauftemperatur (P32) | Schakeldifferentieel vertrektemperatuur (P32) | parameter list, manual pp. 42–44 |
-| ☐ | field `pumprunonheating` | Pump run-on, heating (P41) | Post-fonctionnement circulateur, chauffage (P41) | Pumpennachlaufzeit Heizbetrieb (P41) | Pompnalooptijd verwarming (P41) | parameter list, manual pp. 42–44 |
-| ☐ | field `pumploadmin` | Minimum pump speed (P42) | Vitesse mini pompe (P42) | Minimale Pumpendrehzahl (P42) | Minimaal pomptoerental (P42) | manual p. 43 (« vitesse mini pompe ») |
-| ☐ | field `pumploadmax` | Maximum pump speed (P43) | Vitesse maxi pompe (P43) | Maximale Pumpendrehzahl (P43) | Maximaal pomptoerental (P43) | manual p. 43 (« vitesse maxi pompe ») |
-| ☐ | entry `ga315/SupplyMinTemp` | Minimum flow temperature (P30) | Température de départ minimale (P30) | Minimale Vorlauftemperatur (P30) | Minimale vertrektemperatuur (P30) | parameter list, manual pp. 42–44 |
-| ☐ | entry `ga315/OutsideTempCorrection` | Outside sensor correction (P20) | Correction de la sonde extérieure (P20) | Außenfühler-Korrektur (P20) | Buitenvoeler-correctie (P20) | parameter list, manual pp. 42–44 |
+| ☑ | device `gas-boiler-a` (type `gas_boiler_a`) | Gas boiler WTC-A | Chaudière gaz WTC-A | Gas-Brennwertkessel WTC-A | Gascondensatieketel WTC-A | proposed |
+| ☑ | menu `gas_boiler_a.info` | Info | Info | Info | Info | manual p. 41 (Info mode) |
+| ☑ | menu `gas_boiler_a.specialist` | Heating specialist parameters | Paramètres chauffagiste | Parameter der Fachmann-Ebene | Parameters van het vakmanmenu | manual pp. 42–44 |
+| ☑ | phase 7, value `GasValve1Check` | Gas valve V1 check | Contrôle de la vanne gaz V1 | Prüfung Gasventil V1 | Controle gasventiel V1 | manual p. 41 |
+| ☑ | phase 8, value `GasValve2Check` | Gas valve V2 check | Contrôle de la vanne gaz V2 | Prüfung Gasventil V2 | Controle gasventiel V2 | manual p. 41 |
+| ☑ | entry `ga12`/`ga315` `Status` | Boiler status | État de la chaudière | Kesselstatus | Ketelstatus | labels of `KaStatus` |
+| ☑ | field `burnerrunning` | Burner in operation | Brûleur en fonctionnement | Brenner in Betrieb | Brander in werking | proposed |
+| ☑ | field `storagetemp` of `ga_status` | Storage tank temperature | Température du réservoir de stockage | Speichertemperatur | Temperatuur opslagvat | as in the other status messages (above) |
+| ☑ | entry `InstallerParameters` (`ga12`, `ga315`) | Flow limits and pump | Limites de départ et circulateur | Vorlaufgrenzen und Pumpe | Vertrekgrenzen en pomp | proposed |
+| ☑ | field `supplymaxtemp` | Maximum flow temperature (P31) | Température de départ maximale (P31) | Maximale Vorlauftemperatur (P31) | Maximale vertrektemperatuur (P31) | parameter list, manual pp. 42–44 |
+| ☑ | field `supplyswitchdiff` | Flow switching difference (P32) | Différentiel de départ (P32) | Schaltdifferenz Vorlauftemperatur (P32) | Schakeldifferentieel vertrektemperatuur (P32) | parameter list, manual pp. 42–44 |
+| ☑ | field `pumprunonheating` | Pump run-on, heating (P41) | Post-fonctionnement circulateur, chauffage (P41) | Pumpennachlaufzeit Heizbetrieb (P41) | Pompnalooptijd verwarming (P41) | parameter list, manual pp. 42–44 |
+| ☑ | field `pumploadmin` | Minimum pump speed (P42) | Vitesse mini pompe (P42) | Minimale Pumpendrehzahl (P42) | Minimaal pomptoerental (P42) | manual p. 43 (« vitesse mini pompe ») |
+| ☑ | field `pumploadmax` | Maximum pump speed (P43) | Vitesse maxi pompe (P43) | Maximale Pumpendrehzahl (P43) | Maximaal pomptoerental (P43) | manual p. 43 (« vitesse maxi pompe ») |
+| ☑ | entry `ga315/SupplyMinTemp` | Minimum flow temperature (P30) | Température de départ minimale (P30) | Minimale Vorlauftemperatur (P30) | Minimale vertrektemperatuur (P30) | parameter list, manual pp. 42–44 |
+| ☑ | entry `ga315/OutsideTempCorrection` | Outside sensor correction (P20) | Correction de la sonde extérieure (P20) | Außenfühler-Korrektur (P20) | Buitenvoeler-correctie (P20) | parameter list, manual pp. 42–44 |
 
 Comment strings (translation files of the fork), new in 3.1.0 and not read by the owner:
 
 | | English | French | German | Dutch |
 |---|---|---|---|---|
-| ☐ | status the gas boiler broadcasts every 30 s | état que la chaudière gaz diffuse toutes les 30 s | Status, den der Gaskessel alle 30 s sendet | status die de gasketel elke 30 s uitzendt |
-| ☐ | on while the burner is in operation (phase 6) | actif pendant que le brûleur est en fonctionnement (phase 6) | an, solange der Brenner in Betrieb ist (Phase 6) | aan zolang de brander in werking is (fase 6) |
-| ☐ | heating-specialist parameters … | paramètres du niveau chauffagiste … | Parameter der Fachmann-Ebene … | parameters van het vakmanmenu … |
-| ☐ | minimum / maximum pump rating (parameter P42 / P43) | vitesse minimale / maximale du circulateur | minimale / maximale Pumpendrehzahl | minimaal / maximaal pomptoerental |
-| ☐ | (`PowerRequestTaken`, added) on a single boiler without manager what it follows is not established | sur une chaudière seule sans manager, ce qu'il suit n'est pas établi | bei einem einzelnen Kessel ohne Manager ist nicht ermittelt, was es anzeigt | bij een alleenstaande ketel zonder manager is niet vastgesteld wat het volgt |
-| ☐ | (`SystemWeekday`) clock of the room unit, day of the week | horloge de la commande à distance, jour de la semaine | Uhr der Fernbedienstation, Wochentag | klok van de afstandsbedieningseenheid, weekdag |
+| ☑ | status the gas boiler broadcasts every 30 s | état que la chaudière gaz diffuse toutes les 30 s | Status, den der Gaskessel alle 30 s sendet | status die de gasketel elke 30 s uitzendt |
+| ☑ | on while the burner is in operation (phase 6) | actif pendant que le brûleur est en fonctionnement (phase 6) | an, solange der Brenner in Betrieb ist (Phase 6) | aan zolang de brander in werking is (fase 6) |
+| ☑ | heating-specialist parameters … | paramètres du niveau chauffagiste … | Parameter der Fachmann-Ebene … | parameters van het vakmanmenu … |
+| ☑ | minimum / maximum pump rating (parameter P42 / P43) | vitesse minimale / maximale du circulateur | minimale / maximale Pumpendrehzahl | minimaal / maximaal pomptoerental |
+| ☑ | (`PowerRequestTaken`, added) on a single boiler without manager what it follows is not established | sur une chaudière seule sans manager, ce qu'il suit n'est pas établi | bei einem einzelnen Kessel ohne Manager ist nicht ermittelt, was es anzeigt | bij een alleenstaande ketel zonder manager is niet vastgesteld wat het volgt |
+| ☑ | (`SystemWeekday`) clock of the room unit, day of the week | horloge de la commande à distance, jour de la semaine | Uhr der Fernbedienstation, Wochentag | klok van de afstandsbedieningseenheid, weekdag |
 
 The page references are those the metadata file cites; the manual was not re-read for this
 table.
