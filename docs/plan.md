@@ -365,7 +365,7 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   notice table 93 settings. The owner's `50 23` write of 77.5 from `ff` was taken, held 35 s and
   read back, then restored to 78.0 (2026-12-16, section 4 of the record); its two telegrams are
   the write fixture. Integrated into the 3.1.0 candidate on 2026-12-16. Seen in the manual: 552 (`DeCoupleMinTemp`) is 8.0 to 78.0 there, 0 to
-  50 in the definition.* Seen in passing: the
+  50 in the definition; taken up for 3.2.1 (`evidence/decouple-min-range.md`).* Seen in passing: the
   tool's "Write" on the room-unit tab rewrites the whole tab and left `3b 01` (start optimisation
   in effect) at `ff ff` on `f5`; open whether and when the unit computes it again.
 - *Adapter:* the owner switched its watchdog off on 2026-11-29 at about 22:35 (it restarted the
@@ -1077,6 +1077,13 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **3.2.1 candidate: `DeCoupleMinTemp` 8.0 to 78.0 (prepared 2026-12-16, not integrated, not
+  pushed).** Fork branch `defs-decouplemin` on `weishaupt` `20f931d`: range from the manual
+  (83258404 p. 91, factory 8.0); the old 0 to 50 was an operator's table enforced by the
+  definition only ([record](../evidence/decouple-min-range.md)). The operator's `50 23` write of
+  50.5 from `ff` was taken, held 30 s, read back and restored to 8.0 (2026-12-16, section 4 of the
+  record); its telegrams are fixtures. Waits for the owner's word to land on `weishaupt` and
+  publish.
 - **3.2.0 released 2026-12-16 (owner's word "Oui, publie"), Latest:** [weishaupt-3.2.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.2.0), fork `weishaupt` `20f931d` (`a31b9b7` pressure rename, `20f931d` proposal B); downloaded assets match their sums, 1207 messages (4 conditional) in stock ebusd 26.1 for each archive. Clients to follow: integration vendoring 3.2.0 with the `renamed_from` migration of the WTC-OB entities, add-on with definitions 3.2.0 (both together, see below).
 - **3.2.0 integrated locally 2026-12-16 (owner's word: "accepte les noms et regroupe en 3.2.0"),
   not pushed, waiting for the owner's word to publish:** fork branch `next-320` on `weishaupt`

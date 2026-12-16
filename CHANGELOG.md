@@ -3,6 +3,17 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.2.1 (draft)
+
+Compatible with 3.2.0: no message added, renamed or removed; one range changed.
+
+- **System manager: `DeCoupleMinTemp` (parameter 552) is 8.0 to 78.0 °C, step 0.5, in place of
+  0 to 50.** The range is the manual's (83258404 p. 91, factory 8.0), the same as 553
+  `DeCoupleMaxTemp`. The old bounds came from an operator's table and were enforced by the
+  definition only. The operator's `50 23` write of 50.5 from `ff`, above the old bound, was
+  taken, held 30 s and read back, then restored to 8.0 (2026-12-16,
+  [record](evidence/decouple-min-range.md)).
+
 ## 3.2.0 (2026-12-16)
 
 Two names of the oil boiler WTC-OB change (breaking for anyone who reads them by name), and the
