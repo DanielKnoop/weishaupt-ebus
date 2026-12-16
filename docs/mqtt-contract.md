@@ -12,11 +12,12 @@ supervision tools — operates the heating installation exclusively through this
 1. **One interface, one safety boundary.** All reads, writes, guards (global write switch, hourly
    write budget, linked bounds, read-back verification, shared stores, clock broadcast) live in
    `weishaupt2mqtt`. No client talks directly to `ebusd`.
-2. **Functional payloads, not raw bus frames.** Values are decoded JSON with absent sensors mapped
-   to `null` and invalid memory reads (`firstbyte != 0`) discarded. Weekly programs are exposed
+2. **Functional payloads, not raw bus frames.** Values are decoded JSON with absent sensors (and
+   values a device sends for none) mapped to `null` and invalid memory reads (`firstbyte != 0`)
+   discarded. Weekly programs are exposed
    and written by day, not as raw slot telegrams.
 3. **Circuit-keyed topics.** Topics are keyed by ebusd circuit (`ka`, `em1`, `em2`, `em3`, `fs1`,
-   `fs2`, `fs3`, `bc1`, `bc2`, `ob`, `broadcast`) so message names never collide (e.g. `ka/SupplyMaxTemp`
+   `fs2`, `fs3`, `bc1`, `bc2`, `ob`, `ga12`, `ga315`, `broadcast`) so message names never collide (e.g. `ka/SupplyMaxTemp`
    vs `em1/SupplyMaxTemp`). Device grouping (`manager` → `ka` + `em1`) is published in
    `bridge/metadata`.
 4. **Configurable base topic.** Default is `weishaupt` (configurable via `base_topic`). Every
@@ -103,6 +104,9 @@ Published at startup and whenever any field changes (looked at after each readin
   the write definitions ebusd loaded: `unknown` while it has loaded none (its scan of the devices has
   not succeeded yet), asked again each minute until known.
 - `circuits`: the circuits the bridge reads, those of the devices whose definitions ebusd loaded.
+  A device is there only when ebusd loaded the file of its circuit at its address (`info` names
+  it): at `08` ebusd loads upstream's `08..hc` for an automat software the definitions have no file
+  of, and no boiler of the metadata is then there, nor waited for.
   `circuits_waiting`: those of the devices ebusd lists on the bus but holds no definitions for yet
   (it answers their reads `ERR: element not found` until its scan of the device succeeds). They are
   not read; each minute the bridge asks ebusd again, and a circuit that becomes readable moves to
@@ -138,8 +142,8 @@ loop: setpoint, measured value, actuator) and gives, for each of its parameters,
 read and where it is written. A client can draw the view of a regulation and write a setting from
 this document alone, without a table of topics of its own.
 
-The format is specified in [`regulation-descriptor.md`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.2.0/docs/regulation-descriptor.md), with its JSON
-Schema [`regulation-descriptor.schema.json`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.2.0/docs/regulation-descriptor.schema.json) and a trimmed
+The format is specified in [`regulation-descriptor.md`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.2.1/docs/regulation-descriptor.md), with its JSON
+Schema [`regulation-descriptor.schema.json`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.2.1/docs/regulation-descriptor.schema.json) and a trimmed
 example of what this bridge builds. This section says what this bridge puts in it.
 
 **Status: first version, published from 0.1.9 on.** The descriptor covers every device whose circuit
@@ -191,7 +195,7 @@ one entry in `fields` the value there is the value itself; with several (`ka/Boi
 field has its own `key`, `/Boiler1Status/load`, its label and its kind. A client that flattens a
 state into dotted keys finds the same value at `Boiler1Status.load`: the pointer without its leading
 `/`, the others turned into dots (no message or field name has a dot). `null` means no value: a sensor that is not fitted,
-or the replacement value of the bus. A pointer that leads nowhere means the message was never read.
+a value the device sent for none, or the replacement value of the bus. A pointer that leads nowhere means the message was never read.
 Numbers are already scaled: `step`, where given, is their resolution, and there is no divisor to
 apply. `fields[].value_labels` is keyed by the value as the state publishes it — the ebusd name of
 the entry (`"Setback"`), not the raw register value that keys `value_labels` in `bridge/metadata`.
@@ -360,6 +364,16 @@ are aggregated under `/program/<program_id>`, and raw fault slots, which are agg
 
 - Single-field message → scalar value (`number`, `string` for value lists, `boolean`, or `null`
   when the sensor is absent / replacement value).
+- `null` for a number the metadata marks as no value, on any field that carries the key:
+  - `absent`: the value equals it, the number a device sends when the sensor is not fitted
+    (-40.0 on the boilers, -100.0 on the system manager and the heating modules);
+  - `absent_below` (definitions 3.0.2 and later): the value is strictly below it, a number the
+    device sends for none that varies from telegram to telegram. A value equal to the threshold
+    is a reading. First case: `roomtemp` of `HcMode` (`em1`–`em3`), -50.0: a room unit that
+    sends no room temperature puts about -100 there (-99.3 to -99.9 seen).
+
+  `absent` is checked first, then `absent_below`. With metadata that has no `absent_below`
+  (before 3.0.2) such a value is published as the number.
 - Multi-field message → nested JSON object keyed by field name (excluding `skip: true` and `IGN`
   fields).
 - Memory reads (`50 00`) with `firstbyte != 0` are discarded and never overwrite valid values.
@@ -448,6 +462,62 @@ Example (`weishaupt/ka/state`, definitions 3.0.0, values of the fixtures):
   "_updated": "2026-12-15T21:30:05+01:00"
 }
 ```
+
+#### With the definitions 3.1 and later
+
+Byte 6 of the boiler status, `fluegastemp` up to 3.0.2, is `storagetemp` from 3.1: a storage tank
+temperature in half degrees (°C, `null` when the boiler sends `ff`, which it does where no tank
+sensor is fitted). It never carried the flue gas.
+
+| Topic | Definitions 3.0.x | Definitions 3.1 |
+|---|---|---|
+| `ka/state` (`Status`, `Boiler1Status`, `Boiler2Status`), `broadcast/state` (`KaStatus`), `ob/state` (`Status`) | `fluegastemp`, whole degrees | `storagetemp`, half degrees |
+
+- **No `renamed_from`**, on purpose: the value is not the flue gas, so a client retires what it
+  showed of `fluegastemp` rather than carrying it over. The bridge holds no table for it either.
+- **The flue gas of the boilers** keeps its name: `fluegastemp` of `Temperatures` on
+  `bc1/state` and `bc2/state` (info value i31), and of the fault memory on `<circuit>/faults`.
+- **A retained state of a run on 3.0.x** holding `fluegastemp` is not taken out at the start
+  (it is no former name): the circuit's first state replaces it whole, without the key. A device
+  whose reads fail keeps it, as it keeps any key the metadata no longer gives.
+- **An ebusd still on 3.0.x with metadata 3.1** (external ebusd) has the same message names: the
+  bridge reads by position and publishes byte 6, decoded in whole degrees, as `storagetemp`,
+  twice the value. Update ebusd's definitions with the metadata.
+
+**`DeCoupleMaxTemp` of the system manager is a setting** from 3.1.0, read-only before: 8 to 78 °C
+in steps of 0.5, heating engineer level (`ka/installer/set`, `"confirm": true`), described with
+its range and step in `bridge/descriptor`. Nothing in the bridge is particular to it.
+
+**The gas boilers of the WTC-A series** (device `gas-boiler-a`, type `gas_boiler_a`, from 3.1).
+A gas automat with software 12.00 or 03.15 at 08 gets the file `08.w.ga12.SW1200` or
+`08.w.ga315.SW0315` (one of them; neither `bc1` nor `ob` is then on the bus).
+
+| Topic | Definitions 3.0.x | Definitions 3.1 |
+|---|---|---|
+| `ga12/state` or `ga315/state` | — | `Status`, the status broadcast: `operatingphase` (with `GasValve1Check`, `GasValve2Check`), `flame`, `gasvalve1`, `gasvalve2`, `pump`, `burnerrunning`, `load`, `supplytemp`, `storagetemp`, `dhwtemp`, `outsidetemp`, `outsideweightedtemp`, `supplysettemp`, `status1`; `InstallerParameters` (12.00: P31, P32, P41, P42; 03.15: P42, P43); on 03.15 `SupplyMinTemp` (P30) and `OutsideTempCorrection` (P20) |
+| `broadcast/state` | `KaStatus` | not read there (ebusd leaves it empty); a `KaStatus` retained by an earlier run is taken out |
+
+- **Nothing is ever written to them**: `ga12` and `ga315` are boiler circuits, like `bc1`, `bc2`
+  and `ob`, whatever type the metadata gives the device. Their settings are read only.
+- In the descriptor: a regulation `gas_boiler_a` of kind `heat_generator`, measured value
+  `/Status/supplytemp` of the loaded circuit, `Status` watched; no setpoint and no actuator yet.
+- A device type the bridge does not know is read, published and described like any other, with
+  no regulation.
+
+**Who decodes the status broadcast from f1.** `ka/Status`, `ob/Status`, `ga12/Status` and
+`ga315/Status` take the same telegram, and ebusd keeps one of them; `broadcast/KaStatus` gets it
+only when none is loaded.
+
+| Installation | Read and published | Not read, not described |
+|---|---|---|
+| System manager, boilers WTC-GB | `ka/Status` | `KaStatus` |
+| No manager, WTC-A 12.00 / 03.15 or WTC-OB | `ga12/Status`, `ga315/Status` or `ob/Status` | `KaStatus` |
+| No manager, another boiler | `KaStatus` | – |
+| System manager and a WTC-A 12.00 / 03.15 or a WTC-OB | none | `ka/Status` (ebusd does not load it), the automat's `Status` (the manager's status with the boiler's meaning), `KaStatus` |
+
+The last combination is not established (no installation of that kind is on record): the bridge
+logs a warning, reads no status broadcast there, and takes these messages out of the states an
+earlier run left retained. The manager's other values and the automat's other values are read.
 
 ### `weishaupt/<circuit>/program/<program_id>` (retained)
 
@@ -588,7 +658,8 @@ that the result stays strict JSON.
 ### Heating engineer level settings: `weishaupt/<circuit>/installer/set`
 
 Payload: one or more *Heating engineer level* `<MessageName>: <value>` pairs (e.g.
-`GradientCurve`, `SupplyMaxTemp`, `DeCoupleMinTemp`, cascade and legionella parameters) **with**
+`GradientCurve`, `SupplyMaxTemp`, `DeCoupleMinTemp`, from the definitions 3.1 `DeCoupleMaxTemp`,
+cascade and legionella parameters) **with**
 `"confirm": true`:
 
 ```json
@@ -607,7 +678,7 @@ Payload: one or more *Heating engineer level* `<MessageName>: <value>` pairs (e.
   values) instead of `min` and `max`.
 - Sending an *End user level* setting on `/installer/set` is refused
   (`status: "refused", reason: "wrong_level_topic"`).
-- Boiler automat parameters (`bc1`, `bc2`, `ob`) are always read-only.
+- Boiler automat parameters (`bc1`, `bc2`, `ob`, and from the definitions 3.1 `ga12`, `ga315`) are always read-only.
 
 #### Execution sequence per setting
 
@@ -732,6 +803,14 @@ intended interface; until one side is changed, clients should expect the followi
   Settings and counters: every hour. Programs and the fault memory: from the devices once a day.
   A setting changed on a controller itself therefore shows up to an hour later; `refresh` reads
   it at once.
+
+### Where 0.2.0 differs from this contract
+
+Found when the definitions 3.0.2 added `absent_below` (2026-12-16). Corrected in 0.2.1.
+
+- **A value below `absent_below`** is published as the number: `roomtemp` of `em1`–`em3/HcMode`
+  reads about -100 when the room unit sends none. A client applies the threshold of the metadata
+  itself. `absent` is mapped to `null`, as in this contract.
 
 ### Where 0.1.12 differs from this contract
 
