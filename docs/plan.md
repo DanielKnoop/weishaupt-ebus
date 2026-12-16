@@ -1053,7 +1053,11 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
-- **3.1.0 release candidate, integrated locally 2026-12-16 (not pushed, not tagged).** Fork branch
+- **3.1.0 released 2026-12-16 (owner's word), Latest:** [weishaupt-3.1.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.0),
+  `weishaupt` fast-forwarded to `next-310` `5b90073`, tag `weishaupt-3.1.0`; the downloaded assets
+  match `sha256sums-3.1.0.txt` and each archive loads 1204 messages in stock `john30/ebusd:v26.1`.
+  Next: ha-weishaupt 2.1.0 and bridge / add-on 0.2.1, then the announcements by the contact sessions.
+  Fork branch
   `next-310` on `next-300` (`e3ee4bb`): the topics weekday, WRSol, byte 6, the two WTC-A files,
   then `defs31-decouple` after the owner's write test passed (2026-12-16), plus `GasAStatus` byte 6 as
   `StorageTemp` and the corrected comment of `PowerRequestTaken`. Workbench branch
@@ -1062,8 +1066,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   WTC-A status fixtures decoded only under `ga12` / `ga315`, notice and changelog for the clients
   (ha-weishaupt 2.1.0, bridge / add-on 0.2.1). The WTC-A labels and the 3.1 comment
   strings were accepted by the owner on 2026-12-16 ([terms](../evidence/terms.md), "Gas boilers of
-  the WTC-A series and other 3.1.0 strings"; German and Dutch without a native reader). Left: the
-  main session pushes, fast-forwards `weishaupt` and releases.
+  the WTC-A series and other 3.1.0 strings"; German and Dutch without a native reader).
 - **Status broadcast from `f1` under a system manager: option A done in the 3.1.0 candidate,
   owner's word 2026-12-16** ([record](../evidence/status-broadcast-owner.md)). After a scan,
   ebusd refused `ka/Status` (same key as `ob/Status`, `ga12/Status`, `ga315/Status`) and stopped

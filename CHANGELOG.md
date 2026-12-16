@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 3.1.0 (draft)
+## 3.1.0 (2026-12-16)
 
 Clients: ha-weishaupt 2.1.0 and the bridge / add-on Weishaupt2MQTT 0.2.1 or later. With an
 older client stay on 3.0.2: the status field `fluegastemp` is gone (below), and on gas boilers
