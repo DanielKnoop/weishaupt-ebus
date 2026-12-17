@@ -95,7 +95,7 @@ scan = ""                                     # --scanconfig, as the add-on star
 allowed_errors = [                            # 05 and f6 answer and have no file (docs/release-readme.md, "nine get a file")
   'scan config (05|f6): no file from kromschroeder with prefix (05|f6) found',
   'scan config (05|f6): ERR: element not found',
-  'scan config 16: list files in tem ERR: element not found',  # the WRSol: no tem/ folder since 3.2.2 (the notice says so)
+  'scan config 16: no file from tem with prefix 16 found',  # the WRSol: its file is named for 15 (tem/15..sol.SW2522, from 3.4.0)
   'scan config 16: ERR: element not found',
 ]
 [run.scanned]                                 # the WRSol is found and identified at 16, with no file

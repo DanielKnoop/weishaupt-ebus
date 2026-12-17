@@ -487,13 +487,15 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   `75.w.fs2`, `f5.w.fs3` (the room-unit addresses of circuits 1, 2 and 3), and `broadcast.csv`.
   The numbers are the vendor's circuit numbers. The folder also holds the upstream Wolf files that
   share it (the official configuration keeps Kromschröder and Wolf definitions in one folder).
-- No `tem/` folder since 3.2.2. The WRSol solar controller file of 3.1.0 to 3.2.1
-  (`tem/15..sol.SW2522`) held only the identification read, which ebusd already defines for
-  every address it scans: ebusd refused the file after a scan ("duplicate ID") and loaded
-  nothing from it. The controller keeps its scan result; no value of it is defined yet. After
-  the scan of a WRSol, ebusd logs `unable to load scan config 15: list files in tem ERR: element
-  not found` (with the controller's own address, `15` at its factory setting), as for any device
-  without a file: nothing else is affected.
+- `tem/15..sol.SW2522` (from 3.4.0) — the WRSol 2.0 solar controller (circuit `sol`), which
+  answers the scan at `15` as manufacturer TEM with software 2522 (display version 2.51),
+  whatever its device ID: buffer tank top and bottom, collector and collector maximum
+  temperatures, partial and total yield, solar pump hours; read only, with `09 00`, third-party
+  data. Only the upstream TEM files are left out of the folder. A WRSol with other software (the
+  2.1, software 0201) or at another address than `15` is identified by the scan and gets no file:
+  ebusd logs `no file from tem with prefix … found` or `unable to load scan config …` for it, as
+  for any device without a file. 3.1.0 to 3.2.1 shipped a file of that name holding only the
+  identification read, which ebusd refused after a scan; 3.2.2 to 3.3.x had no `tem/` folder.
 - `broadcast.csv`, `memory.csv` — general files of the official configuration.
 - `sha256sums.txt` — checksums of the files of the archive.
 
@@ -571,6 +573,11 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.4.0, the WRSol 2.0 solar controller:** `tem/15..sol.SW2522` (circuit `sol`, device
+  type `solar` in the metadata) with seven values compared with the controller's display: buffer
+  tank top and bottom, collector, collector maximum (reset at midnight), partial and total yield,
+  solar pump hours. Read only, with `09 00`. An installation without a WRSol at `15` loads
+  exactly what it loaded before.
 - **Since 3.3.0, larger installations:** files for boilers C and D of a cascade under the
   system manager (`38.w.bc3.SW1104`, `78.w.bc4.SW1104`, circuits `bc3`, `bc4`) and for heating
   modules EM#4 to EM#8 (`53.w.em4` to `57.w.em8`, circuits `em4` to `em8`), at the addresses the
@@ -779,7 +786,8 @@ reviews from their own installations; what they provided is marked as third-part
   values the file for automat software 03.15 rests on.
 - [ThomasPietrzak](https://github.com/ThomasPietrzak): the scan answers and a status
   broadcast of a second WTC 25-A (automat software 03.15) with its display values, which showed
-  byte 6 of the status to be a temperature in half degrees
+  byte 6 of the status to be a temperature in half degrees, and the reads of a WRSol 2.0 solar
+  controller compared with its display, which the WRSol file rests on
   ([issue 8](https://github.com/aghulas/weishaupt-ebus/issues/8)).
 
 ## Checked with

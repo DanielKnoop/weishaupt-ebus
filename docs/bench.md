@@ -61,7 +61,7 @@ profile; where a record has only a scan result, the profile says the answer is c
 | `two-wtc-gb-manager-two-em` | 2 x WTC-GB (11.04), system manager, 2 x WCM-EM, WCM-FS room units: the test installation | `--scanconfig`: 9 files, ~700 reads, status by `ka/Status` |
 | `wtc-ob-alone` | WTC-OB 35-B (05.20 / HW 51.03), no system manager | `--scanconfig`: nothing loads at `08` (known limit, asserted); `--scanconfig=08`: `08.w.ob.HW5103`, its reads, `ob/Status` |
 | `four-wtc-gb-manager-seven-em` | 4 x WTC-GB (11.04), system manager, 7 x WCM-EM, WCM-FS room units: the test installation with boilers C, D and modules #4 to #8 at the vendor's addresses | `--scanconfig`: 16 files, ~860 reads, the new ones answering with the readings of `bc1`, `bc2`, `em3` |
-| `wtc25a-0315-wrsol` | WTC 25-A (03.15), WRSol 2.0 (TEM), WCM-EM, WCM-FS, no system manager | `--scanconfig`: `08.w.ga315.SW0315`, room unit and module files, `ga315/Status`; the WRSol identified at `15`, no file there |
+| `wtc25a-0315-wrsol` | WTC 25-A (03.15), WRSol 2.0 (TEM), WCM-EM, WCM-FS, no system manager | `--scanconfig`: `08.w.ga315.SW0315`, room unit and module files, `ga315/Status`; at `15` the WRSol's `tem/15..sol.SW2522` (from 3.4.0) and its seven reads |
 | `two-wtc-gb-manager-two-em-wrsol-16` | the test installation plus a WRSol 2.0 at `16` (setting 7, inferred: `evidence/sol-identification.md`, "eBUS address") | `--scanconfig`: the 9 files of the test installation, the WRSol identified at `16` with no file, `ka/Status` |
 | `wtc45a-1200-fs` | WTC 45-A (12.00 / HW 04.01), WCM-FS (master `30`), no system manager; third-party capture | `--scanconfig`: `08.w.ga12.SW1200`, `ga12/Status`; `35` not on record (timeout allowed) |
 | `wtc32-0424-two-fs-em` | WTC 32 (04.24 / HW 04.00), two WCM-FS, WCM-EM, no system manager; third-party log | `--scanconfig`: upstream `08..hc` (no file for 04.24), `35.w.fs1`, `51.w.em2`, `75.w.fs2` from `70`'s broadcast; `broadcast/KaStatus` |
@@ -83,7 +83,7 @@ Established with the archives of `out/release/` (results in the hand-over of 202
 
 - **WRSol file refused after a scan (3.2.1).** `wtc25a-0315-wrsol` fails on 3.2.1 with ebusd's own
   line, `tem/15..sol.SW2522.csv:3: ERR: duplicate entry`; passes on 3.2.2. `--checkconfig` never
-  sees it (no duplicate check), the fixtures load no `tem/`.
+  sees it (no duplicate check), and the fixtures loaded no `tem/` then (they do from 3.4.0).
 - **Lone WTC-OB needs `--scanconfig=08`.** `wtc-ob-alone` reproduces it on a bus where nothing
   addresses `08` (an assumption of the profile: the installation on record got `08` scanned, by
   traffic its record does not give): ebusd never scans `08` with `--scanconfig`, and does with

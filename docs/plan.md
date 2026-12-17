@@ -1161,6 +1161,19 @@ The vendor's network gateway, studied for replacing it and for running beside it
 
 ### Needs the owner
 
+- **WRSol 2.0 registers prepared locally 2026-12-17, not pushed (suggested 3.4.0):** fork branch
+  `wrsol-20` on `weishaupt` `aba714e` (3.3.0), two commits: `tem/15..sol.SW2522` again, without
+  `Id`, with seven `09 00` reads (buffer tank top / bottom, collector, collector maximum, partial
+  and total yield, solar pump hours), each compared with the display of ThomasPietrzak's WRSol
+  2.0 (#8, 2026-12-17; [record](../evidence/sol-identification.md), "Registers"); then the
+  metadata: device `solar` (circuit `sol`), one menu, seven entries, labels **proposed** (to be
+  put to the owner). Workbench: `OWN_FILES` defaults back to `tem/15..sol.*` (check, release),
+  and `metadata.py`, `i18n-keys.py`, `fixtures.py` now count the own files as the lot's; 7
+  fixtures; bench `wtc25a-0315-wrsol` loads the file at `15` with its 7 reads. 1382 messages.
+  Collector power and pump speed not placed (panel 0.0 kW, 1 %): a read with the pump running
+  would. **Owner:** accept the labels, then push, fast-forward `weishaupt`, tag and release.
+  Clients: a new device type `solar` (shown generically by a client that does not know it).
+
 - **3.2.3 prepared locally 2026-12-17 (owner's word « Oui, lance »), not pushed:** fork branch
   `defs-ga315-slot` on `weishaupt` `71db04e` (3.2.2), one commit: `SupplyMinTemp` (P30) and
   `OutsideTempCorrection` (P20) of `08.w.ga315.SW0315` send the slot alone (`@ext(0x1e)`,

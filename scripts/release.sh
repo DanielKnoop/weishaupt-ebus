@@ -31,7 +31,8 @@ NAME="weishaupt-ebusd-config-$VERSION"
 REL="$ROOT/out/release"
 LANGS="${RELEASE_LANGS-fr de nl}"
 TERMS="$ROOT/evidence/terms.md"
-OWN="${OWN_FILES-}"   # the fork's own files outside the lot folder, as in check.sh (none since 3.2.2)
+OWN="${OWN_FILES-tem/15..sol.*}"   # the fork's own files outside the lot folder, as in check.sh
+export OWN_FILES="$OWN"
 
 # The scripts that build the release are tested first: no archive from a broken workbench.
 (cd "$ROOT" && python3 -m unittest discover -s tests -q) || { echo "unit tests failed: no archive"; exit 1; }
