@@ -34,6 +34,7 @@ partner portal (French editions, the only ones listed). Their text is not copied
 | [wtc-ob-18b-public-repository.md](wtc-ob-18b-public-repository.md), sections 2 and 5 | — | — | a WCM-COM at master `ff` on a WTC-OB 18-B, three of its writes, its reads |
 | [register-write-crc.md](register-write-crc.md), section 2; [upstream-issues-third-party-data.md](upstream-issues-third-party-data.md) | — | — | the same 8-byte write form from a Wolf gateway and from a room unit of a heat pump |
 | [write-methods.md](write-methods.md) | — | — | how the room units take writes here (target, form, source) |
+| [esp-ebus-firmware `config/wtc60/`](https://github.com/esp-ebus/esp-ebus-firmware/tree/505ef1fa38/config/wtc60) (GPL-3.0), `README.md` and `wtc60-hc2.json`, added by [PR #429](https://github.com/esp-ebus/esp-ebus-firmware/pull/429) (commit `505ef1fa38`, 2026-10-31); read with `gh api` on 2026-12-17 | — | — | the WTC-60 behind the WCM-COM Home of section 1 of the third-party search: mode and presence writes made from the vendor's app, their write template, reads at `75` and `1c` |
 | [HA-Weishaupt-WCM-COM](https://github.com/4gismo/HA-Weishaupt-WCM-COM) (Apache-2.0, last push 2026-06-02), README | — | — | an HTTP integration of the WCM-COM's web pages; features only, no bus bytes |
 
 Portal searches: "WCM-COM" (40 results, all French), "WEM Portal", "WEM-Com", "WEM-SG",
@@ -112,9 +113,45 @@ polling because, in its words, the WCM-COM allows one logged-in user at a time. 
 | Master address **`ff`**, slave `04` by master + 5 | observed (third-party, as the source describes its capture; no telegram with the source byte is published) | wtc-ob-18b-public-repository, section 5 |
 | Reads with `50 22`, the register and check byte of this project's files (`70 05 00`, `94 1d 0c`, `94 51 00`; read prefixes at `75`: `70 05 00`, `58 08 00`, `09 12 01`, `6c 6d 00`, `08 12 00`) | observed (third-party) | wtc-ob-18b, section 2; third-party-search, section 1 |
 | Writes with `50 23` to the room unit's **master** address (`30`, `70`, `f0`, `17`), 9 data bytes: check byte, register, value, then `5d 01 00 00`; registers `0x0005` and `0x0008` (normal and setback room temperature) | observed (third-party, nine telegrams on two installations, check bytes verified here) | wtc-ob-18b, section 2; third-party-search, section 1 |
+| **Operating-mode writes**: the vendor's app, through the WCM-COM Home, wrote register `0x0112` (`12 01`) of circuit 2 to all seven values 1, 3, 4, 5, 11, 12, 13 (program 1, 2, 3, summer, normal, reduced, standby, back to program 1, about 30 s apart; nine writes with a first standby), each followed by a read at `75` that gave the value written. Target the room unit's master `70`, form `70 50 23 09 <check byte> 12 01 <value lo> 00 5d 01 00 00` (the source's write template `70502309001201` plus the tail of the WCM-COM's writes). The source says all nine check bytes match its routine; it does not publish the nine telegrams | observed (third-party: the source's description of a capture of 2026-10-31, 13:58–14:02; the bytes are not published, see the check below) | esp-ebus `config/wtc60/README.md`, "Selected operating mode"; `wtc60-hc2.json` |
+| **Presence override** `0x006d` (`6d 00`) of circuit 2, read and written through the app: 1 = temporary override (during scheduled normal operation it gave reduced operation, room setpoint 20 → 16 °C, program 1 still selected), 0 = cancelled; read 0 on all three room units. Read at `75` with `6c 6d 00`, written to `70` | observed (third-party, description; no telegram published); the meaning of 1 in other states not established by the source | esp-ebus README, "Presence override" |
+| Circuit 4: room unit read at `1c` with `0x0004` (flow setpoint, 33.5 °C read) and, by analogy with circuit 2, `0x0011` (room temperature, not captured at `1c`); no `50 14` room-unit-to-module telegram seen from circuit 4 | observed (third-party, description) | esp-ebus README, "Verification limits" |
 | The same 9-byte form with the tail `5d 01 00 00` from a Wolf gateway and from a room unit writing to a heat pump: a form of the controller family, not of the WCM-COM alone | observed (third-party) | register-write-crc, section 2; upstream-issues-third-party-data |
 | The room unit acknowledges writes from other masters but takes many settings only from `ff` | observed: here, by register ([write-methods.md](write-methods.md)); third-party, a WCM-FS that took writes from `ff` and not from `31` | write-methods; wtc-ob-18b, section 5 |
-| Whether the room unit takes the 9-byte form, and what the tail means | not established. The tail reads as a second register-value pair (`0x015d` = 0); on a room unit's **slave** address a grouped write takes only the last pair (write-methods), which would make these writes set `0x015d` and not the setpoint. The WCM-COM sends to the **master** address, where nothing was tested; the source reports the setpoints taken. Left open. | — |
+| Whether the room unit takes the 9-byte form at its master address | **taken**, as the third-party source reports it: each of the seven mode writes was read back at the slave `75` with the value written | observed (third-party description) |
+| What the tail `5d 01 00 00` means | not established. Read as a second register-value pair (`0x015d` = 0), the rule found here at a room unit's **slave** address (a grouped write takes only the last pair, write-methods) would have the WCM-COM set `0x015d` and not the mode; the reported read-backs say the mode was taken. So at the **master** address that rule does not hold, or the tail is not a pair | inferred |
+| Whether the room unit takes a mode write from ebusd (`31`, or `ff` through ebusd) in this project's 4-byte form to the **slave** address | not established: the source's writes came from the app through the WCM-COM, not from its own adapter (its words: protocol evidence, not a test of adapter-issued writes). Needs the operator's write test (rule 7) | — |
+
+### Check bytes of the mode and presence writes
+
+The nine captured telegrams are not published, so their check bytes cannot be checked here. What
+can be checked:
+
+- the read IDs the source uses at `75`, `09 12 01` and `6c 6d 00`, give `09` and `6c` with the
+  routine of `scripts/register-survey.py` (check byte over the bytes after it), and `09 12 01` is
+  the ID of `OperatingMode` in `75.w.fs2` of 3.3.0;
+- the six setpoint writes of the same WCM-COM (section 1 of the third-party search) reproduce
+  with that routine (`60`, `e0`, `d0`, `94`, `c4`, `cc`).
+
+The telegrams the form gives, **computed** with the same routine over the eight bytes after the
+check byte (not captured; for a later comparison with a published capture):
+
+| Value | Mode (value list of `OperatingMode`) | Computed telegram (master part, without source) |
+|---|---|---|
+| 1 | standby | `70 50 23 09 84 12 01 01 00 5d 01 00 00` |
+| 3 | normal | `70 50 23 09 f8 12 01 03 00 5d 01 00 00` |
+| 4 | reduced | `70 50 23 09 ec 12 01 04 00 5d 01 00 00` |
+| 5 | summer | `70 50 23 09 7c 12 01 05 00 5d 01 00 00` |
+| 11 | program 1 | `70 50 23 09 54 12 01 0b 00 5d 01 00 00` |
+| 12 | program 2 | `70 50 23 09 40 12 01 0c 00 5d 01 00 00` |
+| 13 | program 3 | `70 50 23 09 d0 12 01 0d 00 5d 01 00 00` |
+| presence 0 / 1 | — | `70 50 23 09 e0 6d 00 00 00 5d 01 00 00` / `70 50 23 09 70 6d 00 01 00 5d 01 00 00` |
+
+The source's value names agree with the value list of `OperatingMode` (83272304 p. 46): 1
+standby, 3 normal, 4 reduced, 5 summer, 11–13 programs 1–3. Registers it reads that this project
+already defines at `75`: `0x0112` `OperatingMode`, `0x0012` `RoomSetpointTemp` (10 °C in standby
+or summer, 20 normal, 16 reduced on circuit 2, per the source), `0x0011` `RoomTemp`, `0x0004`
+`SupplyHCSetTemp`. `0x006d` is in no file of 3.3.0.
 
 ### What ebusd makes of it: offline run
 
@@ -178,8 +215,12 @@ Manuals read and ebusd run on 2026-12-17.
 - The WCM-COM's master address on any bus seen by this project; the identification it answers at
   its slave address (`07 04`), if any.
 - That it keeps `ff` on every installation ("automatic" address).
-- Whether the room unit takes the 9-byte write at its master address, and the meaning of the
-  tail `5d 01 00 00`. A write test belongs to the operator of an installation (rule 7).
+- The meaning of the tail `5d 01 00 00`; the nine mode telegrams themselves (described, not
+  published).
+- Whether the room unit takes a mode write from ebusd in this project's 4-byte form to the slave,
+  from `31` or from `ff`. A write test belongs to the operator of an installation (rule 7).
+- The presence override `0x006d` on this project's room units, and its effect outside scheduled
+  normal operation.
 - How many registers a page reads, in what grouping, and at what rate the WCM-COM reads when no
   page is open and no data log or monitoring runs.
 - Whether `info` of ebusd lists a foreign master `ff` on a real bus.
