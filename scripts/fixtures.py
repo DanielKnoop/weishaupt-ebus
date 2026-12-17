@@ -361,6 +361,11 @@ def run_ebusd(binary, tree, args, exclude=()):
             if name != "broadcast.csv":
                 present.add(name[:2])
     apply_conditions(os.path.join(cfg, md.LOT), present)
+    # The fork's own files outside the lot folder (md.OWN, the WRSol's tem/15..sol.*), same layout.
+    for path in md.own_files(tree):
+        rel = os.path.relpath(path, tree)
+        os.makedirs(os.path.join(cfg, os.path.dirname(rel)), exist_ok=True)
+        shutil.copy(path, os.path.join(cfg, rel))
     opts = ["-f", "--scanconfig=off", "-d", "/dev/null", "--inject=stop", "--log=all:notice"]
     binary = os.path.abspath(binary)
     if sys.platform.startswith("linux") and os.access(binary, os.X_OK):

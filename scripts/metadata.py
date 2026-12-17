@@ -81,6 +81,10 @@ import tomllib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOT = os.environ.get("LOT_DIR", "wolf")
 LOT_BROADCAST = set(os.environ.get("LOT_BROADCAST", "KaStatus Datetime").split())
+# The fork's own files outside the lot folder (a device that scans as another manufacturer, the
+# WRSol under tem/), as stems relative to the tree, as OWN_FILES of scripts/check.sh: their
+# messages count as the lot's. OWN_FILES= for none.
+OWN = os.environ.get("OWN_FILES", "tem/15..sol.*").split()
 EVIDENCE = os.environ.get("EVIDENCE_DIR", os.path.join(ROOT, "evidence"))
 MARKER = "[WCRC] "
 SCHEMA = 1
@@ -130,12 +134,18 @@ def strip_condition(kind):
     return re.sub(r"^(\[[^\]]*\])+", "", kind)
 
 
+def own_files(tree):
+    """The compiled OWN files of the tree, sorted, each a per-address file ZZ.<ID>.<circuit>...csv."""
+    return sorted({f for stem in OWN for f in glob.glob(os.path.join(tree, stem + ".csv"))})
+
+
 def read_tree(tree):
     """Messages of the lot files: {key: message}, key = <circuit>/<name>, in file order.
     The read and the write line of a setting are one message."""
     files = sorted(glob.glob(os.path.join(tree, LOT, "??.w.*.csv")))
     if not files:
         sys.exit(f"no {LOT}/??.w.*.csv under {tree}")
+    files += own_files(tree)
     bc = os.path.join(tree, LOT, "broadcast.csv")
     if os.path.exists(bc):
         files.append(bc)

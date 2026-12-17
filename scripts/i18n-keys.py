@@ -73,9 +73,17 @@ def comments(path, only=None):
     return out
 
 
+# The fork's own files outside the lot folder (OWN_FILES of scripts/check.sh, default the WRSol's
+# tem/15..sol.*): their comments count as the lot's. OWN_FILES= for none.
+OWN = os.environ.get("OWN_FILES", "tem/15..sol.*").split()
+
+
 def lot_files(tree):
     files = glob.glob(os.path.join(tree, LOT, "??.w.*.csv"))
-    return sorted(files + glob.glob(os.path.join(tree, LOT, "broadcast.csv"))) if files else []
+    if not files:
+        return []
+    own = {f for stem in OWN for f in glob.glob(os.path.join(tree, stem + ".csv"))}
+    return sorted(files + glob.glob(os.path.join(tree, LOT, "broadcast.csv")) + list(own))
 
 
 def lot_comments(tree):
