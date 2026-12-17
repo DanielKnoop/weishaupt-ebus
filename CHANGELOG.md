@@ -5,8 +5,22 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## 3.2.1 (draft)
 
-Compatible with 3.2.0: no message added, renamed or removed; one range changed.
+Compatible with 3.2.0: two messages added on each gas boiler (`Inputs`, `Outputs`), nothing
+renamed or removed; one range changed (`DeCoupleMinTemp`). No client has to change: the Home
+Assistant integration and the bridge / add-on Weishaupt2MQTT keep working with 3.2.1 as they
+are. They pick up the new range and the two new messages (not polled by default, read on
+demand) only once they vendor 3.2.1; until then they keep the 3.2.0 range and messages.
 
+- **Gas boilers WTC-GB (`bc1`, `bc2`): input and output bits, read only, `Inputs` (RAM `0x27`)
+  and `Outputs` (RAM `0x2b`).** The bytes the vendor tool plots as inputs and outputs in its graph
+  window, one bit per field. Named from a start, a run and a stop of a burner read byte by byte
+  (2026-12-17, [record](evidence/automat-statistics-inventory.md), sections 5 and 6): air pressure
+  switch and flame; the gas valve group (three bits that switch together, not told
+  apart), the ignition and MFA1. The other bits keep a neutral name (`ukn…`) and are not shown;
+  the bit order of the tool's own table proved wrong and is not used. Not polled by default
+  (diagnostic). One-item requests already seen on the bus; the tool's own grouped request is
+  longer than a stock ebusd accepts. Labels accepted by the owner on 2026-12-17
+  ([terms](evidence/terms.md)).
 - **System manager: `DeCoupleMinTemp` (parameter 552) is 8.0 to 78.0 °C, step 0.5, in place of
   0 to 50.** The range is the manual's (83258404 p. 91, factory 8.0), the same as 553
   `DeCoupleMaxTemp`. The old bounds came from an operator's table and were enforced by the

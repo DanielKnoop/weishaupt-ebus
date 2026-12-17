@@ -429,6 +429,66 @@ Start and stop together (`0x2b` = outputs, `0x27` = inputs):
   stays open. Bits 0, 2, 3 never moved (gas pressure switch, siphon, water pressure switch
   under the assumed order: closed on a running boiler, as expected, but not proven by a change).
 
+### 6. The definitions `Inputs` and `Outputs` (3.2.1 draft)
+
+From section 5, the two bytes are defined for `bc1` and `bc2` (fork branch `defs-gb-io-bits`),
+read only, one message per byte, every bit a single-bit field.
+
+**Request.** The tool's grouped request (`33 01 27 01 2b 01 5e 01 65 01 77`) has an 11-byte ID;
+a stock ebusd refuses IDs longer than 7 bytes ([ebus-protocol.md](../docs/ebus-protocol.md)), so
+it cannot be copied. Each message uses instead a one-item request already sent on the bus:
+
+| Message | ID | Sent before |
+|---|---|---|
+| `Inputs` | `7b 01 27` (RAM `0x27`) | by the tool to boiler B, 2026-11-16, answer `ad` ([service-tool-log.md](service-tool-log.md), 17:30) |
+| `Outputs` | `77 01 2b` (RAM `0x2b`) | by ebusd (`hex`) to boiler B, 2026-11-22, answers `02 00 f0` / `02 00 fd` ([boiler-firing-values.md](boiler-firing-values.md)) |
+
+The CRC byte of each ID was recomputed with the routine of `scripts/register-survey.py`, which
+gives `a1` and `33` for the tool's two grouped IDs above. `0x77` is already
+`FanOperation.FanSpeedActual`; `0x5e` (flow at the safety limiter, `02 01 5e`, read by ebusd on
+2026-11-22) and `0x65` (lockout code, only 0 seen) are left out: only the bits were asked for.
+
+**Names.** Named only what the start and the stop of section 5 settle: `Inputs.AirPressureSwitch`
+(bit 1), `Flame` (bit 6); `Outputs.GasValvesBit0` / `Bit2` / `Bit3` (the valve group, not
+separated), `Ignition` (bit 1), `MFA1` (bit 4). Neutral names, not shown by the metadata:
+`Inputs.Ukn0`, `Ukn2`, `Ukn3` (never moved); `Ukn4` and `Ukn5`, the pair section 5 calls the
+heat request: a closer look at the bytes does not support that name. Bit 4 sets one reading after
+MFA1 at the start (`0x2b` `f0` with `0x27` `0d` at 00:36:48, then `1d` at 00:36:51) and clears
+in the same reading as MFA1 at the stop (`0x27` `0f` with `0x2b` `e0` at 00:32:34); bit 5 is not
+its plain complement, both are clear for one reading at each change (`0f` at 00:32:34, `0d` at
+00:36:48). The pattern fits a feedback of something MFA1 drives as well as a demand, so the pair
+stays unnamed. `Ukn7` is clear around the start (00:36:48–00:37:02) and the stop (00:32:32–00:32:42)
+and toggles in the pre-purge; `Outputs.Ukn5`,
+`Ukn6` (on to about a minute after the post-purge, MFA2 and the output drawn as A's pump by the
+trace colours, not separated) and `Ukn7` (never moved on 2026-12-17; `0x00` in deep idle and
+`0x80` in standby on boiler B on 2026-11-22, so bit 7 does move). The names of the tool's
+bit table (gas pressure switch, siphon, water pressure switch, H1, H2, VA, pump) are not used:
+its order failed on `0x2b`.
+
+**Answers for the fixtures.** The tool's Terminal prints the data bytes of an answer, not the
+status byte that follows the length byte; ebusd receives that status byte, `00` in every
+`50 00` answer captured through ebusd whose data are not all zero (`02 00 fd`, `02 00 3f` in
+[boiler-firing-values.md](boiler-firing-values.md)). The answers below are therefore composed:
+`00`, then the byte of `0x27` or `0x2b` of the grouped answers to boiler A of 2026-12-17
+(sections 5, tool clock), each the same memory byte the one-item request returns. None was
+captured as a one-item telegram on that day:
+
+```
+request    answer (status, byte)   step (boiler A, 2026-12-17)
+7b 01 27   00 dd                   firing, 00:31:32
+7b 01 27   00 9f                   pre-purge, 00:37:08
+7b 01 27   00 df                   ignition, 00:37:20
+7b 01 27   00 ad                   idle, 00:33:38
+77 01 2b   00 fd                   firing, 00:31:32
+77 01 2b   00 f0                   pre-purge, 00:37:08
+77 01 2b   00 ff                   ignition, 00:37:20
+77 01 2b   00 e0                   stop, valves and MFA1 off, 00:32:34
+77 01 2b   00 80                   idle, 00:33:38
+```
+
+One answer is a single telegram as captured: `77 01 2b` → `02 00 fd` (boiler B firing,
+2026-11-22, [boiler-firing-values.md](boiler-firing-values.md)).
+
 ## Equipment
 
 - Here: two WTC-GB automats, scan `W`, software `1104`, hardware `0501` (table `WH11928`), with a
@@ -442,7 +502,7 @@ Start and stop together (`0x2b` = outputs, `0x27` = inputs):
 
 ## Date
 
-2026-12-16.
+2026-12-16 and 2026-12-17 (start, run and stop of boiler A; definitions of section 6).
 
 ## Candidates (read-only), ranked
 
@@ -486,7 +546,7 @@ Start and stop together (`0x2b` = outputs, `0x27` = inputs):
    (`0x2b` bit 1), the valve group (`0x2b` bits 0, 2, 3), MFA1 (`0x2b` bit 4), the air pressure
    switch (`0x27` bit 1), the flame (`0x27` bit 6) and the heat request pair (`0x27` bits 4, 5);
    the assumed order of `0x2b` is wrong. Open: the names of `0x2b` bits 5–7 and `0x27` bit 7,
-   and which valve bit is which.
+   and which valve bit is which. Defined (3.2.1 draft) as `Inputs` and `Outputs`, section 6.
 9. **WTC-GB, a name for `EventCounters.Ukn6` (`EEA_N_KON`)**: not a new message, a rename. Needs
    the value to change once, with what happened (a mains interruption, a reset, a cold start).
 
