@@ -275,6 +275,22 @@ the request the automat expects, and ebusd decodes the values of the panel. The 
 section 8 already hold these bytes; this section adds that ebusd, with the published release,
 sent that request on a real bus.
 
+## 10. A second WTC 25-A with automat 03.15 (2026-12-17)
+
+Another owner posted a scan on
+[`aghulas/weishaupt-ebus#12`](https://github.com/aghulas/weishaupt-ebus/issues/12) (19:51 UTC).
+It was read with esp-ebus v7 firmware in its internal mode, not ebusd, and is third-party data.
+
+| Address | Answer | Device |
+|---|---|---|
+| `08` | `W`, software `0315`, hardware `0301` | automat, the same version as above |
+| `f6` | `WWST?`, `0315` / `0301` | the same boiler's second participant |
+| `35` | `W`, `9633` / `ffff` | room unit WCM-FS (196.33) |
+
+So a second unit identifies like the first. With definitions 3.2.3 or later, `08.w.ga315.SW0315`
+would load for it. No register of this unit has been read next to its display yet; the reads
+asked for are P30, P20, P42 and P43.
+
 ## Not verified
 
 - Nothing was read here. Addresses, versions and display values are as posted; the panel values
