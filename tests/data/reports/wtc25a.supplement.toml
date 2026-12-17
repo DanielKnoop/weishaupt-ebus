@@ -1,0 +1,17 @@
+# What a report of the WTC 25-A 03.15 with WRSol cannot give, as bench/profiles/wtc25a-0315-wrsol.toml assumes it.
+reason = """The automat's status broadcast from f1 (wtc25a-sw0315-third-party-reads); master 00 asks every slave
+for its identification about every 10 minutes (assumed to be the test site's master 00, master-00-slave-05)."""
+runs = [""]
+
+[[traffic]]
+reason = "the automat's status broadcast from f1 (wtc25a-sw0315-third-party-reads)"
+fixture = "ga315/Status"
+evidence = "wtc25a-sw0315-third-party-reads"
+every = 20
+first = 2
+
+[[traffic]]
+reason = "master 00 is seen on that bus; its identification requests assumed as master-00-slave-05"
+scan_cycle = "00"
+every = 600
+first = 8

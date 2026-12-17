@@ -1,0 +1,256 @@
+{
+ "kind": "weishaupt_installation_report",
+ "source": "standalone",
+ "created": "2026-12-17T11:04:26+00:00",
+ "ebusd": {
+  "version": "ebusd 26.1.26.1"
+ },
+ "raw": {
+  "list_version": 1,
+  "raw_reads": "not needed",
+  "planned": 18,
+  "sent": 18,
+  "not_sent_over_cap": [],
+  "devices": [
+   {
+    "address": "08",
+    "manufacturer": "Kromschroeder",
+    "ident": "W#   ",
+    "software": "0520",
+    "hardware": "5103",
+    "circuits": [
+     "ob"
+    ]
+   }
+  ],
+  "requests": [
+   {
+    "id": "identification",
+    "label": "identification (07 04)",
+    "address": "08",
+    "telegram": "08070400",
+    "via": "definition",
+    "definition": "scan.08/",
+    "answer": "0a50572320202005205103",
+    "decoded": "usage: read [-f] [-m SECONDS] [-s QQ] [-d ZZ] [-c CIRCUIT] [-p PRIO] [-v|-V] [-n|-N] [-i VALUE[;VALUE]*] NAME [FIELD[.N]]\n  or:  read [-f] [-m SECONDS] [-s QQ] [-d ZZ] [-v|-V] [-n|-N] [-i VALUE[;VALUE]*] -def DEFINITION (only if enabled)\n  or:  read [-f] [-m SECONDS] [-s QQ] [-c CIRCUIT] -h ZZPBSBNN[DD]*\n Read value(s) or hex message.\n  -f           force reading from the bus (same as '-m 0')\n  -m SECONDS   only return cached value if age is less than SECONDS [300]\n  -c CIRCUIT   limit to messages of CIRCUIT\n  -s QQ        override source address QQ\n  -d ZZ        override destination address ZZ\n  -p PRIO      set the message poll priority (1-9)\n  -v           increase verbosity (include names/units/comments)\n  -V           be very verbose (all attributes, plus raw data if given more than once)\n  -n           use numeric value of value=name pairs\n  -N           use numeric and named value of value=name pairs\n  -i VALUE     read additional message parameters from VALUE\n  NAME         NAME of the message to send\n  FIELD        only retrieve the field named FIELD\n  N            only retrieve the N'th field named FIELD (0-based)\n  -def         read with explicit message definition (only if enabled, allow write direction if given more than once):\n    DEFINITION message definition to use instead of known definition\n  -h           send hex read message (or answer from cache):\n    ZZ         destination address\n    PB SB      primary/secondary command byte\n    NN         number of following data bytes\n    DD         data byte(s) to send",
+    "error": null,
+    "at": "2026-12-17T11:04:26+00:00",
+    "sent": "08070400"
+   },
+   {
+    "id": "i11",
+    "label": "i11 load",
+    "address": "08",
+    "telegram": "08502203d85010",
+    "via": "definition",
+    "definition": "ob/Load",
+    "answer": "02ff00",
+    "decoded": "25.5",
+    "error": null,
+    "at": "2026-12-17T11:04:26+00:00",
+    "sent": "08502203d85010"
+   },
+   {
+    "id": "i12",
+    "label": "i12 weighted outside temperature",
+    "address": "08",
+    "telegram": "085022037e0c0a",
+    "via": "definition",
+    "definition": "ob/OutsideWeightedTemp",
+    "answer": "026000",
+    "decoded": "9.6",
+    "error": null,
+    "at": "2026-12-17T11:04:26+00:00",
+    "sent": "085022037e0c0a"
+   },
+   {
+    "id": "i13",
+    "label": "i13 heat demand temperature",
+    "address": "08",
+    "telegram": "08502203b80200",
+    "via": "definition",
+    "definition": "ob/HeatDemandTemp",
+    "answer": "02ea01",
+    "decoded": "49.0",
+    "error": null,
+    "at": "2026-12-17T11:04:26+00:00",
+    "sent": "08502203b80200"
+   },
+   {
+    "id": "i31",
+    "label": "i31 flue gas temperature",
+    "address": "08",
+    "telegram": "08502203094501",
+    "via": "definition",
+    "definition": "ob/FlueGasTemp",
+    "answer": "02b801",
+    "decoded": "44.0",
+    "error": null,
+    "at": "2026-12-17T11:04:27+00:00",
+    "sent": "08502203094501"
+   },
+   {
+    "id": "i33",
+    "label": "i33 outside temperature",
+    "address": "08",
+    "telegram": "08502203740c00",
+    "via": "definition",
+    "definition": "ob/OutsideTemp",
+    "answer": "026400",
+    "decoded": "10.0",
+    "error": null,
+    "at": "2026-12-17T11:04:27+00:00",
+    "sent": "08502203740c00"
+   },
+   {
+    "id": "i34",
+    "label": "i34 hot water temperature",
+    "address": "08",
+    "telegram": "08502203cc0e00",
+    "via": "definition",
+    "definition": "ob/DHWTemp",
+    "answer": "021c02",
+    "decoded": "54.0",
+    "error": null,
+    "at": "2026-12-17T11:04:27+00:00",
+    "sent": "08502203cc0e00"
+   },
+   {
+    "id": "register_466",
+    "label": "register 466 pump status",
+    "address": "08",
+    "telegram": "0850220381d201",
+    "via": "definition",
+    "definition": "ob/PumpStatus",
+    "answer": "020100",
+    "decoded": "1",
+    "error": null,
+    "at": "2026-12-17T11:04:28+00:00",
+    "sent": "0850220381d201"
+   },
+   {
+    "id": "register_1",
+    "label": "register 1 fault status",
+    "address": "08",
+    "telegram": "085022035c0100",
+    "via": "definition",
+    "definition": "ob/ErrorStatus",
+    "answer": "020000",
+    "decoded": "0",
+    "error": null,
+    "at": "2026-12-17T11:04:28+00:00",
+    "sent": "085022035c0100"
+   },
+   {
+    "id": "p31",
+    "label": "P31 maximum flow temperature",
+    "address": "08",
+    "telegram": "08502203f42700",
+    "via": "definition",
+    "definition": "ob/SupplyMaxTemp",
+    "answer": "02ee02",
+    "decoded": "75.0",
+    "error": null,
+    "at": "2026-12-17T11:04:28+00:00",
+    "sent": "08502203f42700"
+   },
+   {
+    "id": "eeprom_1b",
+    "label": "EEPROM 0x1b-0x26 (P42, P43)",
+    "address": "08",
+    "telegram": "08500003dfb21b",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "ERR: read timeout",
+    "at": "2026-12-17T11:04:29+00:00"
+   },
+   {
+    "id": "eeprom_27",
+    "label": "EEPROM 0x27-0x32",
+    "address": "08",
+    "telegram": "08500003e3b227",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "ERR: read timeout",
+    "at": "2026-12-17T11:04:29+00:00"
+   },
+   {
+    "id": "eeprom_33",
+    "label": "EEPROM 0x33-0x3e",
+    "address": "08",
+    "telegram": "08500003f7b233",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "ERR: read timeout",
+    "at": "2026-12-17T11:04:30+00:00"
+   },
+   {
+    "id": "eeprom_3f",
+    "label": "EEPROM 0x3f-0x4a",
+    "address": "08",
+    "telegram": "08500003fbb23f",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "ERR: read timeout",
+    "at": "2026-12-17T11:04:32+00:00"
+   },
+   {
+    "id": "slot_p30",
+    "label": "display slot 1e (P30)",
+    "address": "08",
+    "telegram": "08500302011e",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "ERR: read timeout",
+    "at": "2026-12-17T11:04:33+00:00"
+   },
+   {
+    "id": "slot_p20",
+    "label": "display slot 14 (P20)",
+    "address": "08",
+    "telegram": "085003020114",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "ERR: read timeout",
+    "at": "2026-12-17T11:04:34+00:00"
+   },
+   {
+    "id": "slot_flue_gas",
+    "label": "display slot 9f (flue gas)",
+    "address": "08",
+    "telegram": "08500302019f",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "ERR: read timeout",
+    "at": "2026-12-17T11:04:35+00:00"
+   },
+   {
+    "id": "xram_e316",
+    "label": "XRAM 0xe316-0xe31c (i19 water pressure)",
+    "address": "08",
+    "telegram": "085000054e06e36316",
+    "via": "definition",
+    "definition": "ob/SensorValues",
+    "answer": "0800321c1b19d81302",
+    "decoded": "0;50;28;27;25;1.9;0.2",
+    "error": null,
+    "at": "2026-12-17T11:04:36+00:00",
+    "sent": "085000054e06e36316"
+   }
+  ]
+ }
+}

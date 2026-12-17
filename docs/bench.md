@@ -61,7 +61,8 @@ profile; where a record has only a scan result, the profile says the answer is c
 | `wtc25a-0315-wrsol` | WTC 25-A (03.15), WRSol 2.0 (TEM), WCM-EM, WCM-FS, no system manager | `--scanconfig`: `08.w.ga315.SW0315`, room unit and module files, `ga315/Status`; every file found for `15` loads whole |
 
 Profile format: comments in the files. A device: `slave`, `ident` (the `07 04` answer, length byte
-first), `circuits` (fixtures that answer), `inquiry` (its master broadcasts its identification
+first), `circuits` (fixtures that answer), `evidence_only` (only the readings of these records
+answer), `inquiry` (its master broadcasts its identification
 after `07 fe`), `master` (default: slave − 5), `unmatched` (`silent`, `nak`, `badcrc`, `ff`: what
 an unknown request gets), `answers` and `faults` (`request` as `pb sb nn data`). Traffic:
 `fixture` (a passive reading, `circuit/Message`, optional `evidence`), `telegram`
@@ -83,6 +84,115 @@ Established with the archives of `out/release/` (results in the hand-over of 202
 - **ebusd's own requests.** Every read is ebusd's `read`, not a raw telegram: a request ebusd builds
   differently from the recorded one gets no answer and the run lists it with the nearest known one.
 
+## Installation reports
+
+Every installation that sends a report (button *Prepare an installation report* of ha-weishaupt
+2.2.0 and later, or `report_core.py` on its own) becomes a profile, so that it is replayed before
+each release.
+
+| Piece | What it does |
+|---|---|
+| `schemas/installation-report.schema.json` | The report as the integration (report 1, request list 1) and the stand-alone script write it; the bridge's raw part is the same. |
+| `scripts/report_to_profile.py` | Report → `bench/profiles/<name>.toml`, `evidence/<name>.md` (the requests and answers on table rows, versions, what the report cannot say), new readings appended to `evidence/fixtures.toml` (reads through a definition, with the value the user's ebusd decoded). |
+| `scripts/report_from_issue.py` | The link of the report attached to an issue (label `installation report`, the author's or the owner's last `.json` file). |
+| `.github/workflows/report-to-bench.yml` | By hand, with an issue number: downloads the report, makes the profile against the latest definitions release, checks the new readings (`scripts/fixtures.py check` with the fork's ebusd), runs the bench with stock and fork ebusd, pushes `report/issue-<n>` and opens a **draft** pull request with the converter's and the bench's output; with the default `--assume scan-cycle` its title and first line say the traffic is assumed. No comment, no secret beyond the job's token. |
+| `scripts/bench_report.py` | A report made on the bench: a profile, ebusd, and the integration's own `report_core.py` (`tests/data/reports/`). |
+
+```sh
+scripts/report_to_profile.py report.json --release <archive> --issue 12 --supplement s.toml
+scripts/report_to_profile.py report.json --release <archive> --issue 12 --assume scan-cycle
+```
+
+**Untrusted data.** The report is parsed as JSON only, size-capped, checked against the schema,
+and only the fields the converter needs are read, each against a strict pattern (addresses, hex,
+four-digit versions, printable five-character IDs, known manufacturers, file and definition names,
+field values). Free text (ebusd's errors, labels, a decoded text that is not values) is never
+copied; what is dropped is listed by kind, not by value (rule 4). The workflow takes the issue
+number as a checked input, passes every value through the environment, and runs no text of the
+issue.
+
+**What a report (version 1) gives**: the devices of ebusd's scan (manufacturer, ID, software,
+hardware, circuits), the identification answer of each (through ebusd's scan message, also without
+`--enablehex`), the reads of the request list with their raw answers, the files ebusd loaded
+(integration only: the diagnostics), the versions. Identification answers missing from a report
+are composed from the scan text (flagged: an ID byte the text does not show, such as the WTC 25-A's
+`0f 00 0f b1`, cannot be recovered).
+
+**What it cannot give, and what the converter does about it**:
+
+- *The traffic of the other participants.* ebusd scans a slave only once it has seen it or its
+  master: with no traffic, nothing loads under `--scanconfig`. The converter refuses to make a
+  profile that leaves a reported device unreachable, and says so, unless a supplement gives the
+  traffic and runs (each with its reason, written into the profile's header), or
+  `--assume scan-cycle` (the workflow's default) assumes a master 00 that scans every device, so
+  that every reported file is loaded. The status broadcast is then not checked, nor a discovery
+  limit: a lone WTC-OB's report passes with it, where `wtc-ob-alone` asserts that `08` is not
+  scanned. Whether the workflow should default to `none` instead (then a v1 report needs a
+  supplement) is the owner's call.
+- *The scan option of the user's ebusd.* Runs default to `--scanconfig`; a supplement adds others.
+- *ebusd's error lines.* A run allows only what follows from the profile itself (an address
+  scanned with no device there, a device the report shows without a file); any other line fails.
+- *Bytes ebusd sent otherwise.* A read whose `sent` bytes differ from the list's is kept out (the
+  answer belongs to ebusd's bytes), and so is a read whose definition in the release under test
+  sends other bytes: both go to the reviewer.
+- *Files of an older release.* A file the user's ebusd loaded that the release under test no
+  longer has (the WRSol's `tem/` after 3.2.2) is expected as none, for the reviewer.
+- Readings already on record are not repeated; `--link-evidence <record>` replays that record's
+  readings too.
+
+**Acceptance (2026-12-17).** Reports of the two hand-written profiles' installations, made by
+ha-weishaupt 2.3.1's `report_core.py` against the bench (`tests/data/reports/`), with the
+supplements of `tests/data/reports/` (the traffic those profiles assume) and the records linked:
+on 3.2.3 the profiles give the same results as `wtc-ob-alone` and `wtc25a-0315-wrsol`, with stock
+and fork ebusd (files per address, 33 and 3 reads, status `ob/Status` and `ga315/Status`, no
+error, the known limit). The same report-made WTC 25-A profile fails on 3.2.1, stock and fork, with both
+defects users met that day: the WRSol file (`tem/15..sol.SW2522.csv:3: duplicate entry`) and the 03.15
+`SupplyMinTemp` / `OutsideTempCorrection` request one byte too long (no answer to ebusd's read).
+With `--assume scan-cycle` the three sample reports (the integration's included) pass on 3.2.3.
+The workflow's shell steps were run locally with `gh`, `curl` and the push stubbed (no `act`); its
+first run on GitHub is untested: see below.
+
+**Before the first run on GitHub**: the repository setting *Allow GitHub Actions to create and
+approve pull requests* must be on, or `gh pr create` is refused; a pull request opened with the
+job's token starts no other workflow (`ci.yml` runs once the PR is updated by hand, or re-run);
+whether `user-attachments` files of a public repository download without a session is not
+verified (no report has been attached yet).
+
+## Report version 2 (design, not built)
+
+What the report must add so that a whole installation can be replayed without a supplement:
+
+1. **A short passive listen.** Who talks to whom, which masters inquire: ebusd's `grab result all`
+   at the end of the report (ebusd collects while the requests are sent, two to three minutes),
+   giving each telegram seen with its count, and the masters of `info` in the raw part. Converted:
+   each periodic telegram a `[[traffic]]` `telegram` (period = listen time / count), a master seen
+   sending `07 04` to the slaves a `scan_cycle`, the broadcast from `f1` the run's status. To check
+   on a real ebusd first: whether grabbing is on by default, and whether turning it on and off
+   again is a change the report may make.
+2. **ebusd's load result per address and its error lines.** The files per address in the raw
+   part (the bridge's report has no diagnostics), the scan option and `--enablehex` ebusd runs
+   with, and ebusd's own error lines since its start (`[… error]` and `ERR` lines, the
+   `scan config` and `error reading scan config file` lines first), scrubbed of addresses and
+   host names. Converted: the runs' scan option; the error lines into the record, and the expected
+   files where ebusd refused one (for the reviewer: an error of the user's release is what the
+   bench should catch on the next one).
+3. **The schema version.** `report_version: 2` in both forms (the stand-alone one has none today),
+   `raw.list_version` unchanged while the request list is; the converter keeps reading version 1.
+
+Two defects of `report_core.py` 2.3.1 seen on the bench, for the same change: the identification
+goes through ebusd's scan message, whose name is empty, so `read -f -c scan.08 ` returns ebusd's
+usage text as `decoded` (the bytes from `find -h` are right); and `raw_reads` stays `not needed`
+when ebusd takes `hex` but every `hex` request gets another error (no answer).
+
+Minimal changes per repository (for the main session to plan; nothing is changed yet):
+
+| Repository | Change |
+|---|---|
+| `report_core.py` (ha-weishaupt, byte-identical copy in weishaupt2mqtt) | `grab result all` after the requests (and `grab enable` before them if it is off), parsed into `raw.listen` (`telegram`, `count`, `seconds`); `raw.masters` from `info`; `files` per device; no `read -f` for a definition with an empty name; `raw_reads` "enabled" once ebusd took a `hex` request; `TcpEbusd` admits `grab`; `REPORT_VERSION = 2` in `standalone()`. |
+| ha-weishaupt (`report.py`) | `report_version: 2`; `ebusd.options` (scan option, `--enablehex`) and `ebusd.errors` (filtered error lines) where ebusd is a Home Assistant add-on, through the Supervisor (add-on info and logs), else absent. |
+| weishaupt2mqtt (bridge, add-on `run.sh`) | ebusd's log to a file the bridge reads (a ring of lines); the bridge adds `ebusd.options` (the arguments it started ebusd with) and `ebusd.errors` to its `report` answer. |
+| weishaupt-ebus | Schema version 2 beside 1; the converter reads `listen` into traffic, the options into runs, the errors into the record; a test per new part. |
+
 ## Not yet
 
 - **Bridge upgrade.** Both upgrade scenarios fail on bridge 0.3.0 (main `44b73b8`): the state file
@@ -93,9 +203,6 @@ Established with the archives of `out/release/` (results in the hand-over of 202
 - **Home Assistant integration stage.** `pytest-homeassistant` in `~/dev/ha-weishaupt` already
   replays ebusd captures; the next stage records the bench's ebusd answers (or the bridge's MQTT
   topics) and feeds them to the integration's tests. Not built.
-- **Installation reports as profiles.** The integration's installation report holds a user's raw
-  reads with their requests: a converter to a profile (identification answers, `answers`) would
-  add each reporting installation to the bench, with its own record under `evidence/`.
 - **Client CI.** The bench runs locally (Docker, ~4 minutes per build). The bridge and add-on
   repositories could run the bridge stage on their pull requests against the latest release.
 - **Timing and noise faults.** Answers come at once; a profile cannot yet delay an answer, drop

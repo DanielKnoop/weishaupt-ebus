@@ -1089,7 +1089,17 @@ file only with `--scanconfig=08`, asserted as a known limit. Next:
 
 - the bridge's upgrade scenarios go green with the write-guard fix of the bridge (state file
   against the add-on option, retained `bridge/config/set`);
-- installation reports (`ha-weishaupt` 2.2.0) converted to profiles, each with its record;
+- installation reports (`ha-weishaupt` 2.2.0) converted to profiles, each with its record:
+  *built 2026-12-17 (local branch, owner's approval of the task):* schema
+  `schemas/installation-report.schema.json` (report 1, list 1), converter
+  `scripts/report_to_profile.py` (+ `report_from_issue.py`, `bench_report.py`), workflow
+  `report-to-bench.yml` (by hand, issue number → draft PR; not yet run on GitHub: needs the setting
+  *Allow GitHub Actions to create pull requests*). Acceptance on 3.2.3: reports of the
+  `wtc-ob-alone` and `wtc25a-0315-wrsol` installations, made by ha-weishaupt's `report_core.py` on
+  the bench, give the same bench results, stock and fork; the WTC 25-A one fails on 3.2.1 with the
+  WRSol file and the P30/P20 request. A report v1 has no traffic: the converter refuses or takes a
+  supplement / `--assume scan-cycle`. Report v2 (listen, ebusd's load result and errors, schema
+  version): designed in `docs/bench.md`, for the integration, the bridge and `report_core.py`;
 - a Home Assistant stage (the integration's `pytest-homeassistant` tests fed with the bench's
   ebusd or MQTT output);
 - the bridge stage in the bridge's and the add-on's CI, against the latest release;
