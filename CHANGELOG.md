@@ -3,6 +3,24 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.2.3 (draft)
+
+Compatible with 3.2.2: no message added, renamed or removed; two requests corrected. No client
+has to change: the metadata of the two messages is the same (no entry changes in
+`weishaupt-metadata-3.2.3.json` besides the version); the Home Assistant integration and the
+bridge / add-on Weishaupt2MQTT read the right values once they vendor 3.2.3.
+
+- **Gas boilers with automat software 03.15 (`08.w.ga315.SW0315`): `SupplyMinTemp` (P30) and
+  `OutsideTempCorrection` (P20) read the right slot.** From 3.1.0 to 3.2.2 both sent two data
+  bytes, `01` and the slot, where the automat takes one, the slot: the `01` of the telegrams they
+  were built from is the length byte. A second WTC 25-A answered that request with
+  `06 30 ff 49 0b 00 00` for both, shown as `-` for P30 and −1 for P20, while the same slots
+  read with one byte gave 8 and 0, its display values
+  ([record](evidence/wtc25a-sw0315-third-party-reads.md), section 8). The IDs are `1e` and `14`;
+  both messages now rest on two boilers. The fixtures had copied the same `01`; the release
+  check now compares the whole request a message sends, length byte included, with the request
+  its record writes out.
+
 ## 3.2.2 (2026-12-17)
 
 Compatible with 3.2.1. One file removed, which no installation ever loaded: nothing changes for

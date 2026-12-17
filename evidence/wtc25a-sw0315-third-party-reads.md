@@ -90,7 +90,8 @@ the length byte, so it went out as an extra first data byte:
   byte on a memory read").
 - **Display slots**: three different slots gave one answer, so the automat did not read the slot
   from the byte that carried it; most likely it took the `01` as the slot. The answer is not
-  decoded here.
+  decoded here. The same request, `31 08 50 03 02 01 1e`, is the one definitions 3.1.0 to 3.2.2
+  send for `SupplyMinTemp`: their ID carried the `01` too (section 8).
 - **Room unit and module** answered despite the extra byte, with the right values in the last two
   bytes. How they parse a four-byte request is not known; the `00 80` in front is taken as part
   of the same artefact until a read without `-n` shows two bytes.
@@ -189,8 +190,8 @@ its fixtures.
 |---|---|---|---|
 | `Status` (passive, `50 0a` from `f1`) | – | the layout of `KaStatus` on three single gas boilers: the telegram of section 5, the three of the other 25-A, the 357 of the WTC 45-A ([wtc45a-third-party-data.md](wtc45a-third-party-data.md)); phase names from the manual of the WTC 15-A to 32-A (83053005, p. 41) | byte 3 bits `02` and `10`, byte 6 (section 5), phases above 9 |
 | `InstallerParameters` | `50 00`, `df b2 1b` | request and answer of the other 25-A (its section 7): P42 at `0x20` and P43 at `0x21` equal its display (60 and 70 %), and `0x21` followed a change of P43 | the ten other bytes: placed by the vendor tool's table and inside the manual's ranges ([automat-firmware-tables.md](automat-firmware-tables.md)), compared with nothing |
-| `SupplyMinTemp` (P30) | `50 03`, `01 1e` | the telegram of the other 25-A: 41, equal to its display | – |
-| `OutsideTempCorrection` (P20) | `50 03`, `01 14` | the telegram of the other 25-A: −1 K, equal to its display | – |
+| `SupplyMinTemp` (P30) | `50 03`, `1e` (3.1.0 to 3.2.2: `01 1e`, section 8) | the telegram of the other 25-A: 41, equal to its display; from 3.2.3 also this boiler: 8, equal to its display (section 8) | – |
+| `OutsideTempCorrection` (P20) | `50 03`, `14` (3.1.0 to 3.2.2: `01 14`, section 8) | the telegram of the other 25-A: −1 K, equal to its display; from 3.2.3 also this boiler: 0 K, equal to its display (section 8) | – |
 
 `Status` uses one model, `GasAStatus`, with the file `08.w.ga12.SW1200` of the WTC 45-A. Byte 6
 is `StorageTemp` in half degrees there too, as in `KaStatus` (section 5): this telegram decodes
@@ -224,14 +225,48 @@ the telegram of section 5 as `ga315 Status` (`BurnerOff`, flow 39.0, hot water 5
 11.000), the other 25-A's memory answer as `0;60;70` and its two slot answers as 41 and −1.
 
 What would make the file rest on two boilers instead of one: `df b2 1b` and the two slots read
-again on this boiler without `-n`.
+again on this boiler without `-n`. The two slots were (section 8); `df b2 1b` was answered, with no
+display value for P42 and P43 yet.
+
+## 8. Display slots read again, and what definitions 3.2.2 send (2026-12-17)
+
+The reporter repeated the slot reads without `-n` and read the file's two messages through ebusd
+with release 3.1.0 (`aghulas/weishaupt-ebus#8`, comment of 2026-12-17 07:55 UTC; the slot reads
+of the day before gave the same bytes). The panel values are from the reporter's list of all
+`P` values of the same morning (comment of 07:39 UTC). Third-party data, bytes as posted:
+
+| Sent | Request on the bus | Answer | Decoded | Panel |
+|---|---|---|---|---|
+| `ebusctl hex 085003011e` | `31 08 50 03 01 1e` | `06 36 08 17 1f 08 08` | P30 = 8 | P30: 8 |
+| `ebusctl hex 0850030114` | `31 08 50 03 01 14` | `06 37 00 11 15 fc fc` | P20 = 0 | P20: 0 |
+| `read -f -c ga315 SupplyMinTemp` | `31 08 50 03 02 01 1e` | `06 30 ff 49 0b 00 00` | `-` | |
+| `read -f -c ga315 OutsideTempCorrection` | `31 08 50 03 02 01 14` | `06 30 ff 49 0b 00 00` | −1 | |
+
+The last two rows are from the reporter's ebusd log (`sent MS cmd: 3108500302011e / 0630ff490b0000`,
+`31085003020114 / 0630ff490b0000`), with `find -h` showing the ID `011e` and `0114`.
+
+- **The request is one data byte, the slot.** Sent that way both slots answer with the layout of
+  the other 25-A (type byte, value, slot numbers, lower bound) and the value on the panel: P30 8,
+  P20 0. The `01` in the other 25-A's telegrams (`31 08 50 03 01 1e`) is the length byte `NN`;
+  definitions 3.1.0 to 3.2.2 took it as data and send two bytes, which the automat answers with
+  `06 30 ff 49 0b 00 00` whatever the slot: the `-n` answer of section 3. The value ebusd shows
+  for P20 there, −1, is the `ff` of that answer and equals the other boiler's P20 by chance.
+- **Why the checks passed.** The fixtures of the other 25-A had copied the same `01` into their
+  request (`master = "01 1e"`), so request and ID agreed with each other and the answer decoded.
+  From 3.2.3 the IDs are `1e` and `14`, the fixtures send `1e` and `14`, and the fixtures check
+  compares the whole request a message sends (`QQ ZZ PB SB NN` and data) with a request its
+  record writes out on the same line: 3.2.2 fails it for these two readings, 3.2.3 passes.
+- With these two rows the two messages rest on two boilers with software `0315`. Between the two
+  boilers only the value byte differs (`29` / `08` for P30, `ff` / `00` for P20); type byte, slot
+  numbers and lower bound are the same.
 
 ## Not verified
 
 - Nothing was read here. Addresses, versions and display values are as posted; the panel values
   were read by the reporter, not photographed.
-- The extra data byte is derived from ebusd's source, not from a bus trace of the reporter's
-  requests.
+- The extra data byte of the `-n` requests (section 3) is derived from ebusd's source, not from a
+  bus trace of the reporter's requests. For the reads through the definitions (section 8) the
+  reporter's ebusd log shows the request it sent.
 - The file selection of section 4 (release 3.0.2) was not run in ebusd; that of the 3.1 lot was
   (section 7).
 - Where "Calorifer" is shown (boiler, room unit or solar module) and what it measures is not known.

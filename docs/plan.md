@@ -1077,6 +1077,21 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **3.2.3 prepared locally 2026-12-17 (owner's word « Oui, lance »), not pushed:** fork branch
+  `defs-ga315-slot` on `weishaupt` `71db04e` (3.2.2), one commit: `SupplyMinTemp` (P30) and
+  `OutsideTempCorrection` (P20) of `08.w.ga315.SW0315` send the slot alone (`@ext(0x1e)`,
+  `@ext(0x14)`), the comment of `slotr` says so. Up to 3.2.2 they sent `01` and the slot, the
+  `01` being the length byte of the source telegram; a second WTC 25-A answered that request
+  with `06 30 ff 49 0b 00 00` (`-` / −1) and the slot alone with 8 and 0, its panel values
+  (aghulas/weishaupt-ebus#8, [record](../evidence/wtc25a-sw0315-third-party-reads.md), section 8).
+  Fixtures corrected (`1e` / `14`) and two added from that boiler; `scripts/fixtures.py check`
+  now compares the whole request a message sends (`QQ ZZ PB SB NN` data) with a request written
+  out on the line of its record (32 readings have one; 3.2.2 fails for the two slot reads).
+  Metadata unchanged but for version and commit; no client has to change. `release.sh 3.2.3`:
+  unit tests ok, ALL CHECKS PASSED, 1211 messages in each archive (stock ebusd 26.1
+  `--checkconfig`, no error), scan check on the English archive ok (8 runs, both builds),
+  fixtures 1189; `sha256sums-3.2.3.txt` `a28d8929…`. **Owner:** push, fast-forward `weishaupt`
+  to `defs-ga315-slot`, tag and release 3.2.3.
 - **3.2.2 released 2026-12-17 (owner's word "Oui, publie"), Latest:** [weishaupt-3.2.2](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.2.2), fork `weishaupt` `71db04e` (the WRSol file `tem/15..sol.SW2522` dropped); downloaded assets match their sums (`sha256sums-3.2.2.txt` `d36b8e1b…`), 1211 messages (4 conditional) in stock ebusd 26.1 for each archive. No client has to change. The paragraph below records how it was prepared.
 - **3.2.2 prepared locally 2026-12-17 (owner's word « Oui, lance-la »), not pushed:** fork
   branch `defs-wrsol-id` on `weishaupt` `5d8fbfd`, one commit dropping `tem/15..sol.SW2522`. The

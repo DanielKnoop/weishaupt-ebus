@@ -17,6 +17,9 @@ check fails (exit 1) when a reading
     answer on one line of the record, the row of a table; `"text"`: each somewhere in it);
   - has a request that is not the ID of the definition (read), is not to the register of the
     definition (write), or does not come from the source the definition names (passive);
+  - sits on a line of its record that writes the request out from its source address
+    (QQ ZZ PB SB ...), and that request is not the one the message sends, QQ ZZ PB SB NN and
+    the data as ebusd builds them (a length byte taken as data, in the reading or in the ID);
   - is not recognised by ebusd as this message, or decodes to another value than `expect`;
   - belongs to a complete parameter block of a boiler (InstallerParameters1 to 5 of one circuit
     in one block of the source) whose check byte, EEPROM 0x51, is not the one the 54 bytes
@@ -106,6 +109,16 @@ def holds(text, hexbytes):
     return False
 
 
+def request_lines(lines, master, slave):
+    """Lines of a record that hold the telegram of a reading: the master bytes, and the answer
+    when there is one. On such a line a request written out from its source address (QQ ZZ PB SB
+    ...) has to be the one the message sends; a master that carries the length byte, or an ID
+    that does, gives a request the record does not have."""
+    if not master:
+        return []
+    return [line for line in lines if holds(line, master) and (not slave or holds(line, slave))]
+
+
 def nn(hexbytes):
     return f"{len(hexbytes.split()):02x}" + hexbytes.replace(" ", "")
 
@@ -173,6 +186,16 @@ def structure(readings, msgs):
             if name not in fields:
                 bad.append(f"{where}: field {name} is not in the message")
         telegram = qq + m["zz"] + pbsb + nn(master)
+        head = f"{qq} {m['zz']} {pbsb[:2]} {pbsb[2:]}"
+        # what ebusd sends: for a read the ID of the definition, otherwise the bytes of the reading
+        data = nn(" ".join(mid[i:i + 2] for i in range(0, len(mid), 2)) if typ == "read" and mid else master)
+        sent = head + " " + " ".join(data[i:i + 2] for i in range(0, len(data), 2))
+        for line in request_lines(lines, master, slave):
+            if holds(line, head) and not holds(line, sent):
+                bad.append(f"{where}: evidence/{r['evidence']}.md has the request {head} … on the line of these "
+                           f"bytes, and not {sent}, the request this message sends (QQ ZZ PB SB NN data): "
+                           f"is the length byte NN in master, or in the ID of the definition?")
+                break
         telegram += "/" + (nn(slave) if slave is not None else "")  # no slave part: sent to a master or to all
         item = {"n": n, "where": where, "key": key, "circuit": r["circuit"], "message": r["message"], "type": typ,
                 "qq": qq, "zz": m["zz"], "pbsb": pbsb, "master": master, "slave": slave, "telegram": telegram,

@@ -332,8 +332,9 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   `08..hc`. Both read the status broadcast, with the phase names of the vendor manual of the
   WTC 15-A to 32-A. The 1200 file reads P31, P32, P41 and P42 from memory: established from
   memory dumps of one WTC 45-A taken around changes on its panel; the request itself was never
-  seen answered by a 1200 automat. The 0315 file reads P42 and P43 from memory and P30 and P20
-  through the display, each compared with the display of one WTC 25-A. The flue gas byte of the
+  seen answered by a 1200 automat. The 0315 file reads P42 and P43 from memory, compared with
+  the display of one WTC 25-A, and P30 and P20 through the display, compared with the displays of
+  two WTC 25-A (from 3.2.3; before, the two reads sent a wrong request and showed a wrong value). The flue gas byte of the
   broadcast is not established on these boilers.
 - **Oil boiler WTC-OB (`08.w.ob.HW5103`), read only, third-party data.** This project has no
   oil boiler. The file rests on the reads that the owner of one WTC-OB 35-B (automat software
@@ -536,6 +537,10 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.2.3, on the gas boilers with automat software 03.15 (`ga315`):** `SupplyMinTemp`
+  (P30) and `OutsideTempCorrection` (P20) send the slot as the only data byte. Up to 3.2.2 they
+  sent one byte too many, and the boiler answered with a value that is not the parameter's
+  (`-` for P30, −1 for P20, whatever the display shows).
 - **Since 3.2.2, no WRSol file (`tem/` removed).** ebusd refused the solar controller's file of
   3.1.0 to 3.2.1 after every scan ("duplicate ID"), so it never loaded: nothing an installation
   read changes. See "Content and counts".

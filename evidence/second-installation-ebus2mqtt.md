@@ -215,7 +215,8 @@ decides"). They tested one register (the normal room temperature); that the prog
 
 ### Display slots of the boiler: `50 03` (read) and `50 04` (write)
 
-Read `08 50 03 01 <slot>`, answer six bytes for a slot below `80` (type, value, two slot
+Read `08 50 03` with one data byte, the slot: the request is `08 50 03 01 <slot>`, where `01`
+is the length byte `NN`, not data. Answer six bytes for a slot below `80` (type, value, two slot
 numbers, two more bytes), five for a slot from `80` on (type, 16-bit value low byte first, two
 slot numbers). Five telegrams are published:
 
@@ -226,6 +227,14 @@ slot numbers). Five telegrams are published:
 31 08 50 03 01 aa  /  05 60 e6 01 29 2b         i42 = 486
 31 08 50 03 01 8c  /  05 b6 03 00 0b 0d         slot 8c = 3
 ```
+
+*Correction (2026-12-17):* definitions 3.1.0 to 3.2.2 took the `01` of these telegrams as a data
+byte, so `SupplyMinTemp` and `OutsideTempCorrection` of `08.w.ga315.SW0315` sent
+`31 08 50 03 02 01 1e`, a request this automat answers with a value that is not the slot's; the
+fixtures still decoded, because they had copied the same `01` into the request. Found on a second
+WTC 25-A ([wtc25a-sw0315-third-party-reads.md](wtc25a-sw0315-third-party-reads.md), section 8);
+the IDs are `1e` and `14` from 3.2.3, and the fixtures check now compares the request a message
+sends, `NN` included, with a request the record writes out.
 
 Their slot table (WTC 25-A), all marked proven against the display unless noted:
 

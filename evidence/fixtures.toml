@@ -2760,8 +2760,8 @@ date = "2026-11-23"
 circuit = "ga315"
 where = "row"
 readings = [
-  { message = "SupplyMinTemp", master = "01 1e", slave = "36 29 17 1f 08 08", expect = { value = 41 }, note = "P30 41 °C, as on the display" },
-  { message = "OutsideTempCorrection", master = "01 14", slave = "37 ff 11 15 fc fc", expect = { value = -1 }, note = "P20 -1 K, as on the display" },
+  { message = "SupplyMinTemp", master = "1e", slave = "36 29 17 1f 08 08", expect = { value = 41 }, note = "P30 41 °C, as on the display" },
+  { message = "OutsideTempCorrection", master = "14", slave = "37 ff 11 15 fc fc", expect = { value = -1 }, note = "P20 -1 K, as on the display" },
 ]
 
 # wtc25a-sw0315-third-party-reads: the status broadcast of a second gas WTC 25-A (03.15), posted on
@@ -2777,6 +2777,18 @@ where = "text"
 without = ["ka"]
 readings = [
   { message = "Status", master = "01 00 07 00 00 4e 60 68 00 0b f6 0b 08", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", gasvalve1 = "off", gasvalve2 = "off", pump = "off", burnerrunning = "off", load = 0, supplytemp = 39.0, storagetemp = 48.0, dhwtemp = 52.0, outsidetemp = 11.0, outsideweightedtemp = 11.961, supplysettemp = 8 }, note = "burner and pump off; byte 3 reads 00 (bit 02 clear); panel at the same time: Calorifer 48.0, warm water 52.0, boiler 39" },
+]
+
+# wtc25a-sw0315-third-party-reads: the two display slots of the second WTC 25-A (03.15), read
+# with one data byte, the slot (section 8); the values of its panel. Third-party data.
+[[block]]
+evidence = "wtc25a-sw0315-third-party-reads"
+date = "2026-12-17"
+circuit = "ga315"
+where = "row"
+readings = [
+  { message = "SupplyMinTemp", master = "1e", slave = "36 08 17 1f 08 08", expect = { value = 8 }, note = "P30 8 °C, as on the panel" },
+  { message = "OutsideTempCorrection", master = "14", slave = "37 00 11 15 fc fc", expect = { value = 0 }, note = "P20 0 K, as on the panel" },
 ]
 
 # decouple-min-range: the operator's write of 50.5 above the former bound, and its read; source ff

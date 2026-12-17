@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
@@ -303,6 +304,31 @@ class TestFixtures(unittest.TestCase):
         done, bad = fx.parameter_blocks(self._block(InstallerParameters5="00 c2 02 15"))
         self.assertEqual(done, 0)
         self.assertEqual(len(bad), 1)
+
+    def _slot_read(self, mid, master):
+        """A display-slot read checked against a record that writes the request out in full."""
+        with tempfile.TemporaryDirectory() as d:
+            name = f"slot-record-{mid}-{master.replace(' ', '')}"
+            with open(os.path.join(d, name + ".md"), "w", encoding="utf-8") as f:
+                f.write("Read on 2026-11-23:\n\n31 08 50 03 01 1e  /  06 36 29 17 1f 08 08      P30 = 41\n")
+            msg = {"ids": {"r": "5003" + mid}, "qq": "", "zz": "08",
+                   "fields": [{"name": "value", "type": "UCH"}]}
+            reading = {"block": 1, "evidence": name, "date": "2026-11-23", "circuit": "ga315",
+                       "message": "SupplyMinTemp", "where": "row", "master": master,
+                       "slave": "36 29 17 1f 08 08", "expect": {"value": 41}}
+            with patch.object(fx.md, "EVIDENCE", d):
+                return fx.structure([reading], {"ga315/SupplyMinTemp": msg})[1]
+
+    def test_request_as_the_record_writes_it(self):
+        # one data byte, the slot: the request ebusd builds is the one of the record
+        self.assertEqual(self._slot_read("1e", "1e"), [])
+        # 3.2.2: 01 in the ID and in the reading, both copied from the length byte
+        bad = self._slot_read("011e", "01 1e")
+        self.assertEqual(len(bad), 1)
+        self.assertIn("31 08 50 03 02 01 1e", bad[0])
+        # the reading corrected, the definition not
+        bad = self._slot_read("011e", "1e")
+        self.assertTrue(any("not the ID of the definition" in b for b in bad))
 
     def test_holds_respects_hex_boundaries(self):
         self.assertTrue(fx.holds("req 25 00 ans 01 00", "25 00"))
