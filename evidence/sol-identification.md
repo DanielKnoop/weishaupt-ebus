@@ -162,8 +162,10 @@ behind it. Its 04-020 value would.
 
 **What would confirm it.** One WRSol 2.1 set to a value between 6 and 16 (the classes after the
 first row), with its scan answer: `ebusctl info` or ebusd's `scan XX: ;TEM;…` line names the
-address. A value of 3 to 5 would confirm the first row only. A second check on the 2.0: whether
-its menu offers 04-020 at all (software 2522 is later than the 2008 manual).
+address. A value of 3 to 5 would confirm the first row only. The 2.0 is settled: the owner of
+the WRSol 2.0 at `15` (software 2522) reports that its menu has no eBUS setting
+([#8, 2026-12-17 15:37 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7811239737)),
+so its address is fixed at `15`.
 
 **Open: the WRSol 2.40 at `fc`.** DanielKnoop's WRSol 2.40 (software 2422) answers at `fc`,
 master `f7`: index 20 of the same order, outside 2 … 16, and the address 83272304 gives to room
@@ -194,6 +196,29 @@ Weishaupt-Geräte", chapter 11, which is not on the vendor portal under that tit
 shifts fit two software versions with the same layout, but neither list comes with a read and the
 value the controller's display showed, and no WRSol answer of any register is on record. Rule 3:
 no register enters on them.
+
+**First answers, WRSol 2.0 at `15` (software 2522), 2026-12-17**
+([#8, 15:30](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7811032801) and
+[15:37 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7811239737)):
+
+- **Service `09 00` answers, `09 02` gives zeros.** ebusd's `find -h` for the buffer top shows
+  `31150900038af402 / 021702`: master `31`, service `09 00`, register `0xf48a`, answer `0x0217`
+  = 535, read as 53.5 °C.
+- **Decoded `09 00` answers at the right-hand column's addresses:**
+  - buffer top 53.5;
+  - buffer bottom 29.1;
+  - collector 28.9;
+  - partial yield 7724 kWh;
+  - total yield 107.7;
+  - collector pump hours 22017;
+  - collector maximum 54.0.
+- **The counters** agree with the owner's panel check of 2026-12-16. **The temperatures** have no
+  display value taken at the same moment yet.
+- **No other reader:** a `grab` of that bus shows no telegram from master `10`; only ebusd (`31`)
+  reads `15`. A WRSol file therefore depends on no system manager.
+
+These answers support the right-hand column with service `09 00` for software 2522. They are not
+enough for rule 3 until each temperature is read next to the display.
 
 Other sources checked, none of which gives a WRSol register:
 
