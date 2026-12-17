@@ -26,6 +26,7 @@ manufacturer TEM), the fork's own TEM files only; upstream's `tem/` files are no
 | `15` | `TEM;17929;2522;1112` | WRSol (taschenorakel) | FHEM forum msg1321480 (2024-10-01), in [third-party-forum-and-repositories.md](third-party-forum-and-repositories.md), section 1 |
 | `15` | `TEM;WRSOL;0201;6521` | WRSol 2.1 (Spassat35i) | msg749385, same record |
 | `fc` | TEM, software `2422` | WRSol (DanielKnoop, WRSol 2.40 in their file) | same record |
+| `06` (master `01`) | `TEM;WRSOL;0201;6521` (as ebusd logs it: `read scan config file tem/06..sc2.csv for ID "wrsol", SW0201, HW6521`) | WRSol 2.1, with a WTC, a WCM-FS at master `70` and a module at `51` (`nokia001`) | [john30/ebusd-configuration#9, comment of 2024-11-22](https://github.com/john30/ebusd-configuration/issues/9#issuecomment-2494741183), an ebusd log |
 
 The forum record also quotes a `ControllerMap.ini` of the vendor tool (msg533369) mapping `17929`
 to a WRSol 2.0, version 2.51; the answer of #8 is a second unit of that version with the ID
@@ -151,6 +152,13 @@ Modbus gateway manual 83272304, 1/2024-05, p. 40, read 2026-12-17) and ebusd's o
 - 11 … 15 clash with boilers A … E (`08`, `18`, `38`, `78`, `f8`);
 - 6, 7, 9 and 16 (`06`, `16`, `76`, `0c`) meet none of these. The bench profile
   `two-wtc-gb-manager-two-em-wrsol-16` uses 7 ([docs/bench.md](../docs/bench.md)).
+
+**A second address for a WRSol 2.1, observed.** The log of john30/ebusd-configuration#9 (row
+`06` of the table above) shows a WRSol 2.1, with the same identification as the one at `15`,
+answering at slave `06`. In the inferred table `06` is setting 6 (master `01`), one of the
+settings that meet no other device. This is a third-party log with no panel value: it shows that
+a 2.1 can sit elsewhere than `15`, and agrees with the order above, but does not prove the setting
+behind it. Its 04-020 value would.
 
 **What would confirm it.** One WRSol 2.1 set to a value between 6 and 16 (the classes after the
 first row), with its scan answer: `ebusctl info` or ebusd's `scan XX: ;TEM;…` line names the
