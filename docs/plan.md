@@ -1116,6 +1116,8 @@ file only with `--scanconfig=08`, asserted as a known limit. Next:
   `01` being the length byte of the source telegram; a second WTC 25-A answered that request
   with `06 30 ff 49 0b 00 00` (`-` / −1) and the slot alone with 8 and 0, its panel values
   (aghulas/weishaupt-ebus#8, [record](../evidence/wtc25a-sw0315-third-party-reads.md), section 8).
+  Confirmed on that boiler with the published 3.2.3 the same day: ebusd reads P30 8 and P20 0,
+  its panel values (record, section 9).
   Fixtures corrected (`1e` / `14`) and two added from that boiler; `scripts/fixtures.py check`
   now compares the whole request a message sends (`QQ ZZ PB SB NN` data) with a request written
   out on the line of its record (32 readings have one; 3.2.2 fails for the two slot reads).

@@ -318,7 +318,10 @@ npx tsp compile --emit @ebusd/ebus-typespec --option @ebusd/ebus-typespec.transl
 ```
 
 (`npm run compile-en` builds English into `outcsv`; `src/de.yaml`, `src/nl.yaml` the other
-languages.) Then point ebusd's `--configpath` at the `@ebusd/ebus-typespec` folder of the output.
+languages.) Then point ebusd's `--configpath` at the `@ebusd/ebus-typespec` folder of the output,
+after copying its folder `wolf` to `kromschroeder` next to it: the devices identify as manufacturer
+Kromschröder, so ebusd looks for their files in `kromschroeder/`, while the sources keep them in the
+Wolf folder of upstream (the release archives hold the copy already).
 `npm install` must fetch the library build named in `package.json` (`0.31.0-weishaupt.x`, with the
 decorators `crc`, `wcrc` and `fills`): an error "Unknown decorator" on one of them means a
 `node_modules` holding the stock library, for example copied from a clone of john30's repository;

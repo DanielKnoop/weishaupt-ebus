@@ -260,6 +260,21 @@ The last two rows are from the reporter's ebusd log (`sent MS cmd: 3108500302011
   boilers only the value byte differs (`29` / `08` for P30, `ff` / `00` for P20); type byte, slot
   numbers and lower bound are the same.
 
+## 9. The two messages read through definitions 3.2.3 (2026-12-17)
+
+The reporter read the two messages through ebusd with release 3.2.3 (`aghulas/weishaupt-ebus#8`,
+comment of 2026-12-17 12:22 UTC). Third-party data, as posted:
+
+| Sent | Answer | Decoded | Panel |
+|---|---|---|---|
+| `read -f -c ga315 SupplyMinTemp` | `36 08 17 1f 08 08` | 8 | P30: 8 |
+| `read -f -c ga315 OutsideTempCorrection` | `37 00 11 15 fc fc` | 0 | P20: 0 |
+
+The answers are the bytes of section 8 (one data byte, the slot): from 3.2.3 the definitions send
+the request the automat expects, and ebusd decodes the values of the panel. The fixtures of
+section 8 already hold these bytes; this section adds that ebusd, with the published release,
+sent that request on a real bus.
+
 ## Not verified
 
 - Nothing was read here. Addresses, versions and display values are as posted; the panel values
