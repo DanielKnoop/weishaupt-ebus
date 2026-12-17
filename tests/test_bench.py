@@ -198,6 +198,32 @@ class Profiles(unittest.TestCase):
         finally:
             os.unlink(path)
 
+    def test_borrowed_readings(self):
+        """circuits = ["bc3=bc1"]: circuit bc3 answered with the readings of bc1."""
+        path = write_profile('name = "x"\n[[device]]\nslave = "38"\ncircuits = ["bc3=bc1"]\n')
+        try:
+            p = busim.Profile(path)
+            self.assertEqual(p.devices[0x38].circuits, [("bc3", "bc1")])
+        finally:
+            os.unlink(path)
+        path = write_profile('name = "x"\n[[device]]\nslave = "38"\ncircuits = ["bc3="]\n')
+        try:
+            with self.assertRaises(busim.ProfileError):
+                busim.Profile(path)
+        finally:
+            os.unlink(path)
+
+    def test_borrowed_readings_bind(self):
+        tree = os.environ.get("BENCH_TREE")
+        if not tree:
+            self.skipTest("BENCH_TREE (an unpacked release) not set")
+        p = busim.Profile(os.path.join(ROOT, "bench", "profiles", "four-wtc-gb-manager-seven-em.toml"), tree,
+                          bench.FIXTURES)
+        circuits = {c for c, _, _ in p.expected_reads}
+        self.assertTrue({"bc3", "bc4", "em4", "em8"} <= circuits)
+        self.assertEqual(p.devices[0x38].answers.keys() - {(0x07, 0x04, 0x00)},
+                         p.devices[0x08].answers.keys() - {(0x07, 0x04, 0x00)})
+
     def test_scan_cycle_and_fixture_traffic(self):
         tree = os.environ.get("BENCH_TREE")
         if not tree:

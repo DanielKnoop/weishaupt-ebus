@@ -315,7 +315,7 @@ From 0.8.0, a group object in `groups` may carry two optional family-specific ke
   `slot = (value - base) / step`, the `n` of the member's `position`, when the division is exact
   and the slot is between 1 and the number of members; otherwise the order is unknown. Members
   older than the most recent one follow downwards, wrapping from 1 to the last.
-  - `bc1`, `bc2`: `{ "message": "FaultHistoryPointer", "field": "value", "base": 513, "step": 8 }`.
+  - `bc1`, `bc2` (and `bc3`, `bc4` from 3.3.0): `{ "message": "FaultHistoryPointer", "field": "value", "base": 513, "step": 8 }`.
     The pointer is the address of the last byte written; slot n ends at `0x0201 + 8 n` (`0x0209`,
     521, is slot 1).
   - `ob` (from 2.4.0): `{ "message": "FaultHistoryPointer", "field": "value", "base": 0, "step": 1 }`.
@@ -438,7 +438,7 @@ prints for it and a label; the field names the lists its value is read in.
 - **Lists of 1.6.0.** `wtc-gb-faults` (scheme `wtc-gb`, 44 numbers 11–89: the WTC-GB boiler's
   warnings and faults) and `wcm-faults` (scheme `wcm`, 36 numbers 130–202: the system
   manager's, room units' and heating modules' codes). Fields: `number` of
-  `FaultHistorySlot1`–`6` on `bc1`, `bc2` (boiler list only; the letter is the slot's field
+  `FaultHistorySlot1`–`6` on `bc1`, `bc2` (`bc3`, `bc4` from 3.3.0; boiler list only; the letter is the slot's field
   `kind`); `value` of `ErrorCode` on `em1`, `fs1`, `fs2`, `fs3` and of `ErrorStatus` on `ka`
   (both lists: a history entry from a boiler carries a boiler number, one from a WCM device a
   WCM number). A WCM fault log does not store the letter of a boiler code: show both codes of a

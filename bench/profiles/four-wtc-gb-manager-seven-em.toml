@@ -1,0 +1,132 @@
+# A larger installation of the same family, built from the addresses the vendor documents
+# (evidence/larger-cascades): four WTC gas boilers under the system manager (addresses A to D,
+# slaves 08, 18, 38, 78), the manager with its own direct circuit, heating modules #2 to #8
+# (slaves 51 to 57) and the three room units of the test site. No such installation has been read:
+# the boilers C and D and the modules #4 to #8 answer with identifications borrowed from boiler B
+# and module #3, and with the recorded readings of bc1, bc2 and em3, whose requests are the same
+# at any address (larger-cascades, "What"). Every other byte is copied from the record named next
+# to it, as in two-wtc-gb-manager-two-em.
+
+name = "four-wtc-gb-manager-seven-em"
+equipment = "4 x WTC-GB (automat 11.04), WCM system manager (66.18), 7 x WCM-EM (72.03), WCM-FS room units (27.26)"
+
+# --- devices: slaves that answer, with their identification (07 04 answer, length byte first) ---
+
+[[device]]
+slave = "08"
+circuits = ["bc1"]
+ident = "0a 50 57 fa 00 19 33 11 04 05 01"   # service-tool-ui-exploration, bus scan
+[[device]]
+slave = "18"
+circuits = ["bc2"]
+ident = "0a 50 57 fa 00 19 13 11 04 05 01"   # service-tool-ui-exploration, bus scan
+[[device]]
+slave = "38"                                  # boiler C (larger-cascades), no reading of its own
+circuits = ["bc3=bc1"]                        # answers with the readings of boiler A: same requests
+ident = "0a 50 57 fa 00 19 13 11 04 05 01"   # borrowed from boiler B (service-tool-ui-exploration, bus scan)
+[[device]]
+slave = "78"                                  # boiler D (larger-cascades), no reading of its own
+circuits = ["bc4=bc2"]                        # answers with the readings of boiler B: same requests
+ident = "0a 50 57 fa 00 19 13 11 04 05 01"   # borrowed from boiler B (service-tool-ui-exploration, bus scan)
+[[device]]
+slave = "15"
+circuits = ["ka"]
+ident = "0a 50 57 01 00 41 20 66 18 ff 01"   # service-tool-ui-exploration, bus scan
+inquiry = true                                # master 10 broadcasts its identification (on-site-displays-2026-11-29)
+[[device]]
+slave = "f6"                                  # the manager's second participant (master f1), no file
+ident = "0a 50 57 01 00 41 20 66 18 ff 01"   # service-tool-ui-exploration, bus scan
+inquiry = true
+[[device]]
+slave = "50"                                  # the manager's own direct circuit (heating-modules-reads)
+circuits = ["em1"]
+ident = "0a 50 57 01 00 41 20 66 18 ff 01"   # the manager's identification: assumed, the record gives SW only
+[[device]]
+slave = "51"
+circuits = ["em2"]
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # choice-date-program-writes
+[[device]]
+slave = "52"
+circuits = ["em3"]
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # choice-date-program-writes
+[[device]]
+slave = "53"                                  # module #4 (larger-cascades), no reading of its own
+circuits = ["em4=em3"]                      # answers with the readings of module #3: same requests
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # borrowed from module #3 (choice-date-program-writes)
+[[device]]
+slave = "54"                                  # module #5 (larger-cascades), no reading of its own
+circuits = ["em5=em3"]                      # answers with the readings of module #3: same requests
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # borrowed from module #3 (choice-date-program-writes)
+[[device]]
+slave = "55"                                  # module #6 (larger-cascades), no reading of its own
+circuits = ["em6=em3"]                      # answers with the readings of module #3: same requests
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # borrowed from module #3 (choice-date-program-writes)
+[[device]]
+slave = "56"                                  # module #7 (larger-cascades), no reading of its own
+circuits = ["em7=em3"]                      # answers with the readings of module #3: same requests
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # borrowed from module #3 (choice-date-program-writes)
+[[device]]
+slave = "57"                                  # module #8 (larger-cascades), no reading of its own
+circuits = ["em8=em3"]                      # answers with the readings of module #3: same requests
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # borrowed from module #3 (choice-date-program-writes)
+[[device]]
+slave = "35"
+circuits = ["fs1"]
+ident = "0a 50 57 02 00 18 00 27 26 ff ff"   # service-tool-ui-exploration, bus scan
+[[device]]
+slave = "75"
+circuits = ["fs2"]
+ident = "0a 50 57 02 00 18 00 27 26 ff ff"   # choice-date-program-writes
+inquiry = true                                # master 70 (on-site-displays-2026-11-29)
+[[device]]
+slave = "f5"
+circuits = ["fs3"]
+ident = "0a 50 57 02 00 08 00 27 26 ff ff"   # service-tool-ui-exploration, bus scan
+inquiry = true                                # master f0 (on-site-displays-2026-11-29)
+[[device]]
+slave = "05"                                  # master 00 / slave 05, a device of its own, no file
+ident = "0a 50 00 00 00 00 00 01 20 00 98"   # master-00-slave-05
+
+# --- periodic telegrams of the other participants ---
+
+[[traffic]]                                   # the manager's status broadcast from f1
+fixture = "ka/Status"
+evidence = "broadcast-kastatus"
+every = 20
+first = 2
+[[traffic]]                                   # the manager's heat demand to boiler 1 (10 -> 03)
+fixture = "bc1/PowerDemand"
+every = 30
+first = 4
+[[traffic]]                                   # master 00 asks every slave for its identification
+scan_cycle = "00"                             # about every 10 minutes (master-00-slave-05); the
+every = 600                                   # first cycle starts early here so that a run is short
+first = 8
+
+# --- what a run expects ---
+
+[[run]]
+scan = ""                                     # --scanconfig, as the add-on starts ebusd
+allowed_errors = [                            # 05 and f6 answer and have no file (docs/release-readme.md, "nine get a file")
+  'scan config (05|f6): no file from kromschroeder with prefix (05|f6) found',
+  'scan config (05|f6): ERR: element not found',
+]
+[run.files]
+"08" = "kromschroeder/08.w.bc1.SW1104.csv"
+"18" = "kromschroeder/18.w.bc2.SW1104.csv"
+"38" = "kromschroeder/38.w.bc3.SW1104.csv"
+"78" = "kromschroeder/78.w.bc4.SW1104.csv"
+"15" = "kromschroeder/15.w.ka.csv"
+"50" = "kromschroeder/50.w.em1.csv"
+"51" = "kromschroeder/51.w.em2.csv"
+"52" = "kromschroeder/52.w.em3.csv"
+"53" = "kromschroeder/53.w.em4.csv"
+"54" = "kromschroeder/54.w.em5.csv"
+"55" = "kromschroeder/55.w.em6.csv"
+"56" = "kromschroeder/56.w.em7.csv"
+"57" = "kromschroeder/57.w.em8.csv"
+"35" = "kromschroeder/35.w.fs1.csv"
+"75" = "kromschroeder/75.w.fs2.csv"
+"f5" = "kromschroeder/f5.w.fs3.csv"
+[run.status]                                  # the message that takes the status broadcast from f1
+message = "ka/Status"
