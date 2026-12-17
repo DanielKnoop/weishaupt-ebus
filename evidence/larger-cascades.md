@@ -137,3 +137,5 @@ WCM-KA 3.0 system manager (66.18), WCM-EM 2.1 heating modules (72.03), WCM-FS 2.
 - Room units #4 … #8: addresses of the masters documented, slaves and the contents of their files
   not established.
 - Writes of the settings on modules #4 … #8.
+- The two passive messages with a new partner address, `PowerDemand` to `33` / `73` and `HcMode`
+  from `17` … `1f`, are not replayed by the bench; only the reads are.

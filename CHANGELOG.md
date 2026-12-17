@@ -10,8 +10,11 @@ devices (`boiler3`, `boiler4`, `module4` to `module8`). That is new content a cl
 way 3.1.0 added the WTC-A files, not a correction. Compatible with 3.2.3: no message renamed or
 removed, and an installation without the new addresses loads exactly what it loaded before. The
 new device labels follow the accepted ones ("Boiler 3", "Heating module 4", …) and are put to
-the owner with this change. A client that names devices by type (`boiler`, `module`) takes them
-as they are; one that lists circuits by name has to know `bc3`, `bc4`, `em4` … `em8`.
+the owner with this change. Clients, as read in their sources: the bridge Weishaupt2MQTT
+(main `44b73b8`) takes the boiler circuits it never writes from the metadata's device types, so
+`bc3` and `bc4` are covered; its "Boiler cascade" view watches `bc1` and `bc2` only, and shows
+boilers C and D only as devices. The Home Assistant integration builds its entities per device
+type (`boiler`, `module`); no list of circuit names was found in it.
 
 - **Boilers C and D of a cascade (`38.w.bc3.SW1104`, `78.w.bc4.SW1104`).** The system manager
   drives up to four boilers, addresses A to D; the vendor's manuals give their masters (`03`,
