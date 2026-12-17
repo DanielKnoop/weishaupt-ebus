@@ -16,7 +16,7 @@ each emitted as an `r` message (`50 22`) and a `w` message (`50 23`) with the ru
 |---|---|---|---|---|---|
 | ka (`15`) | BlockingTime | `25 00` | UIN, min | 0–30 | `ff` |
 | ka | ChangeOverTime | `ec fd` | UIN, h | 0–250 | `ff` |
-| ka | DeCoupleMinTemp | `e7 fd` | UIN/10, °C | 0–50, step 0.5 | `ff` |
+| ka | DeCoupleMinTemp | `e7 fd` | UIN/10, °C | 0–50, step 0.5; 8–78 from 3.2.1 ([decouple-min-range.md](decouple-min-range.md)) | `ff` |
 | ka | CalorifierSwitchDiff | `e2 fd` | SIN/10, K | 1–20, step 0.5 | `ff` |
 | ka | DHWSwitchDiff | `40 01` | SIN/10, K | -10 – -1, step 0.5 | `ff` |
 | ka | DHWLoadTime | `80 01` | UIN, min | 0–180, step 10 | `ff` |
@@ -379,7 +379,8 @@ tool disconnected; each value put back afterwards.
   `ff → 15`, payload `70 e7 fd 50 00` (= `0x0050` = 80 = 8.0 °C ×10); value back to 8.0. This is
   the telegram transcribed in `fixtures.toml` (block `settings-writes`, `ka`).
 
-The register's write path and its 0–50 bound are confirmed; the two-screen confirmation is the
+The register's write path is confirmed. The bound 50 was the definition's, not the device's
+(2026-12-16: the manual gives 8.0 to 78.0, [decouple-min-range.md](decouple-min-range.md)); the two-screen confirmation is the
 behaviour of every regulation-class setting (a comfort setting is written directly).
 
 **`DeCoupleMaxTemp` (`e6 fd`) stays read-only** in the definitions (no run-time checksum write,

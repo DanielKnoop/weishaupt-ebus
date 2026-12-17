@@ -365,7 +365,7 @@ action 0, does not cover that). Display readings against the bus, nothing writte
   notice table 93 settings. The owner's `50 23` write of 77.5 from `ff` was taken, held 35 s and
   read back, then restored to 78.0 (2026-12-16, section 4 of the record); its two telegrams are
   the write fixture. Integrated into the 3.1.0 candidate on 2026-12-16. Seen in the manual: 552 (`DeCoupleMinTemp`) is 8.0 to 78.0 there, 0 to
-  50 in the definition.* Seen in passing: the
+  50 in the definition; taken up for 3.2.1 (`evidence/decouple-min-range.md`).* Seen in passing: the
   tool's "Write" on the room-unit tab rewrites the whole tab and left `3b 01` (start optimisation
   in effect) at `ff ff` on `f5`; open whether and when the unit computes it again.
 - *Adapter:* the owner switched its watchdog off on 2026-11-29 at about 22:35 (it restarted the
@@ -1077,6 +1077,27 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **3.2.1 integrated locally 2026-12-17 (owner's word: « on peut préparer 3.2.1 maintenant avec
+  tout ce qu'on a de disponible à inclure »), not pushed, waiting for the owner's word to
+  publish:** fork branch `next-321` on `weishaupt` `20f931d`, two commits, one topic each:
+  `a44f7db` `DeCoupleMinTemp` 8.0 to 78.0 (from `defs-decouplemin` `53ed144`: range from the
+  manual, 83258404 p. 91, factory 8.0; the old 0 to 50 was an operator's table enforced by the
+  definition only; the operator's `50 23` write of 50.5 from `ff` was taken, held 30 s, read back
+  and restored to 8.0 on 2026-12-16, [record](../evidence/decouple-min-range.md)), then `5d8fbfd`
+  WTC-GB `Inputs` / `Outputs` on `bc1` and `bc2` (from `defs-gb-io-bits` `e941095`: one-item reads
+  `7b 01 27`, RAM `0x27`, and `77 01 2b`, RAM `0x2b`, kind diagnostic, not polled by default;
+  named: air pressure switch, flame, gas valves bits 0 / 2 / 3, ignition, MFA1; the rest `ukn…`,
+  not shown, the "heat request" pair `0x27` bits 4 / 5 too, since bit 4 follows MFA1;
+  [record](../evidence/automat-statistics-inventory.md), section 6; labels accepted 2026-12-17,
+  « Oui, accepte les libellés », [terms](../evidence/terms.md)). No other fork branch had a topic
+  ready. Fixtures of the bits compose the status byte with the tool's data bytes (labelled in the
+  record); a first read through ebusd after deployment would give captured one-item answers.
+  Open: `0x2b` bits 5–7, `0x27` bits 0, 2, 3, 4, 5, 7, which valve bit is which; `0x5e` (i30)
+  left out (a ready one-message follow-up if wanted). **Clients:** none has to change; the
+  integration and the add-on pick up the new range and the two on-demand messages only when they
+  vendor 3.2.1, the add-on first or both together (an integration on 3.2.1 over 3.2.0 definitions
+  raises its "definitions mismatch" repair for the four new messages, and offers `DeCoupleMinTemp`
+  values above 50 that the add-on's guard still refuses). To publish: fast-forward `weishaupt` to `next-321`, then the release.
 - **3.2.0 released 2026-12-16 (owner's word "Oui, publie"), Latest:** [weishaupt-3.2.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.2.0), fork `weishaupt` `20f931d` (`a31b9b7` pressure rename, `20f931d` proposal B); downloaded assets match their sums, 1207 messages (4 conditional) in stock ebusd 26.1 for each archive. Clients to follow: integration vendoring 3.2.0 with the `renamed_from` migration of the WTC-OB entities, add-on with definitions 3.2.0 (both together, see below).
 - **3.2.0 integrated locally 2026-12-16 (owner's word: "accepte les noms et regroupe en 3.2.0"),
   not pushed, waiting for the owner's word to publish:** fork branch `next-320` on `weishaupt`

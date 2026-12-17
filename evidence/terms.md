@@ -80,7 +80,7 @@ unit and factory value: `BlockingTime` = 537 (0 to 30 min, certain), `DHWSwitchD
 540 (10 to 200), both certain and added on 2026-11-18, `LegionellaCirculationTime` = 583 (3 to 20 min,
 certain), `ChangeOverTime` = 532 (factory 50 h as read on the installation; the manual prints
 1 to 400 h, the lot 0 to 250), `DeCoupleMinTemp` = 552 by meaning only (the manual prints 8 to
-78 °C, the lot 0 to 50), `CalorifierSwitchDiff` not matched (no parameter prints 1 to 20 K).
+78 °C, the lot 0 to 50; 8 to 78 from 3.2.1, `decouple-min-range`), `CalorifierSwitchDiff` not matched (no parameter prints 1 to 20 K).
 
 ## Glossary
 
@@ -853,7 +853,8 @@ Findings on content, for the owner:
   one source: P562, the buffer switching differential, 1.0 to 7.0 K, factory 2.0 K, where the
   register reads 2.0.
 - **`ChangeOverTime`** and **`DeCoupleMinTemp`**: the ranges of the lot (0 to 250 h, 0 to
-  50 °C) are not those the manual prints for 532 (1 to 400 h) and 552 (8 to 78 °C).
+  50 °C) are not those the manual prints for 532 (1 to 400 h) and 552 (8 to 78 °C). From 3.2.1
+  `DeCoupleMinTemp` takes the manual's (`decouple-min-range`).
 - **Sensor B22**: KA names B22 as the lot does (separator, or exchanger secondary side), with
   one page (p. 62) that swaps B22 and B24. The boiler and room-unit manuals know the
   separator sensor as B11, on the boiler.
@@ -1169,6 +1170,51 @@ The comments of the fields are new wording, not put to the owner word by word ("
 boiler has a power request of the cascade manager, from the request to its end, whatever the
 burner does"; for `ka/Status` "same bit as in the boiler status; never seen set in the manager's
 broadcast"); German and Dutch not read by a speaker.
+
+## Input and output bits of the WTC-GB, `bc1` / `bc2` `Inputs` and `Outputs` (3.2.1 draft, accepted 2026-12-17)
+
+New messages of `08.w.bc1.SW1104` / `18.w.bc2.SW1104` (shared include `wtc_inc.tsp`), read only
+([automat-statistics-inventory.md](automat-statistics-inventory.md), sections 5 and 6), proposed
+and accepted by the owner on 2026-12-17 (« Oui, accepte les libellés »). Only bits the capture of 2026-12-17 settles are named; the
+`ukn…` fields keep a neutral name and are not shown (`skip`), the pair called "heat request" in
+section 5 included (section 6: bit 4 follows MFA1). MFA1 is the boiler manual's name of the
+multi-function output (P13, "variabler Ausgang" in German, as `FunctionMFA1` of the oil file).
+German and Dutch `provisional`, as all German and Dutch strings.
+
+| | Where | English | French | German | Dutch |
+|---|---|---|---|---|---|
+| ☑ | entry `bc1/Inputs`, `bc2/Inputs` | Inputs | Entrées | Eingänge | Ingangen |
+| ☑ | entry `bc1/Outputs`, `bc2/Outputs` | Outputs | Sorties | Ausgänge | Uitgangen |
+| ☑ | field `airpressureswitch` | Air pressure switch | Pressostat d'air | Luftdruckwächter | Luchtdrukschakelaar |
+| ☑ | field `flame` (distinct from `Status.flame`, same device) | Flame input | Entrée flamme | Eingang Flamme | Ingang vlam |
+| ☑ | fields `gasvalvesbit0`, `2`, `3` | Gas valves, bit 0 (2, 3) | Vannes gaz, bit 0 (2, 3) | Gasventile, Bit 0 (2, 3) | Gasventielen, bit 0 (2, 3) |
+| ☑ | field `ignition` | Ignition | Allumage | Zündung | Ontsteking |
+| ☑ | field `mfa1` | Output MFA1 | Sortie MFA1 | Ausgang MFA1 | Uitgang MFA1 |
+
+Field names in the CSV (identifiers, for the owner too): `Inputs`: `ukn0`, `airpressureswitch`,
+`ukn2`, `ukn3`, `ukn4`, `ukn5`, `flame`, `ukn7` (bits 0 to 7); `Outputs`: `gasvalvesbit0`,
+`ignition`, `gasvalvesbit2`, `gasvalvesbit3`, `mfa1`, `ukn5`, `ukn6`, `ukn7`.
+
+Comment strings, new in 3.2.1 (translation files of the fork):
+
+| | English | French | German | Dutch |
+|---|---|---|---|---|
+| ☑ | input bits: air pressure switch, flame | bits d'entrée : pressostat d'air, flamme | Eingangsbits: Luftdruckwächter, Flamme | ingangsbits: luchtdrukschakelaar, vlam |
+| ☑ | output bits: gas valves, ignition, MFA1 | bits de sortie : vannes gaz, allumage, MFA1 | Ausgangsbits: Gasventile, Zündung, MFA1 | uitgangsbits: gasventielen, ontsteking, MFA1 |
+| ☑ | never seen to change, set on a running and on an idle burner | jamais vu changer, à 1 brûleur en marche comme à l'arrêt | nie verändert gesehen, gesetzt bei laufendem wie bei stehendem Brenner | nooit zien veranderen, gezet bij draaiende en bij stilstaande brander |
+| ☑ | air pressure switch: closed while the fan runs at pre-purge or post-purge speed, open at the low firing speed and at rest | pressostat d'air : fermé quand le ventilateur tourne à la vitesse de pré-ventilation ou de post-ventilation, ouvert à la vitesse basse en fonctionnement et à l'arrêt | Luftdruckwächter: geschlossen, solange das Gebläse mit Vor- oder Nachspüldrehzahl läuft, offen bei niedriger Betriebsdrehzahl und im Stillstand | luchtdrukschakelaar: gesloten zolang de ventilator op voor- of naspoeltoerental draait, open bij laag branderbedrijfstoerental en in rust |
+| ☑ | set from the start of a burner cycle to the end of its post-purge, one reading after MFA1 at the start, with it at the stop | à 1 du début d'un cycle du brûleur à la fin de sa post-ventilation, une lecture après MFA1 au début, avec elle à l'arrêt | gesetzt vom Beginn eines Brennerzyklus bis zum Ende seiner Nachspülung, beim Start eine Lesung nach MFA1, beim Abschalten mit ihm | gezet van het begin van een branderperiode tot het einde van het naspoelen, bij de start één uitlezing na MFA1, bij het uitschakelen samen ermee |
+| ☑ | set at rest, clear during a burner cycle; bits 4 and 5 were both clear for one reading at each change | à 1 à l'arrêt, à 0 pendant un cycle du brûleur ; les bits 4 et 5 étaient tous deux à 0 pendant une lecture à chaque changement | gesetzt im Stillstand, gelöscht während eines Brennerzyklus; die Bits 4 und 5 waren bei jedem Wechsel eine Lesung lang beide gelöscht | gezet in rust, gewist tijdens een branderperiode; bits 4 en 5 waren bij elke wissel één uitlezing lang beide gewist |
+| ☑ | flame: on from the ignition to the first step of the stop | flamme : active de l'allumage à la première étape de l'arrêt | Flamme: ein von der Zündung bis zum ersten Schritt der Abschaltung | vlam: aan van de ontsteking tot de eerste stap van het uitschakelen |
+| ☑ | clear around the start and the stop of a burner cycle, toggling in the pre-purge; set while firing and at rest | à 0 autour du démarrage et de l'arrêt d'un cycle du brûleur, basculant pendant la pré-ventilation ; à 1 en fonctionnement et à l'arrêt | gelöscht um Start und Abschaltung eines Brennerzyklus, wechselnd während der Vorspülung; gesetzt im Betrieb und im Stillstand | gewist rond de start en het uitschakelen van een branderperiode, wisselend tijdens het voorspoelen; gezet in bedrijf en in rust |
+| ☑ | gas valve group, bit 0: on from the ignition to the first step of the stop, with bits 2 and 3 | groupe des vannes gaz, bit 0 : actif de l'allumage à la première étape de l'arrêt, avec les bits 2 et 3 | Gruppe der Gasventile, Bit 0: ein von der Zündung bis zum ersten Schritt der Abschaltung, mit den Bits 2 und 3 | groep van de gasventielen, bit 0: aan van de ontsteking tot de eerste stap van het uitschakelen, met bits 2 en 3 |
+| ☑ | ignition: on for a few seconds at the start of the flame | allumage : actif quelques secondes à l'apparition de la flamme | Zündung: einige Sekunden ein, wenn die Flamme entsteht | ontsteking: enkele seconden aan bij het ontstaan van de vlam |
+| ☑ | gas valve group, bit 2: on from the ignition to the first step of the stop, with bits 0 and 3 | groupe des vannes gaz, bit 2 : actif de l'allumage à la première étape de l'arrêt, avec les bits 0 et 3 | Gruppe der Gasventile, Bit 2: ein von der Zündung bis zum ersten Schritt der Abschaltung, mit den Bits 0 und 3 | groep van de gasventielen, bit 2: aan van de ontsteking tot de eerste stap van het uitschakelen, met bits 0 en 3 |
+| ☑ | gas valve group, bit 3: on from the ignition to the first step of the stop, with bits 0 and 2 | groupe des vannes gaz, bit 3 : actif de l'allumage à la première étape de l'arrêt, avec les bits 0 et 2 | Gruppe der Gasventile, Bit 3: ein von der Zündung bis zum ersten Schritt der Abschaltung, mit den Bits 0 und 2 | groep van de gasventielen, bit 3: aan van de ontsteking tot de eerste stap van het uitschakelen, met bits 0 en 2 |
+| ☑ | multi-function output MFA1: on from the start of a burner cycle to the end of its post-purge | sortie multifonction MFA1 : active du début d'un cycle du brûleur à la fin de sa post-ventilation | variabler Ausgang MFA1: ein vom Beginn eines Brennerzyklus bis zum Ende seiner Nachspülung | variabele uitgang MFA1: aan van het begin van een branderperiode tot het einde van het naspoelen |
+| ☑ | on from the start of a burner cycle to about a minute after its post-purge, with bit 6 | actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 6 | ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 6 | aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 6 |
+| ☑ | on from the start of a burner cycle to about a minute after its post-purge, with bit 5 | actif du début d'un cycle du brûleur jusqu'à environ une minute après sa post-ventilation, avec le bit 5 | ein vom Beginn eines Brennerzyklus bis etwa eine Minute nach seiner Nachspülung, mit Bit 5 | aan van het begin van een branderperiode tot ongeveer een minuut na het naspoelen, met bit 5 |
+| ☑ | on while the boiler is in standby and through every burner cycle, off in deep idle | actif quand la chaudière est en attente et pendant chaque cycle du brûleur, inactif en repos profond | ein, solange der Kessel in Bereitschaft ist und während jedes Brennerzyklus, aus in tiefer Ruhe | aan zolang de ketel stand-by staat en tijdens elke branderperiode, uit in diepe rust |
 
 ## Oil boiler i22, `ob/PumpLoad` (3.1.2, accepted 2026-12-16)
 

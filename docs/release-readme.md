@@ -270,7 +270,7 @@ the workbench.
 | ka, fs1, fs2, fs3 | `DHWSetpoint` | 40 to 60 | 0.5 | °C | `ff` |
 | ka | `DHWSwitchDiff` | -10 to -1 | 0.5 | K | `ff` |
 | ka | `DeCoupleMaxTemp` | 8 to 78 | 0.5 | °C | `ff` |
-| ka | `DeCoupleMinTemp` | 0 to 50 | 0.5 | °C | `ff` |
+| ka | `DeCoupleMinTemp` | 8 to 78 | 0.5 | °C | `ff` |
 | ka | `LegionellaCirculationTime` | 180 to 1200 | 60 | s | `ff` |
 | ka | `LegionellaSetpoint` | 40 to 80 | 0.5 | °C | `ff` |
 | ka | `ModulationMax` | 30 to 100 | 1 | % | `ff` |
@@ -534,6 +534,12 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.2.1, on the system manager:** `ka/DeCoupleMinTemp` (parameter 552) takes 8.0 to
+  78.0 °C, the range of the manual, in place of 0 to 50. A value below 8.0 is no longer written.
+- **Since 3.2.1, on the gas boilers WTC-GB:** `bc1/Inputs` and `bc2/Inputs` (air pressure
+  switch, flame) and `bc1/Outputs` / `bc2/Outputs` (gas valves, ignition, MFA1),
+  read only, on demand. Bits named `ukn…` have no established meaning; the three gas valve bits
+  switch together and which valve each drives is not known.
 - **Breaking in 3.2.0, on the oil boiler WTC-OB: water pressure, not system pressure.** The
   field `systempressure` of `ob/SensorValues` (i19) is `waterpressure`, and
   `ob/SystemPressureMin` (P39) is `ob/WaterPressureMin`. ebusd's stock Home Assistant discovery

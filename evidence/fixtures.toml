@@ -2778,3 +2778,54 @@ without = ["ka"]
 readings = [
   { message = "Status", master = "01 00 07 00 00 4e 60 68 00 0b f6 0b 08", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", gasvalve1 = "off", gasvalve2 = "off", pump = "off", burnerrunning = "off", load = 0, supplytemp = 39.0, storagetemp = 48.0, dhwtemp = 52.0, outsidetemp = 11.0, outsideweightedtemp = 11.961, supplysettemp = 8 }, note = "burner and pump off; byte 3 reads 00 (bit 02 clear); panel at the same time: Calorifer 48.0, warm water 52.0, boiler 39" },
 ]
+
+# decouple-min-range: the operator's write of 50.5 above the former bound, and its read; source ff
+[[block]]
+evidence = "decouple-min-range"
+date = "2026-12-16"
+circuit = "ka"
+type = "write"
+qq = "ff"
+where = "row"
+readings = [
+  { message = "DeCoupleMinTemp", master = "b9 e7 fd f9 01", slave = "", expect = { value = 50.5 } },
+]
+
+[[block]]
+evidence = "decouple-min-range"
+date = "2026-12-16"
+circuit = "ka"
+where = "row"
+readings = [
+  { message = "DeCoupleMinTemp", master = "81 e7 fd", slave = "f9 01", expect = { value = 50.5 } },
+]
+
+# automat-statistics-inventory, section 6: the input and output bits of the WTC-GB (RAM 0x27,
+# 0x2b), one-item reads; answers composed in the record from the grouped answers to boiler A
+# (status byte 00, then the memory byte), labelled there as composed.
+[[block]]
+evidence = "automat-statistics-inventory"
+date = "2026-12-17"
+circuit = "bc1"
+where = "row"
+readings = [
+  { message = "Inputs", master = "7b 01 27", slave = "00 dd", expect = { firstbyte = 0, ukn0 = 1, airpressureswitch = "off", ukn2 = 1, ukn3 = 1, ukn4 = 1, ukn5 = 0, flame = "on", ukn7 = 1 } },
+  { message = "Inputs", master = "7b 01 27", slave = "00 9f", expect = { firstbyte = 0, ukn0 = 1, airpressureswitch = "on", ukn2 = 1, ukn3 = 1, ukn4 = 1, ukn5 = 0, flame = "off", ukn7 = 1 } },
+  { message = "Inputs", master = "7b 01 27", slave = "00 df", expect = { firstbyte = 0, ukn0 = 1, airpressureswitch = "on", ukn2 = 1, ukn3 = 1, ukn4 = 1, ukn5 = 0, flame = "on", ukn7 = 1 } },
+  { message = "Inputs", master = "7b 01 27", slave = "00 ad", expect = { firstbyte = 0, ukn0 = 1, airpressureswitch = "off", ukn2 = 1, ukn3 = 1, ukn4 = 0, ukn5 = 1, flame = "off", ukn7 = 1 } },
+  { message = "Outputs", master = "77 01 2b", slave = "00 fd", expect = { firstbyte = 0, gasvalvesbit0 = "on", ignition = "off", gasvalvesbit2 = "on", gasvalvesbit3 = "on", mfa1 = "on", ukn5 = 1, ukn6 = 1, ukn7 = 1 } },
+  { message = "Outputs", master = "77 01 2b", slave = "00 f0", expect = { firstbyte = 0, gasvalvesbit0 = "off", ignition = "off", gasvalvesbit2 = "off", gasvalvesbit3 = "off", mfa1 = "on", ukn5 = 1, ukn6 = 1, ukn7 = 1 } },
+  { message = "Outputs", master = "77 01 2b", slave = "00 ff", expect = { firstbyte = 0, gasvalvesbit0 = "on", ignition = "on", gasvalvesbit2 = "on", gasvalvesbit3 = "on", mfa1 = "on", ukn5 = 1, ukn6 = 1, ukn7 = 1 } },
+  { message = "Outputs", master = "77 01 2b", slave = "00 e0", expect = { firstbyte = 0, gasvalvesbit0 = "off", ignition = "off", gasvalvesbit2 = "off", gasvalvesbit3 = "off", mfa1 = "off", ukn5 = 1, ukn6 = 1, ukn7 = 1 } },
+  { message = "Outputs", master = "77 01 2b", slave = "00 80", expect = { firstbyte = 0, gasvalvesbit0 = "off", ignition = "off", gasvalvesbit2 = "off", gasvalvesbit3 = "off", mfa1 = "off", ukn5 = 0, ukn6 = 0, ukn7 = 1 } },
+]
+
+# boiler-firing-values: the output byte of boiler B firing, one telegram through ebusd (hex)
+[[block]]
+evidence = "boiler-firing-values"
+date = "2026-11-22"
+circuit = "bc2"
+where = "text"
+readings = [
+  { message = "Outputs", master = "77 01 2b", slave = "00 fd", expect = { firstbyte = 0, gasvalvesbit0 = "on", ignition = "off", gasvalvesbit2 = "on", gasvalvesbit3 = "on", mfa1 = "on", ukn5 = 1, ukn6 = 1, ukn7 = 1 } },
+]

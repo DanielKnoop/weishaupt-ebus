@@ -3,6 +3,35 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.2.1 (draft)
+
+Compatible with 3.2.0: two messages added on each gas boiler (`Inputs`, `Outputs`), nothing
+renamed or removed; one range changed (`DeCoupleMinTemp`). No client has to change: the Home
+Assistant integration and the bridge / add-on Weishaupt2MQTT keep working with 3.2.1 as they
+are. They pick up the new range and the two new messages (not polled by default, read on
+demand) only once they vendor 3.2.1; until then they keep the 3.2.0 range and messages. When
+they do, the add-on goes first or with the integration, not after it: an integration on 3.2.1
+over an ebusd still loading 3.2.0 lists the four new messages as missing in its "definitions
+mismatch" repair, and its own bounds would offer `DeCoupleMinTemp` values the add-on's write
+guard, still on 0 to 50, refuses.
+
+- **Gas boilers WTC-GB (`bc1`, `bc2`): input and output bits, read only, `Inputs` (RAM `0x27`)
+  and `Outputs` (RAM `0x2b`).** The bytes the vendor tool plots as inputs and outputs in its graph
+  window, one bit per field. Named from a start, a run and a stop of a burner read byte by byte
+  (2026-12-17, [record](evidence/automat-statistics-inventory.md), sections 5 and 6): air pressure
+  switch and flame; the gas valve group (three bits that switch together, not told
+  apart), the ignition and MFA1. The other bits keep a neutral name (`ukn…`) and are not shown;
+  the bit order of the tool's own table proved wrong and is not used. Not polled by default
+  (diagnostic). One-item requests already seen on the bus; the tool's own grouped request is
+  longer than a stock ebusd accepts. Labels accepted by the owner on 2026-12-17
+  ([terms](evidence/terms.md)).
+- **System manager: `DeCoupleMinTemp` (parameter 552) is 8.0 to 78.0 °C, step 0.5, in place of
+  0 to 50.** The range is the manual's (83258404 p. 91, factory 8.0), the same as 553
+  `DeCoupleMaxTemp`. The old bounds came from an operator's table and were enforced by the
+  definition only. The operator's `50 23` write of 50.5 from `ff`, above the old bound, was
+  taken, held 30 s and read back, then restored to 8.0 (2026-12-16,
+  [record](evidence/decouple-min-range.md)).
+
 ## 3.2.0 (2026-12-16)
 
 Two names of the oil boiler WTC-OB change (breaking for anyone who reads them by name), and the
@@ -332,10 +361,10 @@ What a client must change:
   names the four values in the comment and notice: at release, the notice and the comment
   move from the numbers to the names.
 
-## Unreleased (2.5.1 proposed)
+## 2.5.1 (2026-12-15)
 
-Compatible with 2.5.0: one comment and nine fixtures. Prepared locally on 2026-12-15 on the
-workbench branch `release-2.5.1` (`weishaupt` at `3fea758`), not published; 3.0.0 builds on it. No message, field, type, label or value name changes; the archives differ from
+Compatible with 2.5.0: one comment and nine fixtures. Built on the workbench branch
+`release-2.5.1` (`weishaupt` at `3fea758`); 3.0.0 builds on it. No message, field, type, label or value name changes; the archives differ from
 2.5.0 only in the comment of `ob/PumpStatus` (one CSV line per language) and the notice.
 
 - **WTC-OB: `PumpStatus` names its pump (comment only).** Register 466 is the boiler's only
