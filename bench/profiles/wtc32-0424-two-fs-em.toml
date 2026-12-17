@@ -1,0 +1,82 @@
+# A gas WTC 32 (automat software 04.24, hardware 04.00), two WCM-FS room units (masters 30 and 70),
+# one WCM-EM at 51, no system manager (upstream-issues-third-party-data, section "WTC 32 of
+# ebusd#1814": third-party data, the log attached to john30/ebusd#1814 on 2026-10-29). Every byte
+# below is copied from that record, except the 70 51 50 14 exchange, copied from the attached log
+# (line of 2026-10-29 14:37:32.696), cited in bench-third-party-installations.
+#
+# Not on record, so not modelled:
+# - 75: the issue's text gives 75;Kromschroeder;W ;2304;- while the log has 70 announcing 9633 by
+#   07 04 broadcast; which answer 75 gives is not settled (the record says so). Not modelled:
+#   ebusd takes 70's broadcast identification for 75 and loads 75.w.fs2 without asking.
+# - 30 50 50 14 to the absent address 50 (unanswered on that bus): a profile telegram to a slave
+#   always carries an answer.
+# - the room unit / module 09 02 and 09 03 exchanges (70 -> 51): no definition reads them.
+
+name = "wtc32-0424-two-fs-em"
+equipment = "WTC 32 (automat 04.24, HW 04.00), 2 x WCM-FS (96.31 at 35, 96.33 at 70), WCM-EM (23.04), no system manager"
+
+[[device]]
+slave = "08"
+ident = "0a 50 57 3c 00 3c 31 04 24 04 00"   # upstream-issues-third-party-data, scan lines (raw)
+[[device]]
+slave = "f6"
+ident = "0a 50 57 57 53 54 31 04 24 04 00"   # the same boiler's second participant (raw)
+[[device]]
+slave = "35"
+ident = "0a 50 57 02 00 08 00 96 31 ff ff"   # room unit, master 30 (raw)
+[[device]]
+slave = "51"
+ident = "0a 50 57 03 00 08 00 23 04 ff ff"   # heating module WCM-EM (raw)
+
+[[traffic]]                                   # the automat's status broadcast from f1 (burner off)
+telegram = "f1 fe 50 0a 0d 01 00 47 0a 00 34 ff ff 00 0a 5f 07 3a"
+label = "f1 status 50 0a (upstream-issues-third-party-data)"
+every = 20
+first = 2
+[[traffic]]                                   # room unit 70 announces itself (07 04 broadcast)
+telegram = "70 fe 07 04 0a 50 57 02 00 08 80 96 33 ff ff"
+label = "70 announces 9633 (upstream-issues-third-party-data)"
+every = 600
+first = 3
+[[traffic]]                                   # each room unit asks the automat for its identification
+telegram = "30 08 07 04 00 / 0a 50 57 3c 00 3c 31 04 24 04 00"   # every 10 min in the log
+label = "30 scans 08 (ebusd#1814 log, 13:12:22)"   # (scan.08 QQ=30 at :x2:22, QQ=70 at :x3:24)
+every = 600
+first = 7
+[[traffic]]
+telegram = "70 08 07 04 00 / 0a 50 57 3c 00 3c 31 04 24 04 00"
+label = "70 scans 08 (ebusd#1814 log, 13:13:24)"
+every = 600
+first = 9
+[[traffic]]                                   # heat demands of the two room units to f1
+telegram = "70 f1 05 07 09 bb ff a0 03 00 80 ff ff ff"
+label = "fs2 PowerDemand 70 -> f1"
+every = 20
+first = 4
+[[traffic]]
+telegram = "30 f1 05 07 09 bb ff 70 01 00 80 ff ff ff"
+label = "fs1 PowerDemand 30 -> f1"
+every = 20
+first = 5
+[[traffic]]                                   # room unit 70 and the module at 51 (em2 HcMode)
+telegram = "70 51 50 14 07 03 00 38 00 15 00 ff / 09 00 01 1a 16 00 9c 04 96 10"
+label = "70 -> 51 50 14 (ebusd#1814 log, 14:37:32)"
+every = 20
+first = 6
+
+[[run]]
+scan = ""                                     # --scanconfig, as the add-on starts ebusd
+allowed_errors = [
+  'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
+  'scan config f6: ERR: element not found',
+]
+[run.files]
+"08" = "kromschroeder/08..hc.csv"             # software 04.24: no Weishaupt boiler file, upstream's
+"35" = "kromschroeder/35.w.fs1.csv"
+"51" = "kromschroeder/51.w.em2.csv"
+# 75 is not named: no device answers there (not on record); ebusd loads 75.w.fs2 from 70's 07 04
+# broadcast without asking 75 (seen on 3.2.3), and tests/test_bench.py wants a device behind a file.
+"f6" = ""
+[run.status]
+message = "broadcast/KaStatus"                # no manager, a boiler without a file of its own
+                                              # (status-broadcast-owner, "08..hc or bc1": KaStatus)
