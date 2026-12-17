@@ -280,7 +280,20 @@ after the panel comparison. The bytes at each address of the file, from the bloc
 **Not established from these reads** (no definition): the collector power (panel 0.0 kW) and
 the solar pump average speed (panel 1 %). A 0 matches every zero byte of the scan and a 1
 several bytes (`0xf52b`, `0xf52e`, `0xf553`, `0xf556`, `0xf594`, …): neither value singles out
-an address. A read with the pump running (power above 0, speed above 1 %) would.
+an address. A read with the pump running (power above 0, speed above 1 %) would. Candidates for
+the speed, as 16-bit words: `01 00` at `0xf594`, `01 01` at `0xf52e` and `0xf556`.
+
+**Patterns in the 16:11 scan, not verified** (no message; little-endian words, tenths where a
+temperature fits; read from the blocks above):
+
+- the buffer bottom again (`22 01`, 29.0) at `0xf52a`, `0xf552` and `0xf580`;
+- 120.0 (`b0 04`) at `0xf492` and `0xf520`, 55.0 (`26 02`) at `0xf496`, `0xf52c` and `0xf554`:
+  limits or setpoints, not identified;
+- two blocks of the same layout 0x28 apart, `0xf52a…` and `0xf552…`, with 7.0, 4.0 and 15.0
+  (`46 00`, `28 00`, `96 00` at `0xf536`… and `0xf55e`…): perhaps switch-on / switch-off
+  differentials;
+- −60.0 (`a8 fd`) at `0xf4f4` and `0xf4f6`, and `00 80` at `0xf480` and `0xf4c4`: likely
+  sensors not connected in this variant.
 
 Other sources checked, none of which gives a WRSol register address:
 
