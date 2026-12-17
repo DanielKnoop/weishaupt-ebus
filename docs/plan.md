@@ -1149,6 +1149,10 @@ identification answer of a boiler, so no further profile; it found a WTC-60 with
 pair `17` / `1c` and modules `51`–`53`, which no file covers (for the cascade work). Outreach list
 for the owner in `out/outreach/` (not versioned).
 
+### WCM-COM gateway (2026-12-17, study, no definition)
+
+The vendor's network gateway, studied for replacing it and for running beside it ([record](../evidence/wcm-com.md), [design](design-wcm-com.md)). Replacement gaps: the operating-mode write (`12 01` read only; operator write test first), room units #4–#8, WCM-SOL. Coexistence: a WCM-COM at master `ff` collides with our `ff` writes; its writes are invisible to ebusd and HA stays stale up to the hourly settings poll. Next, for the client sessions on the owner's word: bridge detection of foreign masters and refresh after a foreign write, an integration repair; captures from an owner with a WCM-COM for a bench profile.
+
 ### Needs the owner
 
 - **3.2.3 prepared locally 2026-12-17 (owner's word « Oui, lance »), not pushed:** fork branch

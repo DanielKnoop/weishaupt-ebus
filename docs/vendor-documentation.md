@@ -39,7 +39,7 @@ three manuals already used. Pages are given where the document was opened.
 
 | Number | Edition | What it is | Why it may matter |
 |---|---|---|---|
-| 83279304 | 12/2012 | WCM-COM 1.0 home | the simpler WCM-COM; likely the same eBUS facts as 83270004 |
+| 83279304 | 12/2012 | WCM-COM 1.0 home | *read 2026-12-17*: same eBUS facts as 83270004 ([wcm-com.md](../evidence/wcm-com.md)) |
 | 83240604 | 03/2006 | WCM-KA for WTC boilers (first generation) | a third system-manager generation; numbering not checked |
 | 83277804 | 03/2012 | WCM-EM 2.1 (module alone) | module menus; 83277504 already covers the module |
 | 83053204 | 11/2001 – 03/2005 | WCM-EM (first generation) | older modules |
@@ -261,6 +261,8 @@ needs the three blocks and display values listed in the record's recommendation.
   alarm messages name a device and a code (p. 30). No register list, no protocol. The gateway
   manual states that WCM-FB and WCM-COM cannot be connected (83272304 p. 8); in context this
   reads as "not together with the gateway", not established.
+- *2026-12-17*: the home manual read in full, the expert one pp. 7–35, for features and bus behaviour:
+  [evidence/wcm-com.md](../evidence/wcm-com.md), [design-wcm-com.md](design-wcm-com.md).
 - **eBUS facts usable in `docs/ebus-protocol.md`**: the address table and cyclic telegrams of
   section 2, and the fact that the vendor's own gateway sends values to room units from source
   `00` (p. 8).
