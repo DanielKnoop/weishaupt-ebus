@@ -74,6 +74,27 @@ class OutsideCommits(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("message:", result.stdout)
 
+    def _github_merge(self, author):
+        env = dict(os.environ, GIT_AUTHOR_NAME=author[0], GIT_AUTHOR_EMAIL=author[1],
+                   GIT_COMMITTER_NAME="GitHub", GIT_COMMITTER_EMAIL="noreply" + AT + "github.com")
+        with open(os.path.join(self.repo, "merge.txt"), "a", encoding="utf-8") as f:
+            f.write("d\n")
+        subprocess.run(["git", "-C", self.repo, "add", "."], check=True)
+        subprocess.run(["git", "-C", self.repo, "commit", "-q", "-m", "merged on github.com"], check=True, env=env)
+        self.shas["merge"] = subprocess.run(["git", "-C", self.repo, "rev-parse", "HEAD"], check=True,
+                                            capture_output=True, text=True).stdout.strip()
+
+    def test_github_as_committer_of_an_own_commit_passes(self):
+        self._github_merge(FORK)
+        result = self._run(["fork", "merge"])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_github_as_committer_of_an_outside_commit_fails(self):
+        self._github_merge(OUTSIDE)
+        result = self._run(["merge"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("committer is GitHub", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

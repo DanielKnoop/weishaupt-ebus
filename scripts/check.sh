@@ -13,7 +13,8 @@
 # LOT_BASE     ref the lot branch is rebased on (default: upstream/master, detected otherwise)
 # EXPECT_NAME, EXPECT_EMAIL
 #              author and committer identity every checked commit must carry (default: user.name
-#              and user.email of the repository being checked)
+#              and user.email of the repository being checked). A commit of that author whose
+#              committer is GitHub (a pull request merged on github.com) passes as well.
 # HYGIENE_LAST number of recent commits of this repository checked besides the unpushed ones
 #              (default: 20)
 # OUTSIDE_COMMITS
@@ -93,6 +94,7 @@ hygiene() {
         ($1 in ok) { next }
         { h = substr($1, 1, 7) }
         $2 != n || $3 != e { print h " author is " $2 " <" $3 ">, expected " n " <" e ">" }
+        $4 == "GitHub" && $5 == "noreply\100github.com" && $2 == n && $3 == e { next }
         $4 != n || $5 != e { print h " committer is " $4 " <" $5 ">, expected " n " <" e ">" }')
     [ -n "$bad" ] && bad+=$'\n'
   fi
