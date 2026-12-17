@@ -1077,6 +1077,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **3.2.1 released 2026-12-17 (owner's word "Oui, publie"), Latest:** [weishaupt-3.2.1](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.2.1), fork `weishaupt` `5d8fbfd` (`a44f7db` DeCoupleMinTemp 8.0–78.0, `5d8fbfd` WTC-GB `Inputs` / `Outputs`); downloaded assets match their sums, 1211 messages (4 conditional) in stock ebusd 26.1 for each archive. No client must change; clients pick it up when they vendor 3.2.x (add-on first or together).
 - **3.2.1 integrated locally 2026-12-17 (owner's word: « on peut préparer 3.2.1 maintenant avec
   tout ce qu'on a de disponible à inclure »), not pushed, waiting for the owner's word to
   publish:** fork branch `next-321` on `weishaupt` `20f931d`, two commits, one topic each:

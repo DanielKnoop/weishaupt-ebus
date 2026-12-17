@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 3.2.1 (draft)
+## 3.2.1 (2026-12-17)
 
 Compatible with 3.2.0: two messages added on each gas boiler (`Inputs`, `Outputs`), nothing
 renamed or removed; one range changed (`DeCoupleMinTemp`). No client has to change: the Home
