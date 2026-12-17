@@ -21,6 +21,18 @@ that installation: the system manager's where it answered (it sends the broadcas
 otherwise the one of the file loaded for the automat, otherwise the message of the broadcast file
 without a fixed source (KaStatus).
 
+The fork's own files outside the lot folder (any other folder of the tree with files named
+ZZ.<ID>.<circuit>[.SWxxxx][.HWxxxx].csv, such as tem/) get one run each: the scan answer of their
+folder's manufacturer (its code from the manufacturer list of the root broadcast.csv), their ID
+(any five characters when the name has none), software and hardware, with the files of the lot
+at the other addresses. The check fails when such a file is not loaded or is cut short.
+
+Without ebusd, every per-address file (lot and own) is also checked for a message that reads the
+identification (07 04, no further ID byte) from its own address or from any address: ebusd adds
+its own message of that key for every address it scans (MessageMap::getScanMessage) before it
+loads the file, so such a file is always refused ("duplicate ID") on an installation, while
+--checkconfig, which scans nothing, accepts it.
+
 Nothing is sent to a bus.
 """
 import argparse
@@ -36,8 +48,12 @@ import tempfile
 import time
 
 NAME = re.compile(r"(?P<zz>[0-9a-f]{2})\.w\.(?P<circuit>[^.]+)(?:\.SW(?P<sw>\d{4}))?(?:\.HW(?P<hw>\d{4}))?\.csv")
-LOADED = re.compile(r"read scan config file (?:\S+/)?(\S+\.csv) for ID")
-ERROR = re.compile(r"error reading scan config file (?:\S+/)?(\S+\.csv) .*?:(\d+): ERR: (.*)")
+# Any scan file: ZZ.<ID>.<circuit>[.SWxxxx][.HWxxxx].csv (ID empty: every ID).
+SCAN_NAME = re.compile(r"(?P<zz>[0-9a-f]{2})\.(?P<id>[^.]*)\.(?P<circuit>[^.]+)(?:\.SW(?P<sw>\d{4}))?(?:\.HW(?P<hw>\d{4}))?\.csv")
+# Paths as ebusd logs them, relative to the config path (kromschroeder/08.w.ob.HW5103.csv).
+LOADED = re.compile(r"read scan config file (\S+\.csv) for ID")
+ERROR = re.compile(r"error reading scan config file (\S+\.csv) .*?:(\d+): ERR: (.*)")
+LOT_FOLDER = "kromschroeder"
 COND_DEF = re.compile(r"^\*\[([^\]=]+)\],scan,,,,MF,([0-9a-f]{2})$", re.I)
 COND_PREFIX = re.compile(r"^((?:\[[^\]]*\])+)")
 
@@ -51,9 +67,58 @@ STATUS_TELEGRAM = "f1fe500a0d010000420054ff6c0009b30733/"
 MANAGERS = ("ka",)
 
 
-def answer(sw, hw):
-    """Scan answer (data of 07 04) of a Kromschroeder device with identification W."""
-    return "0a" + "50" + "5720202020" + (sw or "0000") + (hw or "0000")
+def answer(sw, hw, mf="50", ident="W    "):
+    """Scan answer (data of 07 04): manufacturer code, five ID characters, software, hardware.
+    Default: a Kromschroeder device with identification W."""
+    return "0a" + mf + ident.ljust(5)[:5].encode("ascii").hex() + (sw or "0000") + (hw or "0000")
+
+
+def manufacturers(tree):
+    """{folder name: manufacturer code (hex)} from the value list of the identification message
+    of the root broadcast.csv (16=TEM: tem -> 10), the folder ebusd searches after a scan."""
+    out = {}
+    path = os.path.join(tree, "broadcast.csv")
+    if not os.path.exists(path):
+        return out
+    for _, c in rows(path):
+        if (c[7] + c[8]).lower() == "0704" and len(c) > 12:
+            for pair in c[12].split(";"):
+                code, _, name = pair.partition("=")
+                if code.strip().isdigit() and name:
+                    out.setdefault(name.strip().lower(), f"{int(code):02x}")
+    return out
+
+
+def own_files(tree, lot):
+    """[(folder, file name, zz, id, sw, hw)] of the scan files in the tree's folders other than the lot."""
+    out = []
+    for folder in sorted(os.listdir(tree)):
+        if folder == lot or not os.path.isdir(os.path.join(tree, folder)):
+            continue
+        for name in sorted(os.listdir(os.path.join(tree, folder))):
+            m = SCAN_NAME.fullmatch(name)
+            if m:
+                out.append((folder, name, m["zz"], m["id"], m["sw"], m["hw"]))
+    return out
+
+
+def identification_clashes(path):
+    """Messages of a per-address file that read the identification (07 04, no further ID byte)
+    from the file's own address or from any address: ebusd's own scan message has that key for
+    every scanned address, so ebusd refuses the file there. [(line number, name)]."""
+    m = SCAN_NAME.fullmatch(os.path.basename(path))
+    if not m:
+        return []
+    out = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for n, cells in enumerate(csv.reader(f), 1):
+            if not cells or cells[0].startswith(("*", "#", "type")) or len(cells) < 9:
+                continue
+            kind = COND_PREFIX.sub("", cells[0]).lower()
+            if kind.startswith(("r", "w")) and (cells[7] + cells[8]).lower() == "0704" \
+                    and cells[6].lower() in ("", m["zz"]):
+                out.append((n, cells[3]))
+    return out
 
 
 def lot_files(lot):
@@ -202,19 +267,66 @@ def run(binary, cfg, injects):
         return log.read(), holder
 
 
+def static_problems(tree, lot):
+    """Problems found without ebusd: identification reads in per-address files."""
+    bad = []
+    paths = [(LOT_FOLDER, os.path.join(tree, lot, n)) for n in sorted(os.listdir(os.path.join(tree, lot)))]
+    paths += [(folder, os.path.join(tree, folder, name)) for folder, name, *_ in own_files(tree, lot)]
+    for folder, path in paths:
+        for line, name in identification_clashes(path):
+            bad.append(f"{folder}/{os.path.basename(path)}:{line}: {name} reads 07 04 from the file's own address, "
+                       "which ebusd's scan message already holds: the file is refused after a scan")
+    return bad
+
+
+def problems(log, cfg, picked, label):
+    """Files of `picked` (paths relative to cfg) not loaded, and every file cut short."""
+    bad = []
+    loaded = set(LOADED.findall(log))
+    errors = ERROR.findall(log)
+    for rel in picked:
+        if rel not in loaded and not any(e[0] == rel for e in errors):
+            bad.append(f"{label}: {rel} not loaded for its own scan answer")
+    for rel, line, err in errors:
+        count, _ = last_line(os.path.join(cfg, rel))
+        bad.append(f"{label}: {rel} cut at line {line} of {count}: {err}")
+    return bad
+
+
 def check(tree, binary, lot="wolf"):
     """Returns (number of runs, problems)."""
     files = lot_files(os.path.join(tree, lot))
     statuses = status_messages(os.path.join(tree, lot))
     optional = sorted(zz for zz, fs in files.items() if any(NAME.fullmatch(f[0])["circuit"] in MANAGERS for f in fs))
-    bad, n = [], 0
+    own = own_files(tree, lot)
+    codes = manufacturers(tree)
+    bad, n = static_problems(tree, lot), 0
     with tempfile.TemporaryDirectory() as tmp:
         cfg = os.path.join(tmp, "cfg")
         os.makedirs(cfg)
         for name in os.listdir(tree):
             if name.endswith(".csv"):
                 shutil.copy(os.path.join(tree, name), cfg)
-        shutil.copytree(os.path.join(tree, lot), os.path.join(cfg, "kromschroeder"))
+        shutil.copytree(os.path.join(tree, lot), os.path.join(cfg, LOT_FOLDER))
+        for folder in sorted({o[0] for o in own}):
+            shutil.copytree(os.path.join(tree, folder), os.path.join(cfg, folder))
+        for folder, name, zz, ident, sw, hw in own:
+            # One run per own file: its scan answer, the first combination of the lot at the other
+            # addresses (a device of another manufacturer takes its address).
+            n += 1
+            label = f"{folder}/{name}"
+            if folder not in codes:
+                bad.append(f"{label}: no manufacturer named {folder} in broadcast.csv, scan answer unknown")
+                continue
+            pick = {a: f for a, f in next(combinations(files), {}).items() if a != zz}
+            injects = [f"ff{a}070400/{answer(s, h)}" for a, (_, s, h) in pick.items()]
+            injects.append(f"ff{zz}070400/{answer(sw, hw, codes[folder], ident or '00000')}")
+            log, holder = run(binary, cfg, injects)
+            bad += problems(log, cfg, [f"{LOT_FOLDER}/{f}" for f, _, _ in pick.values()] + [label], label)
+            want = expected_status(statuses, {f for f, _, _ in pick.values()})
+            if holder != [want]:
+                bad.append(f"{label}: the status broadcast from f1 goes to {', '.join(holder or ['nothing'])}, "
+                           f"expected {want}")
         for combo in combinations(files):
             for k in range(len(optional) + 1):
                 for left_out in itertools.combinations(optional, k):
@@ -222,15 +334,9 @@ def check(tree, binary, lot="wolf"):
                     n += 1
                     injects = [f"ff{zz}070400/{answer(sw, hw)}" for zz, (_, sw, hw) in pick.items()]
                     log, holder = run(binary, cfg, injects)
-                    loaded = set(LOADED.findall(log))
                     label = (" + ".join(name for name, _, _ in pick.values() if len(files[name[:2]]) > 1) or "all") \
                         + "".join(f", no {zz}" for zz in left_out)
-                    for zz, (name, _, _) in pick.items():
-                        if name not in loaded and not any(e[0] == name for e in ERROR.findall(log)):
-                            bad.append(f"{label}: {name} not loaded for its own scan answer")
-                    for name, line, err in ERROR.findall(log):
-                        count, _ = last_line(os.path.join(cfg, "kromschroeder", name))
-                        bad.append(f"{label}: {name} cut at line {line} of {count}: {err}")
+                    bad += problems(log, cfg, [f"{LOT_FOLDER}/{name}" for name, _, _ in pick.values()], label)
                     want = expected_status(statuses, {name for name, _, _ in pick.values()})
                     if holder != [want]:
                         bad.append(f"{label}: the status broadcast from f1 goes to {', '.join(holder or ['nothing'])}, "

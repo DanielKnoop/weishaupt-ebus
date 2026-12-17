@@ -7,9 +7,10 @@
 #   scripts/check.sh hygiene   commit hygiene only (lot branch and this repository)
 #
 # LOT_DIR      folder under src/ that holds the definitions (default: wolf)
-# OWN_FILES    the fork's own files outside the lot folder, as stems relative to src/ (default:
-#              tem/15..sol.*, the solar controller, which scans as manufacturer TEM). Checked for
-#              format and loaded with the lot folder by --checkconfig.
+# OWN_FILES    the fork's own files outside the lot folder, as stems relative to src/, for a
+#              device that scans as another manufacturer (for example tem/15..sol.*; default:
+#              none since 3.2.2). Checked for format, loaded with the lot folder by --checkconfig
+#              and, each with its own scan answer, by the scan check.
 # LOT_BASE     ref the lot branch is rebased on (default: upstream/master, detected otherwise)
 # EXPECT_NAME, EXPECT_EMAIL
 #              author and committer identity every checked commit must carry (default: user.name
@@ -51,7 +52,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CFG="${CFG_REPO:-$ROOT/repos/ebusd-configuration}"
 LOT="${LOT_DIR:-wolf}"
-OWN="${OWN_FILES-tem/15..sol.*}"
+OWN="${OWN_FILES-}"
 OUT="$ROOT/out"
 RELEASE="${EBUSD_RELEASE:-v26.1-weishaupt.2}"
 # The build that checks the standard set: a standard ebusd that rejects message IDs longer than
@@ -262,7 +263,8 @@ if checkconfig "$csv" checkconfig; then
   echo "on $RELEASE: ${count:-ok}"
 else echo "FAIL: see out/checkconfig.log"; tail -5 "$OUT/checkconfig.log" 2>/dev/null; fail=1; fi
 # Scan mode: one file per address as after a scan, where ebusd refuses a message whose key is
-# already loaded and stops reading that file (scripts/scancheck.py). Local only.
+# already loaded and stops reading that file, the OWN_FILES each with its own scan answer
+# (scripts/scancheck.py). Local only.
 if [ "$mode" = local ]; then
   case "$(uname -m)" in arm64|aarch64) sarch=aarch64 ;; *) sarch=amd64 ;; esac
   python3 "$ROOT/scripts/scancheck.py" "$OUT/cfg" --ebusd "$OUT/ebusd-$RELEASE-$sarch" --lot "$LOT" || fail=1

@@ -65,5 +65,61 @@ class ScanCheck(unittest.TestCase):
         self.assertEqual(sc.expected_status(st, {"08.w.bc1.SW1104.csv"}), "broadcast/KaStatus")
         self.assertIn("ka", sc.MANAGERS)
 
+    def test_answer_of_another_manufacturer(self):
+        self.assertEqual(sc.answer("2522", "1112", "10", "19146"), "0a10313931343625221112")
+        self.assertEqual(sc.answer("2522", None, "10", "00000"), "0a10303030303025220000")
+
+    def test_own_files_and_their_manufacturer(self):
+        hdr = "type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type,divisor/values\n"
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "wolf"))
+            os.makedirs(os.path.join(d, "tem"))
+            with open(os.path.join(d, "broadcast.csv"), "w") as f:
+                f.write(hdr + "r,Broadcast,,Id,identification,,,0704,,mf,,UCH,16=TEM;80=Kromschröder\n")
+            for name in ("15..sol.SW2522.csv", "broadcast.csv", "notes.txt"):
+                open(os.path.join(d, "tem", name), "w").close()
+            self.assertEqual(sc.own_files(d, "wolf"), [("tem", "15..sol.SW2522.csv", "15", "", "2522", None)])
+            self.assertEqual(sc.manufacturers(d), {"tem": "10", "kromschröder": "50"})
+
+    def test_identification_read_in_a_device_file_is_refused(self):
+        hdr = "type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type\n"
+        with tempfile.TemporaryDirectory() as d:
+            for folder in ("wolf", "tem"):
+                os.makedirs(os.path.join(d, folder))
+            files = {
+                # ebusd 26.1 after a scan of 15: "tem/15..sol.SW2522.csv:3: ERR: duplicate entry, duplicate ID"
+                "tem/15..x.SW0000.csv": hdr + "*r,\nr,,,Id,ident,,,0704,,mf,,UCH\n",
+                "tem/15..y.csv": hdr + "r,,,Id,ident,,15,0704,,mf,,UCH\n",
+                # other address, longer ID, passive, root broadcast file: allowed
+                "tem/16..z.csv": hdr + "r,,,Id,ident,,08,0704,,mf,,UCH\nr,,,More,x,,,0704,01,mf,,UCH\n"
+                                       "u,,,IdAnswer,x,,fe,0704,,mf,,UCH\n",
+                "broadcast.csv": hdr + "r,Broadcast,,Id,ident,,,0704,,mf,,UCH\n",
+                "wolf/08.w.ob.csv": hdr + "[c=1]r,,,Id,ident,,,0704,,mf,,UCH\n",
+            }
+            for name, text in files.items():
+                with open(os.path.join(d, name), "w") as f:
+                    f.write(text)
+            self.assertEqual(sc.identification_clashes(os.path.join(d, "tem/15..x.SW0000.csv")), [(3, "Id")])
+            self.assertEqual(sc.identification_clashes(os.path.join(d, "tem/16..z.csv")), [])
+            self.assertEqual(sc.identification_clashes(os.path.join(d, "broadcast.csv")), [])
+            got = sc.static_problems(d, "wolf")
+            self.assertEqual(len(got), 3)
+            self.assertTrue(got[0].startswith("kromschroeder/08.w.ob.csv:2: Id"))
+            self.assertTrue(any(g.startswith("tem/15..x.SW0000.csv:3: Id") for g in got))
+            self.assertTrue(any(g.startswith("tem/15..y.csv:2: Id") for g in got))
+
+    def test_problems_read_paths_with_their_folder(self):
+        log = ("[main notice] read scan config file kromschroeder/08.w.ob.HW5103.csv for ID \"W\", SW0000, HW5103\n"
+               "[main error] error reading scan config file tem/15..sol.SW2522.csv for ID \"19146\", SW2522, HW1112: "
+               "ERR: duplicate entry, tem/15..sol.SW2522.csv:3: ERR: duplicate entry, duplicate ID\n")
+        with tempfile.TemporaryDirectory() as cfg:
+            os.makedirs(os.path.join(cfg, "tem"))
+            with open(os.path.join(cfg, "tem", "15..sol.SW2522.csv"), "w") as f:
+                f.write("type\n*r,\nr,,,Id\n")
+            got = sc.problems(log, cfg, ["kromschroeder/08.w.ob.HW5103.csv", "tem/15..sol.SW2522.csv",
+                                         "kromschroeder/15.w.ka.csv"], "run")
+        self.assertEqual(got, ["run: kromschroeder/15.w.ka.csv not loaded for its own scan answer",
+                               "run: tem/15..sol.SW2522.csv cut at line 3 of 3: duplicate entry, duplicate ID"])
+
 if __name__ == "__main__":
     unittest.main()
