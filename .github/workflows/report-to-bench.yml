@@ -1,0 +1,186 @@
+# An installation report attached to an issue made into a bench profile, run on the latest
+# definitions release with stock and fork ebusd, and proposed as a draft pull request.
+#
+# Started by hand (Actions -> report-to-bench -> Run workflow) with the issue number. The issue must
+# carry the label "installation report"; the report is the last .json file its author (or the
+# owner) attached. The file is untrusted: it is downloaded from GitHub's attachment store only,
+# size-capped, and read as JSON by scripts/report_to_profile.py; nothing in it is run. The
+# workflow posts no comment; its only write is the branch report/issue-<n> and the draft pull
+# request (docs/bench.md, "Installation reports").
+name: report-to-bench
+run-name: report-to-bench issue ${{ inputs.issue }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: number of the issue of this repository the report is attached to
+        required: true
+      assume:
+        description: >-
+          what the report cannot give: scan-cycle (assume a master 00 that scans every reported device),
+          or none (then a supplement is needed)
+        type: choice
+        options: [scan-cycle, none]
+        default: scan-cycle
+      supplement:
+        description: optional path of a supplement in this repository (bench/supplements/<name>.toml)
+        required: false
+        default: ""
+      ebusd_release:
+        description: release of the fork's ebusd build
+        required: false
+        default: v26.1-weishaupt.2
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: report-to-bench-${{ inputs.issue }}
+  cancel-in-progress: false
+
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      ISSUE: ${{ inputs.issue }}
+      ASSUME: ${{ inputs.assume }}
+      SUPPLEMENT: ${{ inputs.supplement }}
+      EBUSD_RELEASE: ${{ inputs.ebusd_release }}
+      DEFINITIONS_REPO: aghulas/ebusd-configuration
+      EBUSD_FORK: aghulas/ebusd
+      GH_TOKEN: ${{ github.token }}
+      OWNER: ${{ github.repository_owner }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Check the inputs
+        run: |
+          [[ "$ISSUE" =~ ^[1-9][0-9]{0,5}$ ]] || { echo "issue: a number"; exit 1; }
+          [[ "$ASSUME" =~ ^(scan-cycle|none)$ ]] || { echo "assume: scan-cycle or none"; exit 1; }
+          [[ -z "$SUPPLEMENT" || "$SUPPLEMENT" =~ ^bench/supplements/[a-z0-9-]{1,60}\.toml$ ]] \
+            || { echo "supplement: bench/supplements/<name>.toml"; exit 1; }
+          [[ "$EBUSD_RELEASE" =~ ^v[0-9A-Za-z.-]{1,40}$ ]] || { echo "ebusd_release: a tag"; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install the schema validator
+        run: pip install --quiet jsonschema
+
+      - name: Find the report of the issue
+        run: |
+          mkdir -p "$RUNNER_TEMP/issue" "$RUNNER_TEMP/report"
+          gh api "repos/$REPO/issues/$ISSUE" > "$RUNNER_TEMP/issue/issue.json"
+          gh api --paginate "repos/$REPO/issues/$ISSUE/comments" --jq '.[]' > "$RUNNER_TEMP/issue/comments.jsonl"
+          url="$(python3 -I scripts/report_from_issue.py "$RUNNER_TEMP/issue/issue.json" \
+                 "$RUNNER_TEMP/issue/comments.jsonl" --owner "$OWNER")"
+          echo "report: $url"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-redirs 3 \
+               --max-filesize 2000000 --output "$RUNNER_TEMP/report/report.json" -- "$url"
+          [ "$(stat -c %s "$RUNNER_TEMP/report/report.json")" -le 2000000 ] || { echo "report too large"; exit 1; }
+
+      - name: Download the latest definitions release
+        run: |
+          tag="$(gh release view -R "$DEFINITIONS_REPO" --json tagName --jq .tagName)"
+          [[ "$tag" =~ ^weishaupt-[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "unexpected tag $tag"; exit 1; }
+          version="${tag#weishaupt-}"
+          mkdir -p "$RUNNER_TEMP/release" && cd "$RUNNER_TEMP/release"
+          gh release download "$tag" -R "$DEFINITIONS_REPO" -p "weishaupt-ebusd-config-$version.tar.gz" \
+            -p "sha256sums-$version.txt"
+          sha256sum --ignore-missing -c "sha256sums-$version.txt"
+          echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
+          echo "RELEASE_ARCHIVE=$RUNNER_TEMP/release/weishaupt-ebusd-config-$version.tar.gz" >> "$GITHUB_ENV"
+
+      - name: Download the fork's ebusd
+        run: |
+          mkdir -p "$RUNNER_TEMP/ebusd" && cd "$RUNNER_TEMP/ebusd"
+          gh release download "$EBUSD_RELEASE" -R "$EBUSD_FORK" -p ebusd-amd64 -p sha256sums.txt
+          sha256sum --ignore-missing -c sha256sums.txt
+          chmod +x ebusd-amd64
+          echo "EBUSD_FORK_BINARY=$RUNNER_TEMP/ebusd/ebusd-amd64" >> "$GITHUB_ENV"
+
+      - name: Make the profile
+        run: |
+          args=(--release "$RELEASE_ARCHIVE" --issue "$ISSUE")
+          [ -n "$SUPPLEMENT" ] && args+=(--supplement "$SUPPLEMENT")
+          [ "$ASSUME" = scan-cycle ] && args+=(--assume scan-cycle)
+          python3 -I scripts/report_to_profile.py "$RUNNER_TEMP/report/report.json" "${args[@]}" \
+            | tee "$RUNNER_TEMP/convert.txt"
+          test "${PIPESTATUS[0]}" -eq 0
+
+      - name: Run the bench (stock and fork ebusd)
+        run: |
+          status=0
+          for build in stock fork; do
+            python3 scripts/bench.py "$RELEASE_ARCHIVE" --profile "bench/profiles/report-issue-$ISSUE.toml" \
+              --ebusd "$build" --json "$RUNNER_TEMP/bench-$build.json" | tee -a "$RUNNER_TEMP/bench.txt" \
+              || status=1
+          done
+          echo "BENCH_STATUS=$status" >> "$GITHUB_ENV"
+
+      - name: Check the new readings and the profile
+        run: |
+          # the readings appended to evidence/fixtures.toml, against their record and decoded by ebusd
+          # (no other workflow runs on a pull request this job opens)
+          mkdir -p "$RUNNER_TEMP/tree" && tar -xzf "$RELEASE_ARCHIVE" -C "$RUNNER_TEMP/tree"
+          tree="$(dirname "$(ls "$RUNNER_TEMP"/tree/*/broadcast.csv)")"
+          LOT_DIR=kromschroeder python3 scripts/fixtures.py check evidence/fixtures.toml "$tree" \
+            --ebusd "$EBUSD_FORK_BINARY" --require-ebusd
+          python3 -m unittest tests.test_bench -v
+
+      - name: Open a draft pull request
+        run: |
+          branch="report/issue-$ISSUE"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "$branch exists: delete it, or close its pull request, to make the profile again"; exit 1
+          fi
+          # the owner's identity, as the checked-out tip of main carries it (the hygiene check wants it)
+          git config user.name "$(git log -1 --format=%an HEAD)"
+          git config user.email "$(git log -1 --format=%ae HEAD)"
+          git switch -c "$branch"
+          git add "bench/profiles/report-issue-$ISSUE.toml" "evidence/report-issue-$ISSUE.md" evidence/fixtures.toml
+          assumed=""
+          [ "$ASSUME" = scan-cycle ] && [ -z "$SUPPLEMENT" ] && assumed=" (traffic assumed)"
+          git commit -q -m "Bench profile from the installation report of issue $ISSUE$assumed" \
+            -m "Made by scripts/report_to_profile.py against definitions $RELEASE_VERSION; bench: $([ "$BENCH_STATUS" = 0 ] && echo passed || echo failed)."
+          git push -q origin "$branch"
+          {
+            if [ -n "$assumed" ]; then
+              echo "**Traffic assumed, not in the report:** a master 00 that scans every device (\`--assume scan-cycle\`)."
+              echo "Every reported file is loaded; discovery limits (a lone WTC-OB needs \`--scanconfig=08\`) and the"
+              echo "status broadcast are not checked. Replace the profile's traffic with the installation's own."
+              echo
+            fi
+            echo "Profile and evidence record made from the installation report attached to #$ISSUE,"
+            echo "run on definitions $RELEASE_VERSION with stock and fork ebusd."
+            echo
+            echo "**Bench: $([ "$BENCH_STATUS" = 0 ] && echo passed || echo failed).** Review before it leaves draft:"
+            echo "the runs' expectations follow from the report and the assumptions in the profile's header,"
+            echo "not from a capture of the whole bus."
+            echo
+            echo "<details><summary>Converter</summary>"; echo; echo '```'; cat "$RUNNER_TEMP/convert.txt"; echo '```'
+            echo "</details>"; echo
+            echo "<details><summary>Bench</summary>"; echo; echo '```'; cat "$RUNNER_TEMP/bench.txt"; echo '```'
+            echo "</details>"
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --draft --base main --head "$branch" \
+            --title "Bench profile: installation report of issue $ISSUE$assumed" --body-file "$RUNNER_TEMP/body.md"
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-to-bench-${{ inputs.issue }}
+          path: |
+            ${{ runner.temp }}/convert.txt
+            ${{ runner.temp }}/bench*.json
+            ${{ runner.temp }}/bench.txt
+          if-no-files-found: ignore

@@ -85,13 +85,13 @@ def fork_binary():
 class Ebusd:
     """ebusd in a container, its command port on a loopback port of the host."""
 
-    def __init__(self, which, cfg, adapter_port, scan):
+    def __init__(self, which, cfg, adapter_port, scan, extra=()):
         self.name = f"bench-ebusd-{uuid.uuid4().hex[:8]}"
         self.port = free_port()
         linux = sys.platform.startswith("linux")
         host = "127.0.0.1" if linux else "host.docker.internal"
         opts = ["-f", f"--device=enh:{host}:{adapter_port}", "--scanconfig" + (f"={scan}" if scan else ""),
-                "--configpath=/cfg", "--port=8888", "--loglevel=notice", "--updatecheck=off"]
+                "--configpath=/cfg", "--port=8888", "--loglevel=notice", "--updatecheck=off", *extra]
         net = ["--network", "host"] if linux else ["-p", f"127.0.0.1:{self.port}:8888"]
         if linux:
             opts[opts.index("--port=8888")] = f"--port={self.port}"

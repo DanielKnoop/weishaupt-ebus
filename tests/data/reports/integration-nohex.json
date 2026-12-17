@@ -1,0 +1,1436 @@
+{
+ "kind": "weishaupt_installation_report",
+ "report_version": 1,
+ "created": "2026-12-17T11:01:03+00:00",
+ "summary": {
+  "companion": "2.3.1",
+  "definitions": "3.2.3",
+  "metadata_source": "bundled",
+  "transport": "ebusd",
+  "ebusd": "26.1.p20261120",
+  "bridge": null,
+  "bridge_definitions": null,
+  "run_time_checksum": "present",
+  "devices": [
+   "08 Kromschroeder 'W' SW 1104 HW 0102 (bc1)",
+   "15 Kromschroeder 'W' SW 1104 HW 0102 (ka)",
+   "18 Kromschroeder 'W' SW 1104 HW 0102 (bc2)",
+   "35 Kromschroeder 'W' SW 1104 HW 0102 (fs1)",
+   "50 Kromschroeder 'W' SW 1104 HW 0102 (em1)",
+   "51 Kromschroeder 'W' SW 1104 HW 0102 (em2)",
+   "52 Kromschroeder 'W' SW 1104 HW 0102 (em3)",
+   "75 Kromschroeder 'W' SW 1104 HW 0102 (fs2)",
+   "f5 Kromschroeder 'W' SW 1104 HW 0102 (fs3)"
+  ],
+  "devices_set_up": [
+   "boiler1",
+   "boiler2",
+   "manager",
+   "module2",
+   "module3",
+   "room1",
+   "room2",
+   "room3",
+   "system"
+  ],
+  "slaves_without_definitions": [],
+  "mismatches": [],
+  "list_version": 1,
+  "raw_reads": "disabled",
+  "requests_sent": 38,
+  "answered": 37,
+  "failed": [
+   "08:i11",
+   "08:i12",
+   "08:i13",
+   "08:identification",
+   "08:p31",
+   "08:register_1",
+   "08:register_466",
+   "08:slot_flue_gas",
+   "08:slot_p20",
+   "08:slot_p30",
+   "15:identification",
+   "18:i11",
+   "18:i12",
+   "18:i13",
+   "18:identification",
+   "18:p31",
+   "18:register_1",
+   "18:register_466",
+   "18:slot_flue_gas",
+   "18:slot_p20",
+   "18:slot_p30",
+   "35:identification",
+   "35:room_temp_09_02",
+   "50:flow_setpoint",
+   "50:flow_temp",
+   "50:identification",
+   "50:module_program_selector",
+   "51:identification",
+   "52:identification",
+   "75:identification",
+   "75:room_temp_09_02",
+   "f5:identification",
+   "f5:room_temp_09_02"
+  ]
+ },
+ "raw": {
+  "list_version": 1,
+  "raw_reads": "disabled",
+  "planned": 70,
+  "sent": 38,
+  "not_sent_over_cap": [],
+  "devices": [
+   {
+    "address": "08",
+    "manufacturer": "Kromschroeder",
+    "ident": "W",
+    "software": "1104",
+    "hardware": "0102",
+    "circuits": [
+     "bc1"
+    ]
+   },
+   {
+    "address": "15",
+    "manufacturer": "Kromschroeder",
+    "ident": "W",
+    "software": "1104",
+    "hardware": "0102",
+    "circuits": [
+     "ka"
+    ]
+   },
+   {
+    "address": "18",
+    "manufacturer": "Kromschroeder",
+    "ident": "W",
+    "software": "1104",
+    "hardware": "0102",
+    "circuits": [
+     "bc2"
+    ]
+   },
+   {
+    "address": "35",
+    "manufacturer": "Kromschroeder",
+    "ident": "W",
+    "software": "1104",
+    "hardware": "0102",
+    "circuits": [
+     "fs1"
+    ]
+   },
+   {
+    "address": "50",
+    "manufacturer": "Kromschroeder",
+    "ident": "W",
+    "software": "1104",
+    "hardware": "0102",
+    "circuits": [
+     "em1"
+    ]
+   },
+   {
+    "address": "51",
+    "manufacturer": "Kromschroeder",
+    "ident": "W",
+    "software": "1104",
+    "hardware": "0102",
+    "circuits": [
+     "em2"
+    ]
+   },
+   {
+    "address": "52",
+    "manufacturer": "Kromschroeder",
+    "ident": "W",
+    "software": "1104",
+    "hardware": "0102",
+    "circuits": [
+     "em3"
+    ]
+   },
+   {
+    "address": "75",
+    "manufacturer": "Kromschroeder",
+    "ident": "W",
+    "software": "1104",
+    "hardware": "0102",
+    "circuits": [
+     "fs2"
+    ]
+   },
+   {
+    "address": "f5",
+    "manufacturer": "Kromschroeder",
+    "ident": "W",
+    "software": "1104",
+    "hardware": "0102",
+    "circuits": [
+     "fs3"
+    ]
+   }
+  ],
+  "requests": [
+   {
+    "id": "identification",
+    "label": "identification (07 04)",
+    "address": "08",
+    "telegram": "08070400",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)",
+    "at": "2026-12-17T11:01:03+00:00"
+   },
+   {
+    "id": "i11",
+    "label": "i11 load",
+    "address": "08",
+    "telegram": "08502203d85010",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "i12",
+    "label": "i12 weighted outside temperature",
+    "address": "08",
+    "telegram": "085022037e0c0a",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "i13",
+    "label": "i13 heat demand temperature",
+    "address": "08",
+    "telegram": "08502203b80200",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "i31",
+    "label": "i31 flue gas temperature",
+    "address": "08",
+    "telegram": "08502203094501",
+    "via": "definition",
+    "definition": "bc1/FlueGasTemp",
+    "answer": "00",
+    "decoded": "39.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "08502203094501"
+   },
+   {
+    "id": "i33",
+    "label": "i33 outside temperature",
+    "address": "08",
+    "telegram": "08502203740c00",
+    "via": "definition",
+    "definition": "bc1/OutsideTemp",
+    "answer": "00",
+    "decoded": "11.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "08502203740c00"
+   },
+   {
+    "id": "i34",
+    "label": "i34 hot water temperature",
+    "address": "08",
+    "telegram": "08502203cc0e00",
+    "via": "definition",
+    "definition": "bc1/DHWTemp",
+    "answer": "00",
+    "decoded": "-40.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "08502203cc0e00"
+   },
+   {
+    "id": "register_466",
+    "label": "register 466 pump status",
+    "address": "08",
+    "telegram": "0850220381d201",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "register_1",
+    "label": "register 1 fault status",
+    "address": "08",
+    "telegram": "085022035c0100",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "p31",
+    "label": "P31 maximum flow temperature",
+    "address": "08",
+    "telegram": "08502203f42700",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "eeprom_1b",
+    "label": "EEPROM 0x1b-0x26 (P42, P43)",
+    "address": "08",
+    "telegram": "08500003dfb21b",
+    "via": "definition",
+    "definition": "bc1/InstallerParameters1",
+    "answer": "00",
+    "decoded": "0;80;8;60;4000;37",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "08500003dfb21b"
+   },
+   {
+    "id": "eeprom_27",
+    "label": "EEPROM 0x27-0x32",
+    "address": "08",
+    "telegram": "08500003e3b227",
+    "via": "definition",
+    "definition": "bc1/InstallerParameters2",
+    "answer": "00",
+    "decoded": "0;120;23;100;50;100",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "08500003e3b227"
+   },
+   {
+    "id": "eeprom_33",
+    "label": "EEPROM 0x33-0x3e",
+    "address": "08",
+    "telegram": "08500003f7b233",
+    "via": "definition",
+    "definition": "bc1/InstallerParameters3",
+    "answer": "00",
+    "decoded": "0;20;1;10",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "08500003f7b233"
+   },
+   {
+    "id": "eeprom_3f",
+    "label": "EEPROM 0x3f-0x4a",
+    "address": "08",
+    "telegram": "08500003fbb23f",
+    "via": "definition",
+    "definition": "bc1/InstallerParameters4",
+    "answer": "00",
+    "decoded": "0;100;100;3",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "08500003fbb23f"
+   },
+   {
+    "id": "slot_p30",
+    "label": "display slot 1e (P30)",
+    "address": "08",
+    "telegram": "08500302011e",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "slot_p20",
+    "label": "display slot 14 (P20)",
+    "address": "08",
+    "telegram": "085003020114",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "slot_flue_gas",
+    "label": "display slot 9f (flue gas)",
+    "address": "08",
+    "telegram": "08500302019f",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "identification",
+    "label": "identification (07 04)",
+    "address": "15",
+    "telegram": "15070400",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "decouple_max",
+    "label": "register 0xfde6 de-couple maximum (553)",
+    "address": "15",
+    "telegram": "15502203dde6fd",
+    "via": "definition",
+    "definition": "ka/DeCoupleMaxTemp",
+    "answer": "00",
+    "decoded": "77.5",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "15502203dde6fd"
+   },
+   {
+    "id": "decouple_min",
+    "label": "register 0xfde7 de-couple minimum",
+    "address": "15",
+    "telegram": "1550220381e7fd",
+    "via": "definition",
+    "definition": "ka/DeCoupleMinTemp",
+    "answer": "00",
+    "decoded": "50.5",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "1550220381e7fd"
+   },
+   {
+    "id": "identification",
+    "label": "identification (07 04)",
+    "address": "18",
+    "telegram": "18070400",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "i11",
+    "label": "i11 load",
+    "address": "18",
+    "telegram": "18502203d85010",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "i12",
+    "label": "i12 weighted outside temperature",
+    "address": "18",
+    "telegram": "185022037e0c0a",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "i13",
+    "label": "i13 heat demand temperature",
+    "address": "18",
+    "telegram": "18502203b80200",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "i31",
+    "label": "i31 flue gas temperature",
+    "address": "18",
+    "telegram": "18502203094501",
+    "via": "definition",
+    "definition": "bc2/FlueGasTemp",
+    "answer": "00",
+    "decoded": "56.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "18502203094501"
+   },
+   {
+    "id": "i33",
+    "label": "i33 outside temperature",
+    "address": "18",
+    "telegram": "18502203740c00",
+    "via": "definition",
+    "definition": "bc2/OutsideTemp",
+    "answer": "00",
+    "decoded": "-40.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "18502203740c00"
+   },
+   {
+    "id": "i34",
+    "label": "i34 hot water temperature",
+    "address": "18",
+    "telegram": "18502203cc0e00",
+    "via": "definition",
+    "definition": "bc2/DHWTemp",
+    "answer": "00",
+    "decoded": "-40.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "18502203cc0e00"
+   },
+   {
+    "id": "register_466",
+    "label": "register 466 pump status",
+    "address": "18",
+    "telegram": "1850220381d201",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "register_1",
+    "label": "register 1 fault status",
+    "address": "18",
+    "telegram": "185022035c0100",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "p31",
+    "label": "P31 maximum flow temperature",
+    "address": "18",
+    "telegram": "18502203f42700",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "eeprom_1b",
+    "label": "EEPROM 0x1b-0x26 (P42, P43)",
+    "address": "18",
+    "telegram": "18500003dfb21b",
+    "via": "definition",
+    "definition": "bc2/InstallerParameters1",
+    "answer": "00",
+    "decoded": "0;80;8;60;4000;37",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "18500003dfb21b"
+   },
+   {
+    "id": "eeprom_27",
+    "label": "EEPROM 0x27-0x32",
+    "address": "18",
+    "telegram": "18500003e3b227",
+    "via": "definition",
+    "definition": "bc2/InstallerParameters2",
+    "answer": "00",
+    "decoded": "0;120;23;100;50;100",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "18500003e3b227"
+   },
+   {
+    "id": "eeprom_33",
+    "label": "EEPROM 0x33-0x3e",
+    "address": "18",
+    "telegram": "18500003f7b233",
+    "via": "definition",
+    "definition": "bc2/InstallerParameters3",
+    "answer": "00",
+    "decoded": "0;20;1;10",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "18500003f7b233"
+   },
+   {
+    "id": "eeprom_3f",
+    "label": "EEPROM 0x3f-0x4a",
+    "address": "18",
+    "telegram": "18500003fbb23f",
+    "via": "definition",
+    "definition": "bc2/InstallerParameters4",
+    "answer": "00",
+    "decoded": "0;100;100;3",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "18500003fbb23f"
+   },
+   {
+    "id": "slot_p30",
+    "label": "display slot 1e (P30)",
+    "address": "18",
+    "telegram": "18500302011e",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "slot_p20",
+    "label": "display slot 14 (P20)",
+    "address": "18",
+    "telegram": "185003020114",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "slot_flue_gas",
+    "label": "display slot 9f (flue gas)",
+    "address": "18",
+    "telegram": "18500302019f",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "identification",
+    "label": "identification (07 04)",
+    "address": "35",
+    "telegram": "35070400",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "room_temp",
+    "label": "room temperature",
+    "address": "35",
+    "telegram": "35502203ec1100",
+    "via": "definition",
+    "definition": "fs1/RoomTemp",
+    "answer": "00",
+    "decoded": "28.2",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "35502203ec1100"
+   },
+   {
+    "id": "room_setpoint",
+    "label": "room setpoint",
+    "address": "35",
+    "telegram": "35502203081200",
+    "via": "definition",
+    "definition": "fs1/RoomSetpointTemp",
+    "answer": "00",
+    "decoded": "8.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "35502203081200"
+   },
+   {
+    "id": "program_selector",
+    "label": "program selector",
+    "address": "35",
+    "telegram": "35502203091201",
+    "via": "definition",
+    "definition": "fs1/OperatingMode",
+    "answer": "00",
+    "decoded": "HeatingProgram1",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "35502203091201"
+   },
+   {
+    "id": "normal_setpoint",
+    "label": "normal room setpoint",
+    "address": "35",
+    "telegram": "35502203700500",
+    "via": "definition",
+    "definition": "fs1/RoomNormalTemp",
+    "answer": "00",
+    "decoded": "20.5",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "35502203700500"
+   },
+   {
+    "id": "curve_slope",
+    "label": "heating curve slope",
+    "address": "35",
+    "telegram": "35502203cd0e01",
+    "via": "definition",
+    "definition": "fs1/GradientCurve",
+    "answer": "00",
+    "decoded": "18.5",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "35502203cd0e01"
+   },
+   {
+    "id": "room_temp_09_02",
+    "label": "09 02 at 0x0011 (room temperature?)",
+    "address": "35",
+    "telegram": "35090203110002",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "identification",
+    "label": "identification (07 04)",
+    "address": "50",
+    "telegram": "50070400",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "flow_temp",
+    "label": "flow temperature",
+    "address": "50",
+    "telegram": "50502203900f00",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "flow_setpoint",
+    "label": "flow setpoint",
+    "address": "50",
+    "telegram": "505022032c0400",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "module_program_selector",
+    "label": "program selector",
+    "address": "50",
+    "telegram": "50502203091201",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "identification",
+    "label": "identification (07 04)",
+    "address": "51",
+    "telegram": "51070400",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "flow_temp",
+    "label": "flow temperature",
+    "address": "51",
+    "telegram": "51502203900f00",
+    "via": "definition",
+    "definition": "em2/SupplyHCTemp",
+    "answer": "00",
+    "decoded": "42.8",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "51502203900f00"
+   },
+   {
+    "id": "flow_setpoint",
+    "label": "flow setpoint",
+    "address": "51",
+    "telegram": "515022032c0400",
+    "via": "definition",
+    "definition": "em2/SupplyHCSetTemp",
+    "answer": "00",
+    "decoded": "43.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "515022032c0400"
+   },
+   {
+    "id": "module_program_selector",
+    "label": "program selector",
+    "address": "51",
+    "telegram": "51502203091201",
+    "via": "definition",
+    "definition": "em2/OperatingMode",
+    "answer": "00",
+    "decoded": "HeatingProgram2",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "51502203091201"
+   },
+   {
+    "id": "identification",
+    "label": "identification (07 04)",
+    "address": "52",
+    "telegram": "52070400",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "flow_temp",
+    "label": "flow temperature",
+    "address": "52",
+    "telegram": "52502203900f00",
+    "via": "definition",
+    "definition": "em3/SupplyHCTemp",
+    "answer": "00",
+    "decoded": "42.6",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "52502203900f00"
+   },
+   {
+    "id": "flow_setpoint",
+    "label": "flow setpoint",
+    "address": "52",
+    "telegram": "525022032c0400",
+    "via": "definition",
+    "definition": "em3/SupplyHCSetTemp",
+    "answer": "00",
+    "decoded": "43.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "525022032c0400"
+   },
+   {
+    "id": "module_program_selector",
+    "label": "program selector",
+    "address": "52",
+    "telegram": "52502203091201",
+    "via": "definition",
+    "definition": "em3/OperatingMode",
+    "answer": "00",
+    "decoded": "HeatingProgram2",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "52502203091201"
+   },
+   {
+    "id": "identification",
+    "label": "identification (07 04)",
+    "address": "75",
+    "telegram": "75070400",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "room_temp",
+    "label": "room temperature",
+    "address": "75",
+    "telegram": "75502203ec1100",
+    "via": "definition",
+    "definition": "fs2/RoomTemp",
+    "answer": "00",
+    "decoded": "28.2",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "75502203ec1100"
+   },
+   {
+    "id": "room_setpoint",
+    "label": "room setpoint",
+    "address": "75",
+    "telegram": "75502203081200",
+    "via": "definition",
+    "definition": "fs2/RoomSetpointTemp",
+    "answer": "00",
+    "decoded": "8.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "75502203081200"
+   },
+   {
+    "id": "program_selector",
+    "label": "program selector",
+    "address": "75",
+    "telegram": "75502203091201",
+    "via": "definition",
+    "definition": "fs2/OperatingMode",
+    "answer": "00",
+    "decoded": "HeatingProgram1",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "75502203091201"
+   },
+   {
+    "id": "normal_setpoint",
+    "label": "normal room setpoint",
+    "address": "75",
+    "telegram": "75502203700500",
+    "via": "definition",
+    "definition": "fs2/RoomNormalTemp",
+    "answer": "00",
+    "decoded": "20.5",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "75502203700500"
+   },
+   {
+    "id": "curve_slope",
+    "label": "heating curve slope",
+    "address": "75",
+    "telegram": "75502203cd0e01",
+    "via": "definition",
+    "definition": "fs2/GradientCurve",
+    "answer": "00",
+    "decoded": "19.5",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "75502203cd0e01"
+   },
+   {
+    "id": "room_temp_09_02",
+    "label": "09 02 at 0x0011 (room temperature?)",
+    "address": "75",
+    "telegram": "75090203110002",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "identification",
+    "label": "identification (07 04)",
+    "address": "f5",
+    "telegram": "f5070400",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   },
+   {
+    "id": "room_temp",
+    "label": "room temperature",
+    "address": "f5",
+    "telegram": "f5502203ec1100",
+    "via": "definition",
+    "definition": "fs3/RoomTemp",
+    "answer": "00",
+    "decoded": "28.4",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "f5502203ec1100"
+   },
+   {
+    "id": "room_setpoint",
+    "label": "room setpoint",
+    "address": "f5",
+    "telegram": "f5502203081200",
+    "via": "definition",
+    "definition": "fs3/RoomSetpointTemp",
+    "answer": "00",
+    "decoded": "14.0",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "f5502203081200"
+   },
+   {
+    "id": "program_selector",
+    "label": "program selector",
+    "address": "f5",
+    "telegram": "f5502203091201",
+    "via": "definition",
+    "definition": "fs3/OperatingMode",
+    "answer": "00",
+    "decoded": "HeatingProgram1",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "f5502203091201"
+   },
+   {
+    "id": "normal_setpoint",
+    "label": "normal room setpoint",
+    "address": "f5",
+    "telegram": "f5502203700500",
+    "via": "definition",
+    "definition": "fs3/RoomNormalTemp",
+    "answer": "00",
+    "decoded": "20.5",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "f5502203700500"
+   },
+   {
+    "id": "curve_slope",
+    "label": "heating curve slope",
+    "address": "f5",
+    "telegram": "f5502203cd0e01",
+    "via": "definition",
+    "definition": "fs3/GradientCurve",
+    "answer": "00",
+    "decoded": "20.5",
+    "error": null,
+    "at": "2026-12-17T11:01:03+00:00",
+    "sent": "f5502203cd0e01"
+   },
+   {
+    "id": "room_temp_09_02",
+    "label": "09 02 at 0x0011 (room temperature?)",
+    "address": "f5",
+    "telegram": "f5090203110002",
+    "via": "hex",
+    "definition": null,
+    "answer": null,
+    "decoded": null,
+    "error": "not sent: ebusd does not take raw reads (started without --enablehex)"
+   }
+  ]
+ },
+ "diagnostics": {
+  "entry": {
+   "created_at": "2026-12-17T11:01:02.814273+00:00",
+   "data": {
+    "host": "**REDACTED**",
+    "port": 51442,
+    "endpoints": [
+     {
+      "host": "**REDACTED**",
+      "port": 51442,
+      "label": "ebusd",
+      "addon": null,
+      "telegram_db": "**REDACTED**"
+     }
+    ],
+    "mode": "pinned"
+   },
+   "discovery_keys": {},
+   "disabled_by": null,
+   "domain": "weishaupt",
+   "entry_id": "**REDACTED**",
+   "minor_version": 3,
+   "modified_at": "2026-12-17T11:01:02.828861+00:00",
+   "options": {
+    "request_gap": 0.0,
+    "cyclic_interval": 300
+   },
+   "pref_disable_new_entities": false,
+   "pref_disable_polling": false,
+   "source": "user",
+   "subentries": [],
+   "title": "**REDACTED**",
+   "unique_id": "**REDACTED**",
+   "version": 2
+  },
+  "definitions": {
+   "metadata_version": "3.2.3",
+   "metadata_commit": "31e37f5",
+   "metadata_source": "bundled",
+   "metadata_files_refused": {},
+   "entities_named_from_metadata": [],
+   "entities_waiting_for_names": [],
+   "accepted": ">=0.6.0, <4.0",
+   "messages_in_metadata": 796,
+   "messages_usable": 711,
+   "mismatches": [],
+   "status_not_established": [],
+   "manager_status": false
+  },
+  "transport": "ebusd",
+  "bridge": null,
+  "ebusd": {
+   "version": "26.1.p20261120",
+   "signal": true,
+   "addresses": [
+    {
+     "address": "03",
+     "role": "master",
+     "own": false,
+     "manufacturer": null,
+     "ident": null,
+     "software": null,
+     "hardware": null,
+     "files": []
+    },
+    {
+     "address": "08",
+     "role": "slave",
+     "own": false,
+     "manufacturer": "Kromschroeder",
+     "ident": "W",
+     "software": "1104",
+     "hardware": "0102",
+     "files": [
+      "kromschroeder/08.w.bc1.SW1104.csv"
+     ]
+    },
+    {
+     "address": "10",
+     "role": "master",
+     "own": false,
+     "manufacturer": null,
+     "ident": null,
+     "software": null,
+     "hardware": null,
+     "files": []
+    },
+    {
+     "address": "13",
+     "role": "master",
+     "own": false,
+     "manufacturer": null,
+     "ident": null,
+     "software": null,
+     "hardware": null,
+     "files": []
+    },
+    {
+     "address": "15",
+     "role": "slave",
+     "own": false,
+     "manufacturer": "Kromschroeder",
+     "ident": "W",
+     "software": "1104",
+     "hardware": "0102",
+     "files": [
+      "kromschroeder/15.w.ka.csv"
+     ]
+    },
+    {
+     "address": "18",
+     "role": "slave",
+     "own": false,
+     "manufacturer": "Kromschroeder",
+     "ident": "W",
+     "software": "1104",
+     "hardware": "0102",
+     "files": [
+      "kromschroeder/18.w.bc2.SW1104.csv"
+     ]
+    },
+    {
+     "address": "30",
+     "role": "master",
+     "own": false,
+     "manufacturer": null,
+     "ident": null,
+     "software": null,
+     "hardware": null,
+     "files": []
+    },
+    {
+     "address": "31",
+     "role": "master",
+     "own": true,
+     "manufacturer": null,
+     "ident": null,
+     "software": null,
+     "hardware": null,
+     "files": []
+    },
+    {
+     "address": "35",
+     "role": "slave",
+     "own": false,
+     "manufacturer": "Kromschroeder",
+     "ident": "W",
+     "software": "1104",
+     "hardware": "0102",
+     "files": [
+      "kromschroeder/35.w.fs1.csv"
+     ]
+    },
+    {
+     "address": "36",
+     "role": "slave",
+     "own": true,
+     "manufacturer": null,
+     "ident": null,
+     "software": null,
+     "hardware": null,
+     "files": []
+    },
+    {
+     "address": "50",
+     "role": "slave",
+     "own": false,
+     "manufacturer": "Kromschroeder",
+     "ident": "W",
+     "software": "1104",
+     "hardware": "0102",
+     "files": [
+      "kromschroeder/50.w.em1.csv"
+     ]
+    },
+    {
+     "address": "51",
+     "role": "slave",
+     "own": false,
+     "manufacturer": "Kromschroeder",
+     "ident": "W",
+     "software": "1104",
+     "hardware": "0102",
+     "files": [
+      "kromschroeder/51.w.em2.csv"
+     ]
+    },
+    {
+     "address": "52",
+     "role": "slave",
+     "own": false,
+     "manufacturer": "Kromschroeder",
+     "ident": "W",
+     "software": "1104",
+     "hardware": "0102",
+     "files": [
+      "kromschroeder/52.w.em3.csv"
+     ]
+    },
+    {
+     "address": "70",
+     "role": "master",
+     "own": false,
+     "manufacturer": null,
+     "ident": null,
+     "software": null,
+     "hardware": null,
+     "files": []
+    },
+    {
+     "address": "75",
+     "role": "slave",
+     "own": false,
+     "manufacturer": "Kromschroeder",
+     "ident": "W",
+     "software": "1104",
+     "hardware": "0102",
+     "files": [
+      "kromschroeder/75.w.fs2.csv"
+     ]
+    },
+    {
+     "address": "f0",
+     "role": "master",
+     "own": false,
+     "manufacturer": null,
+     "ident": null,
+     "software": null,
+     "hardware": null,
+     "files": []
+    },
+    {
+     "address": "f5",
+     "role": "slave",
+     "own": false,
+     "manufacturer": "Kromschroeder",
+     "ident": "W",
+     "software": "1104",
+     "hardware": "0102",
+     "files": [
+      "kromschroeder/f5.w.fs3.csv"
+     ]
+    }
+   ],
+   "commands_sent": {
+    "find": 57,
+    "hex": 1,
+    "info": 2,
+    "read": 114,
+    "write": 2
+   },
+   "run_time_checksum": "present",
+   "endpoint_in_use": "ebusd",
+   "mode": "pinned",
+   "endpoints": [
+    {
+     "label": "ebusd",
+     "addon": null
+    }
+   ],
+   "probe_answers": [
+    "matched",
+    "not found"
+   ]
+  },
+  "devices": [
+   "boiler1",
+   "boiler2",
+   "manager",
+   "module2",
+   "module3",
+   "room1",
+   "room2",
+   "room3",
+   "system"
+  ],
+  "scan_incomplete": [],
+  "devices_absent_since": {},
+  "slaves_without_definitions": [],
+  "reader": {
+   "request_gap": 0.0,
+   "cyclic_interval": 300,
+   "counter_interval": 3600,
+   "available": true,
+   "messages_listened": 93,
+   "messages_read": 77,
+   "restored_not_read_again": 0,
+   "first_pass": {
+    "asked": 78,
+    "listened": 93,
+    "done": null
+   },
+   "due_now": 16,
+   "time": "2026-12-17T11:01:03.585338+00:00",
+   "bus_requests": 103,
+   "cache_reads": 13,
+   "failed": 0,
+   "invalid_first_byte": 0,
+   "no_signal": 0,
+   "connection_lost": 0,
+   "last_error": null,
+   "invalid_by_message": {},
+   "queue": {
+    "ahead": 16,
+    "first_pass": true,
+    "gap": 1.0
+   },
+   "read_once_queued": 0
+  },
+  "writes": {
+   "enabled_in_options": false
+  },
+  "readings": {
+   "bc1/BurnerServiceHours": "440",
+   "bc1/Counters": "0;87175;20196;187273",
+   "bc1/DHWTemp": "-40.0",
+   "bc1/EventCounters": "0;0;0;221;4;1471;1",
+   "bc1/FanOperation": "0;0;0;0",
+   "bc1/FaultHistoryPointer": "0;561",
+   "bc1/FlueGasTemp": "39.0",
+   "bc1/HydraulicSeparatorTemp": "-40.0",
+   "bc1/Operation": "0;0;0.0;0",
+   "bc1/OutsideTemp": "11.0",
+   "bc1/PowerDemand": "85;5;49.12;00 80;0.0;8.0;-",
+   "bc1/ReturnTemp": "57.0",
+   "bc1/SupplyTemp": "50.0",
+   "bc1/Temperatures": "0;60;52;63;15",
+   "bc2/DHWTemp": "-40.0",
+   "bc2/FanOperation": "0;0;0;0",
+   "bc2/FlueGasTemp": "56.0",
+   "bc2/HydraulicSeparatorTemp": "-40.0",
+   "bc2/Operation": "0;28;0.0;50",
+   "bc2/OutsideTemp": "-40.0",
+   "bc2/PowerDemand": "238;6;70.38;00 80;32.0;50.0;-",
+   "bc2/ReturnTemp": "59.0",
+   "bc2/SupplyTemp": "59.0",
+   "bc2/Temperatures": "0;65;56;66;-40",
+   "em1/HcMode": "1;off;0;0;0;0;0;0;49.000;27.301;0;0;0;on;0;0;0;0;0;off;off;off;0;0;0;0;-;11.000;2.0;82.0;8.0",
+   "em2/FloorDryingTemp": "-",
+   "em2/H1Status": "off",
+   "em2/HcMode": "1;off;0;0;0;0;0;0;5.000;23.898;0;0;0;on;0;0;0;0;0;off;off;off;0;0;0;0;25.000;-100.000;2.0;75.0;8.0",
+   "em2/MixerPump": "on",
+   "em2/RoomThermostatTemp": "-",
+   "em2/SupplyHCSetTemp": "43.0",
+   "em2/SupplyHCTemp": "42.8",
+   "em3/H1Status": "off",
+   "em3/HcMode": "1;on;0;0;0;0;0;0;27.000;23.699;0;0;0;off;0;0;0;0;0;on;off;off;0;0;0;0;25.801;-100.000;1.0;75.0;8.0",
+   "em3/MixerPump": "on",
+   "em3/SupplyHCSetTemp": "43.0",
+   "em3/SupplyHCTemp": "42.6",
+   "fs1/FloorDryingTemp": "-",
+   "fs1/HeatDemandTemp": "42.3",
+   "fs1/OutsideMixedTemp": "11.2",
+   "fs1/OutsideTemp": "15.0",
+   "fs1/OutsideWeightedTemp": "13.4",
+   "fs1/PowerDemand": "85;-;5.00;00 80;-;-;-",
+   "fs1/RoomSetpointTemp": "8.0",
+   "fs1/RoomTemp": "28.2",
+   "fs1/RoomThermostatTemp": "-",
+   "fs1/SupplyHCSetTemp": "42.3",
+   "fs2/HeatDemandTemp": "45.0",
+   "fs2/OutsideMixedTemp": "9.2",
+   "fs2/OutsideTemp": "15.0",
+   "fs2/OutsideWeightedTemp": "13.4",
+   "fs2/PowerDemand": "85;-;7.00;00 80;-;-;-",
+   "fs2/RoomSetpointTemp": "8.0",
+   "fs2/RoomTemp": "28.2",
+   "fs2/SupplyHCSetTemp": "43.0",
+   "fs3/HeatDemandTemp": "45.8",
+   "fs3/OutsideMixedTemp": "9.2",
+   "fs3/OutsideTemp": "15.0",
+   "fs3/OutsideWeightedTemp": "13.4",
+   "fs3/PowerDemand": "187;-;25.88;00 80;-;-;-",
+   "fs3/RoomSetpointTemp": "14.0",
+   "fs3/RoomTemp": "28.4",
+   "fs3/SupplyHCSetTemp": "43.8",
+   "ka/Boiler1Power": "54;23;100",
+   "ka/Boiler1Status": "1;BurnerInOperation;1;1;1;on;on;on;on;off;off;on;0;off;0;on;on;off;51;62.0;-;-;11.000;11.301;-",
+   "ka/Boiler2Power": "33;23;100",
+   "ka/Boiler2Status": "1;BurnerOff;1;1;1;off;off;off;off;off;off;off;0;off;0;off;off;off;0;64.0;-;-;-;0.000;8",
+   "ka/DHWSetValue": "50.0",
+   "ka/DHWTemp": "36.1",
+   "ka/DeCoupleTemp": "59.6",
+   "ka/ErrorStatus": "0",
+   "ka/HeatDemandTemp": "35.7",
+   "ka/ModulationStatus": "8",
+   "ka/OutsideTemp": "15.0",
+   "ka/OutsideWeightedTemp": "13.4",
+   "ka/PlateExchangerPrimaryTemp": "59.3",
+   "ka/Status": "1;BurnerOff;0;0;0;off;off;off;on;off;off;off;0;off;0;off;off;off;-;40.0;-;25.5;11.000;12.801;36"
+  },
+  "report": null,
+  "redacted": [
+   "context_user_id",
+   "entry_id",
+   "host",
+   "telegram_db",
+   "title",
+   "unique_id",
+   "user_id"
+  ]
+ },
+ "redacted": [
+  "context_user_id",
+  "entry_id",
+  "host",
+  "telegram_db",
+  "title",
+  "unique_id",
+  "user_id"
+ ],
+ "issue_url": "https://github.com/aghulas/weishaupt-ebus/issues/new?template=installation-report.yml&title=Installation+report%3A+08+Kromschroeder+%27W%27+SW+1104+HW+0102+%28bc1%29&summary=-+Companion%3A+2.3.1%2C+definitions+3.2.3+%28bundled%29%2C+transport+ebusd%0A-+ebusd%3A+26.1.p20261120%2C+run-time+checksum%3A+present%0A-+Devices+on+the+bus%3A%0A++-+08+Kromschroeder+%27W%27+SW+1104+HW+0102+%28bc1%29%0A++-+15+Kromschroeder+%27W%27+SW+1104+HW+0102+%28ka%29%0A++-+18+Kromschroeder+%27W%27+SW+1104+HW+0102+%28bc2%29%0A++-+35+Kromschroeder+%27W%27+SW+1104+HW+0102+%28fs1%29%0A++-+50+Kromschroeder+%27W%27+SW+1104+HW+0102+%28em1%29%0A++-+51+Kromschroeder+%27W%27+SW+1104+HW+0102+%28em2%29%0A++-+52+Kromschroeder+%27W%27+SW+1104+HW+0102+%28em3%29%0A++-+75+Kromschroeder+%27W%27+SW+1104+HW+0102+%28fs2%29%0A++-+f5+Kromschroeder+%27W%27+SW+1104+HW+0102+%28fs3%29%0A-+Devices+set+up%3A+boiler1%2C+boiler2%2C+manager%2C+module2%2C+module3%2C+room1%2C+room2%2C+room3%2C+system%0A-+Slaves+without+definitions%3A+-%0A-+Definitions+that+differ+from+the+metadata%3A+-%0A-+Report+list+1%3A+38+requests+sent%2C+37+answered%2C+raw+reads+disabled%0A-+Failed%3A+08%3Ai11%2C+08%3Ai12%2C+08%3Ai13%2C+08%3Aidentification%2C+08%3Ap31%2C+08%3Aregister_1%2C+08%3Aregister_466%2C+08%3Aslot_flue_gas%2C+08%3Aslot_p20%2C+08%3Aslot_p30%2C+15%3Aidentification%2C+18%3Ai11%2C+18%3Ai12%2C+18%3Ai13%2C+18%3Aidentification%2C+18%3Ap31%2C+18%3Aregister_1%2C+18%3Aregister_466%2C+18%3Aslot_flue_gas%2C+18%3Aslot_p20%2C+18%3Aslot_p30%2C+35%3Aidentification%2C+35%3Aroom_temp_09_02%2C+50%3Aflow_setpoint%2C+50%3Aflow_temp%2C+50%3Aidentification%2C+50%3Amodule_program_selector%2C+51%3Aidentification%2C+52%3Aidentification%2C+75%3Aidentification%2C+75%3Aroom_temp_09_02%2C+f5%3Aidentification%2C+f5%3Aroom_temp_09_02"
+}

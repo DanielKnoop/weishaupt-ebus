@@ -1,0 +1,31 @@
+type,circuit,level,name,comment,qq,zz,pbsb,id,crc,*name,part,type,divisor/values,range,unit,comment
+*u,
+*r,
+*w,
+u,,,HcMode,room-controller / heating-module exchange,70,,5014,,,ukn1_1,m,BI0,,,,,heating,m,BI1,0=off;1=on,,,,ukn1_3,m,BI2,,,,,ukn1_4,m,BI3,,,,,ukn1_5,m,BI4,,,,,ukn1_6,m,BI5,,,,,ukn1_7,m,BI6,,,,,ukn1_8,m,BI7,,,,,supplyhcsettemp,m,D2B,,-50-127:0.5,°C,requested flow setpoint,roomtemp,m,D2B,,,°C,"room temperature, about -100 when the room unit sends none",ukn2_1,m,BI0,,,,,ukn2_2,m,BI1,,,,,ukn2_3,m,BI2,,,,,dhw,m,BI3,0=off;1=on,,,,ukn2_5,m,BI4,,,,,ukn2_6,m,BI5,,,,,ukn2_7,m,BI6,,,,,ukn2_8,m,BI7,,,,,ign,m,IGN:1,,,,,opmode,,UCH,,,,operating mode,pump,,BI0,0=off;1=on,,,,valveclosing,,BI1,0=off;1=on,,,,valveopening,,BI2,0=off;1=on,,,,ukn3_4,,BI3,,,,,ukn3_5,,BI4,,,,,ukn3_6,,BI5,,,,,ukn3_7,,BI6,,,,,supplyhctemp,,D2B,,-50-127:0.5,°C,actual flow temperature,outsidetemp,,D2B,,,°C,"outside temperature, -100.0 when the module has no outside sensor",boilermcboosttemp,,D1C,,,K,boiler boost offset,supplyhcmaxtemp,,D1C,,,°C,maximum flow temperature,supplyhcmintemp,,D1C,,,°C,minimum flow temperature
+r,,,SupplyHCSetTemp,flow setpoint of the heating circuit,,,5022,2c0400,,value,,SIN,10,,°C,temperature
+r,,,SupplyHCTemp,flow temperature of the heating circuit,,,5022,900f00,,value,,SIN,10,,°C,temperature
+r,,,BoilerMCBoostTemp,boiler boost offset,,,5022,ed1101,,value,,SIN,10,,K,temperature difference
+r,,,MixerParameter,mixer parameter,,,5022,618f01,,value,,SIN,10,,K,temperature difference
+r,,,MixerPump,state of the mixer-circuit pump,,,5022,705200,,value,,UIN,0=off;1=on,,,off or on
+r,,,H1Status,state of the H1 digital input: on while its contact is closed,,,5022,32290a,,value,,UIN,0=off;1=on,,,off or on
+r,,,OperatingMode,operating mode,,,5022,091201,,value,,UIN,1=Standby;3=HeatingOperation;4=SetbackOperation;5=HolidaySummer;11=HeatingProgram1;12=HeatingProgram2;13=HeatingProgram3,,,operating mode of a heating circuit
+r,,,FloorDryingTemp,"floor-drying temperature, 0x8000 when no floor-drying sensor is connected",,,5022,5e130a,,value,,SIN,10,,°C,temperature
+r,,,RoomThermostatTemp,"room-thermostat temperature, 0x8000 when no room thermostat is connected",,,5022,921d0a,,value,,SIN,10,,°C,temperature
+r,,,CirculationReturnSetTemp,circulation return temperature setpoint,,,5022,cca904,,value,,UIN,10,,°C,temperature
+r,,,VersionMajor,"software version, major part",,,5022,459901,,value,,UIN,,,,
+r,,,VersionMinor,"software version, minor part",,,5022,a19a01,,value,,UIN,,,,
+r,,,RoomNormalTemp,[WCRC] normal room temperature setpoint,,,5022,700500,crc8;poly=5c,value,,UIN,10,16-35:0.5,°C,temperature
+w,,,RoomNormalTemp,[WCRC] normal room temperature setpoint,,,5023,700500,crc8;poly=5c,value,,UIN,10,16-35:0.5,°C,temperature
+r,,,RoomSetbackTemp,[WCRC] setback room temperature setpoint,,,5022,580800,crc8;poly=5c,value,,UIN,10,,°C,temperature
+w,,,RoomSetbackTemp,[WCRC] setback room temperature setpoint,,,5023,580800,crc8;poly=5c,value,,UIN,10,,°C,temperature
+r,,,RoomFrostProtectionTemp,[WCRC] room temperature setpoint of the frost protection,,,5022,96140a,crc8;poly=5c,value,,UIN,10,4-16:0.5,°C,temperature
+w,,,RoomFrostProtectionTemp,[WCRC] room temperature setpoint of the frost protection,,,5023,96140a,crc8;poly=5c,value,,UIN,10,4-16:0.5,°C,temperature
+r,,,GradientCurve,[WCRC] steepness of the heating curve,,,5022,cd0e01,crc8;poly=5c,value,,UIN,10,,,
+w,,,GradientCurve,[WCRC] steepness of the heating curve,,,5023,cd0e01,crc8;poly=5c,value,,UIN,10,,,
+r,,,SummerWinterChangeOverTemp,[WCRC] outside temperature of the summer / winter changeover,,,5022,251601,crc8;poly=5c,value,,UIN,10,8-30:0.5,°C,temperature
+w,,,SummerWinterChangeOverTemp,[WCRC] outside temperature of the summer / winter changeover,,,5023,251601,crc8;poly=5c,value,,UIN,10,8-30:0.5,°C,temperature
+r,,,SupplyMaxTemp,[WCRC] maximum flow temperature,,,5022,642800,crc8;poly=5c,value,,UIN,10,8-82:0.5,°C,temperature
+w,,,SupplyMaxTemp,[WCRC] maximum flow temperature,,,5023,642800,crc8;poly=5c,value,,UIN,10,8-82:0.5,°C,temperature
+r,,,SupplyMinTemp,[WCRC] minimum flow temperature,,,5022,812b01,crc8;poly=5c,value,,UIN,10,8-82:0.5,°C,temperature
+w,,,SupplyMinTemp,[WCRC] minimum flow temperature,,,5023,812b01,crc8;poly=5c,value,,UIN,10,8-82:0.5,°C,temperature

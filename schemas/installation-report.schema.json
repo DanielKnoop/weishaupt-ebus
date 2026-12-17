@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/aghulas/weishaupt-ebus/schemas/installation-report.schema.json",
+  "title": "Weishaupt installation report (report 1, request list 1)",
+  "description": "The file the Home Assistant integration ha-weishaupt (2.2.0 and later, button 'Prepare an installation report') or its report_core.py run on its own writes, and users attach to an issue of aghulas/weishaupt-ebus. Two forms: the integration's (report_version 1: summary, raw part, diagnostics) and the stand-alone script's (source 'standalone': ebusd version and raw part). The raw part is report_core.collect(), the same in the bridge Weishaupt2MQTT (0.3.0 and later). Versioned by report_version and raw.list_version: a change of either is a new version of this schema. Read by scripts/report_to_profile.py as untrusted data. Written from report.py and report_core.py of ha-weishaupt 2.3.1.",
+  "type": "object",
+  "required": ["kind", "created", "raw"],
+  "properties": {
+    "kind": { "const": "weishaupt_installation_report" },
+    "created": { "type": "string", "format": "date-time" },
+    "raw": { "$ref": "#/$defs/raw" }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/integration" },
+    { "$ref": "#/$defs/standalone" }
+  ],
+  "$defs": {
+    "integration": {
+      "description": "Written by the integration (report.py): redacted as its diagnostics are.",
+      "required": ["report_version", "summary", "diagnostics"],
+      "properties": {
+        "kind": true,
+        "created": true,
+        "raw": true,
+        "report_version": { "const": 1 },
+        "summary": { "$ref": "#/$defs/summary" },
+        "diagnostics": { "$ref": "#/$defs/diagnostics" },
+        "redacted": { "type": "array", "items": { "type": "string" } },
+        "issue_url": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "standalone": {
+      "description": "Written by `python3 report_core.py`: an ebusd without the integration. Not redacted (it holds no address of ebusd by design, but its error texts come from ebusd).",
+      "required": ["source", "ebusd"],
+      "properties": {
+        "kind": true,
+        "created": true,
+        "raw": true,
+        "source": { "const": "standalone" },
+        "ebusd": {
+          "type": "object",
+          "required": ["version"],
+          "properties": { "version": { "type": "string" } }
+        }
+      },
+      "additionalProperties": false
+    },
+    "hex": { "type": "string", "pattern": "^([0-9a-f]{2})*$" },
+    "address": { "type": "string", "pattern": "^[0-9a-f]{2}$" },
+    "raw": {
+      "description": "report_core.collect(): the requests of the list, sent once, with the bytes and the decoded value. A bridge that did not answer, or one older than 0.3.0, leaves only raw_reads and an empty list.",
+      "type": "object",
+      "required": ["raw_reads", "requests"],
+      "properties": {
+        "list_version": { "const": 1 },
+        "raw_reads": { "enum": ["enabled", "disabled", "not needed", "no answer", "bridge too old"] },
+        "planned": { "type": "integer", "minimum": 0 },
+        "sent": { "type": "integer", "minimum": 0 },
+        "not_sent_over_cap": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{2}:[a-z0-9_]+$" } },
+        "devices": { "type": "array", "items": { "$ref": "#/$defs/device" } },
+        "requests": { "type": "array", "items": { "$ref": "#/$defs/request" } }
+      },
+      "if": { "properties": { "raw_reads": { "enum": ["enabled", "disabled", "not needed"] } } },
+      "then": { "required": ["list_version", "planned", "sent", "not_sent_over_cap", "devices"] },
+      "additionalProperties": false
+    },
+    "device": {
+      "description": "A slave of ebusd's scan (info), ebusd's own address left out.",
+      "type": "object",
+      "required": ["address", "manufacturer", "ident", "software", "hardware", "circuits"],
+      "properties": {
+        "address": { "$ref": "#/$defs/address" },
+        "manufacturer": { "type": ["string", "null"] },
+        "ident": { "type": ["string", "null"], "description": "ID of the scan answer as info prints it (trailing spaces gone)" },
+        "software": { "type": ["string", "null"] },
+        "hardware": { "type": ["string", "null"] },
+        "circuits": { "type": "array", "items": { "type": "string" }, "description": "circuits of the files ebusd loaded there" }
+      },
+      "additionalProperties": false
+    },
+    "request": {
+      "description": "One request of the list to one address. via definition: read through a loaded definition (read -f), the bytes of that telegram from ebusd's cache (find -h); hex: sent as hex, answered only by an ebusd started with --enablehex.",
+      "type": "object",
+      "required": ["id", "label", "address", "telegram", "via", "definition", "answer", "decoded", "error"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "label": { "type": "string" },
+        "address": { "$ref": "#/$defs/address" },
+        "telegram": { "description": "ZZ PB SB NN data, without the source address", "allOf": [{ "$ref": "#/$defs/hex" }, { "minLength": 8 }] },
+        "via": { "enum": ["definition", "hex"] },
+        "definition": { "type": ["string", "null"], "pattern": "^[^/]+/[^/]*$", "description": "circuit/name of the definition; the identification goes through ebusd's scan message, whose name is empty (scan.08/)" },
+        "sent": { "description": "the bytes ebusd sent for the definition, without the source address", "$ref": "#/$defs/hex" },
+        "answer": { "description": "the slave's answer, length byte first", "anyOf": [{ "$ref": "#/$defs/hex" }, { "type": "null" }] },
+        "decoded": { "type": ["string", "null"], "description": "ebusd's read -f answer: field values separated by ;" },
+        "error": { "type": ["string", "null"] },
+        "note": { "type": "string" },
+        "at": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "summary": {
+      "description": "The short part (report.summary()): what the issue's text shows.",
+      "type": "object",
+      "required": ["companion", "definitions", "transport", "ebusd", "devices", "list_version", "raw_reads", "requests_sent", "answered", "failed"],
+      "properties": {
+        "companion": { "type": "string" },
+        "definitions": { "type": ["string", "null"] },
+        "metadata_source": { "type": ["string", "null"] },
+        "transport": { "type": "string" },
+        "ebusd": { "type": ["string", "null"] },
+        "bridge": { "type": ["string", "null"] },
+        "bridge_definitions": { "type": ["string", "null"] },
+        "run_time_checksum": true,
+        "devices": { "type": "array", "items": { "type": "string" } },
+        "devices_set_up": { "type": "array", "items": { "type": "string" } },
+        "slaves_without_definitions": { "type": "array", "items": { "type": "string" } },
+        "mismatches": { "type": "array" },
+        "list_version": { "type": ["integer", "null"] },
+        "raw_reads": { "type": ["string", "null"] },
+        "requests_sent": { "type": "integer", "minimum": 0 },
+        "answered": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "diagnostics": {
+      "description": "The integration's diagnostics download (diagnostics.py), open: later versions add keys. Only what scripts/report_to_profile.py reads is constrained.",
+      "type": "object",
+      "required": ["definitions", "ebusd"],
+      "properties": {
+        "definitions": {
+          "type": "object",
+          "properties": { "metadata_version": { "type": ["string", "null"] } }
+        },
+        "ebusd": {
+          "type": "object",
+          "required": ["version", "addresses"],
+          "properties": {
+            "version": { "type": ["string", "null"] },
+            "addresses": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["address", "role", "own", "files"],
+                "properties": {
+                  "address": { "$ref": "#/$defs/address" },
+                  "role": { "enum": ["master", "slave"] },
+                  "own": { "type": "boolean" },
+                  "manufacturer": { "type": ["string", "null"] },
+                  "ident": { "type": ["string", "null"] },
+                  "software": { "type": ["string", "null"] },
+                  "hardware": { "type": ["string", "null"] },
+                  "files": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

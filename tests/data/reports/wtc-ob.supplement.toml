@@ -1,0 +1,15 @@
+# What a report of the lone WTC-OB 35-B cannot give, as bench/profiles/wtc-ob-alone.toml assumes it.
+reason = """The automat's status broadcast from f1 (wtc-ob-third-party-reads); nothing else addresses 08,
+so --scanconfig alone never scans it, --scanconfig=08 does (as the hand-written profile wtc-ob-alone)."""
+runs = ["", "08"]
+
+[[traffic]]
+reason = "the automat's status broadcast from f1 (wtc-ob-third-party-reads)"
+fixture = "ob/Status"
+every = 20
+first = 2
+
+[[run]]
+scan = ""
+reason = "08 is never seen on this bus"
+known_limit = "08 is not scanned without --scanconfig=08 where no participant addresses it (assumed bus)"
