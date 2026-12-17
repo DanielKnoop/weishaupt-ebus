@@ -306,6 +306,26 @@ On https://github.com/aghulas/weishaupt-ebus/issues (or https://github.com/aghul
 what you ran and what it answered. A device that answers another identification than those
 above, or gets no file, is worth a report: it is how the definitions reach another installation.
 
+### Build from the sources
+
+The archives are compiled from the branch `weishaupt` of
+https://github.com/aghulas/ebusd-configuration (each release is the tag `weishaupt-X.Y.Z`). The
+branch holds TypeSpec sources only, no CSV. To build them, in a fresh clone (a current Node.js LTS):
+
+```sh
+npm install   # not "npm ci": the branch has no lock file
+npx tsp compile --emit @ebusd/ebus-typespec --option @ebusd/ebus-typespec.translations=src/fr.yaml src/main.tsp --output-dir outcsv.fr
+```
+
+(`npm run compile-en` builds English into `outcsv`; `src/de.yaml`, `src/nl.yaml` the other
+languages.) Then point ebusd's `--configpath` at the `@ebusd/ebus-typespec` folder of the output.
+`npm install` must fetch the library build named in `package.json` (`0.31.0-weishaupt.x`, with the
+decorators `crc`, `wcrc` and `fills`): an error "Unknown decorator" on one of them means a
+`node_modules` holding the stock library, for example copied from a clone of john30's repository;
+delete `node_modules` and run `npm install` again. The branch is rebased on the upstream
+repository from time to time: update a clone with `git fetch` and `git reset --hard origin/weishaupt`,
+not `git pull`. Between releases it may hold changes that passed our checks but no real bus yet.
+
 ## Known limits
 
 - **One installation checked** (see the top). Other models and software versions may differ.
