@@ -1161,13 +1161,13 @@ The vendor's network gateway, studied for replacing it and for running beside it
 
 ### Needs the owner
 
-- **WRSol 2.0 registers prepared locally 2026-12-17, not pushed (suggested 3.4.0):** fork branch
+- **WRSol 2.0 registers: released as 3.4.0 on 2026-12-17** (owner's word « Oui, publie 3.4.0 »; labels accepted, fork `620132f`; bench 8 + 8 runs passed on the second full run, the first had one fork run miss the scan of `18` on `two-wtc-gb-manager-two-em`, passed 3 of 3 alone; download: shasum OK, `--checkconfig` 1 382 messages). Prepared as: fork branch
   `wrsol-20` on `weishaupt` `aba714e` (3.3.0), two commits: `tem/15..sol.SW2522` again, without
   `Id`, with seven `09 00` reads (buffer tank top / bottom, collector, collector maximum, partial
   and total yield, solar pump hours), each compared with the display of ThomasPietrzak's WRSol
   2.0 (#8, 2026-12-17; [record](../evidence/sol-identification.md), "Registers"); then the
-  metadata: device `solar` (circuit `sol`), one menu, seven entries, labels **proposed** (to be
-  put to the owner). Workbench: `OWN_FILES` defaults back to `tem/15..sol.*` (check, release),
+  metadata: device `solar` (circuit `sol`), one menu, seven entries, labels proposed, accepted on
+  release. Workbench: `OWN_FILES` defaults back to `tem/15..sol.*` (check, release),
   and `metadata.py`, `i18n-keys.py`, `fixtures.py` now count the own files as the lot's; 7
   fixtures; bench `wtc25a-0315-wrsol` loads the file at `15` with its 7 reads. 1382 messages.
   Collector power and pump speed not placed (panel 0.0 kW, 1 %): a read with the pump running
