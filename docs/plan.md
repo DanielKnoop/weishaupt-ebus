@@ -1075,6 +1075,28 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ## Open
 
+### Test bench (2026-12-17, first version, local branch)
+
+Whole installations we do not have, run end to end before each release (`docs/bench.md`): a
+simulated adapter in ebusd's enhanced protocol (`scripts/busim.py`), three profiles
+(`bench/profiles/`: the test installation; a lone WTC-OB 35-B; a WTC 25-A 03.15 with a WRSol),
+the runner (`scripts/bench.py`, `scripts/bench.sh`: stock and fork ebusd in Docker), the bridge
+stage (`scripts/bench_bridge.py`: weishaupt2mqtt and Mosquitto, a fresh start and two upgrade
+scenarios). `scripts/release.sh` runs it on the English archive last; `BENCH=1
+scripts/integrate.sh` on the checked tree. On the archives of `out/release/`: 3.2.1 fails on the
+WRSol file (`tem/15..sol.SW2522.csv:3: duplicate entry`), 3.2.2 passes; the lone WTC-OB loads its
+file only with `--scanconfig=08`, asserted as a known limit. Next:
+
+- the bridge's upgrade scenarios go green with the write-guard fix of the bridge (state file
+  against the add-on option, retained `bridge/config/set`);
+- installation reports (`ha-weishaupt` 2.2.0) converted to profiles, each with its record;
+- a Home Assistant stage (the integration's `pytest-homeassistant` tests fed with the bench's
+  ebusd or MQTT output);
+- the bridge stage in the bridge's and the add-on's CI, against the latest release;
+- timing and noise faults (late answers, dropped symbols, lost arbitration); the WTC-A 03.15 `ff`
+  on ebusd's own read is not reproduced: the bench answers the recorded request, the device's
+  answer to ebusd's request is not on record.
+
 ### Needs the owner
 
 - **3.2.3 prepared locally 2026-12-17 (owner's word « Oui, lance »), not pushed:** fork branch

@@ -1,0 +1,55 @@
+# A gas WTC 25-A (automat software 03.15, hardware 03.01), a WRSol 2.0 solar controller (answers as
+# manufacturer TEM), a WCM-EM 2.0 and a WCM-FS room unit, no system manager
+# (wtc25a-sw0315-third-party-reads, third-party data). Where that record gives only the scan result
+# (identification, software, hardware), the answer is composed from it: manufacturer, the
+# identification padded with spaces, software, hardware (ff ff where the result has none).
+
+name = "wtc25a-0315-wrsol"
+equipment = "WTC 25-A (automat 03.15, HW 03.01), WRSol 2.0 (TEM, 25.22), WCM-EM 2.0 (23.05), WCM-FS (96.33), no system manager"
+
+[[device]]
+slave = "08"
+circuits = ["ga315"]                          # reads: the other WTC 25-A 03.15 on record (second-installation-ebus2mqtt)
+ident = "0a 50 57 0f 00 0f b1 03 15 03 01"   # raw answer of a WTC 03.15/03.01 (third-party-forum-and-repositories)
+[[device]]
+slave = "f6"                                  # the automat's second participant (second-installation-ebus2mqtt)
+ident = "0a 50 57 57 53 54 31 03 15 03 01"
+[[device]]
+slave = "15"                                  # the WRSol (sol-identification: TEM;19146;2522;1112)
+ident = "0a 10 31 39 31 34 36 25 22 11 12"
+[[device]]
+slave = "35"
+ident = "0a 50 57 20 20 20 20 96 33 ff ff"   # composed from the scan result W;9633;-
+[[device]]
+slave = "75"
+ident = "0a 50 57 20 20 20 20 96 33 ff ff"   # composed from the scan result W;9633;-
+[[device]]
+slave = "51"
+ident = "0a 50 57 20 20 20 20 23 05 ff ff"   # composed from the scan result W;2305;-
+
+[[traffic]]                                   # the automat's status broadcast from f1
+fixture = "ga315/Status"
+evidence = "wtc25a-sw0315-third-party-reads"
+every = 20
+first = 2
+[[traffic]]                                   # master 00 is seen on that bus; its identification
+scan_cycle = "00"                             # requests are assumed to be those of the test site's
+every = 600                                   # master 00 (master-00-slave-05)
+first = 8
+
+[[run]]
+scan = ""
+allowed_errors = [
+  'scan config 05: ERR: read timeout',                   # master 00 is seen, its slave 05 is not modelled
+  'scan config 15: list files in tem ERR: element not found',  # no tem/ folder since 3.2.2 (the notice says so)
+  'scan config 15: ERR: element not found',
+  'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
+  'scan config f6: ERR: element not found',
+]
+[run.files]
+"08" = "kromschroeder/08.w.ga315.SW0315.csv"
+"35" = "kromschroeder/35.w.fs1.csv"
+"75" = "kromschroeder/75.w.fs2.csv"
+"51" = "kromschroeder/51.w.em2.csv"
+[run.status]
+message = "ga315/Status"
