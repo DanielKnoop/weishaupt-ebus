@@ -1092,6 +1092,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   `--checkconfig`, no error), scan check on the English archive ok (8 runs, both builds),
   fixtures 1189; `sha256sums-3.2.3.txt` `a28d8929…`. **Owner:** push, fast-forward `weishaupt`
   to `defs-ga315-slot`, tag and release 3.2.3.
+- **3.2.3 released 2026-12-17 (owner's word "Oui, publie"), Latest:** [weishaupt-3.2.3](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.2.3), fork `weishaupt` `31e37f5` (ga315 P30/P20 send the slot alone); downloaded assets match their sums (`sha256sums-3.2.3.txt` `a28d8929…`), 1211 messages (4 conditional) in stock ebusd 26.1 for each archive. Clients bundle it in add-on 0.4.1 and integration 2.3.1 (write-guard fix).
 - **3.2.2 released 2026-12-17 (owner's word "Oui, publie"), Latest:** [weishaupt-3.2.2](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.2.2), fork `weishaupt` `71db04e` (the WRSol file `tem/15..sol.SW2522` dropped); downloaded assets match their sums (`sha256sums-3.2.2.txt` `d36b8e1b…`), 1211 messages (4 conditional) in stock ebusd 26.1 for each archive. No client has to change. The paragraph below records how it was prepared.
 - **3.2.2 prepared locally 2026-12-17 (owner's word « Oui, lance-la »), not pushed:** fork
   branch `defs-wrsol-id` on `weishaupt` `5d8fbfd`, one commit dropping `tem/15..sol.SW2522`. The

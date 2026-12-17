@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 3.2.3 (draft)
+## 3.2.3 (2026-12-17)
 
 Compatible with 3.2.2: no message added, renamed or removed; two requests corrected. No client
 has to change: the metadata of the two messages is the same (no entry changes in
