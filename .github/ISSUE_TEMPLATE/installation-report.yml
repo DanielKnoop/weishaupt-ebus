@@ -1,0 +1,47 @@
+name: Installation report
+description: >-
+  Something is wrong or missing on your installation: send the report the Home Assistant integration
+  ha-weishaupt (button "Prepare an installation report") or the script report_core.py prepares.
+title: "Installation report: "
+labels: ["installation report"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        The report holds the scan of your bus, the versions in use, the comparison with the definitions and a
+        fixed list of read requests with the raw bytes and the decoded values. It was read once, with reads only;
+        nothing was written to your heating system. It names no address, entry title or user: check the file
+        before you attach it.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or missing
+      description: >-
+        What you expected, what you see instead, and since when. If a value differs from your boiler's or room
+        unit's display, give both, with the time of the report.
+    validations:
+      required: true
+  - type: textarea
+    id: displays
+    attributes:
+      label: Values on the displays at the time of the report
+      description: >-
+        Optional: the values the panel of the boiler (P20, P30, i-values, water pressure) or of the room unit
+        showed while the report was read. They are what the raw bytes are compared with.
+      placeholder: "i31 flue gas 36 °C, P30 = 8, room 20.2 °C"
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary of the report
+      description: Filled in by the link of the integration's notification; keep it as it is.
+    validations:
+      required: true
+  - type: checkboxes
+    id: attached
+    attributes:
+      label: The report file
+      options:
+        - label: >-
+            I attached the file `weishaupt-installation-report.json` (drag it into the box above), after reading
+            it.
+          required: true

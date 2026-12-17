@@ -673,3 +673,14 @@ written). The order of the list has no meaning.
   removed or changes meaning. Schema 1 (release 0.4.3 only) had one entry per setting with
   the keys `read`, `answer`, `write`: now `master` and `slave` of two readings of type `read`
   and `write`.
+
+## Installation report (issue form)
+
+The companion's *Prepare an installation report* (ha-weishaupt 2.2.0 and later) and its stand-alone script
+`report_core.py` read a fixed list of read requests once and write a JSON file; the notification links to
+`issues/new?template=installation-report.yml&title=…&summary=…` on this repository.
+`.github/ISSUE_TEMPLATE/installation-report.yml` is that form: its file name and the field id `summary` are part of
+the link and stay (tests/test_issue_forms.py). The list itself lives in the companion (and in a copy in the bridge
+Weishaupt2MQTT), not in the metadata: it holds requests that no definition covers yet, so it changes with what is
+being investigated here, and each change of it is a release of the companion. A report is third-party data (rule 3):
+it backs a definition only through an evidence record that quotes it.

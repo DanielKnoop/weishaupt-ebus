@@ -1100,6 +1100,15 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   bridge by its former name only below definitions 3.0 (`_bridge_name`); with integration metadata
   3.2.0 and a bridge still on 3.1.x metadata, `ob/WaterPressureMin` is unknown to the bridge: ship
   add-on and integration for 3.2.0 together, as for 3.1.
+- **Installation report (2026-12-16), branches pushed 2026-12-17, no pull request yet.** One button in the companion collects what a
+  problem report needs: scan, versions, comparison with the definitions, diagnostics, and a fixed list of read
+  requests with raw bytes next to decoded values; a notification links to a new issue with the form
+  `.github/ISSUE_TEMPLATE/installation-report.yml` (this repository, branch `installation-report-form`). Companion
+  `ha-weishaupt` branch `installation-report` (proposed 2.2.0), bridge `weishaupt2mqtt` branch
+  `installation-report` (proposed 0.3.0; the add-on then vendors it). Owner's word 2026-12-17: the add-on option
+  `report_raw_reads` (internal ebusd with `--enablehex`) stays off by default; without it the report reads only through
+  definitions. Still to decide: the label `installation report` to create here before the form is used, and the order: this form
+  merged before the companion is released.
 - **3.1.2 released 2026-12-16 (owner's word), Latest:** [weishaupt-3.1.2](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.2), fork `weishaupt` `bb6ddee` (i22 `ob/PumpLoad`, after 3.1.1 `ob/SensorValues`); downloaded assets match their sums, 1206 messages in stock ebusd 26.1. Clients: add-on 0.2.2 and integration 2.1.1 to vendor 3.1.2.
 - **3.1.0 released 2026-12-16 (owner's word):** [weishaupt-3.1.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.0),
   `weishaupt` fast-forwarded to `next-310` `5b90073`, tag `weishaupt-3.1.0`; the downloaded assets

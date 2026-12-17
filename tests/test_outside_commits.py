@@ -62,8 +62,10 @@ class OutsideCommits(unittest.TestCase):
         self.assertNotIn(self.shas["listed"][:7], result.stdout)
 
     def test_listing_does_not_cover_messages(self):
+        env = dict(os.environ, GIT_AUTHOR_NAME=OUTSIDE[0], GIT_AUTHOR_EMAIL=OUTSIDE[1],
+                   GIT_COMMITTER_NAME=OUTSIDE[0], GIT_COMMITTER_EMAIL=OUTSIDE[1])
         subprocess.run(["git", "-C", self.repo, "commit", "-q", "--amend", "-m", "change listed, Generated with a tool"],
-                       check=True)
+                       check=True, env=env)
         self.shas["amended"] = subprocess.run(["git", "-C", self.repo, "rev-parse", "HEAD"], check=True,
                                               capture_output=True, text=True).stdout.strip()
         with open(self.listing, "a", encoding="utf-8") as f:
