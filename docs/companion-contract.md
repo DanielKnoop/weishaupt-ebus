@@ -101,7 +101,9 @@ One per controller, not per bus address: `manager` has the circuits `ka` (addres
 `em1` (address `50`), which are one device. `type` selects the menu tree: `boiler`,
 `oil_boiler` (from 2.4.0, the oil automat WTC-OB, circuit `ob`), `gas_boiler_a` (from 3.1.0, the
 gas automats of the WTC-A series, circuits `ga12` and `ga315`, of which a scan loads one),
-`manager`, `module`, `room`, `system`. A device whose address is absent from the scan of ebusd gets no device in the
+`manager`, `module`, `room`, `solar` (from 3.4.0, the WRSol 2.0 solar controller, circuit `sol`,
+file `tem/15..sol.SW2522`: its `file` names the CSV without its folder, `tem/` here and
+`kromschroeder/` for every other device), `system`. A device whose address is absent from the scan of ebusd gets no device in the
 interface. A consumer should show the device of a type it does not know with no type-specific
 handling rather than refuse the file; the oil boiler has no write line.
 
