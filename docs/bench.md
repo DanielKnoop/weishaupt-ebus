@@ -41,6 +41,8 @@ profile; where a record has only a scan result, the profile says the answer is c
 
 - **Files.** The scan file ebusd loaded at each address the run names (`""`: none), read from
   `info` once the addresses and their files have not changed for 15 s.
+- **Scanned.** Each address of `scanned` must show an identification in `info`, from the
+  manufacturer given (`"16" = "TEM"`): a file `""` passes also for a device ebusd never scanned.
 - **No file cut short.** Any `error reading scan config file` line fails the run, with the line.
 - **Reads.** Every message a profile can answer (one reading per message, the last of
   `fixtures.toml`), read by ebusd itself (`read -f -v`) and compared field by field with the
@@ -58,7 +60,8 @@ profile; where a record has only a scan result, the profile says the answer is c
 |---|---|---|
 | `two-wtc-gb-manager-two-em` | 2 x WTC-GB (11.04), system manager, 2 x WCM-EM, WCM-FS room units: the test installation | `--scanconfig`: 9 files, ~700 reads, status by `ka/Status` |
 | `wtc-ob-alone` | WTC-OB 35-B (05.20 / HW 51.03), no system manager | `--scanconfig`: nothing loads at `08` (known limit, asserted); `--scanconfig=08`: `08.w.ob.HW5103`, its reads, `ob/Status` |
-| `wtc25a-0315-wrsol` | WTC 25-A (03.15), WRSol 2.0 (TEM), WCM-EM, WCM-FS, no system manager | `--scanconfig`: `08.w.ga315.SW0315`, room unit and module files, `ga315/Status`; every file found for `15` loads whole |
+| `wtc25a-0315-wrsol` | WTC 25-A (03.15), WRSol 2.0 (TEM), WCM-EM, WCM-FS, no system manager | `--scanconfig`: `08.w.ga315.SW0315`, room unit and module files, `ga315/Status`; the WRSol identified at `15`, no file there |
+| `two-wtc-gb-manager-two-em-wrsol-16` | the test installation plus a WRSol 2.0 at `16` (setting 7, inferred: `evidence/sol-identification.md`, "eBUS address") | `--scanconfig`: the 9 files of the test installation, the WRSol identified at `16` with no file, `ka/Status` |
 
 Profile format: comments in the files. A device: `slave`, `ident` (the `07 04` answer, length byte
 first), `circuits` (fixtures that answer), `evidence_only` (only the readings of these records
@@ -67,7 +70,7 @@ after `07 fe`), `master` (default: slave − 5), `unmatched` (`silent`, `nak`, `
 an unknown request gets), `answers` and `faults` (`request` as `pb sb nn data`). Traffic:
 `fixture` (a passive reading, `circuit/Message`, optional `evidence`), `telegram`
 (`qqzzpbsbnn…[/nn…]`) or `scan_cycle` (a master that asks every slave for its identification),
-with `every` and `first` in seconds. A run: `scan` (`""` or an address), `files`, `status`,
+with `every` and `first` in seconds. A run: `scan` (`""` or an address), `files`, `scanned`, `status`,
 `allowed_errors`, `known_limit` (a field limitation the run asserts on purpose).
 
 ## What it catches that the per-piece checks did not

@@ -1103,6 +1103,16 @@ file only with `--scanconfig=08`, asserted as a known limit. Next:
 - a Home Assistant stage (the integration's `pytest-homeassistant` tests fed with the bench's
   ebusd or MQTT output);
 - the bridge stage in the bridge's and the add-on's CI, against the latest release;
+- *WRSol at another address (2026-12-17, local branch `wrsol-address`):* the WRSol 2.1 manual
+  documents *Adresse eBUS* 04-020, 2 … 16, factory 2 (83287604 pp. 110, 155; none in the 2.0 /
+  1.x manuals); the bus mapping (master priority order, slave = master + 5) is inferred and
+  recorded as such in `evidence/sol-identification.md`, with its clashes (2: system manager; 3-5:
+  room units; 8: ebusd `31`; 10: `f1`; 11-15: boilers). Profile
+  `two-wtc-gb-manager-two-em-wrsol-16` (setting 7, slave `16`) and a run check `scanned` (an
+  address must show an identification, a file `""` alone passes for a device never scanned);
+  green on 3.2.3, stock and fork. Open: one WRSol 2.1 set to 6 … 16 with its scan answer; the
+  WRSol 2.40 at `fc`. The installation reports of the integration and the bridge
+  (`report_core.py`, target `wrsol`) aim WRSol reads at `15` only: change for the clients;
 - timing and noise faults (late answers, dropped symbols, lost arbitration); the WTC-A 03.15 `ff`
   on ebusd's own read is not reproduced: the bench answers the recorded request, the device's
   answer to ebusd's request is not on record.

@@ -46,6 +46,8 @@ allowed_errors = [
   'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
   'scan config f6: ERR: element not found',
 ]
+[run.scanned]                                 # the WRSol is found and identified at 15, with no file
+"15" = "TEM"
 [run.files]
 "08" = "kromschroeder/08.w.ga315.SW0315.csv"
 "35" = "kromschroeder/35.w.fs1.csv"

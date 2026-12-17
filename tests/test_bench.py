@@ -221,6 +221,12 @@ class Parsing(unittest.TestCase):
         self.assertEqual(bench.loaded_file(addrs["08"]), "kromschroeder/08.w.ob.HW5103.csv")
         self.assertEqual(bench.loaded_file(addrs["31"]), "")
 
+    def test_scanned_manufacturer(self):
+        self.assertEqual(bench.scanned_manufacturer(
+            'slave #9, scanned "MF=TEM;ID=19146;SW=2522;HW=1112"'), "TEM")
+        self.assertIsNone(bench.scanned_manufacturer("master #8, ebusd"))
+        self.assertIsNone(bench.scanned_manufacturer(None))
+
 
 if __name__ == "__main__":
     unittest.main()
