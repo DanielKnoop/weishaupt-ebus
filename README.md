@@ -108,7 +108,8 @@ reviews from their own installations; what they provided is marked as third-part
   values the file for automat software 03.15 rests on.
 - [@ThomasPietrzak](https://github.com/ThomasPietrzak): the scan answers and a status
   broadcast of a second WTC 25-A (automat software 03.15) with its display values, which showed
-  byte 6 of the status to be a temperature in half degrees
+  byte 6 of the status to be a temperature in half degrees, and the reads of a WRSol 2.0 solar
+  controller compared with its display, which the WRSol file rests on
   ([issue 8](https://github.com/aghulas/weishaupt-ebus/issues/8)).
 
 ## License

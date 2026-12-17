@@ -2,19 +2,17 @@
 
 ## What
 
-No file is shipped for the Weishaupt WRSol 2.0 solar controller since 3.2.2. Releases 3.1.0 to
-3.2.1 shipped `tem/15..sol.SW2522` (fork, `src/tem/15..sol.SW2522.tsp`, removed in fork commit
-"tem: drop the WRSol identification file, refused by ebusd after a scan"), selected for software
-2522 (version 2.51). It held one message, `Id`, the library's identification read (`07 04`)
-addressed to the controller, and ebusd refused it on every installation after a scan: see
-"Refused after a scan". No register of the controller is defined: see "Registers: why none
-yet". The scan answers and the selection below stay the record for a file that returns with the
-first register read against the controller's display.
+`tem/15..sol.SW2522` (fork, `src/tem/15..sol.SW2522.tsp`; from 3.4.0) defines seven values of
+the Weishaupt WRSol 2.0 solar controller, software 2522 (display version 2.51), read with
+service `09 00` at slave `15`: section "Registers". It is selected for software 2522 whatever
+the device ID (section "Selection by ebusd") and holds no identification read: releases 3.1.0 to
+3.2.1 shipped a file of that name with the identification read `Id` (`07 04`) only, which ebusd
+refused on every installation after a scan (section "Refused after a scan"), and 3.2.2 to 3.3.x
+shipped none.
 
-The archives of 3.1.0 to 3.2.1 carried the file under `tem/` (the folder ebusd searches for
-manufacturer TEM), the fork's own TEM files only; upstream's `tem/` files are not shipped (its
-`tem/15.tsp`, a heat pump, is not compiled upstream either). The archives of 3.2.2 have no
-`tem/` folder.
+The archives carry the file under `tem/` (the folder ebusd searches for manufacturer TEM), the
+fork's own TEM files only; upstream's `tem/` files are not shipped (its `tem/15.tsp`, a heat
+pump, is not compiled upstream either).
 
 ## How it was established
 
@@ -89,8 +87,9 @@ scan selection: FAIL, 2 problems in 9 runs
   tem/15..sol.SW2522.csv: tem/15..sol.SW2522.csv cut at line 3 of 3: duplicate entry, duplicate ID
 ```
 
-Nothing else can go in the file (no register established), and an empty namespace compiles to no
-file: the file is dropped. Nothing is lost on an installation, which never loaded it: the scan
+Nothing else could go in the file then (no register established), and an empty namespace
+compiles to no file: the file was dropped in 3.2.2; it returns in 3.4.0 with the registers below
+and without `Id`. Nothing is lost on an installation, which never loaded it: the scan
 result (`scan result`, `info`) still names the controller. With the 3.2.2 archives (no `tem/`
 folder) the same injection gives, from stock ebusd 26.1, the line ebusd writes for any scanned
 device without a file, and the boiler file loads beside it:
@@ -172,16 +171,21 @@ master `f7`: index 20 of the same order, outside 2 … 16, and the address 83272
 unit #7's master. Either another generation with another numbering, or another use of the bus:
 not settled ([discoveries](../docs/discoveries.md), 2026-12-17).
 
-**Clients.** Nothing of the definitions depends on the WRSol's address (no file since 3.2.2; the
-metadata has no WRSol device). The installation reports of the integration and the bridge
+**Clients.** The file is selected at `15` only (its name): a WRSol at another address is
+identified by the scan and gets no file. The metadata names the device `solar` (circuit `sol`).
+ The installation reports of the integration and the bridge
 (`report_core.py`, target `wrsol`) send their WRSol reads to slave `15` only, filtered by
 manufacturer TEM: a WRSol at another address gets none.
 
-## Registers: why none yet
+## Registers
 
-Two published lists name the controller's values, and they disagree on the addresses:
+Seven registers of the WRSol 2.0, software 2522, established on one unit at `15` (owner:
+GitHub user ThomasPietrzak, WTC 25-A with automat 03.15, WCM-EM, WCM-FS, no system manager;
+third-party data), each read with `09 00` and compared with the controller's display.
 
-| Value | DanielKnoop `tem/fc.wrsol.csv` (WRSol 2.40, `09 00` at `fc`, "tested with ebusd 26.1") | ThomasPietrzak `15..sol.tsp` (WRSol 2.0 / 2.51, `09 02` at `15`, not checked systematically) | Difference |
+**Two published lists** name the controller's values, and disagree on the addresses:
+
+| Value | DanielKnoop `tem/fc.wrsol.csv` (WRSol 2.40, `09 00` at `fc`, "tested with ebusd 26.1") | ThomasPietrzak `15..sol.tsp` (WRSol 2.0 / 2.51, `09 02` at `15`) | Difference |
 |---|---|---|---|
 | buffer top | `0xf484` | `0xf48a` | +6 |
 | buffer bottom | `0xf488` | `0xf48e` | +6 |
@@ -192,35 +196,93 @@ Two published lists name the controller's values, and they disagree on the addre
 | collector maximum | `0xf58a` | `0xf596` | +0x0c |
 
 (Both GPL-3.0; DanielKnoop cites the vendor document "Implementierte eBUS-Befehle der
-Weishaupt-Geräte", chapter 11, which is not on the vendor portal under that title.) The constant
-shifts fit two software versions with the same layout, but neither list comes with a read and the
-value the controller's display showed, and no WRSol answer of any register is on record. Rule 3:
-no register enters on them.
+Weishaupt-Geräte", chapter 11, which is not on the vendor portal under that title.) The
+right-hand column holds on software 2522, with service `09 00` (below). The left-hand column is
+not checked: it may hold for the WRSol 2.40 (software 2422), with the constant shifts of another
+software version.
 
-**First answers, WRSol 2.0 at `15` (software 2522), 2026-12-17**
-([#8, 15:30](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7811032801) and
-[15:37 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7811239737)):
+**Service.** [#8, 2026-12-17 15:30 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7811032801):
+`09 00` answers, `09 02` gives zeros at the same address:
 
-- **Service `09 00` answers, `09 02` gives zeros.** ebusd's `find -h` for the buffer top shows
-  `31150900038af402 / 021702`: master `31`, service `09 00`, register `0xf48a`, answer `0x0217`
-  = 535, read as 53.5 °C.
-- **Decoded `09 00` answers at the right-hand column's addresses:**
-  - buffer top 53.5;
-  - buffer bottom 29.1;
-  - collector 28.9;
-  - partial yield 7724 kWh;
-  - total yield 107.7;
-  - collector pump hours 22017;
-  - collector maximum 54.0.
-- **The counters** agree with the owner's panel check of 2026-12-16. **The temperatures** have no
-  display value taken at the same moment yet.
-- **No other reader:** a `grab` of that bus shows no telegram from master `10`; only ebusd (`31`)
-  reads `15`. A WRSol file therefore depends on no system manager.
+```
+# ebusctl hex 150902038af402
+020000
+# ebusctl hex 150900038af402
+021702
+```
 
-These answers support the right-hand column with service `09 00` for software 2522. They are not
-enough for rule 3 until each temperature is read next to the display.
+The request is the address, low byte first, and the number of bytes (`8a f4 02`: `0xf48a`, two
+bytes); the answer is the value, low byte first.
 
-Other sources checked, none of which gives a WRSol register:
+**Grab, 2026-12-17 15:30 UTC** (same comment; ebusd at master `31`, the definitions of his
+`15..sol.tsp` with `09 00`). No telegram from master `10` is on that bus: only ebusd reads
+`15`, so the file depends on no system manager.
+
+```
+311509000328f502 / 022101 = 14: sol Sol_collector_temp
+311509000346f502 / 022c1e = 16: sol Sol_collector_energy_partial
+31150900034af502 / 023504 = 15: sol Sol_collector_energy_total
+31150900034cf502 / 020156 = 16: sol Sol_collector_pump_operating_hours
+31150900038af402 / 021702 = 17: sol Sol_buffer_top_temp
+31150900038ef402 / 022301 = 14: sol Sol_buffer_bottom_temp
+311509000396f502 / 021c02 = 15: sol Sol_collector_maximum_temp
+```
+
+**Panel comparison.** [#8, 2026-12-17 16:06 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7812066494):
+`ebusctl read -f` of each temperature, each "checked on the WRSol panel", and the other values
+the panel showed: collector power 0.0 kW, partial energy 7724 kWh, cumulated energy 107.7 MWh,
+solar pump average speed 1 %, pump hours 22017 h, version "V 2.51 17.12.08". The day before
+(2026-12-16) he had compared his `09 02` file's values with the panel too: total 107.7, pump
+hours 22012, collector maximum 55.2 (in "ThomasPietrzak, aghulas/weishaupt-ebus#8"; those
+reads went through his own file and are not used here).
+
+**Cross-check.** [#8, 2026-12-17 16:11 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7812238551):
+`ebusctl hex -s 31 15090003<lo><hi>0c`, 12-byte blocks from `0xf480` to `0xf5a0`, five minutes
+after the panel comparison. The bytes at each address of the file, from the blocks:
+
+| Block | Answer | Bytes at the register |
+|---|---|---|
+| `F480` | `0c0080000000003700351d1402` | `0xf48a`: `14 02` |
+| `F48C` | `0c000022010000b00400002602` | `0xf48e`: `22 01` |
+| `F528` | `0c9c0022012602010100000000` | `0xf528`: `9c 00` |
+| `F540` | `0c24ff0000e2022c1e19003504` | `0xf546`: `2c 1e`; `0xf54a`: `35 04` |
+| `F54C` | `0c015661000000220126020101` | `0xf54c`: `01 56` |
+| `F594` | `0c01001c020000000000000000` | `0xf596`: `1c 02` |
+
+**The registers** (messages of `sol`; request `09 00` with the ID, answer two bytes):
+
+| Register | Message | ID | Grab 15:30 (answer) | Decoded | Panel 16:06 | Scan 16:11 | Codec |
+|---|---|---|---|---|---|---|---|
+| `0xf48a` | BufferTopTemp | `8a f4 02` | `17 02` | 53.5 | 53.3 (read 53.3) | 53.2 | SIN ÷ 10, °C |
+| `0xf48e` | BufferBottomTemp | `8e f4 02` | `23 01` | 29.1 | 29.1 (read 29.1) | 29.0 | SIN ÷ 10, °C |
+| `0xf528` | CollectorTemp | `28 f5 02` | `21 01` | 28.9 | 17.8 (read 17.8) | 15.6 | SIN ÷ 10, °C |
+| `0xf546` | YieldPartial | `46 f5 02` | `2c 1e` | 7724 | 7724 kWh | 7724 | UIN, kWh |
+| `0xf54a` | YieldTotal | `4a f5 02` | `35 04` | 107.7 | 107.7 MWh | 107.7 | UIN ÷ 10, MWh |
+| `0xf54c` | CollectorPumpHours | `4c f5 02` | `01 56` | 22017 | 22017 h | 22017 | UIN, h |
+| `0xf596` | CollectorMaxTemp | `96 f5 02` | `1c 02` | 54.0 | 54.0 (read 54.0) | 54.0 | SIN ÷ 10, °C |
+
+- **Temperatures:** tenths of a degree. The four reads of 16:06 are the panel's values as the
+  owner checked them; the collector fell from 28.9 at 15:30 to 17.8 at 16:06 and 15.6 at 16:11
+  (December, late afternoon). Signed: the collector sensor goes below zero in winter, and the
+  same RAM holds `a8 fd` (−60.0 as tenths) at `0xf4f4` and `0xf4f6`, where the variant has no
+  sensor (not established which).
+- **Counters:** the partial yield in kWh and the pump hours are the panel's numbers as they
+  stand; the total is in tenths of a MWh (1077 → 107.7 MWh), the unit the panel shows.
+- **Meanings** (manual 83258305, section 6.2, reading of temperatures and values, pp. 55 to
+  58): the buffer temperatures are sensors TPO (top) and TPU (bottom) of the buffer tank, the
+  collector sensor TKO. The partial yield counts from the last reset of the partial counter (a
+  menu entry), the total from commissioning and cannot be reset, the pump hours likewise. The
+  collector maximum is "the highest collector temperature since the last reset", reset
+  automatically at midnight (when the clock is set), by Reset, and by switching the power off
+  and on: in effect a daily maximum. The owner saw 55.2 on 2026-12-16 and 54.0 on 2026-12-17.
+  The message name stays neutral (CollectorMaxTemp).
+
+**Not established from these reads** (no definition): the collector power (panel 0.0 kW) and
+the solar pump average speed (panel 1 %). A 0 matches every zero byte of the scan and a 1
+several bytes (`0xf52b`, `0xf52e`, `0xf553`, `0xf556`, `0xf594`, …): neither value singles out
+an address. A read with the pump running (power above 0, speed above 1 %) would.
+
+Other sources checked, none of which gives a WRSol register address:
 
 - Vendor manual *Régulation solaire WRSol 2.0* (83258305, 10/2008): wiring, hydraulic variants
   and menus; sensor names (TKO collector, TPO / TPU buffer top / bottom, TSO / TSU hot-water
@@ -241,16 +303,20 @@ stock and fork builds in Docker.
 ## Date
 
 Scan answers as posted (2024-10-01, 2026-12-16); file and checks 2026-12-16; refusal reported and
-reproduced, file dropped, 2026-12-17. Address setting read in the manuals 2026-12-17.
+reproduced, file dropped, 2026-12-17. Address setting read in the manuals 2026-12-17. Registers:
+service, grab and panel comparison 2026-12-17 (15:30 to 16:11 UTC), file 2026-12-17.
 
 ## Not verified
 
 - No telegram of a WRSol was seen on a bus of this project; the scan answers are as posted.
 - That every WRSol 2.0 / 2.51 reports software 2522 (two units agree).
-- Which register list (if either) holds on software 2522, and with which service (`09 00`,
-  `09 02` or `50 22`). Settled by one read of the buffer top both ways against the display:
-  `ebusctl hex 150902038af402` and `ebusctl hex 150900038af402` (without `-n`), then the same with
-  `0x84f4`; read-only.
+- The registers on another unit of software 2522, and on any other software (the 2.1, software
+  0201; the 2.40, software 2422, with DanielKnoop's addresses).
+- The registers with the solar pump running: the seven values were compared with the panel at
+  rest, in December (collector power 0.0 kW, pump speed 1 %). The collector power and the pump
+  speed have no address yet (section "Registers").
+- The other variables a variant shows (hot-water tank TSO / TSU, second collector field, …):
+  not read.
 - Whether the vendor tool's `SOL` form addresses the WRSol.
 - The mapping of the setting *Adresse eBUS* (04-020) to bus addresses (section "eBUS address"):
   inferred from one point. Not read: the archived editions of the WRSol 2.0 and 1.0 manuals
