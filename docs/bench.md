@@ -47,8 +47,10 @@ profile; where a record has only a scan result, the profile says the answer is c
   record's `expect`, as `scripts/fixtures.py` does.
 - **Status broadcast.** The message that holds the status from `f1` (`find -d -p Status`), the
   one the run names and no other (`""`: none).
-- Other `ERR` lines are kept in the JSON (`other_errors`), with the requests the bus did not know
-  (`unmatched_requests`, nearest known request in the bus log of `--logs`).
+- **No ERR line.** Every error line of ebusd fails the run, unless the run lists it in
+  `allowed_errors` (regular expressions, each with its reason in the profile).
+- The requests the bus did not know are counted (`unmatched_requests` in the JSON, each with the
+  nearest known request in the bus log of `--logs`).
 
 ## Profiles
 
@@ -65,7 +67,7 @@ an unknown request gets), `answers` and `faults` (`request` as `pb sb nn data`).
 `fixture` (a passive reading, `circuit/Message`, optional `evidence`), `telegram`
 (`qqzzpbsbnn…[/nn…]`) or `scan_cycle` (a master that asks every slave for its identification),
 with `every` and `first` in seconds. A run: `scan` (`""` or an address), `files`, `status`,
-`known_limit` (a field limitation the run asserts on purpose).
+`allowed_errors`, `known_limit` (a field limitation the run asserts on purpose).
 
 ## What it catches that the per-piece checks did not
 
@@ -74,15 +76,20 @@ Established with the archives of `out/release/` (results in the hand-over of 202
 - **WRSol file refused after a scan (3.2.1).** `wtc25a-0315-wrsol` fails on 3.2.1 with ebusd's own
   line, `tem/15..sol.SW2522.csv:3: ERR: duplicate entry`; passes on 3.2.2. `--checkconfig` never
   sees it (no duplicate check), the fixtures load no `tem/`.
-- **Lone WTC-OB needs `--scanconfig=08`.** `wtc-ob-alone` shows why: nothing on that bus addresses
-  `08`, so ebusd never scans it. `scancheck.py` injects the scan answer and cannot see discovery.
+- **Lone WTC-OB needs `--scanconfig=08`.** `wtc-ob-alone` reproduces it on a bus where nothing
+  addresses `08` (an assumption of the profile: the installation on record got `08` scanned, by
+  traffic its record does not give): ebusd never scans `08` with `--scanconfig`, and does with
+  `--scanconfig=08`. `scancheck.py` injects the scan answer and cannot see discovery.
 - **ebusd's own requests.** Every read is ebusd's `read`, not a raw telegram: a request ebusd builds
   differently from the recorded one gets no answer and the run lists it with the nearest known one.
 
 ## Not yet
 
-- **Bridge upgrade.** The two upgrade scenarios fail on bridge 0.3.0 (the state file beats the
-  add-on option); they turn green with the fix of the bridge's write guard.
+- **Bridge upgrade.** Both upgrade scenarios fail on bridge 0.3.0 (main `44b73b8`): the state file
+  an older version left beats the add-on option, and a retained `bridge/config/set` with writes on
+  is applied at the start (`docs/mqtt-contract.md` says clients publish it unretained; the bridge
+  does not refuse a retained one). They turn green with the bridge's write-guard fix, if it covers
+  both paths.
 - **Home Assistant integration stage.** `pytest-homeassistant` in `~/dev/ha-weishaupt` already
   replays ebusd captures; the next stage records the bench's ebusd answers (or the bridge's MQTT
   topics) and feeds them to the integration's tests. Not built.

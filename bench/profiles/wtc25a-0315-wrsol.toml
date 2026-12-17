@@ -39,6 +39,13 @@ first = 8
 
 [[run]]
 scan = ""
+allowed_errors = [
+  'scan config 05: ERR: read timeout',                   # master 00 is seen, its slave 05 is not modelled
+  'scan config 15: list files in tem ERR: element not found',  # no tem/ folder since 3.2.2 (the notice says so)
+  'scan config 15: ERR: element not found',
+  'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
+  'scan config f6: ERR: element not found',
+]
 [run.files]
 "08" = "kromschroeder/08.w.ga315.SW0315.csv"
 "35" = "kromschroeder/35.w.fs1.csv"

@@ -74,6 +74,10 @@ first = 8
 
 [[run]]
 scan = ""                                     # --scanconfig, as the add-on starts ebusd
+allowed_errors = [                            # 05 and f6 answer and have no file (docs/release-readme.md, "nine get a file")
+  'scan config (05|f6): no file from kromschroeder with prefix (05|f6) found',
+  'scan config (05|f6): ERR: element not found',
+]
 [run.files]
 "08" = "kromschroeder/08.w.bc1.SW1104.csv"
 "18" = "kromschroeder/18.w.bc2.SW1104.csv"

@@ -215,12 +215,28 @@ def compare(expect, values, fields):
     return bad
 
 
+def log_errors(log, allowed):
+    """ebusd's error lines (level error, or an ERR result), timestamp removed, each once, less
+    those a pattern of `allowed` matches and the cut files (reported on their own)."""
+    out = []
+    for line in log.splitlines():
+        if not re.search(r"\[\w+ error\]|ERR", line) or "error reading scan config file" in line:
+            continue
+        if line.rstrip().endswith(", retry"):
+            continue  # a send ebusd repeats (bus noise, latency through Docker): counted in retries
+        msg = re.sub(r"^\d{4}-\d\d-\d\d \S+ ", "", line.strip())
+        if any(re.search(a, msg) for a in allowed) or msg in out:
+            continue
+        out.append(msg)
+    return out
+
+
 def check_run(ebusd, profile, run, tree, msgs):
     """Returns (result dict, problems)."""
     want = {a.lower(): f for a, f in run.get("files", {}).items()}
     addrs = settle(ebusd, want)
     log = ebusd.logs()
-    bad, notes = [], []
+    bad = []
     loaded = {a: loaded_file(l) for a, l in addrs.items()}
     for a, f in sorted(want.items()):
         got = loaded.get(a, "")
@@ -228,9 +244,6 @@ def check_run(ebusd, profile, run, tree, msgs):
             bad.append(f"address {a}: {'file ' + got if got else 'no file'} loaded, expected {f or 'none'}")
     for path, where, err in CUT.findall(log):
         bad.append(f"{path} cut short at {where}: {err}")
-    for line in log.splitlines():
-        if "ERR" in line and "scan config" not in line and "error reading" not in line:
-            notes.append(line.strip())
     # reads
     reads, read_bad = 0, []
     present = {os.path.basename(f).split(".")[2] for f in loaded.values() if f}
@@ -261,13 +274,19 @@ def check_run(ebusd, profile, run, tree, msgs):
                 holders.append(f"{parts[0].lower()}/{parts[1]}")
         if holders != ([status] if status else []):
             bad.append(f"the status broadcast from f1 is held by {', '.join(holders) or 'nothing'}, expected {status}")
+    # every error line of ebusd fails the run, unless the run allows it (allowed_errors: regular
+    # expressions, each with the reason in the profile); cut files are reported above
+    log_text = ebusd.logs()
+    errors = log_errors(log_text, run.get("allowed_errors", []))
+    bad += [f"ebusd: {e}" for e in errors]
     result = {
         "files": {a: f for a, f in sorted(loaded.items()) if f},
         "scanned": sorted(addrs),
         "reads": reads,
         "reads_failed": len(read_bad),
         "status_holders": holders,
-        "other_errors": notes[:20],
+        "errors": errors[:50],
+        "retries": len([l for l in log_text.splitlines() if l.rstrip().endswith(", retry")]),
     }
     return result, bad
 
@@ -338,7 +357,8 @@ def run_profile(path, tree, which, verbose=True, log_dir=None):
         if verbose:
             print(f"{'FAIL' if bad else 'ok  '} {label}: files {len(result.get('files', {}))}, "
                   f"reads {result.get('reads', 0)} ({result.get('reads_failed', 0)} failed), "
-                  f"status {', '.join(result.get('status_holders', [])) or '-'}"
+                  f"status {', '.join(result.get('status_holders', [])) or '-'}, "
+                  f"retries {result.get('retries', 0)}"
                   + (f"  [known limit: {run['known_limit']}]" if run.get("known_limit") else ""), flush=True)
             for b in bad[:40]:
                 print("       " + b)

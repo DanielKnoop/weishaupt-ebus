@@ -1,9 +1,13 @@
 # An oil boiler WTC-OB 35-B (automat scan W, software 05.20, hardware 51.03) with no system manager
 # and no other Kromschroeder participant. Bytes from wtc-ob-third-party-reads (third-party data).
 #
-# Nothing on this bus talks to the automat's slave address 08: the automat sends its status from
-# f1 only. ebusd scans a slave only once it has seen it or its master, so with --scanconfig alone
-# it never scans 08 and loads no file there; --scanconfig=08 scans it at start.
+# Assumed, not on record: nothing on this bus addresses the automat's slave address 08, and the
+# automat sends only its status from f1. ebusd scans a slave only once it has seen it or its
+# master (BusHandler::getNextScanAddress), so on such a bus --scanconfig alone never scans 08 and
+# loads no file there, --scanconfig=08 scans it at start. The installation on record did get 08
+# scanned with its ebusd (wtc-ob-third-party-reads, "address 08: slave #11, scanned ..."): what
+# addressed 08 there (a room unit, a scan of another master) is not recorded. Run 1 is the case
+# of a bus where nothing does.
 
 name = "wtc-ob-alone"
 equipment = "WTC-OB 35-B (automat 05.20, HW 51.03), no system manager"
@@ -20,7 +24,8 @@ first = 2
 
 [[run]]
 scan = ""                                     # --scanconfig: 08 is never seen, nothing loads there
-known_limit = "08 is not scanned without --scanconfig=08: no participant addresses it"
+known_limit = "08 is not scanned without --scanconfig=08 where no participant addresses it (assumed bus)"
+allowed_errors = ['scan config f6: ERR: read timeout']  # f1 is seen, so f6 is scanned; whether it answers on that bus is not on record
 [run.files]
 "08" = ""
 [run.status]                                  # no Kromschroeder file is loaded, not even the folder's
@@ -28,6 +33,7 @@ message = ""                                  # broadcast file: the status stays
 
 [[run]]
 scan = "08"                                   # --scanconfig=08, as the release notice advises for this case
+allowed_errors = ['scan config f6: ERR: read timeout']  # as above
 [run.files]
 "08" = "kromschroeder/08.w.ob.HW5103.csv"
 [run.status]
