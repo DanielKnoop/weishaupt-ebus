@@ -1082,7 +1082,7 @@ simulated adapter in ebusd's enhanced protocol (`scripts/busim.py`), three profi
 (`bench/profiles/`: the test installation; a lone WTC-OB 35-B; a WTC 25-A 03.15 with a WRSol),
 the runner (`scripts/bench.py`, `scripts/bench.sh`: stock and fork ebusd in Docker), the bridge
 stage (`scripts/bench_bridge.py`: weishaupt2mqtt and Mosquitto, a fresh start and two upgrade
-scenarios). `scripts/release.sh` runs it on the English archive last; `BENCH=1
+scenarios). `scripts/release.sh` runs it on the English archive last, a mandatory step (owner, 2026-12-17); `BENCH=1
 scripts/integrate.sh` on the checked tree. On the archives of `out/release/`: 3.2.1 fails on the
 WRSol file (`tem/15..sol.SW2522.csv:3: duplicate entry`), 3.2.2 passes; the lone WTC-OB loads its
 file only with `--scanconfig=08`, asserted as a known limit. Next:
