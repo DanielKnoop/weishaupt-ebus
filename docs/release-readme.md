@@ -479,7 +479,8 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   every address it scans: ebusd refused the file after a scan ("duplicate ID") and loaded
   nothing from it. The controller keeps its scan result; no value of it is defined yet. After
   the scan of a WRSol, ebusd logs `unable to load scan config 15: list files in tem ERR: element
-  not found`, as for any device without a file: nothing else is affected.
+  not found` (with the controller's own address, `15` at its factory setting), as for any device
+  without a file: nothing else is affected.
 - `broadcast.csv`, `memory.csv` — general files of the official configuration.
 - `sha256sums.txt` — checksums of the files of the archive.
 
