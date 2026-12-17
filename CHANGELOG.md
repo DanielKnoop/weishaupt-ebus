@@ -3,6 +3,34 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## Unreleased (draft; 3.3.0 proposed)
+
+3.3.0 rather than 3.2.4: seven files and nine circuits are added, and the metadata gains seven
+devices (`boiler3`, `boiler4`, `module4` to `module8`). That is new content a client sees, the
+way 3.1.0 added the WTC-A files, not a correction. Compatible with 3.2.3: no message renamed or
+removed, and an installation without the new addresses loads exactly what it loaded before. The
+new device labels follow the accepted ones ("Boiler 3", "Heating module 4", …) and are put to
+the owner with this change. A client that names devices by type (`boiler`, `module`) takes them
+as they are; one that lists circuits by name has to know `bc3`, `bc4`, `em4` … `em8`.
+
+- **Boilers C and D of a cascade (`38.w.bc3.SW1104`, `78.w.bc4.SW1104`).** The system manager
+  drives up to four boilers, addresses A to D; the vendor's manuals give their masters (`03`,
+  `13`, `33`, `73`) and its service tool names them by the slaves `08`, `18`, `38`, `78`. The two
+  files are those of boiler 2, loaded only for an automat with software 1104 at `38` / `78`; the
+  heat demand of the cascade manager is addressed to `33` / `73`
+  ([record](evidence/larger-cascades.md)).
+- **Heating modules EM#4 to EM#8 (`53.w.em4` … `57.w.em8`).** A module is set to #2 … #8 on its
+  address switch; the manuals place #2 … #8 at `51` … `57`, each with the room unit of the same
+  number (masters `70`, `f0`, `17`, `37`, `77`, `f7`, `1f`). A module at `53` was seen in a
+  third-party scan. The files are those of module 3, with the settings read only: no write was
+  tried on these module numbers.
+- **Not read on a bus.** No device at `38`, `78` or `54` … `57` has been read, and `53` only
+  scanned; the requests are the ones read on boilers 1 and 2 and modules 2 and 3, which do not
+  depend on the bus address. The test bench runs an installation with all of them
+  (`four-wtc-gb-manager-seven-em`).
+- **Not covered:** a fifth boiler (address E, `f8`), documented only without a system manager;
+  automats with other software in a cascade; room units #4 to #8.
+
 ## 3.2.3 (2026-12-17)
 
 Compatible with 3.2.2: no message added, renamed or removed; two requests corrected. No client

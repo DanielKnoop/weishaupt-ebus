@@ -325,6 +325,14 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   this automat generation; 10.xx differs in three live values of `Operation` and `FanOperation`;
   earlier versions also in the first fault counters and two temperatures; a WTC 25-A uses another
   layout altogether. Registers (`50 22`) are not covered by those tables.
+- **Boilers C and D, heating modules #4 to #8: from the manuals, not read.** The system manager
+  drives up to four boilers (addresses A to D, slaves `08`, `18`, `38`, `78`); heating modules
+  EM#2 to EM#8 answer at `51` to `57`. The files of `38`, `78` and `53` to `57` repeat those of
+  boiler 2 and module 3, whose requests do not depend on the bus address; no device at these
+  addresses has been read (one module at `53` has been seen in a scan). On `em4` to `em8` the
+  settings are read only: no write was tried on a module #4 to #8. Not covered: a fifth boiler
+  (address E, `f8`, only without a system manager), automats with other software than 1104 in a
+  cascade, room units #4 to #8.
 - **Gas boilers of the WTC-A series (`08.w.ga12.SW1200`, `08.w.ga315.SW0315`), read only,
   third-party data.** This project has no such boiler. ebusd loads the first for an automat that
   answers the scan with software `1200` (seen on WTC 15-A, 25-A and 45-A), the second for
@@ -446,11 +454,13 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
 ## Content and counts
 
 - `kromschroeder/` — one file per device address: `08.w.bc1.SW1104`, `18.w.bc2.SW1104` (boiler
-  automats 1 and 2, software 1104), `08.w.ob.HW5103` (oil boiler automat WTC-OB, hardware 5103,
+  automats 1 and 2, software 1104), `38.w.bc3.SW1104`, `78.w.bc4.SW1104` (boiler automats 3 and
+  4 of a cascade, addresses C and D, from 3.3.0), `08.w.ob.HW5103` (oil boiler automat WTC-OB, hardware 5103,
   read only, from 2.4.0), `08.w.ga12.SW1200` and `08.w.ga315.SW0315` (gas boiler automats of the
   WTC-A series, software 12.00 and 03.15, read only, third-party data, from 3.1.0), `15.w.ka`
   (system manager), `50.w.em1` (heating circuit 1, the system manager's own direct
-  circuit), `51.w.em2`, `52.w.em3` (heating modules EM#2 and EM#3, circuits 2 and 3), `35.w.fs1`,
+  circuit), `51.w.em2`, `52.w.em3` (heating modules EM#2 and EM#3, circuits 2 and 3), `53.w.em4` to
+  `57.w.em8` (heating modules EM#4 to EM#8, circuits 4 to 8, settings read only, from 3.3.0), `35.w.fs1`,
   `75.w.fs2`, `f5.w.fs3` (the room-unit addresses of circuits 1, 2 and 3), and `broadcast.csv`.
   The numbers are the vendor's circuit numbers. The folder also holds the upstream Wolf files that
   share it (the official configuration keeps Kromschröder and Wolf definitions in one folder).
@@ -509,8 +519,8 @@ checked them yet; corrections are welcome as an issue or a pull request.
 
 ## Glossary
 
-- **Device codes** (circuit names in ebusd, `-c`): `bc1`, `bc2` boiler automats; `ka` system
-  manager; `em1` heating circuit 1 (the system manager's direct circuit), `em2`, `em3` heating
+- **Device codes** (circuit names in ebusd, `-c`): `bc1` to `bc4` boiler automats; `ka` system
+  manager; `em1` heating circuit 1 (the system manager's direct circuit), `em2` to `em8` heating
   modules; `fs1`–`fs3` room units by circuit. Elsewhere "circuit" means a heating circuit.
 - **Addresses** are hexadecimal bus addresses: `08`, `15`, `35` … are devices; `ff` is the address
   of the vendor's service tool; `31` is ebusd's usual own address (option `--address`).
@@ -537,6 +547,12 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.3.0, larger installations:** files for boilers C and D of a cascade under the
+  system manager (`38.w.bc3.SW1104`, `78.w.bc4.SW1104`, circuits `bc3`, `bc4`) and for heating
+  modules EM#4 to EM#8 (`53.w.em4` to `57.w.em8`, circuits `em4` to `em8`), at the addresses the
+  vendor's manuals give. ebusd loads them only where a device answers at that address, so an
+  installation without them loads exactly what it loaded before. None of them has been read on a
+  bus yet (see "Known limits").
 - **Since 3.2.3, on the gas boilers with automat software 03.15 (`ga315`):** `SupplyMinTemp`
   (P30) and `OutsideTempCorrection` (P20) send the slot as the only data byte. Up to 3.2.2 they
   sent one byte too many, and the boiler answered with a value that is not the parameter's

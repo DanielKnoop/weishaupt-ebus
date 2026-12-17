@@ -1075,6 +1075,22 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ## Open
 
+### Larger installations (2026-12-17, fork branch `larger-cascades`, not released)
+
+Owner's request: cascades with more boilers and more mixing circuits. From the manuals
+([record](../evidence/larger-cascades.md)): the system manager drives four boilers, A–D (slaves
+`08`, `18`, `38`, `78`), and modules EM#2–#8 sit at `51`–`57`. On fork branch `larger-cascades`
+(two commits on `weishaupt`, local): `38.w.bc3.SW1104`, `78.w.bc4.SW1104` (copies of `bc2`,
+`PowerDemand` to `33` / `73`) and `53.w.em4` … `57.w.em8` (copies of `em3`, settings read only,
+`HcMode` from the masters of room units #4–#8); metadata devices `boiler3`, `boiler4`,
+`module4`–`module8` (labels proposed, to accept). Workbench: the record, bench profile
+`four-wtc-gb-manager-seven-em` (borrowed readings, `circuits = ["bc3=bc1"]` in `busim.py`),
+notice, CHANGELOG draft (3.3.0 proposed), discoveries. `scripts/integrate.sh` green (1 375
+messages); bench green on stock and fork ebusd (new profile: 16 files, 859 reads; the three
+others unchanged). Waits for the owner: the labels, the version and the release; then a reply on
+`aghulas/weishaupt-ebus#8` (module at `53`). Open, no file: boiler E, other automat software in a
+cascade, room units #4–#8, writes on `em4`–`em8` (discoveries, 2026-12-17).
+
 ### Test bench (2026-12-17, first version, local branch)
 
 Whole installations we do not have, run end to end before each release (`docs/bench.md`): a

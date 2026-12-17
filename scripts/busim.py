@@ -161,7 +161,15 @@ class Device:
         self.master = master_of(self.slave)
         if "master" in d:
             self.master = int(d["master"], 16) if d["master"] else None
-        self.circuits = list(d.get("circuits", []))
+        # "bc3=bc1": the circuit bc3 of the release, answered with the recorded readings of bc1
+        # (a device of an address with no reading of its own, whose requests are those of the
+        # circuit it borrows from; the profile cites the record that makes them the same)
+        self.circuits = []  # (circuit read, circuit whose fixtures answer)
+        for c in d.get("circuits", []):
+            read, _, src = c.partition("=")
+            if not read or (_ and not src):
+                raise ProfileError(f"{where}: circuit {c!r}: a name, or name=name of the borrowed readings")
+            self.circuits.append((read, src or read))
         self.evidence = d.get("evidence_only")  # restrict fixtures to these records
         self.unmatched = d.get("unmatched", "silent")
         if self.unmatched not in FAULTS:
@@ -202,25 +210,25 @@ class Profile:
         release in `tree`."""
         msgs = lot_messages(tree)
         readings = fixture_readings(fixtures_path) if fixtures_path else []
-        by_circuit = {}
+        by_circuit = {}  # circuit of the fixtures -> [(device, circuit read)]
         for dev in self.devices.values():
-            for c in dev.circuits:
-                by_circuit[c] = dev
+            for read, src in dev.circuits:
+                by_circuit.setdefault(src, []).append((dev, read))
         chosen = {}
         for r in readings:
-            dev = by_circuit.get(r.get("circuit"))
-            if dev is None or r.get("type", "read") != "read" or "error" in r or not r.get("slave"):
+            if r.get("type", "read") != "read" or "error" in r or not r.get("slave"):
                 continue
-            if dev.evidence and r.get("evidence") not in dev.evidence:
-                continue
-            m = msgs.get(f"{r['circuit']}/{r['message']}")
-            if not m or "r" not in m["ids"]:
-                continue
-            ids = m["ids"]["r"]
-            pbsb, mid = hexbytes(ids[:4]), hexbytes(r["master"])
-            key = tuple(pbsb + [len(mid)] + mid)
-            dev.answers[key] = hexbytes(r["slave"])
-            chosen[(r["circuit"], r["message"])] = (key, dev.slave, r)
+            for dev, circuit in by_circuit.get(r.get("circuit"), []):
+                if dev.evidence and r.get("evidence") not in dev.evidence:
+                    continue
+                m = msgs.get(f"{circuit}/{r['message']}")
+                if not m or "r" not in m["ids"]:
+                    continue
+                ids = m["ids"]["r"]
+                pbsb, mid = hexbytes(ids[:4]), hexbytes(r["master"])
+                key = tuple(pbsb + [len(mid)] + mid)
+                dev.answers[key] = hexbytes(r["slave"])
+                chosen[(circuit, r["message"])] = (key, dev.slave, r)
         # one expectation per message: the last reading of it, kept only where its request still
         # gets this reading's answer (two messages with one request share the last answer)
         for (circuit, message), (key, slave, r) in chosen.items():
