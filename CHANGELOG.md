@@ -332,10 +332,10 @@ What a client must change:
   names the four values in the comment and notice: at release, the notice and the comment
   move from the numbers to the names.
 
-## Unreleased (2.5.1 proposed)
+## 2.5.1 (2026-12-15)
 
-Compatible with 2.5.0: one comment and nine fixtures. Prepared locally on 2026-12-15 on the
-workbench branch `release-2.5.1` (`weishaupt` at `3fea758`), not published; 3.0.0 builds on it. No message, field, type, label or value name changes; the archives differ from
+Compatible with 2.5.0: one comment and nine fixtures. Built on the workbench branch
+`release-2.5.1` (`weishaupt` at `3fea758`); 3.0.0 builds on it. No message, field, type, label or value name changes; the archives differ from
 2.5.0 only in the comment of `ob/PumpStatus` (one CSV line per language) and the notice.
 
 - **WTC-OB: `PumpStatus` names its pump (comment only).** Register 466 is the boiler's only
