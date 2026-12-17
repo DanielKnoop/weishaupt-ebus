@@ -1089,9 +1089,15 @@ notice, CHANGELOG draft (3.3.0 proposed), discoveries. `scripts/integrate.sh` gr
 messages); bench green on stock and fork ebusd (new profile: 16 files, 859 reads; the three
 others unchanged). **Released as 3.3.0 on 2026-12-17** (owner's word « Oui, accepte les noms et
 publie en 3.3.0 »; labels accepted, fork `weishaupt` `aba714e`, release Latest; bench 7 runs per
-ebusd, 6 profiles, all green; `--checkconfig` on the download: 1 375 messages). Next: the clients
-vendor 3.3.0 (the bridge's "Boiler cascade" view shows `bc1` / `bc2` only); a reply on
-`aghulas/weishaupt-ebus#8` (module at `53`). Open, no file: boiler E, other automat software in a
+ebusd, 6 profiles, all green; `--checkconfig` on the download: 1 375 messages). Clients bundling
+3.3.0 published the same day (owner's word « publie les 3 clients »): bridge v0.4.2 (merge
+`9ffddbd`; cascade view follows `bc1`–`bc4`; `bridge/metadata` holds the circuits present, compact,
+as the whole 3.3.0 metadata, 2.13 MB, was over Mosquitto's default 2 000 000-byte packet limit),
+add-on 0.4.2 (ha-addons `weishaupt` `c4aa2a8`; option `scan_addresses`, default `08`: one `scan 08`
+at start when no file is loaded there), integration v2.3.2 (merge `e7f0a55`; repair naming
+`--scanconfig=08` after one `scan 08`, the bridge's hourly write limit, metadata 3.3.0). Next: a
+reply on `aghulas/weishaupt-ebus#8` (module at `53`); the Pi's Mosquitto packet limit before
+installing 0.4.2. Open, no file: boiler E, other automat software in a
 cascade, room units #4–#8, writes on `em4`–`em8` (discoveries, 2026-12-17).
 
 ### Test bench (2026-12-17, first version, local branch)
