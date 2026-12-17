@@ -153,6 +153,41 @@ already defines at `75`: `0x0112` `OperatingMode`, `0x0012` `RoomSetpointTemp` (
 or summer, 20 normal, 16 reduced on circuit 2, per the source), `0x0011` `RoomTemp`, `0x0004`
 `SupplyHCSetTemp`. `0x006d` is in no file of 3.3.0.
 
+### A second installation: the WCM-COM's own web protocol (third party, 2019)
+
+A [blog post of 2019, updated 2022](https://miniprojets.net/index.php/2019/06/04/piloter-une-chaudiere-weishaupt-equipee-dun-wcm-com-avec-jeedom-nodered-et-mqtt/)
+(CC BY-NC-SA 3.0) drives another WCM-COM from Node-RED. It builds on the earlier
+[`lairsdragon/nodered-weishaupt`](https://github.com/lairsdragon/nodered-weishaupt) and the 2015
+notes it cites. The post was read on 2026-12-17. It has no eBUS bytes: it shows the WCM-COM's
+HTTP side. The boiler model and the WCM-COM version are not given.
+
+- **Protocol.** The WCM-COM's web pages post JSON of the form `{"prot":"coco","telegramm":[…]}`.
+  Each telegram is eight numbers, `[a, 0, op, ID, 0, 0, lo, hi]`; the answer comes back in the
+  same shape, with the value in the last two.
+  - Reads use `op` 1 (`[10,0,1,81,…]` on the boiler page).
+  - The one write shown uses `op` 2 with first number 6: `[6,0,2,274,0,0,lo,hi]`.
+  - The first number's meaning (device or page) is not explained. That `op` 1 reads and `op` 2
+    writes is inferred from use.
+- **The IDs are this project's register numbers.** The ones the post names on the boiler page
+  match those the third-party WTC-OB record reads over eBUS: 81 flame, 373, 1497 / 1498 the
+  valves, 3101 (`0x0c1d`) the eSTB flow temperature. Others named: 2, 12, 14, 118, 138, 325,
+  466, 700, 2572, 3158, 3159. The web UI's scripts (`Form_WTC_G_Prozesswerte`,
+  `Form_Heizung_Benutzer2`) map each label to its ID.
+- **Operating mode.** ID 274 is `0x0112`, the register of `OperatingMode` and of the WTC-60's
+  mode writes above. The author writes 5 for summer, and the wall unit then shows the summer
+  symbol; 5 is summer in our value list.
+- **Presence.** A commenter traced the vendor app's messages and gives ID 109 = `0x006d`:
+  1 = away, 0 = home, written as `[6,0,2,109,0,0,1,0]`. This matches the WTC-60's presence
+  override above. The same commenter reports that the operating mode stayed 11 (program 1)
+  while it was set.
+- **Scaling in the post's decoder:** temperatures in tenths, as on the bus; the burner-cycle
+  counter (3158) multiplied by 1000.
+
+This is a second, independent installation where `0x0112` and `0x006d` are the registers the
+vendor's own tools write for the mode and the presence. It is still not a write from ebusd. It
+does not change "Not verified" below: the room unit's answer to this project's 4-byte write form
+needs the operator's test (rule 7).
+
 ### What ebusd makes of it: offline run
 
 Stock ebusd 26.1 (`john30/ebusd:v26.1`, Docker), no bus (`-d /dev/null`), `--scanconfig=off`,
