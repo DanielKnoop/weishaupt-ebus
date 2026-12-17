@@ -249,6 +249,14 @@ after the panel comparison. The bytes at each address of the file, from the bloc
 | `F54C` | `0c015661000000220126020101` | `0xf54c`: `01 56` |
 | `F594` | `0c01001c020000000000000000` | `0xf596`: `1c 02` |
 
+**Third read, no panel comparison.** [#8, 2026-12-17 16:26 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7812703422):
+the same `read -f`, 15 minutes after the scan: buffer top 53.2, bottom 29.0, collector 12.9 (still
+cooling: 28.9, 17.8, 15.6, 12.9 from 15:30 to 16:26), partial 7724, total 107.7, pump hours
+22017, maximum 54.0. Consistent with the scan; the panel check stays that of 16:06. The same
+comment reads his `sol_product_code` (`0xf45e` in his file) as 19146, the device ID of the
+controller's scan answer: no raw bytes and no service given, so not defined (section "Not
+verified").
+
 **The registers** (messages of `sol`; request `09 00` with the ID, answer two bytes):
 
 | Register | Message | ID | Grab 15:30 (answer) | Decoded | Panel 16:06 | Scan 16:11 | Codec |
@@ -328,6 +336,9 @@ service, grab and panel comparison 2026-12-17 (15:30 to 16:11 UTC), file 2026-12
 - The registers with the solar pump running: the seven values were compared with the panel at
   rest, in December (collector power 0.0 kW, pump speed 1 %). The collector power and the pump
   speed have no address yet (section "Registers").
+- `0xf45e` as the device ID (19146 in his file's decoding, 16:26 UTC, matching the scan answer
+  `TEM;19146;…`): needs the raw `09 00` answer (`ebusctl hex 150900035ef402`), and a second
+  unit to show that it follows the unit's ID.
 - The other variables a variant shows (hot-water tank TSO / TSU, second collector field, …):
   not read.
 - Whether the vendor tool's `SOL` form addresses the WRSol.
