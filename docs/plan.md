@@ -1083,11 +1083,14 @@ Owner's request: cascades with more boilers and more mixing circuits. From the m
 (two commits on `weishaupt`, local): `38.w.bc3.SW1104`, `78.w.bc4.SW1104` (copies of `bc2`,
 `PowerDemand` to `33` / `73`) and `53.w.em4` … `57.w.em8` (copies of `em3`, settings read only,
 `HcMode` from the masters of room units #4–#8); metadata devices `boiler3`, `boiler4`,
-`module4`–`module8` (labels proposed, to accept). Workbench: the record, bench profile
+`module4`–`module8` (labels accepted 2026-12-17). Workbench: the record, bench profile
 `four-wtc-gb-manager-seven-em` (borrowed readings, `circuits = ["bc3=bc1"]` in `busim.py`),
 notice, CHANGELOG draft (3.3.0 proposed), discoveries. `scripts/integrate.sh` green (1 375
 messages); bench green on stock and fork ebusd (new profile: 16 files, 859 reads; the three
-others unchanged). Waits for the owner: the labels, the version and the release; then a reply on
+others unchanged). **Released as 3.3.0 on 2026-12-17** (owner's word « Oui, accepte les noms et
+publie en 3.3.0 »; labels accepted, fork `weishaupt` `aba714e`, release Latest; bench 7 runs per
+ebusd, 6 profiles, all green; `--checkconfig` on the download: 1 375 messages). Next: the clients
+vendor 3.3.0 (the bridge's "Boiler cascade" view shows `bc1` / `bc2` only); a reply on
 `aghulas/weishaupt-ebus#8` (module at `53`). Open, no file: boiler E, other automat software in a
 cascade, room units #4–#8, writes on `em4`–`em8` (discoveries, 2026-12-17).
 
