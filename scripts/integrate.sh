@@ -9,6 +9,9 @@
 # INTEGRATION  branch to check (default: weishaupt)
 # LIB_PACKAGE  default: use the @ebusd/ebus-typespec pinned in package.json of the branch.
 #              LIB_PACKAGE=none: override with the local checkout TYPESPEC (default: repos/ebus-typespec).
+# BENCH=1      then run the test bench (scripts/bench.sh, docs/bench.md) on the checked CSV tree:
+#              the installations of bench/profiles/ end to end, a few minutes; scripts/release.sh
+#              runs it on the archive in any case.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -46,4 +49,9 @@ if [ "$PKG" = none ]; then
 else
   echo "library: $(node -p "require('./node_modules/@ebusd/ebus-typespec/package.json').version") (pinned in package.json)"
 fi
-CFG_REPO="$WT" METADATA=required "$ROOT/scripts/check.sh"
+status=0
+CFG_REPO="$WT" METADATA=required "$ROOT/scripts/check.sh" || status=$?
+if [ "${BENCH:-0}" = 1 ]; then
+  "$ROOT/scripts/bench.sh" "$ROOT/out/cfg" || status=1
+fi
+exit "$status"

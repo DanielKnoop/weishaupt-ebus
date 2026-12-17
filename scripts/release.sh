@@ -14,7 +14,12 @@
 # evidence/fixtures.toml, each decoded by ebusd on the same CSV (scripts/fixtures.py);
 # sha256sums-<version>.txt, the checksums of all of them.
 #
+# Last, the test bench (scripts/bench.sh, docs/bench.md) runs the installations of bench/profiles/
+# end to end on the English archive, with stock ebusd and the fork's build: a failure means the
+# archives are not to be published.
+#
 # RELEASE_LANGS  languages with an archive of their own (default: fr de nl; empty: English only)
+# BENCH=0        skip the test bench (for a trial build only)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -31,7 +36,7 @@ OWN="${OWN_FILES-}"   # the fork's own files outside the lot folder, as in check
 # The scripts that build the release are tested first: no archive from a broken workbench.
 (cd "$ROOT" && python3 -m unittest discover -s tests -q) || { echo "unit tests failed: no archive"; exit 1; }
 
-"$ROOT/scripts/integrate.sh" | tee "$ROOT/out/integrate.log"
+BENCH=0 "$ROOT/scripts/integrate.sh" | tee "$ROOT/out/integrate.log"
 grep -q '^ALL CHECKS PASSED$' "$ROOT/out/integrate.log" || { echo "check failed: no archive"; exit 1; }
 count=$(grep -o 'found messages: [0-9]*' "$ROOT/out/integrate.log" | grep -o '[0-9]*' | tail -1)
 
@@ -129,4 +134,8 @@ assets="$assets weishaupt-metadata-$VERSION.json weishaupt-fixtures-$VERSION.jso
 # shellcheck disable=SC2086
 (cd "$REL" && shasum -a 256 $assets >"sha256sums-$VERSION.txt" && cat "sha256sums-$VERSION.txt")
 echo "assets: out/release/sha256sums-$VERSION.txt lists them, not published"
+if [ "${BENCH:-1}" != 0 ]; then
+  "$ROOT/scripts/bench.sh" "$REL/$NAME.tar.gz" --json "$REL/bench-$VERSION.json" \
+    || { echo "test bench failed: do not publish these archives"; exit 1; }
+fi
 echo "reminder: when publishing, tag both ebusd-configuration and weishaupt-ebus with weishaupt-$VERSION"
