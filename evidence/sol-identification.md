@@ -102,6 +102,71 @@ device without a file, and the boiler file loads beside it:
 `--checkconfig` read the file in 3.1.0 to 3.2.1 but its `Id` never added to the message count:
 1 211 on the 3.2.1 archive with and without `tem/`, and on the 3.2.2 archives.
 
+## eBUS address: documented and inferred
+
+Three WRSol answer at `15` and one at `fc` (table above). Which address a WRSol takes, and
+whether an installer can change it, matters for every installation where `15` is already taken,
+first by a WCM system manager (master `10`, slave `15` on the test installation).
+
+**Documented** (vendor partner portal, read 2026-12-17):
+
+| Manual | Address setting |
+|---|---|
+| *Régulation solaire WRSol 2.1*, 83287604 (1/2013-07), section 7.9 *Configuration*, p. 110; repeated in the commissioning record, p. 155 | *Adresse eBUS*, value ID **04-020**, settings **2 … 16**, factory setting **2**, open without a password; described as setting "the eBus address of the controller". Next to it, *Alimentation eBus*, 04-036, 0 (off) / 1 (on), factory 1, password 11: the controller's own bus supply. |
+| *Régulation solaire WRSol 2.0*, 83258305 (10/2008), 100 pp. | None. The text names the bus only as a terminal (wiring diagrams, p. 9 on); no "adresse", "bus" setting or 04-0xx value ID anywhere. |
+| *Régulation solaire WRSol 1.1*, 83278404 (1/2012-04), 80 pp. | None (no "adresse", no 04-020 / 04-036), though it uses the same value IDs elsewhere (04-056 language). Bus: a terminal and cable data, p. 70. |
+| *Régulation solaire WRSol 1.0*, 83258205 (1/2008), 48 pp. | None; the display shows an "eBus connection" symbol (p. 14). |
+| *Set complémentaire résistance anti-légionelle (WRSol 2.1)*, 83599904 (04/2024), 12 pp. | None. |
+
+So the setting is documented for the WRSol 2.1 only. The 2.0 units on record (`19146`, `17929`,
+software 2522) have no documented setting: their `15` is either fixed or the same factory value.
+
+**Inferred, not observed.** The setting would count the 25 eBUS master addresses in their
+priority order (class `0`, `1`, `3`, `7`, `f` of the low nibble, then the high nibble), the
+controller answering as slave at its master plus 5 (as every master of the test installation
+does, and as ebusd pairs them):
+
+| Setting | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Master | `10` | `30` | `70` | `f0` | `01` | `11` | `31` | `71` | `f1` | `03` | `13` | `33` | `73` | `f3` | `07` |
+| Slave | `15` | `35` | `75` | `f5` | `06` | `16` | `36` | `76` | `f6` | `08` | `18` | `38` | `78` | `f8` | `0c` |
+
+(Setting 1 would be `00` / `05`; the manual starts at 2.) This fits the WRSol 2.1 at `15`
+(`WRSOL;0201;6521`, Spassat35i) at factory setting 2, and the two 2.0 units at `15` whatever
+their `15` comes from. A plain numeric order of the masters would give 2 = `01`, which the scans at
+`15` exclude; a vendor table that agrees with this order at 2 only is not excluded: the mapping
+rests on one point.
+
+If it holds, against the vendor's documented addresses (system manager `10` / `15` and `f1`;
+WCM-SOL `10` / `f1`; boilers A … E masters `03`, `13`, `33`, `73`, `f3`, slaves `08` … `f8`; room
+units #1 … #8 masters `30`, `70`, `f0`, `17`, `37`, `77`, `f7`, `1f`; all from the eBUS /
+Modbus gateway manual 83272304, 1/2024-05, p. 40, read 2026-12-17) and ebusd's own default master
+`31`:
+
+- the **factory setting 2 clashes with a WCM system manager** (and a WCM-SOL);
+- 3, 4, 5 clash with room units #1 … #3 (`35`, `75`, `f5`);
+- 8 clashes with ebusd's default address (`31`, its slave `36`; seen in every bench run as
+  `QQ=31`);
+- 10 clashes with the manager's second participant `f1` / `f6`;
+- 11 … 15 clash with boilers A … E (`08`, `18`, `38`, `78`, `f8`);
+- 6, 7, 9 and 16 (`06`, `16`, `76`, `0c`) meet none of these. The bench profile
+  `two-wtc-gb-manager-two-em-wrsol-16` uses 7 ([docs/bench.md](../docs/bench.md)).
+
+**What would confirm it.** One WRSol 2.1 set to a value between 6 and 16 (the classes after the
+first row), with its scan answer: `ebusctl info` or ebusd's `scan XX: ;TEM;…` line names the
+address. A value of 3 to 5 would confirm the first row only. A second check on the 2.0: whether
+its menu offers 04-020 at all (software 2522 is later than the 2008 manual).
+
+**Open: the WRSol 2.40 at `fc`.** DanielKnoop's WRSol 2.40 (software 2422) answers at `fc`,
+master `f7`: index 20 of the same order, outside 2 … 16, and the address 83272304 gives to room
+unit #7's master. Either another generation with another numbering, or another use of the bus:
+not settled ([discoveries](../docs/discoveries.md), 2026-12-17).
+
+**Clients.** Nothing of the definitions depends on the WRSol's address (no file since 3.2.2; the
+metadata has no WRSol device). The installation reports of the integration and the bridge
+(`report_core.py`, target `wrsol`) send their WRSol reads to slave `15` only, filtered by
+manufacturer TEM: a WRSol at another address gets none.
+
 ## Registers: why none yet
 
 Two published lists name the controller's values, and they disagree on the addresses:
@@ -143,7 +208,7 @@ stock and fork builds in Docker.
 ## Date
 
 Scan answers as posted (2024-10-01, 2026-12-16); file and checks 2026-12-16; refusal reported and
-reproduced, file dropped, 2026-12-17.
+reproduced, file dropped, 2026-12-17. Address setting read in the manuals 2026-12-17.
 
 ## Not verified
 
@@ -154,3 +219,7 @@ reproduced, file dropped, 2026-12-17.
   `ebusctl hex 150902038af402` and `ebusctl hex 150900038af402` (without `-n`), then the same with
   `0x84f4`; read-only.
 - Whether the vendor tool's `SOL` form addresses the WRSol.
+- The mapping of the setting *Adresse eBUS* (04-020) to bus addresses (section "eBUS address"):
+  inferred from one point. Not read: the archived editions of the WRSol 2.0 and 1.0 manuals
+  (83054404 and 83054304, 2002 to 2006), the German editions, and the vendor document
+  "Implementierte eBUS-Befehle der Weishaupt-Geräte".

@@ -41,6 +41,8 @@ profile; where a record has only a scan result, the profile says the answer is c
 
 - **Files.** The scan file ebusd loaded at each address the run names (`""`: none), read from
   `info` once the addresses and their files have not changed for 15 s.
+- **Scanned.** Each address of `scanned` must show an identification in `info`, from the
+  manufacturer given (`"16" = "TEM"`): a file `""` passes also for a device ebusd never scanned.
 - **No file cut short.** Any `error reading scan config file` line fails the run, with the line.
 - **Reads.** Every message a profile can answer (one reading per message, the last of
   `fixtures.toml`), read by ebusd itself (`read -f -v`) and compared field by field with the
@@ -59,7 +61,8 @@ profile; where a record has only a scan result, the profile says the answer is c
 | `two-wtc-gb-manager-two-em` | 2 x WTC-GB (11.04), system manager, 2 x WCM-EM, WCM-FS room units: the test installation | `--scanconfig`: 9 files, ~700 reads, status by `ka/Status` |
 | `wtc-ob-alone` | WTC-OB 35-B (05.20 / HW 51.03), no system manager | `--scanconfig`: nothing loads at `08` (known limit, asserted); `--scanconfig=08`: `08.w.ob.HW5103`, its reads, `ob/Status` |
 | `four-wtc-gb-manager-seven-em` | 4 x WTC-GB (11.04), system manager, 7 x WCM-EM, WCM-FS room units: the test installation with boilers C, D and modules #4 to #8 at the vendor's addresses | `--scanconfig`: 16 files, ~860 reads, the new ones answering with the readings of `bc1`, `bc2`, `em3` |
-| `wtc25a-0315-wrsol` | WTC 25-A (03.15), WRSol 2.0 (TEM), WCM-EM, WCM-FS, no system manager | `--scanconfig`: `08.w.ga315.SW0315`, room unit and module files, `ga315/Status`; every file found for `15` loads whole |
+| `wtc25a-0315-wrsol` | WTC 25-A (03.15), WRSol 2.0 (TEM), WCM-EM, WCM-FS, no system manager | `--scanconfig`: `08.w.ga315.SW0315`, room unit and module files, `ga315/Status`; the WRSol identified at `15`, no file there |
+| `two-wtc-gb-manager-two-em-wrsol-16` | the test installation plus a WRSol 2.0 at `16` (setting 7, inferred: `evidence/sol-identification.md`, "eBUS address") | `--scanconfig`: the 9 files of the test installation, the WRSol identified at `16` with no file, `ka/Status` |
 | `wtc45a-1200-fs` | WTC 45-A (12.00 / HW 04.01), WCM-FS (master `30`), no system manager; third-party capture | `--scanconfig`: `08.w.ga12.SW1200`, `ga12/Status`; `35` not on record (timeout allowed) |
 | `wtc32-0424-two-fs-em` | WTC 32 (04.24 / HW 04.00), two WCM-FS, WCM-EM, no system manager; third-party log | `--scanconfig`: upstream `08..hc` (no file for 04.24), `35.w.fs1`, `51.w.em2`, `75.w.fs2` from `70`'s broadcast; `broadcast/KaStatus` |
 
@@ -71,7 +74,7 @@ after `07 fe`), `master` (default: slave − 5), `unmatched` (`silent`, `nak`, `
 an unknown request gets), `answers` and `faults` (`request` as `pb sb nn data`). Traffic:
 `fixture` (a passive reading, `circuit/Message`, optional `evidence`), `telegram`
 (`qqzzpbsbnn…[/nn…]`) or `scan_cycle` (a master that asks every slave for its identification),
-with `every` and `first` in seconds. A run: `scan` (`""` or an address), `files`, `status`,
+with `every` and `first` in seconds. A run: `scan` (`""` or an address), `files`, `scanned`, `status`,
 `allowed_errors`, `known_limit` (a field limitation the run asserts on purpose).
 
 ## What it catches that the per-piece checks did not

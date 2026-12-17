@@ -11,6 +11,7 @@ For every profile under bench/profiles/ (or the ones given) and every run of it,
    the other options the add-on uses: stock `john30/ebusd:v26.1` (default) or the fork's build;
 3. waits until the scan has settled, then checks
    - files: which scan file ebusd loaded at each address the run names ("" = none),
+   - scanned: the addresses whose identification ebusd read, with the manufacturer it gives,
    - no file cut short (`error reading scan config file`), the line ebusd gives,
    - reads: every read the profile can answer (fixtures of the circuits of its devices) read by
      ebusd itself (`read -f -v`), decoded to the value of the evidence record,
@@ -163,6 +164,12 @@ def loaded_file(line):
     return m.group(1) if m else ""
 
 
+def scanned_manufacturer(line):
+    """The manufacturer of an `info` line whose identification ebusd read, else None."""
+    m = re.search(r'scanned "MF=([^;"]*)', line or "")
+    return m.group(1) if m else None
+
+
 def settle(ebusd, want, minimum=25, quiet=15, maximum=240):
     """Waits until ebusd's scan has settled: the addresses and their files unchanged for `quiet`
     seconds after at least `minimum`, or every address of `want` with its expected file."""
@@ -242,6 +249,14 @@ def check_run(ebusd, profile, run, tree, msgs):
         got = loaded.get(a, "")
         if got != f:
             bad.append(f"address {a}: {'file ' + got if got else 'no file'} loaded, expected {f or 'none'}")
+    # addresses whose identification ebusd must have read (scanned = {address = manufacturer}):
+    # a file "" passes as well when the device was never scanned, this does not
+    for a, mf in sorted((k.lower(), v) for k, v in run.get("scanned", {}).items()):
+        got_mf = scanned_manufacturer(addrs.get(a))
+        if got_mf is None:
+            bad.append(f"address {a}: not scanned, expected an identification of {mf or 'any manufacturer'}")
+        elif mf and got_mf.lower() != mf.lower():
+            bad.append(f"address {a}: scanned as {got_mf}, expected {mf}")
     for path, where, err in CUT.findall(log):
         bad.append(f"{path} cut short at {where}: {err}")
     # reads

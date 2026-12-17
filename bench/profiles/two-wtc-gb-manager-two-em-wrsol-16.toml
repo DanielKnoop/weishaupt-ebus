@@ -1,0 +1,115 @@
+# The test installation (two WTC-GB, the WCM system manager at 15 with its own direct circuit, two
+# WCM-EM, three WCM-FS room units) with a WRSol solar controller added at another address than 15.
+# Every device but the WRSol is copied from two-wtc-gb-manager-two-em, bytes and records as there.
+#
+# The WRSol's address is INFERRED, not observed. Documented: the WRSol 2.1 has a setting "eBUS
+# address", value ID 04-020, 2 ... 16, factory setting 2 (manual 83287604, p. 110 and p. 155;
+# sol-identification, "eBUS address"). Inferred: the setting counts the eBUS masters in their
+# priority order (2 = 10, 3 = 30, ..., 7 = 11), the slave being the master plus 5, which fits the
+# three WRSol scans on record at 15. Setting 7 is used here: master 11, slave 16, the first setting
+# that meets nothing of this installation, of the larger cascades (boilers 08/18/38/78/f8, modules
+# 50-57, room-unit masters 30/70/f0/17/37/77/f7/1f) or of the other profiles; 2 meets the system
+# manager (10/15), 3-5 the room units (35/75/f5), 10 the manager's second participant (f1/f6),
+# 11-15 the boilers.
+#
+# The WRSol's identification is the answer of the 2.0 at 15 (sol-identification, TEM;19146;2522;
+# 1112), moved: assumed to be the same answer at another address. Whether the WRSol sends anything
+# as master 11 is not on record: it does not answer ebusd's inquiry of existence here, and is found
+# by master 00's identification requests only (master-00-slave-05), as in wtc25a-0315-wrsol.
+
+name = "two-wtc-gb-manager-two-em-wrsol-16"
+equipment = "2 x WTC-GB (automat 11.04), WCM system manager (66.18), 2 x WCM-EM (72.03), WCM-FS room units (27.26), WRSol 2.0 (TEM, 25.22) at 16 (inferred setting 7)"
+
+# --- devices: slaves that answer, with their identification (07 04 answer, length byte first) ---
+
+[[device]]
+slave = "08"
+circuits = ["bc1"]
+ident = "0a 50 57 fa 00 19 33 11 04 05 01"   # service-tool-ui-exploration, bus scan
+[[device]]
+slave = "18"
+circuits = ["bc2"]
+ident = "0a 50 57 fa 00 19 13 11 04 05 01"   # service-tool-ui-exploration, bus scan
+[[device]]
+slave = "15"
+circuits = ["ka"]
+ident = "0a 50 57 01 00 41 20 66 18 ff 01"   # service-tool-ui-exploration, bus scan
+inquiry = true                                # master 10 broadcasts its identification (on-site-displays-2026-11-29)
+[[device]]
+slave = "f6"                                  # the manager's second participant (master f1), no file
+ident = "0a 50 57 01 00 41 20 66 18 ff 01"   # service-tool-ui-exploration, bus scan
+inquiry = true
+[[device]]
+slave = "50"                                  # the manager's own direct circuit (heating-modules-reads)
+circuits = ["em1"]
+ident = "0a 50 57 01 00 41 20 66 18 ff 01"   # the manager's identification: assumed, the record gives SW only
+[[device]]
+slave = "51"
+circuits = ["em2"]
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # choice-date-program-writes
+[[device]]
+slave = "52"
+circuits = ["em3"]
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # choice-date-program-writes
+[[device]]
+slave = "35"
+circuits = ["fs1"]
+ident = "0a 50 57 02 00 18 00 27 26 ff ff"   # service-tool-ui-exploration, bus scan
+[[device]]
+slave = "75"
+circuits = ["fs2"]
+ident = "0a 50 57 02 00 18 00 27 26 ff ff"   # choice-date-program-writes
+inquiry = true                                # master 70 (on-site-displays-2026-11-29)
+[[device]]
+slave = "f5"
+circuits = ["fs3"]
+ident = "0a 50 57 02 00 08 00 27 26 ff ff"   # service-tool-ui-exploration, bus scan
+inquiry = true                                # master f0 (on-site-displays-2026-11-29)
+[[device]]
+slave = "05"                                  # master 00 / slave 05, a device of its own, no file
+ident = "0a 50 00 00 00 00 00 01 20 00 98"   # master-00-slave-05
+[[device]]
+slave = "16"                                  # the WRSol, setting 7 (inferred: master 11); answer of sol-identification
+ident = "0a 10 31 39 31 34 36 25 22 11 12"   # TEM;19146;2522;1112, the unit at 15, assumed unchanged at 16
+
+# --- periodic telegrams of the other participants ---
+
+[[traffic]]                                   # the manager's status broadcast from f1
+fixture = "ka/Status"
+evidence = "broadcast-kastatus"
+every = 20
+first = 2
+[[traffic]]                                   # the manager's heat demand to boiler 1 (10 -> 03)
+fixture = "bc1/PowerDemand"
+every = 30
+first = 4
+[[traffic]]                                   # master 00 asks every slave for its identification
+scan_cycle = "00"                             # about every 10 minutes (master-00-slave-05); the
+every = 600                                   # first cycle starts early here so that a run is short
+first = 8
+
+# --- what a run expects ---
+
+[[run]]
+scan = ""                                     # --scanconfig, as the add-on starts ebusd
+allowed_errors = [                            # 05 and f6 answer and have no file (docs/release-readme.md, "nine get a file")
+  'scan config (05|f6): no file from kromschroeder with prefix (05|f6) found',
+  'scan config (05|f6): ERR: element not found',
+  'scan config 16: list files in tem ERR: element not found',  # the WRSol: no tem/ folder since 3.2.2 (the notice says so)
+  'scan config 16: ERR: element not found',
+]
+[run.scanned]                                 # the WRSol is found and identified at 16, with no file
+"16" = "TEM"
+[run.files]
+"08" = "kromschroeder/08.w.bc1.SW1104.csv"
+"18" = "kromschroeder/18.w.bc2.SW1104.csv"
+"15" = "kromschroeder/15.w.ka.csv"
+"50" = "kromschroeder/50.w.em1.csv"
+"51" = "kromschroeder/51.w.em2.csv"
+"52" = "kromschroeder/52.w.em3.csv"
+"35" = "kromschroeder/35.w.fs1.csv"
+"75" = "kromschroeder/75.w.fs2.csv"
+"f5" = "kromschroeder/f5.w.fs3.csv"
+"16" = ""
+[run.status]                                  # the message that takes the status broadcast from f1
+message = "ka/Status"
