@@ -80,7 +80,7 @@ unit and factory value: `BlockingTime` = 537 (0 to 30 min, certain), `DHWSwitchD
 540 (10 to 200), both certain and added on 2026-11-18, `LegionellaCirculationTime` = 583 (3 to 20 min,
 certain), `ChangeOverTime` = 532 (factory 50 h as read on the installation; the manual prints
 1 to 400 h, the lot 0 to 250), `DeCoupleMinTemp` = 552 by meaning only (the manual prints 8 to
-78 °C, the lot 0 to 50), `CalorifierSwitchDiff` not matched (no parameter prints 1 to 20 K).
+78 °C, the lot 0 to 50; 8 to 78 from 3.2.1, `decouple-min-range`), `CalorifierSwitchDiff` not matched (no parameter prints 1 to 20 K).
 
 ## Glossary
 
@@ -853,7 +853,8 @@ Findings on content, for the owner:
   one source: P562, the buffer switching differential, 1.0 to 7.0 K, factory 2.0 K, where the
   register reads 2.0.
 - **`ChangeOverTime`** and **`DeCoupleMinTemp`**: the ranges of the lot (0 to 250 h, 0 to
-  50 °C) are not those the manual prints for 532 (1 to 400 h) and 552 (8 to 78 °C).
+  50 °C) are not those the manual prints for 532 (1 to 400 h) and 552 (8 to 78 °C). From 3.2.1
+  `DeCoupleMinTemp` takes the manual's (`decouple-min-range`).
 - **Sensor B22**: KA names B22 as the lot does (separator, or exchanger secondary side), with
   one page (p. 62) that swaps B22 and B24. The boiler and room-unit manuals know the
   separator sensor as B11, on the boiler.
