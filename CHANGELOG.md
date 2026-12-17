@@ -9,7 +9,11 @@ Compatible with 3.2.0: two messages added on each gas boiler (`Inputs`, `Outputs
 renamed or removed; one range changed (`DeCoupleMinTemp`). No client has to change: the Home
 Assistant integration and the bridge / add-on Weishaupt2MQTT keep working with 3.2.1 as they
 are. They pick up the new range and the two new messages (not polled by default, read on
-demand) only once they vendor 3.2.1; until then they keep the 3.2.0 range and messages.
+demand) only once they vendor 3.2.1; until then they keep the 3.2.0 range and messages. When
+they do, the add-on goes first or with the integration, not after it: an integration on 3.2.1
+over an ebusd still loading 3.2.0 lists the four new messages as missing in its "definitions
+mismatch" repair, and its own bounds would offer `DeCoupleMinTemp` values the add-on's write
+guard, still on 0 to 50, refuses.
 
 - **Gas boilers WTC-GB (`bc1`, `bc2`): input and output bits, read only, `Inputs` (RAM `0x27`)
   and `Outputs` (RAM `0x2b`).** The bytes the vendor tool plots as inputs and outputs in its graph
