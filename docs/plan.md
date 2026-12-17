@@ -1084,7 +1084,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   `0x27`) and `77 01 2b` (RAM `0x2b`), kind diagnostic, not polled by default; named: air
   pressure switch, flame, gas valves bits 0 / 2 / 3, ignition, MFA1; the rest `ukn…`, not
   shown (the "heat request" pair, `0x27` bits 4 / 5, too: bit 4 follows MFA1) ([record](../evidence/automat-statistics-inventory.md), section 6). Needs the
-  owner: the labels ([terms](../evidence/terms.md), ☐), then the word to land on `weishaupt`.
+  owner: the word to land on `weishaupt` (labels accepted 2026-12-17, « Oui, accepte les libellés », [terms](../evidence/terms.md)).
   Fixtures compose the status byte with the tool's data bytes (labelled in the record); a first
   read through ebusd after deployment would give captured one-item answers. Open: `0x2b` bits
   5–7, `0x27` bits 0, 2, 3, 4, 5, 7, which valve bit is which; `0x5e` (i30) left out.
