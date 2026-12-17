@@ -3,6 +3,23 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.2.2 (draft)
+
+Compatible with 3.2.1. One file removed, which no installation ever loaded: nothing changes for
+a running ebusd. No client has to change: the Home Assistant integration and the bridge / add-on
+Weishaupt2MQTT never saw the WRSol file (no metadata entry, no translation, no fixture), and
+since ebusd refused it, the messages it loads are the same with 3.2.1 and 3.2.2.
+
+- **WRSol solar controller: `tem/15..sol.SW2522` removed (no `tem/` folder any more).** The file
+  of 3.1.0 to 3.2.1 held only the identification read (`07 04`). ebusd adds that read itself for
+  every address it scans, before it loads the file the scan selects, so it refused the file on
+  every installation (`tem/15..sol.SW2522.csv:3: ERR: duplicate entry, duplicate ID`, reported
+  from a WRSol 2.0 with 3.1.0 and reproduced with stock ebusd 26.1 on 3.2.1). The scan result
+  still names the controller; no value of it is defined yet
+  ([record](evidence/sol-identification.md)). `--checkconfig` scans nothing and had accepted
+  the file; the release check now loads every file outside the boiler folder with its own scan
+  answer, and refuses an identification read in a per-device file.
+
 ## 3.2.1 (2026-12-17)
 
 Compatible with 3.2.0: two messages added on each gas boiler (`Inputs`, `Outputs`), nothing

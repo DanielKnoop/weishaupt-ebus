@@ -453,10 +453,12 @@ above, or gets no file, is worth a report: it is how the definitions reach anoth
   `75.w.fs2`, `f5.w.fs3` (the room-unit addresses of circuits 1, 2 and 3), and `broadcast.csv`.
   The numbers are the vendor's circuit numbers. The folder also holds the upstream Wolf files that
   share it (the official configuration keeps Kromschröder and Wolf definitions in one folder).
-- `tem/` — `15..sol.SW2522`, the WRSol 2.0 solar controller with software 2522 (version 2.51),
-  which scans as manufacturer `TEM`: its identification only, no value of the controller yet
-  (from 3.1.0). Selected by the software version, since the device ID differs from unit to
-  unit; a WRSol with other software gets no file. Upstream's own `tem/` files are not included.
+- No `tem/` folder since 3.2.2. The WRSol solar controller file of 3.1.0 to 3.2.1
+  (`tem/15..sol.SW2522`) held only the identification read, which ebusd already defines for
+  every address it scans: ebusd refused the file after a scan ("duplicate ID") and loaded
+  nothing from it. The controller keeps its scan result; no value of it is defined yet. After
+  the scan of a WRSol, ebusd logs `unable to load scan config 15: list files in tem ERR: element
+  not found`, as for any device without a file: nothing else is affected.
 - `broadcast.csv`, `memory.csv` — general files of the official configuration.
 - `sha256sums.txt` — checksums of the files of the archive.
 
@@ -534,6 +536,9 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.2.2, no WRSol file (`tem/` removed).** ebusd refused the solar controller's file of
+  3.1.0 to 3.2.1 after every scan ("duplicate ID"), so it never loaded: nothing an installation
+  read changes. See "Content and counts".
 - **Since 3.2.1, on the system manager:** `ka/DeCoupleMinTemp` (parameter 552) takes 8.0 to
   78.0 °C, the range of the manual, in place of 0 to 50. A value below 8.0 is no longer written.
 - **Since 3.2.1, on the gas boilers WTC-GB:** `bc1/Inputs` and `bc2/Inputs` (air pressure

@@ -1077,6 +1077,20 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **3.2.2 prepared locally 2026-12-17 (owner's word « Oui, lance-la »), not pushed:** fork
+  branch `defs-wrsol-id` on `weishaupt` `5d8fbfd`, one commit dropping `tem/15..sol.SW2522`. The
+  file held only the identification read (`07 04`), which ebusd adds itself for every scanned
+  address, so ebusd refused it after every scan ("duplicate ID", third-party log on
+  aghulas/weishaupt-ebus#8 with 3.1.0, reproduced with stock ebusd 26.1 on 3.2.1,
+  [record](../evidence/sol-identification.md)); `--checkconfig` and the scan check did not load
+  `tem/` in scan mode. `scripts/scancheck.py` now loads every own file with its own scan answer
+  and refuses a `07 04` read in a per-address file; `OWN_FILES` defaults to none; no `tem/` in
+  the archives. 1211 messages, as in 3.2.1 (`--checkconfig` read the file but its `Id` never
+  added to the count). After the scan of a WRSol ebusd now logs "list files in tem ERR: element
+  not found", as for any device without a file (the notice says so). No client has to change. **Owner:** push, fast-forward `weishaupt`, tag and release 3.2.2. *Open:* a WRSol file
+  returns with its first register read against the display (commands in the record); set the
+  `OWN_FILES` default of `scripts/check.sh` and `scripts/release.sh` back to `tem/15..sol.*` with
+  it, or the file is neither checked nor shipped.
 - **3.2.1 released 2026-12-17 (owner's word "Oui, publie"), Latest:** [weishaupt-3.2.1](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.2.1), fork `weishaupt` `5d8fbfd` (`a44f7db` DeCoupleMinTemp 8.0–78.0, `5d8fbfd` WTC-GB `Inputs` / `Outputs`); downloaded assets match their sums, 1211 messages (4 conditional) in stock ebusd 26.1 for each archive. No client must change; clients pick it up when they vendor 3.2.x (add-on first or together).
 - **3.2.1 integrated locally 2026-12-17 (owner's word: « on peut préparer 3.2.1 maintenant avec
   tout ce qu'on a de disponible à inclure »), not pushed, waiting for the owner's word to

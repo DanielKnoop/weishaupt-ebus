@@ -2,14 +2,19 @@
 
 ## What
 
-`tem/15..sol.SW2522` (fork, `src/tem/15..sol.SW2522.tsp`): the file ebusd loads for a Weishaupt
-WRSol 2.0 solar controller with software 2522 (version 2.51). It holds one message, `Id`, the
-library's identification read (`07 04`: manufacturer, device ID, software, hardware) addressed to
-the controller. No register of the controller is defined: see "Registers: why none yet".
+No file is shipped for the Weishaupt WRSol 2.0 solar controller since 3.2.2. Releases 3.1.0 to
+3.2.1 shipped `tem/15..sol.SW2522` (fork, `src/tem/15..sol.SW2522.tsp`, removed in fork commit
+"tem: drop the WRSol identification file, refused by ebusd after a scan"), selected for software
+2522 (version 2.51). It held one message, `Id`, the library's identification read (`07 04`)
+addressed to the controller, and ebusd refused it on every installation after a scan: see
+"Refused after a scan". No register of the controller is defined: see "Registers: why none
+yet". The scan answers and the selection below stay the record for a file that returns with the
+first register read against the controller's display.
 
-The release archives carry it under `tem/` (the folder ebusd searches for manufacturer TEM), the
-fork's own TEM files only; upstream's `tem/` files are not shipped (its `tem/15.tsp`, a heat pump,
-is not compiled upstream either).
+The archives of 3.1.0 to 3.2.1 carried the file under `tem/` (the folder ebusd searches for
+manufacturer TEM), the fork's own TEM files only; upstream's `tem/` files are not shipped (its
+`tem/15.tsp`, a heat pump, is not compiled upstream either). The archives of 3.2.2 have no
+`tem/` folder.
 
 ## How it was established
 
@@ -30,9 +35,10 @@ unit only. Software 2522 and hardware 1112 are common to both.
 **Selection by ebusd.** `src/ebusd/scan.cpp` (`loadScanConfigFile`, ebusd 26.1): the folder is the
 manufacturer name in lower case (`tem`); a file `ZZ.<ID>.<circuit>[.SWxxxx][.HWxxxx]` is a
 candidate when the address matches and, where given, the software and hardware match exactly; an
-empty ID matches every ID. `15..sol.SW2522` therefore loads for both units above and for no other
-software. Checked on 2026-12-16 with the compiled tree of the fork branch (root files, `wolf/`,
-`tem/15..sol.SW2522.csv`), each scan answer injected as if received, nothing sent to a bus:
+empty ID matches every ID. `15..sol.SW2522` is therefore selected for both units above and for no
+other software. Checked on 2026-12-16 with the compiled tree of the fork branch (root files,
+`wolf/`, `tem/15..sol.SW2522.csv`), each scan answer injected as if received, nothing sent to a
+bus:
 
 ```
 ebusd --checkconfig --configpath=/cfg --scanconfig --inject=stop "1015070400/0a10313931343625221112"
@@ -43,11 +49,58 @@ ebusd --checkconfig --configpath=/cfg --scanconfig --inject=stop "1015070400/0a1
 
 Same lines from the stock image `john30/ebusd:v26.1` (ebusd 26.1.26.1) and from the fork builds
 `v26.1-weishaupt.1` and `v26.1-weishaupt.2`. A software `0201` answer finds no file
-(`no file from tem with prefix 15 matches …, SW0201, HW6521`). Without the scan,
-`ebusd --checkconfig` on the same tree: 1 196 messages on all three builds, 1 195 without the file.
+(`no file from tem with prefix 15 matches …, SW0201, HW6521`). **Correction (2026-12-17):**
+these lines show that the file was selected, not that it loaded: with `--checkconfig` ebusd
+scans nothing and does not apply the duplicate check a scan does, so the run above could not
+see the refusal below.
 
-**`Id`.** The library model (`Ebus.Id.Id`, `07 04`), the read every scan sends to every slave;
-its fields are those of the answers above. Nothing specific to the WRSol is assumed.
+**Refused after a scan.** The owner of the `15` unit above reported, on
+`aghulas/weishaupt-ebus#8` (2026-12-17), ebusd's log with release 3.1.0 (ebusd 26.1) after a
+scan of the controller:
+
+```
+[main error] error reading scan config file tem/15..sol.SW2522.csv for ID "19146", SW2522, HW1112: ERR: duplicate entry, tem/15..sol.SW2522.csv:3: ERR: duplicate entry, duplicate ID
+[main error] scan config 15: ERR: duplicate entry
+```
+
+The file is the same in 3.1.0 to 3.2.1. Reproduced on 2026-12-17 with the stock image
+`john30/ebusd:v26.1` and the English archive of 3.2.1, in the mode an installation runs (scan, no `--checkconfig`), the controller's answer
+injected, nothing sent to a bus:
+
+```
+ebusd -f --configpath=/cfg --scanconfig -d /dev/null --log=all:notice --inject "1015070400/0a10313931343625221112"
+[main error] error reading scan config file tem/15..sol.SW2522.csv for ID "19146", SW2522, HW1112: ERR: duplicate entry, tem/15..sol.SW2522.csv:3: ERR: duplicate entry, duplicate ID
+```
+
+The same error with the root `broadcast.csv` taken out of the tree: the clash is not with the
+broadcast file's `Id`. It is with ebusd's own scan message: when ebusd scans a slave it adds a
+read of `07 04` addressed to that slave (`MessageMap::getScanMessage`, `src/lib/ebus/message.cpp`,
+ebusd 26.1) before it loads the file the answer selects, and refuses a second unconditional
+message of the same key (line 3 is `Id`, the file's only message). So any per-device file that
+declares the identification read is refused on an installation; upstream files never do.
+`scripts/scancheck.py` checked only the lot folder with Kromschroeder answers, so `tem/` was
+never loaded in scan mode; since 3.2.2 it loads each of the fork's own files with its own scan
+answer and refuses a `07 04` read in a per-address file without ebusd. On the 3.2.1 archive:
+
+```
+scan selection: FAIL, 2 problems in 9 runs
+  tem/15..sol.SW2522.csv:3: Id reads 07 04 from the file's own address, which ebusd's scan message already holds: the file is refused after a scan
+  tem/15..sol.SW2522.csv: tem/15..sol.SW2522.csv cut at line 3 of 3: duplicate entry, duplicate ID
+```
+
+Nothing else can go in the file (no register established), and an empty namespace compiles to no
+file: the file is dropped. Nothing is lost on an installation, which never loaded it: the scan
+result (`scan result`, `info`) still names the controller. With the 3.2.2 archives (no `tem/`
+folder) the same injection gives, from stock ebusd 26.1, the line ebusd writes for any scanned
+device without a file, and the boiler file loads beside it:
+
+```
+[main notice] read scan config file kromschroeder/08.w.bc1.SW1104.csv for ID "w", SW1104, HW0501
+[main error] unable to load scan config 15: list files in tem ERR: element not found
+```
+
+`--checkconfig` read the file in 3.1.0 to 3.2.1 but its `Id` never added to the message count:
+1 211 on the 3.2.1 archive with and without `tem/`, and on the 3.2.2 archives.
 
 ## Registers: why none yet
 
@@ -89,13 +142,13 @@ stock and fork builds in Docker.
 
 ## Date
 
-Scan answers as posted (2024-10-01, 2026-12-16); file and checks 2026-12-16.
+Scan answers as posted (2024-10-01, 2026-12-16); file and checks 2026-12-16; refusal reported and
+reproduced, file dropped, 2026-12-17.
 
 ## Not verified
 
 - No telegram of a WRSol was seen on a bus of this project; the scan answers are as posted.
-- That every WRSol 2.0 / 2.51 reports software 2522 (two units agree); a WRSol 2.1, 2.40 or
-  another version gets no file.
+- That every WRSol 2.0 / 2.51 reports software 2522 (two units agree).
 - Which register list (if either) holds on software 2522, and with which service (`09 00`,
   `09 02` or `50 22`). Settled by one read of the buffer top both ways against the display:
   `ebusctl hex 150902038af402` and `ebusctl hex 150900038af402` (without `-n`), then the same with

@@ -26,7 +26,7 @@ NAME="weishaupt-ebusd-config-$VERSION"
 REL="$ROOT/out/release"
 LANGS="${RELEASE_LANGS-fr de nl}"
 TERMS="$ROOT/evidence/terms.md"
-OWN="${OWN_FILES-tem/15..sol.*}"   # the fork's own files outside the lot folder, as in check.sh
+OWN="${OWN_FILES-}"   # the fork's own files outside the lot folder, as in check.sh (none since 3.2.2)
 
 # The scripts that build the release are tested first: no archive from a broken workbench.
 (cd "$ROOT" && python3 -m unittest discover -s tests -q) || { echo "unit tests failed: no archive"; exit 1; }
@@ -62,7 +62,7 @@ else
   TAR_FLAGS=(--uid 0 --gid 0 --no-xattrs)
 fi
 
-# archive <name> <csv tree>: root files, lot as kromschroeder/, own TEM files under tem/, notice, sums.
+# archive <name> <csv tree>: root files, lot as kromschroeder/, own files (OWN) in their folder, notice, sums.
 archive() {
   local name="$1" csv="$2"
   rm -rf "$REL/$name" "$REL/$name.tar.gz"
@@ -70,7 +70,7 @@ archive() {
   cp "$csv"/*.csv "$REL/$name/"
   # The devices scan as manufacturer Kromschroeder; upstream keeps their files in the Wolf folder.
   cp -r "$csv/wolf" "$REL/$name/kromschroeder"
-  # The solar controller scans as manufacturer TEM: the fork's own TEM files only, not upstream's.
+  # A device that scans as another manufacturer (OWN): the fork's own files only, not upstream's.
   local stem f
   for stem in $OWN; do
     for f in "$csv"/$stem.csv; do
