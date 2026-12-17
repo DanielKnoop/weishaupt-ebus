@@ -83,7 +83,7 @@ Established with the archives of `out/release/` (results in the hand-over of 202
 
 - **WRSol file refused after a scan (3.2.1).** `wtc25a-0315-wrsol` fails on 3.2.1 with ebusd's own
   line, `tem/15..sol.SW2522.csv:3: ERR: duplicate entry`; passes on 3.2.2. `--checkconfig` never
-  sees it (no duplicate check), the fixtures load no `tem/`.
+  sees it (no duplicate check), and the fixtures loaded no `tem/` then (they do from 3.4.0).
 - **Lone WTC-OB needs `--scanconfig=08`.** `wtc-ob-alone` reproduces it on a bus where nothing
   addresses `08` (an assumption of the profile: the installation on record got `08` scanned, by
   traffic its record does not give): ebusd never scans `08` with `--scanconfig`, and does with
