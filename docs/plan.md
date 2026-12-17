@@ -1077,6 +1077,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ### Needs the owner
 
+- **3.2.2 released 2026-12-17 (owner's word "Oui, publie"), Latest:** [weishaupt-3.2.2](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.2.2), fork `weishaupt` `71db04e` (the WRSol file `tem/15..sol.SW2522` dropped); downloaded assets match their sums (`sha256sums-3.2.2.txt` `d36b8e1b…`), 1211 messages (4 conditional) in stock ebusd 26.1 for each archive. No client has to change. The paragraph below records how it was prepared.
 - **3.2.2 prepared locally 2026-12-17 (owner's word « Oui, lance-la »), not pushed:** fork
   branch `defs-wrsol-id` on `weishaupt` `5d8fbfd`, one commit dropping `tem/15..sol.SW2522`. The
   file held only the identification read (`07 04`), which ebusd adds itself for every scanned

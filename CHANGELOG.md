@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 3.2.2 (draft)
+## 3.2.2 (2026-12-17)
 
 Compatible with 3.2.1. One file removed, which no installation ever loaded: nothing changes for
 a running ebusd. No client has to change: the Home Assistant integration and the bridge / add-on
