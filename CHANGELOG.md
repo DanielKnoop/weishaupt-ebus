@@ -3,14 +3,31 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## Unreleased (draft; 3.3.0 proposed)
+## 3.4.0 (2026-12-17)
+
+3.4.0 rather than 3.3.1: a file and a metadata device type are added, new content a client sees.
+Compatible with 3.3.0: no message renamed or removed, and an installation without a WRSol at `15`
+loads exactly what it loaded before.
+
+- **WRSol 2.0 solar controller (`tem/15..sol.SW2522`, circuit `sol`).** Seven values, read only,
+  with service `09 00` (the controller gives zeros to `09 02`): buffer top and bottom, collector,
+  collector maximum (reset at midnight, manual 83258305 p. 57), partial and total yield, collector
+  pump hours. Each was read with `read -f` next to the controller's display, which showed the
+  same values; reported by `ThomasPietrzak` on `aghulas/weishaupt-ebus#8`
+  ([record](evidence/sol-identification.md)). Pump speed and collector power are not placed yet:
+  their display values (1 %, 0.0 kW) match too many bytes; a read with the pump running would.
+- **Metadata:** device type `solar` ("Solar controller WRSol" / "Régulation solaire WRSol"), one
+  menu, seven entries; labels accepted by the owner of the project on 2026-12-17. Clients show
+  the device once they bundle the 3.4.0 metadata.
+
+## 3.3.0 (2026-12-17)
 
 3.3.0 rather than 3.2.4: seven files and nine circuits are added, and the metadata gains seven
 devices (`boiler3`, `boiler4`, `module4` to `module8`). That is new content a client sees, the
 way 3.1.0 added the WTC-A files, not a correction. Compatible with 3.2.3: no message renamed or
 removed, and an installation without the new addresses loads exactly what it loaded before. The
-new device labels follow the accepted ones ("Boiler 3", "Heating module 4", …) and are put to
-the owner with this change. Clients, as read in their sources: the bridge Weishaupt2MQTT
+new device labels follow the accepted ones ("Boiler 3", "Heating module 4", …) and were accepted
+by the owner of the project on 2026-12-17. Clients, as read in their sources: the bridge Weishaupt2MQTT
 (main `44b73b8`) takes the boiler circuits it never writes from the metadata's device types, so
 `bc3` and `bc4` are covered; its "Boiler cascade" view watches `bc1` and `bc2` only, and shows
 boilers C and D only as devices. The Home Assistant integration builds its entities per device
