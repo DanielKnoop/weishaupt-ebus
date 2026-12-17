@@ -1,0 +1,55 @@
+# A gas WTC 45-A (automat software 12.00, hardware 04.01) with a WCM-FS room unit, no system
+# manager, no heating module (wtc45a-third-party-data, third-party data, a passive capture of three
+# hours). Every byte below is copied from that record.
+#
+# What the capture does not give, and how the profile handles it:
+# - The room unit's own slave 35: no 07 04 to it in the capture, so its answer is not on record.
+#   It is not modelled; ebusd sees master 30 and scans 35, which times out (allowed below).
+# - Who 07 is: it sends 09 02 to f6 and 50, never answered. Not modelled (no answer to replay).
+# - 30 50 50 14 to the absent address 50: never answered on that bus. Not modelled: a profile
+#   telegram to a slave always carries an answer.
+# - The 30 fe 07 00 time broadcast: the record gives its decoded values, not its bytes.
+
+name = "wtc45a-1200-fs"
+equipment = "WTC 45-A (automat 12.00, HW 04.01), WCM-FS room unit (master 30), no system manager"
+
+[[device]]
+slave = "08"
+ident = "0a 50 57 2d 00 2d 31 12 00 04 01"   # wtc45a-third-party-data, answer to 30 08 07 04
+[[device]]
+slave = "f6"                                  # the automat's second participant (master f1)
+ident = "0a 50 57 57 53 54 31 12 00 04 01"   # wtc45a-third-party-data, answer to 30 f6 07 04
+
+[[traffic]]                                   # the automat's status broadcast from f1: every 30 s on
+fixture = "ga12/Status"                       # record, 20 s here as in the other profiles (the bench
+evidence = "wtc45a-third-party-data"          # asks for the holder once, ~15 s after the scan settles;
+every = 20                                    # at 30 s the first broadcast after loading can come later)
+first = 2
+[[traffic]]                                   # the room unit's heat demand to f1, every 20 s
+telegram = "30 f1 05 07 09 bb ff 3d 02 00 80 ff ff ff"
+label = "fs PowerDemand 30 -> f1 (wtc45a-third-party-data)"
+every = 20
+first = 4
+[[traffic]]                                   # the room unit asks the automat for its identification
+telegram = "30 08 07 04 00 / 0a 50 57 2d 00 2d 31 12 00 04 01"
+label = "30 scans 08 (wtc45a-third-party-data)"
+every = 600
+first = 6
+[[traffic]]
+telegram = "30 f6 07 04 00 / 0a 50 57 57 53 54 31 12 00 04 01"
+label = "30 scans f6 (wtc45a-third-party-data)"
+every = 600
+first = 8
+
+[[run]]
+scan = ""                                     # --scanconfig, as the add-on starts ebusd
+allowed_errors = [
+  'scan config 35: ERR: read timeout',        # 35 not modelled: its answer is not in the capture
+  'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
+  'scan config f6: ERR: element not found',
+]
+[run.files]
+"08" = "kromschroeder/08.w.ga12.SW1200.csv"
+"f6" = ""
+[run.status]
+message = "ga12/Status"

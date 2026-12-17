@@ -1107,6 +1107,19 @@ file only with `--scanconfig=08`, asserted as a known limit. Next:
   on ebusd's own read is not reproduced: the bench answers the recorded request, the device's
   answer to ebusd's request is not on record.
 
+*Two third-party profiles added (2026-12-17, local branch):* `wtc45a-1200-fs` (a WTC 45-A, automat
+12.00, with a room unit) and `wtc32-0424-two-fs-em` (a WTC 32, automat 04.24, two room units, a
+WCM-EM), built from records already in `evidence/`
+([record](../evidence/bench-third-party-installations.md)). Both pass on 3.2.3, stock and fork.
+Seen on the way, not definition defects: the bench asks for the status holder once, so a profile
+must broadcast every 20 s (30 s made a false "held by nothing"); a boiler is scanned only when
+something addresses `08` (the room units of the WTC 32 do, every 10 min); `75.w.fs2` loads from
+`70`'s `07 04` broadcast without a device answering at `75`. A search of the web for more
+installations the same day ([record](../evidence/third-party-search-2026-12-17.md)) found no new
+identification answer of a boiler, so no further profile; it found a WTC-60 with a fourth room-unit
+pair `17` / `1c` and modules `51`–`53`, which no file covers (for the cascade work). Outreach list
+for the owner in `out/outreach/` (not versioned).
+
 ### Needs the owner
 
 - **3.2.3 prepared locally 2026-12-17 (owner's word « Oui, lance »), not pushed:** fork branch
