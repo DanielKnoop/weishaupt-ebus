@@ -1,0 +1,34 @@
+# An oil boiler WTC-OB 35-B (automat scan W, software 05.20, hardware 51.03) with no system manager
+# and no other Kromschroeder participant. Bytes from wtc-ob-third-party-reads (third-party data).
+#
+# Nothing on this bus talks to the automat's slave address 08: the automat sends its status from
+# f1 only. ebusd scans a slave only once it has seen it or its master, so with --scanconfig alone
+# it never scans 08 and loads no file there; --scanconfig=08 scans it at start.
+
+name = "wtc-ob-alone"
+equipment = "WTC-OB 35-B (automat 05.20, HW 51.03), no system manager"
+
+[[device]]
+slave = "08"
+circuits = ["ob"]
+ident = "0a 50 57 23 20 20 20 05 20 51 03"   # wtc-ob-third-party-reads
+
+[[traffic]]                                   # the automat's status broadcast from f1
+fixture = "ob/Status"
+every = 20
+first = 2
+
+[[run]]
+scan = ""                                     # --scanconfig: 08 is never seen, nothing loads there
+known_limit = "08 is not scanned without --scanconfig=08: no participant addresses it"
+[run.files]
+"08" = ""
+[run.status]                                  # no Kromschroeder file is loaded, not even the folder's
+message = ""                                  # broadcast file: the status stays an unknown telegram
+
+[[run]]
+scan = "08"                                   # --scanconfig=08, as the release notice advises for this case
+[run.files]
+"08" = "kromschroeder/08.w.ob.HW5103.csv"
+[run.status]
+message = "ob/Status"
