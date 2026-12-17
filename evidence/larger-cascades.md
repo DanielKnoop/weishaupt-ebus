@@ -73,8 +73,16 @@ WCM-EM answering at `53` (`MF=Kromschroeder;ID=W ;SW=2305`), next to one at `51`
 ([discoveries](../docs/discoveries.md), 2026-12-16). Circuit 1 is the system manager's own
 direct circuit (`50`, [docs/ebus-protocol.md](../docs/ebus-protocol.md), section 1).
 
+A third installation is described in a public firmware repository: a WTC-60 with three heating
+circuits, each with a WCM-FS and a WCM-EM 2.1, and a WCM-COM, the modules at `51`, `52`, `53`, and
+the module of circuit 4 polled at `53` with the request `50 22 03 90 0f 00`, our `SupplyHCTemp`
+([esp-ebus/esp-ebus-firmware](https://github.com/esp-ebus/esp-ebus-firmware), `config/wtc60/README.md`
+and `config/wtc60/wtc60-hc4.json`, added by its pull requests #418 and #429, October 2026; read
+2026-12-17 with `gh api`). That is a configuration, not a capture: no answer and no scan result
+are published.
+
 So: **seven modules, slaves `51` … `57`, circuits 2 … 8** (documented by the manuals; `53`
-also seen on a bus).
+also seen on a bus, and configured at `53` on a third installation).
 
 ### 3. Room units and solar controller
 
@@ -82,8 +90,22 @@ also seen on a bus).
   p. 105), masters `30`, `70`, `f0`, `17`, `37`, `77`, `f7`, `1f` for #1 … #8 (83272304, p. 40).
   These masters are what the `HcMode` messages of `em4` … `em8` listen to. The slave addresses of
   units #4 … #8 would be `1c`, `3c`, `7c`, `fc`, `24` by the plus-5 pairing above; no manual and no
-  scan shows them, and the room-unit files differ per unit address on the test site (`35`, `75`,
-  `f5`). No room-unit file is added.
+  scan shows them.
+- **Room unit #4 at `17` / `1c`, third-party configuration.** The WTC-60 repository above gives
+  circuit 4 the room unit "read slave `1c`, write master `17`", next to `75` / `70` and `f5` / `f0`
+  for circuits 2 and 3, and polls `1c` with the requests of our room-unit files (`50 22 03` and
+  `ec 11 00` room temperature, `08 12 00` active setpoint, `70 05 00`, `58 08 00`, `09 12 01`,
+  `6c 6d 00`, `2c 04 00`). The writes of its WCM-COM it records go to the masters `70`, `f0`, `17` in
+  an eight-byte form (the record `third-party-search-2026-12-17.md`, section 1, on a workbench
+  branch not merged on 2026-12-17). This moves `1c` from inferred to seen in a third-party
+  configuration, with its limits: no scan answer (type and software of the unit not known), no
+  answer value published, and the same repository's `doc/weishaupt-writes.md` speaks of "two
+  WCM-FS 2.0 controllers" for three circuits. `3c`, `7c`, `fc`, `24` stay inferred.
+- **No room-unit file is added**, not even at `1c`: the room-unit files differ per unit on the test
+  site (`35` and `75` one unit for circuits 1 and 2, `f5` a unit for circuit 3, each with registers
+  and programs read on that unit), and no register of a unit at `1c` has been read with its
+  answer. A file `1c.w.fs4` would take `f5.w.fs3` as its model (a unit for one module circuit);
+  it needs a scan answer of `1c` and a few reads with their answers first.
 - **Solar controller**: one at most, WCM-SOL at `10h` / `F1h`, the same addresses as the system
   manager, "either device" (83272304, p. 7 footnote, p. 40). A larger cascade does not change it.
 
@@ -134,8 +156,9 @@ WCM-KA 3.0 system manager (66.18), WCM-EM 2.1 heating modules (72.03), WCM-FS 2.
 - Automats with other software (`ga12`, `ga315`, `ob`) at `18`, `38`, `78`: the manuals allow them
   in a cascade (P12 = A … E), but their files were established on single boilers at `08`, and they
   carry the status broadcast from `f1`, which in a cascade is the system manager.
-- Room units #4 … #8: addresses of the masters documented, slaves and the contents of their files
-  not established.
+- Room units #4 … #8: addresses of the masters documented; slave `1c` of unit #4 seen in a
+  third-party configuration, without scan or answers; `3c`, `7c`, `fc`, `24` inferred; the contents
+  of their files not established.
 - Writes of the settings on modules #4 … #8.
 - The two passive messages with a new partner address, `PowerDemand` to `33` / `73` and `HcMode`
   from `17` … `1f`, are not replayed by the bench; only the reads are.
