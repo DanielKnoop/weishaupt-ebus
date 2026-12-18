@@ -3,14 +3,12 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## Unreleased (draft; version open: 3.5.1 asked, 3.6.0 by the project's convention)
+## 3.6.0 (2026-12-18)
 
-One message is added (`ga315/InstallerParameters0`) and one field is added to an existing
-message (`ga315/InstallerParameters`), with a metadata entry and a field: by the convention of
-3.4.0 and 3.5.0 that is new content a client sees, so 3.6.0; 3.5.1 was asked for the
-announcement. Compatible with 3.5.0: no message or field renamed or removed. The positional
-output of `ga315/InstallerParameters` gains a value before P42 (`0;3;60;70` in place of
-`0;60;70`); clients that read fields by name are not affected.
+3.6.0 rather than 3.5.1: one message and one metadata entry are added, new content a client sees.
+Compatible with 3.5.0: no message or field renamed or removed. The positional output of
+`ga315/InstallerParameters` gains a value before P42 (`0;3;60;70` in place of `0;60;70`);
+clients that read fields by name are not affected.
 
 - **Gas boilers with automat software 03.15 (`ga315`): P31 and P41 read from memory.**
   `InstallerParameters0` (`50 00`, `23 32 17`, field `SupplyMaxTemp`, P31 at EEPROM `0x17`) and

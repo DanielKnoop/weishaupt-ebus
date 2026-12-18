@@ -1075,7 +1075,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ## Open
 
-### ga315: P31 and P41 from memory (2026-12-18, not pushed or released)
+### ga315: P31 and P41 from memory (2026-12-18) — to be released as 3.6.0
 
 Owner's request through turbolooser's contact session, aimed at an announcement as 3.5.1. Fork
 branch `ga315-more` (from `weishaupt` `90ab70c`), workbench branch `ga315-more` (from
@@ -1083,7 +1083,7 @@ branch `ga315-more` (from `weishaupt` `90ab70c`), workbench branch `ga315-more` 
 into [second-installation-ebus2mqtt.md](../evidence/second-installation-ebus2mqtt.md) section 7.
 `InstallerParameters0` (P31, request `23 32 17`, never seen answered) and P41 in
 `InstallerParameters`. Open:
-- **Version:** a new message makes it 3.6.0 by the convention; 3.5.1 was asked. Owner's call.
+- **Version:** 3.6.0, the owner's word on 2026-12-18 (« go pour 3.6.0 »), after the clients on 3.5.0.
 - **P36, P37:** equal the display, but ×0.390625 + 0.39 has no integer divisor in ebusd. Asked
   for his raw `50 03` answers of slots `24` / `25`: if the value byte is the display value, slot
   reads with `percent0` take them.
