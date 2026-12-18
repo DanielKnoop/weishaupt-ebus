@@ -122,6 +122,46 @@ where a release defines them):
 These are reads for the owner's ebusd (read only) or the next raw probe, not definitions: the
 tool asking for a register proves the tool's screen, not what the device answers.
 
+## The bench profiles, same evening: one read-only batch each
+
+The simulator played the installations of `bench/profiles/` one at a time, with
+`--unknown nan --unknown-mem silent`: a register no record holds answered "no value", a memory
+request with a byte no record holds not answered. Each batch was approved by the owner in the
+second PC's chat; no Write. The tool's scan list also takes `75` (it was missed in the first
+session's list).
+
+**WTC-OB 35-B alone** (`wtc-ob-alone`, identification `50 57 23 20 20 20 05 20 51 03`). The tool
+lists it as "WCM-CPU#A OB 32". Opening its window: "Es fehlt die Gerätedatei. Keine Kommunikation
+möglich!", then an access violation; the window opens in German with six tabs (no Manufacturer)
+and **sends nothing**: no request reached the bus in any tab, the Ident Para Read of the Anlage tab
+gave a second access violation. The tool's install has no device file for this automat: the
+vendor tool cannot read a WTC-OB 05.20 at all, recorded bytes or not.
+
+**WTC 25-A 03.15 with WRSol 2.0** (`wtc25a-0315-wrsol`). Scan: `08` as "WCM-CPU#1 WTC 15", `f6`,
+`35` as FS 196.33, and the WRSol at `15` as a raw identification ("??10??"): its manufacturer
+byte is `10`, not `50`, and the tool will not open it ("The selected bus device is not
+available!"). `75` answered with the same identification as `35` and showed as no window of its
+own. The boiler window ("IAP 3.1f", seven tabs) polled 12 RAM bytes and showed "Error during data
+transfer" on End user, Heating engineer and Manufacturer; Statistic, Error history and
+Io-Parameter stayed empty. The room unit window (ten tabs) asked 147 registers, none on record.
+System heat control (`f6`) polled 10 XRAM bytes, none on record.
+
+**WTC 32 04.24 with WCM-FS and WCM-EM** (`wtc32-0424-two-fs-em`). Scan: `08` as
+"WCM-CPU#1 WTC 60", `f6`, `35` as FS 196.31; `51` is not in the scan. The tool names a WTC by a
+byte of its identification (`3c` = 60, `0f` = 15), not by the model on its plate. The boiler window
+("HAP 4.2e") asked the same 12 RAM bytes as the WTC 25-A, with the same dialogs; the room unit
+(seven tabs) 105 registers; `f6` the same 10 XRAM bytes.
+
+What the tool asked for and no record holds, by device type (the reads to ask contributors for):
+
+| Device type | Asked, on no record |
+|---|---|
+| WTC automat 03.15 / 04.24 (boiler window) | RAM `0x20`–`0x22`, `0x27`–`0x28`, `0x2b`–`0x2c`, `0x5b`, `0x5f`–`0x60`, `0x64`, `0x66` (`50 00`, area 1) |
+| Automat's second participant `f6` (System heat control) | XRAM `0xa5`–`0xa6`, `0xb4`–`0xbb` (`50 00`, area 3) |
+| WCM-FS 96.31 / 96.33 (room unit window) | registers 1–5, 8, 13, 17–19, 40, 257, 270–274, 277, 278, 282–288, 296–299, 306, 317, 321, 385, 650, 702, 2414, 2417, 2419, 2481, 2578, 2580, 2586, 2588, 64990–64993, 65012, and the programmes 5136–6770 (`09 02`) |
+| WTC-OB 05.20 | nothing: the tool sends no request |
+| WRSol 2.0 (TEM) | nothing: the tool does not open it |
+
 ## Conclusion
 
 The "Mobile" route works with the tool as the code says. The simulator's answers to `50 00`,
