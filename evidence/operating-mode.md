@@ -82,6 +82,23 @@ shown not to be applied with a room unit fitted ([modules-programs.md](modules-p
 Read as the gateway page puts it: the module holds the mode it would apply on its own; with a
 room unit, the unit's mode is the one in effect. The comment of the definition says so.
 
+**Value 20 (3.7.0, owner's decision of 2026-12-18).** Added to the list as `BoilerStandby`,
+labels "Boiler standby (WTC)" / « Veille chaudière (WTC) » / "Kessel-Standby (WTC)" /
+"Stand-by ketel (WTC)", accepted by the owner the same day. Its basis is weaker than the rest of
+the list, and the comment of the definition says so:
+
+- the vendor service tool's **system-manager** form lists value 20 of register 274 as a standby
+  of the boiler (WTC) ([vendor-tool-against-new-data.md](vendor-tool-against-new-data.md),
+  section 1); its room-unit forms have an item for 274 but no list;
+- a third party names the same value "standbyWtc" on a heat-pump room unit, software 8002,
+  without bytes ([heatpump-room-unit-8002.md](heatpump-room-unit-8002.md));
+- it lies outside the range 1 to 13 the gateway manual gives a room unit or a heating module;
+- it has never been read on this project's bus.
+
+The entry only names a 20 if a unit sends one; without it ebusd showed the number. The existing
+values, their names and the message are unchanged, and the message stays read only, so no
+write can send 20. Chosen over leaving the value unnamed to serve the 8002 installation now.
+
 ## Equipment
 
 Three WCM-FS 2.0 room units (software 2726), two WCM-EM heating modules (software 7203), a
@@ -100,6 +117,7 @@ Bus reads 2026-11-17 and 2026-11-19; manual pages read 2026-11-27.
   effect.
 - Whether a value outside the list occurs (the third-party bridge names 255, "control centre",
   which no vendor page lists).
+- Value 20, named `BoilerStandby` from 3.7.0 (below): never read on this bus.
 - The vendor code P111 on a screen (published from the service tool's form, 3.7.0).
 - Writing: the gateway writes this mode, but this project does not (rule 7); the definition is
   read only.

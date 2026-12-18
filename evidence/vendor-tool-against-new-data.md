@@ -29,6 +29,11 @@ Consequence: the heat-pump room unit's "standby WTC" (value 20, [heatpump-room-u
 has a vendor-tool source for its label; mode 255 "as control station" keeps only the vendor-UI
 sources of the roadmap, row 9.
 
+Decision (owner, 2026-12-18): value 20 is added to `_operatingMode` as `BoilerStandby` from
+3.7.0, on the room units and modules that carry the list, although this form is the system
+manager's and the gateway manual's range for those devices stops at 13; the basis is stated in
+[operating-mode.md](operating-mode.md).
+
 ## 2. Register 650 (`0x028a`)
 
 | Form | Number shown | Meaning |

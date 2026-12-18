@@ -104,6 +104,12 @@ an entry "Boiler ratings" (« Puissances de la chaudière »). On the
   The open list drops from 24 to 11 messages; `DHWLoadingPriority` of `fs1` / `fs2`,
   `fs3/HeatingCircuitType` and `OperatingMode` of `fs2` / `em2` wait for a screen. No message or
   field changes ([record](evidence/vendor-codes.md), "Codes of the service tool form").
+- **Operating mode 20 named.** `OperatingMode` of the room units and heating modules (`12 01`,
+  register 274, read only) names value 20 `BoilerStandby`, "Boiler standby (WTC)" (« Veille
+  chaudière (WTC) »). From the vendor service tool's system-manager list and a third party's
+  name on a heat-pump room unit (software 8002); outside the range of the gateway manual for
+  these devices and never read on this project's bus, so it only names a 20 if one is sent.
+  The other values and the message are unchanged ([record](evidence/operating-mode.md)).
 
 ## 3.6.0 (2026-12-18)
 
