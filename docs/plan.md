@@ -1113,15 +1113,15 @@ registers called "not defined" below has an `@ext` on either.
 1. **3.6.0** (ga315 P31, P41): built; goes out after the clients on 3.5.0 (clients-350 session).
    Then announce on `aghulas/weishaupt-ebus#1` (owed).
 2. **WRSol software 2422 at `fc`** (`tem/fc..sol240.SW2422`, circuit `sol240`, read only):
-   **built for 3.7.0** on fork branch `wrsol-240` (on `ga315-more`) and workbench branch
-   `wrsol-240`, 2026-12-18, not pushed. The seven registers of the 2522 file at the vendor map's
-   v2.40 addresses, unshifted; the owner decided on 2026-12-18 to ship from the document without
-   waiting for a 2422 read. Names: those of the 2522 file, which 3.7.0 renames to
-   `StorageTopTemp` / `StorageBottomTemp` (owner's decision of 2026-12-18, labels accepted). Bench: `wtc25a-0315-wrsol240-fc` (composed
-   identification, no read answered). `integrate.sh` with the bench clean. **Open:** acceptance
-   of the two tank comment strings (fr/de/nl); rebase on the final `ga315-more`; release after 3.6.0; the clients' installation
-   reports aim WRSol reads at `15` only (a `fc` unit sends none); a 2422 read beside its panel
-   would make it a read ([record](../evidence/sol-identification.md), "Software 2422 file").
+   **built for 3.7.0** on fork branch `wrsol-240` (rebased on the final `ga315-more`, `251b01d`)
+   and workbench branch `wrsol-240`, 2026-12-18, not pushed. The seven registers of the 2522
+   file at the vendor map's v2.40 addresses, unshifted; the owner decided on 2026-12-18 to ship
+   from the document without waiting for a 2422 read. Names: those of the 2522 file, which 3.7.0
+   renames to `StorageTopTemp` / `StorageBottomTemp` (section "WRSol tank names"). Bench:
+   `wtc25a-0315-wrsol240-fc` (composed identification, no read answered). **Open:** acceptance of
+   the two tank comment strings (fr/de/nl); the clients' installation reports aim WRSol reads at
+   `15` only (a `fc` unit sends none); a 2422 read beside its panel would make it a read
+   ([record](../evidence/sol-identification.md), "Software 2422 file").
 3. **Mode 255** "as control station" in `_operatingMode` (read value only, never written): two
    vendor-UI sources, never seen on a bus, and absent from the vendor tool's mode list. Low value
    (ebusd prints the number). **Owner decision**; label to accept. *Mode 20* (standby of the
