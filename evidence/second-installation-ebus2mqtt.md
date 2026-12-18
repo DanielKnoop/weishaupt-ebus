@@ -414,13 +414,15 @@ times a day, so a later read of `0x17` may show another value.
 `0x1c`–`0x1f` are bytes of the answer of 2026-11-27 above (`00 82 51 51 99 83 3c 46 60 14 ff 04
 00`), unchanged between the two days; that answer decodes P41 = 3 min, P42 = 60 %, P43 = 70 %.
 
-Definitions from these values (after 3.5.0): P41 joins `InstallerParameters` (`BI0_6` at `0x1f`,
-bits 6 and 7, P40 and P21, unnamed); P31 gets `InstallerParameters0`, request `23 32 17` (four
-bytes from `0x17`; check byte by `docs/ebus-protocol.md`, section 3, which gives `df`, `e3`,
-`f7`, `fb` for the four requests above). That request was not among his, so it has not been seen
-answered. P36 and P37 are left out: their scale (0.390625 per step, plus 0.39) cannot be written
-with ebusd's integer divisors. No fixture for `InstallerParameters0`: no answer to its request
-exists.
+Definitions from these values (3.6.0): P41 gets `InstallerParameters4`, request `a7 02 1f` (one
+byte, `BI0_6`; bits 6 and 7, P40 and P21, unnamed), so that `InstallerParameters` keeps its fields;
+P31 gets `InstallerParameters0`, request `23 32 17` (four bytes from `0x17`). Both check bytes by
+`docs/ebus-protocol.md`, section 3, which gives `df`, `e3`, `f7`, `fb` for the four requests
+above. Neither request was among his, so neither has been seen answered. P36 and P37 are left
+out: their scale (0.390625 per step, plus 0.39) cannot be written with ebusd's integer divisors.
+No fixture for `InstallerParameters0` or `InstallerParameters4`: no answer to their requests
+exists. The fixture of 2026-11-27 above (`df b2 1b`) holds the byte of P41 but, its message
+unchanged, does not decode it.
 
 ## What this changes
 

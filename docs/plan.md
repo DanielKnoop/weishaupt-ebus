@@ -1123,11 +1123,22 @@ registers called "not defined" below has an `@ext` on either.
    reports aim WRSol reads at `15` only (a `fc` unit sends none); a 2422 read beside its panel
    would make it a read ([record](../evidence/sol-identification.md), "Software 2422 file").
 3. **Mode 255** "as control station" in `_operatingMode` (read value only, never written): two
-   vendor-UI sources, never seen on a bus. Low value (ebusd prints the number). **Owner
-   decision**; label to accept.
+   vendor-UI sources, never seen on a bus, and absent from the vendor tool's mode list. Low value
+   (ebusd prints the number). **Owner decision**; label to accept. *Mode 20* (standby of the
+   boiler) is in the tool's list ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 1): a label for
+   value 20 now has a vendor-tool source; same owner decision, same release.
 4. **Comment on operating phases above 9** (no new value): "values above 9 also occur without a
    fault (19 at burner start on a 03.15 automat)", beside the existing gateway-manual comment.
    Comment-only, no client impact.
+5. **`ga12` P34 and P37** from the vendor table `0012366`: the bytes and
+   masks of every parameter that moved in the WTC 45-A dumps match the table, check byte
+   included ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 7). P34 (low nibble of `0x19`) and
+   P37 (`0x1e`, × 0.390625 + 0.39) each have a changed-parameter dump and the table: rule 3 met.
+   Fits the 3.7.0 `ga12` work. P34 needs a 4-bit field (ebusd has `BI0:4`; the ebus-typespec
+   library stops at `BI0_6` / `BI0_7` and the bits, so a library addition first); P37 has the
+   representation question of `ga315` P36 / P37 (no integer divisor for × 0.390625).
+   P11, P36, P38 and P43 have the table and one unchanged value each, no changed-parameter dump:
+   **owner's call** under the vendor-document precedent of (a)2.
 
 Not ready, though listed as candidates: WRSol pump speed and collector power (no read with the
 pump running: (b)); ga315 P36 / P37 (scale: (b)); presence `0x006d` and the circuit registers
@@ -1159,9 +1170,9 @@ pump running: (b)); ga315 P36 / P37 (scale: (b)); presence `0x006d` and the circ
 | WRSol 2422 at `fc` | (a)2: owner decision | — or one read (b) |
 | WRSol 2.1 (`10 06` family, software 0201 / 0213) | service known from one third-party file; no answer bytes | (b) WRSol 2.1 owners; a `10 06` model in TypeSpec (three-byte ID) to check against ebusd's `-i` handling |
 | WRSol 1.x (0100, 0120) | addresses differ per software; one register on 0100 | (b) simon42; one file per software |
-| WTC-OB automat 5101 (`08 W 0510/5101`) | scan only; `08.w.ob.HW5103` does not load | Tiff1112 (FHEM): reads beside the display; the vendor tool's selection rule says which forms 51xx shares with 5103 ([third-party-forum](../evidence/third-party-forum-and-repositories.md), section 1) |
+| WTC-OB automat 5101 (`08 W 0510/5101`) | scan only; `08.w.ob.HW5103` does not load; the vendor tool asks for `WH05370` (not shipped), as for 5103, so it treats both alike | Tiff1112 (FHEM): reads beside the display |
 | Room unit 8002 (heat pump) | 13 shared registers already read by `fs1`; six new names | (b) heat-pump PR: bytes. Then either a separate `35` file keyed on `8002` or `fs1` messages that tolerate `0x8000`; the heat pump at `f6` (manufacturer `0x00`) stays out of scope |
-| WCM-SOL | IDs from HTTP sources (2601 / 2602, 130, 475, 118 / 120) and 20 requests of a reader script at `f6`, no answer | (b) the reader's owner: answers at `f6` and the `07 04` answer |
+| WCM-SOL | IDs from HTTP sources (2601 / 2602, 130, 475, 118 / 120) and 20 requests of a reader script at `f6`, no answer; the vendor tool's solar form gives about 70 registers with factors, the HTTP IDs among them ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 4) | (b) the reader's owner: answers at `f6` and the `07 04` answer |
 | WCM-KA software other than 6618 | `15.w.ka` covers the system manager; the WCM-COM reports a KA with "software 266" (format not known) | a scan of such a KA; nothing to do before |
 | WTC-G / WTC-O software numbers 61488–61493 | WCM-COM-internal numbers; no link to `07 04` software | a WCM-COM installation's eBUS scan beside its web page; metadata note at most |
 | Room unit #4 `1c.w.fs4` (carried over) | address from manuals and the WTC-60 | (b) guido4096 |
@@ -1203,14 +1214,18 @@ bytes (2422, 2.1, 1.x).
    (`19 0a`) at `35` / `75` / `f5` and modules `51` / `52`, each beside the room unit's display
    or the vendor tool's FS form (installer parameters 501, 505 / 506). Continues the open em2
    read-only settings item ("`1c 0a` first"). Settles read-only messages on `fs*` / `em*`.
-3. `0x028a` beside P133 and P573 on the room unit display (the 8002 conflict).
+3. ~~`0x028a` beside P133 and P573 on the room unit display (the 8002 conflict).~~ Closed by the
+   vendor tool: P133 on the room-unit forms, P573 on the solar form, one register per device
+   ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 2).
 4. `OperatingMode` (`0x0112`) after the operator sets each mode on the unit, to see whether 255
    or 20 ever appears (expected: no).
 5. `HcMode` byte 6 beside each room unit's hot-water setpoint (one more value).
 6. Status byte 6 against the manager's buffer reading (I38 / I39 where shown) at the same
    minute.
-7. With the vendor tool: the FS form's item lists for 297 / 298 / 306 / 2588 (value lists), and
-   whether its `SOL` form addresses a WRSol or only a WCM-SOL.
+7. With the vendor tool: the FS form's item lists for 297 / 298 / 306 / 2588 (value lists).
+   The `SOL` question is answered statically: the form is the WCM-SOL's (Kromschröder at `15`,
+   second ID byte 4); a WRSol (manufacturer TEM) is unknown to the tool ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md),
+   section 3).
 
 ### 3. Release sequence
 
@@ -1227,6 +1242,15 @@ Owed in passing (from earlier items): announce 3.6.0 on `#1`; francisdb's repair
 write) wait for a capture; the bridge / integration installation reports aim WRSol reads at `15`
 only and should follow the scanned address (`fc`, `06`, `16`).
 
+### WRSol tank names (decided 2026-12-18, for 3.7.0)
+
+Owner's decision: `sol/BufferTopTemp` / `sol/BufferBottomTemp` become `sol/StorageTopTemp` /
+`sol/StorageBottomTemp` (metadata `renamed_from`). Labels accepted on 2026-12-18: en "Storage tank
+top / bottom temperature", fr « Température haut ballon » / « Température bas ballon », de
+"Speichertemperatur oben / unten", nl "Temperatuur opslagvat boven / onder". Basis: the vendor RAM
+map, manual 83258305 (variant 54: TSO/TSU, no buffer sensor) and the panel of the 2522 unit (TSU).
+Done on the branch of the WRSol 2.40 file.
+
 ## Open
 
 ### ga315: P31 and P41 from memory (2026-12-18) — to be released as 3.6.0
@@ -1235,15 +1259,18 @@ Owner's request through turbolooser's contact session, aimed at an announcement 
 branch `ga315-more` (from `weishaupt` `90ab70c`), workbench branch `ga315-more` (from
 `main` `ede8d36`). His EEPROM dump `0x00`–`0xdf` and four display values (P31, P36, P37, P41) went
 into [second-installation-ebus2mqtt.md](../evidence/second-installation-ebus2mqtt.md) section 7.
-`InstallerParameters0` (P31, request `23 32 17`, never seen answered) and P41 in
-`InstallerParameters`. Open:
+`InstallerParameters0` (P31, request `23 32 17`) and `InstallerParameters4` (P41, `a7 02 1f`),
+both requests never seen answered. P41 was first a field of `InstallerParameters`; on the owner's
+word (2026-12-18) it moved to a message of its own, since all three clients read that message's
+values by position and a bridge on 3.5.0 metadata would have published P41 as `pumploadmin`.
+`InstallerParameters` is identical to 3.5.0 (compiled CSV and metadata). Open:
 - **Version:** 3.6.0, the owner's word on 2026-12-18 (« go pour 3.6.0 »), after the clients on 3.5.0.
 - **P36, P37:** equal the display, but ×0.390625 + 0.39 has no integer divisor in ebusd. Asked
   for his raw `50 03` answers of slots `24` / `25`: if the value byte is the display value, slot
   reads with `percent0` take them.
 - **Fixtures:** no answer with its status byte exists for `23 32 17`, `e3 b2 27`, `f7 b2 33`;
-  asked for the raw answers of the requests behind his dump. P41 is in the fixture of
-  2026-11-27 (`df b2 1b`, complete answer).
+  asked for the raw answers of the requests behind his dump. No fixture for `a7 02 1f` either;
+  P41's byte stands in the complete answer of 2026-11-27 to `df b2 1b`, which no longer decodes it.
 
 ### Promised for the next definitions release (2026-12-18) — released as 3.5.0
 
