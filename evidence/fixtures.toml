@@ -2925,6 +2925,20 @@ readings = [
   { message = "CollectorMaxTemp", master = "96 f5 02", slave = "1c 02", expect = { value = 54.0 } },
 ]
 
+# sol-identification: the pump speed of the same WRSol 2.0 (software 2522) at 15, the two raw
+# answers of `ebusctl hex 150900033cf502` posted on aghulas/weishaupt-ebus#8 at 13:46 UTC, while
+# the pump started (40 to 100 %); third-party data. The panel check (PS 40 and 0, 14:39 UTC) was
+# posted as decoded values only, through the owner's own definition of the same address and codec.
+[[block]]
+evidence = "sol-identification"
+date = "2026-12-18"
+circuit = "wrsol"
+where = "row"
+readings = [
+  { message = "CollectorPumpSpeed", master = "3c f5 02", slave = "e8 03", expect = { value = 100.0 } },
+  { message = "CollectorPumpSpeed", master = "3c f5 02", slave = "6f 00", expect = { value = 11.1 } },
+]
+
 # report-issue-9: reads of an installation report (aghulas/weishaupt-ebus#9), converted by scripts/report_to_profile.py
 [[block]]
 evidence = "report-issue-9"

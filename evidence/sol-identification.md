@@ -3,9 +3,10 @@
 ## What
 
 `tem/15..wrsol.SW2522` (fork, `src/tem/15..wrsol.SW2522.tsp`; from 3.4.0, named `15..sol.SW2522`
-with circuit `sol` up to 3.6.x: section "Circuit wrsol") defines seven values of
+with circuit `sol` up to 3.6.x: section "Circuit wrsol") defines eight values of
 the Weishaupt WRSol 2.0 solar controller, software 2522 (display version 2.51), read with
-service `09 00` at slave `15`: section "Registers". It is selected for software 2522 whatever
+service `09 00` at slave `15`: section "Registers" (seven from 3.4.0, the pump speed from the
+release after 3.7.0: section "Pump speed"). It is selected for software 2522 whatever
 the device ID (section "Selection by ebusd") and holds no identification read: releases 3.1.0 to
 3.2.1 shipped a file of that name with the identification read `Id` (`07 04`) only, which ebusd
 refused on every installation after a scan (section "Refused after a scan"), and 3.2.2 to 3.3.x
@@ -294,7 +295,8 @@ verified").
   and on: in effect a daily maximum. The owner saw 55.2 on 2026-12-16 and 54.0 on 2026-12-17.
   The message name stays neutral (CollectorMaxTemp).
 
-**Not established from these reads** (no definition): the collector power (panel 0.0 kW) and
+**Not established from these reads** (no definition then; the pump speed was found on
+2026-12-18, section "Pump speed"): the collector power (panel 0.0 kW) and
 the solar pump average speed (panel 1 %). A 0 matches every zero byte of the scan and a 1
 several bytes (`0xf52b`, `0xf52e`, `0xf553`, `0xf556`, `0xf594`, …): neither value singles out
 an address. A read with the pump running (power above 0, speed above 1 %) would. Candidates for
@@ -332,6 +334,49 @@ Other sources checked, none of which gives a WRSol register address:
   [register-candidates.csv](register-candidates.csv), 83 items): `50 22` register numbers
   (buffer top 118, collector T1 2601, …), two of them read "at address 0xf1"; whether that form
   serves the WRSol or only the WCM-SOL is not known, and its numbers match neither list above.
+
+### Pump speed (`0xf53c`, CollectorPumpSpeed)
+
+**Register.** `0xf53c`, read with `09 00` (`3c f5 02`), is the instantaneous speed of the solar
+pump PS ("Pompe solaire", manual 83258305 p. 9) in tenths of a percent, unsigned: message
+`CollectorPumpSpeed`, UIN ÷ 10, %. It is the vendor's Drehzahl_K1 (`0xf530` at v2.40, "pump
+speed ×10 %") at the +0x0c shift of the five other `0xf5xx` registers (section "Vendor RAM map").
+Established on the same unit at `15` (software 2522, hydraulic variant 54; owner ThomasPietrzak,
+third-party data).
+
+**Ramp.** [#8, 2026-12-18 13:46 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7842233825):
+the owner defined the address himself (`09 00`, `@ext(0x3C, 0xF5, 0x02)`, UIN ÷ 10, %) and read it
+while the pump started, in this order: 40.0; `ebusctl hex 150900033cf502` → `02 6f 00` (11.1);
+60.4, 64.8, 65.9, 68.1, 69.2, 70.3, 71.4, 72.5, 80.2, 100.0; `ebusctl hex 150900033cf502` →
+`02 e8 03` (100.0). The value follows the pump's start and stays within 0 to 100.0. The 11.1
+between 40.0 and 60.4 is not monotonic (a start-up step of the regulation, or a read at the
+moment the speed was set anew); not explained. No panel value was given beside these reads.
+
+| Time (UTC) | Request ID | Answer | Decoded | Panel |
+|---|---|---|---|---|
+| 13:46, after the first 40.0 | `3c f5 02` | `6f 00` | 11.1 | not given |
+| 13:46, after the 100.0 | `3c f5 02` | `e8 03` | 100.0 | not given |
+| 14:39 | `3c f5 02` | (decoded only) | 40.0 | PS 40 |
+| 14:39 | `3c f5 02` | (decoded only) | 0.0 | PS 0 |
+
+**Panel check.** [#8, 2026-12-18 14:39 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7843668739):
+the same definition read 40.0 and 0.0, each "checked on the panel" (PS on the main screen). Two
+points, posted as decoded values (`read -f`) only; with the ramp of 13:46 (raw answers above) and
+the vendor's meaning and scale, enough for a definition. The fixtures use the two raw answers of
+13:46 (`e8 03` → 100.0, `6f 00` → 11.1), the only bytes posted for this address.
+
+**Earlier reads.** The scan of 2026-12-17 16:11 had `00 00` at `0xf53c` with the pump at rest
+(not discriminating then); the candidates `0xf594`, `0xf52e` and `0xf556` were ruled out on
+2026-12-18 (paragraph "Second day" in section "Registers").
+
+**Candidates, not defined.**
+- `0xf53e` (vendor MittlDrehz_1, average pump speed ×10 %, at +0x0c): `07 00` (0.7) beside a
+  panel average of 1 % (2026-12-17), `00 00` beside 0 % (2026-12-18 09:16), `32 00` (5.0) at
+  14:39 with no panel value. Three points, the last unchecked; a read beside the menu's average
+  speed ("Vitesse moyenne pomp.sol", manual p. 58) with the pump running would settle it.
+- `0xf542` (vendor SolarLeistung1, collector power, at +0x0c): `00 00` each time, the pump at
+  rest or after sunset; the scale (×1 or ×10 kW) differs between the vendor map and kneschi2's
+  file. Needs a read beside the panel's collector power on a sunny day.
 
 ### Vendor RAM map (chapter 11 of "Implementierte eBUS-Befehle der Weishaupt-Geräte")
 
@@ -384,7 +429,7 @@ speed 1 % at 16:06):
 
 | Vendor | Name | SW2522 (+0x0c) | Dump 16:11 | Reading |
 |---|---|---|---|---|
-| `0xf530` | Drehzahl_K1, pump speed ×10 % | `0xf53c` | `00 00` | 0, pump off (not discriminating) |
+| `0xf530` | Drehzahl_K1, pump speed ×10 % | `0xf53c` | `00 00` | 0, pump off (not discriminating); established 2026-12-18 (section "Pump speed") |
 | `0xf532` | MittlDrehz_1, average pump speed ×10 % | `0xf53e` | `07 00` | 0.7 %; panel "1 %" five minutes before (fits if rounded; one point) |
 | `0xf536` | SolarLeistung1, power | `0xf542` | `00 00` | 0; panel 0.0 kW (not discriminating) |
 | `0xf53c` | GewinnTotLow1, total low part, kWh | `0xf548` | `19 00` | 25; not 107 700 mod 10 000 (7 700). Perhaps the kWh above the last 0.1 MWh; open |
@@ -395,7 +440,8 @@ speed 1 % at 16:06):
 | `0xf5b4` | WE_sperre | `0xf5c0` | not dumped | — |
 | `0xfc00` | time and weekday | `0xfc00` or shifted | not dumped | — |
 
-None of these is defined: zeros fit any address, and `0xf53e` is one point.
+None of these was defined on that dump: zeros fit any address, and `0xf53e` is one point.
+`0xf53c` was established on 2026-12-18 with the pump running (section "Pump speed").
 
 **Not verified.** The vendor document itself (a transcription, version 8_16, 2007) and which
 software versions besides v2.40 it covers. The map at v2.40 on a bus: no panel comparison has been
@@ -467,6 +513,7 @@ with the address low byte first and length 2:
   follows the vendor.
 - **Not included.** The other 36 entries of the map (pump speed, power, flow, second collector,
   …): none of them is equal to a display value on any unit (table "The other `0xf5xx` entries").
+  The pump speed is since 2026-12-18 on the 2522 unit (section "Pump speed"); not added here.
 - **Circuit name.** The circuit of the 2522 file (owner's decision of 2026-12-18; `wrsol` from
   3.7.0, section "Circuit wrsol"): a client sees one solar controller with the same message
   names whichever file the scan loads (`15` with 2522, `fc` with 2422). The TypeSpec namespace
@@ -554,7 +601,8 @@ stock and fork builds in Docker.
 Scan answers as posted (2024-10-01, 2026-12-16); file and checks 2026-12-16; refusal reported and
 reproduced, file dropped, 2026-12-17. Address setting read in the manuals 2026-12-17. Registers:
 service, grab and panel comparison 2026-12-17 (15:30 to 16:11 UTC), file 2026-12-17; software 2422
-file from the vendor map 2026-12-18.
+file from the vendor map 2026-12-18. Pump speed: ramp and panel check 2026-12-18 (13:46 and 14:39
+UTC), definition the same day.
 
 ## Not verified
 
@@ -563,9 +611,11 @@ file from the vendor map 2026-12-18.
 - The registers on another unit of software 2522, and on any other software (the 2.1, software
   0201; the 2.40, software 2422, with the vendor map's addresses, which `tem/fc..wrsol.SW2422`
   uses from 3.7.0 without a read: section "Software 2422 file").
-- The registers with the solar pump running: the seven values were compared with the panel at
-  rest, in December (collector power 0.0 kW, pump speed 1 %). The collector power and the pump
-  speed have no address yet (section "Registers").
+- The registers with the solar pump running: the seven values of 3.4.0 were compared with the
+  panel at rest, in December (collector power 0.0 kW, pump speed 1 %). The pump speed
+  (`0xf53c`) was read running on 2026-12-18, two panel points posted as decoded values only
+  (section "Pump speed"). The collector power and the average pump speed have no address yet
+  (candidates `0xf542`, `0xf53e`).
 - `0xf45e` as the device ID: the raw answer `ca 4a` (19146) matches the scan answer
   `TEM;19146;…` on one unit; a second unit would show that it follows the unit's ID.
 - The other variables a variant shows (hot-water tank TSO / TSU, second collector field, …):

@@ -1087,7 +1087,7 @@ registers called "not defined" below has an `@ext` on either.
 
 | # | Finding | Source | Def | Bench | Missing |
 |---|---|---|---|---|---|
-| 1 | WRSol 2.0 (SW 2522) at `15`: seven `09 00` registers, panel-checked; released in 3.4.0 | ThomasPietrzak, `aghulas/weishaupt-ebus#8` ([record](../evidence/sol-identification.md)) | done | done (`wtc25a-0315-wrsol`) | pump speed and collector power (pump at rest every time); panel labels of the two tank values |
+| 1 | WRSol 2.0 (SW 2522) at `15`: seven `09 00` registers, panel-checked; released in 3.4.0; pump speed `0xf53c` panel-checked 2026-12-18 (branch `wrsol-pump-speed`) | ThomasPietrzak, `aghulas/weishaupt-ebus#8` ([record](../evidence/sol-identification.md)) | done | done (`wtc25a-0315-wrsol`) | collector power and average speed with the pump running |
 | 2 | Vendor WRSol RAM map v2.40 (43 addresses, chapter 11 of "Implementierte eBUS-Befehle", 2007): all seven 2522 registers are in it, +0x0c in `0xf5xx`, +6 for the tank pair | Project-Helianthus transcription ([record](../evidence/sol-identification.md), "Vendor RAM map") | built for 3.7.0 (`tem/fc..sol.SW2422`, owner's decision of 2026-12-18); no for the other 2522 addresses (shift +6 not established past `0xf48e`) | identification only (`TEM;WRSol;2422;1112`, two scan results); no answer bytes | one 2422 read beside its panel would make it a read, not a document; the map names the tank pair TSO/TSU (hot-water tank), our 3.4.0 names say buffer |
 | 3 | WRSol 2422 at `fc` (master `f7`): two scan results and two posted files with the map's addresses | DanielKnoop, kneschi2 (`fc.wrsol.csv`, john30/ebusd-configuration#635); a third unit read at `0xf484` (john30/ebusd#1597) | as row 2 | identification composed from the scan result | answer bytes beside a panel (asked on `aghulas/weishaupt-ebus#13`; #635 comment approved for 2026-12-19) |
 | 4 | WRSol 2.1, software 0201 / 0213 at `15`, and 0201 at `06`: reads go through service `10 06` with three-byte IDs (`10 04`, `10 05` too), not `09 00`; `09 00` answers echo the address | john30/ebusd#1713 (own file, no answer bytes); #9 (0213, a third-party file runs on it); nokia001's log on #9 (`06`) | no: no answer byte with a display value | identification only (scan results at `15` and `06`) | one `10 06` read with its answer and the panel value; the 04-020 setting of the unit at `06` (asked of nokia001) |
@@ -1147,8 +1147,15 @@ registers called "not defined" below has an `@ext` on either.
    P11, P36, P38 and P43 have the table and one unchanged value each, no changed-parameter dump:
    **owner's call** under the vendor-document precedent of (a)2.
 
-Not ready, though listed as candidates: WRSol pump speed and collector power (no read with the
-pump running: (b)); presence `0x006d` and the circuit registers
+*WRSol pump speed, 2026-12-18:* `wrsol/CollectorPumpSpeed`, `0xf53c` on 2522 (UIN ÷ 10, %),
+read by ThomasPietrzak while the pump started and twice beside PS on the panel; fork branch
+`wrsol-pump-speed` (from `c0dc97a`), workbench branch of the same name, not pushed, for the next
+release. Its label ("Solar pump speed", « Vitesse pompe solaire », "Drehzahl Solarpumpe",
+"Toerental zonnepomp") waits for the owner's acceptance
+([record](../evidence/sol-identification.md), "Pump speed").
+
+Not ready, though listed as candidates: WRSol collector power and average pump speed (`0xf542`,
+`0xf53e`: no read beside the panel with the pump running: (b)); presence `0x006d` and the circuit registers
 297 / 298 / 306 / 2588 (one own-bus read each first: (e)).
 
 #### (b) Needs one read or capture from a named contact
