@@ -100,7 +100,9 @@ code says more or names another sensor of the same kind) or different, or has no
 ## The list (`wtc-ob-faults`, scheme `wtc-ob`)
 
 Meanings paraphrased from the manual; the labels in the sidecar are our own short words
-(status `proposed`, to be accepted by the owner of the project).
+(status `accepted`: the owner of the project accepted them on 2026-12-18, "je valide les
+libellés des codes de défaut de la WTC-OB", for the 55 entries in en, fr, de and nl and the
+label of the list).
 
 | Number | Codes | Page | Meaning in the manual (paraphrased) | Label (en) | WTC-GB |
 |---|---|---|---|---|---|
@@ -166,8 +168,9 @@ the four labels of `wtc-gb-faults` are reused word for word (15, 16, 21, 22, 23,
 
 ## Open
 
-- Labels (en, fr, de, nl) and the scheme label `wtc-ob` proposed 2026-12-18; to be accepted by the
-  owner. de and nl follow `status.languages` (proposed).
+- The label of the scheme `wtc-ob` (a scheme carries no status) was shown to the owner with the
+  list but is not named in the acceptance. The de and nl labels were accepted with the list; no
+  German or Dutch reader has read them (`status.languages`).
 - Bit 7 set = F rests on the phases of the 18-B's history, not on a panel. A fault read on a
   panel and in the bytes at once would settle it.
 - The WTC-OB 45 has its own manual (83313905); not compared, so the list is not claimed for it.
