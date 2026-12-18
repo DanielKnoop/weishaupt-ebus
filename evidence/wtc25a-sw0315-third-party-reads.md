@@ -192,6 +192,7 @@ its fixtures.
 | `InstallerParameters` | `50 00`, `df b2 1b` | request and answer of the other 25-A (its section 7): P42 at `0x20` and P43 at `0x21` equal its display (60 and 70 %), and `0x21` followed a change of P43 | the ten other bytes: placed by the vendor tool's table and inside the manual's ranges ([automat-firmware-tables.md](automat-firmware-tables.md)), compared with nothing |
 | `SupplyMinTemp` (P30) | `50 03`, `1e` (3.1.0 to 3.2.2: `01 1e`, section 8) | the telegram of the other 25-A: 41, equal to its display; from 3.2.3 also this boiler: 8, equal to its display (section 8) | – |
 | `OutsideTempCorrection` (P20) | `50 03`, `14` (3.1.0 to 3.2.2: `01 14`, section 8) | the telegram of the other 25-A: −1 K, equal to its display; from 3.2.3 also this boiler: 0 K, equal to its display (section 8) | – |
+| `InstallerParameters2` (P20), `InstallerParameters3` (P30), after 3.4.0 | `50 00`, `e3 b2 27` and `f7 b2 33` | the other 25-A's answers to these requests (its section 7, given 2026-12-18): `0x2e` = −1 K and `0x37` = 41 °C, equal to its display and to its slot reads | the other 22 bytes of the two blocks: placed by the vendor table, compared with nothing |
 
 `Status` uses one model, `GasAStatus`, with the file `08.w.ga12.SW1200` of the WTC 45-A. Byte 6
 is `StorageTemp` in half degrees there too, as in `KaStatus` (section 5): this telegram decodes

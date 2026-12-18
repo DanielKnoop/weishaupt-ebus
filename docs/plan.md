@@ -1086,6 +1086,13 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
   follows the WTC-GB rule. The blocks go into
   [the 03.15 record](../evidence/wtc25a-sw0315-third-party-reads.md), with his installation as
   the source. Tell his contact session when it ships.
+  **Prepared 2026-12-18, not pushed or released:** fork branch `ga315-memory` (from `weishaupt`,
+  merged with HcMode by the main session), `InstallerParameters2` (P20) and `InstallerParameters3` (P30), labels
+  proposed; the blocks went into
+  [second-installation-ebus2mqtt.md](../evidence/second-installation-ebus2mqtt.md) section 7 (his
+  own record) rather than the 03.15 record, which cross-references them. No fixture: his post
+  gives the twelve bytes after the status byte, not the status byte. Version proposed: 3.5.0
+  (`CHANGELOG.md`, Unreleased).
 - **HcMode (`50 14`) layout**, fork branch `hcmode-layout` (`5f91c28`), under check by its
   session. Tell Acemach1ne's contact session the version when it ships. The Contributors credit
   for Acemach1ne is the owner's call.
