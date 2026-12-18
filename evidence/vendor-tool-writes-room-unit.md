@@ -140,6 +140,15 @@ Read in the disassembled room-unit window (FS 2.0) of the "b" build:
   fork's `OperatingMode` list has the same values except 14. The hot water mode (P131): 1 Standby,
   3 Normal, 4 Reduce, 11 hot water programme, 12 "as the remote station".
 
+**Batch 3, the same day (first room unit, window opened again after batch 2's bus scan).** The
+User tab's Read now asked for the room temperature registers as well (270, 278, 2580, 297, 298,
+40, 129 among them), where in batch 1 it asked only for 274, 283–288, 317 and 64990–64993; the
+window showed 112 21.0 and 113 14.0. "(1) Prog 2" was written without a dialog
+(`ff 35 09 03 04 12 01 0c 00`, 274 = 12), then "(0) Prog 1" (`12 01 0b 00`); no other register
+was written, so the holiday dates were left alone. Why the same window reads more registers now
+is not established (it was built again, after the "Sim FS" entries and a new bus scan); Standby
+was not tried in this state.
+
 For the assistant and the bridge: none of this applies to a mode write of ours, which writes
 register 274 alone, with a value from this list, and reads it back. The tool's check guards its own
 screen against values it never read; it says nothing about what the room unit accepts.
