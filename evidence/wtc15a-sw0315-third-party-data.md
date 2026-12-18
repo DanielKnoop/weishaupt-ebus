@@ -134,11 +134,70 @@ The owner's counts over 43 133 telegrams (comment of 09:06 UTC), not re-checked 
   The timing fits hot-water charging, which agrees with bit 3 of byte 5, already read as hot
   water (`DHW`). The evidence is timing only.
 
+## 3. Raw `50 14` frames of the room unit (second file)
+
+On request, the owner posted 20 raw frames (comment of 2026-12-18 10:45 UTC on
+`aghulas/ebusd-configuration#3`). These are the first frames sent as on the wire.
+
+| File | sha256 (first 16 hex digits) | Content |
+|---|---|---|
+| `e_5014_testdaten.txt` (attachment of the 10:45 UTC comment) | `7561dc2e08161a61` | 20 frames `30 50 50 14 07 …` from the owner's raw log of 12–17 Dec 2026, each with the room unit's values from the owner's Home Assistant |
+
+The 20 frames contain:
+
+- 5 by day and 5 at night;
+- a pair on each side of a switch of byte 6 (12 Dec 21:59:54 / 22:00:15, 13 Dec 05:59:54 / 06:00:15);
+- the five frames around a phase with the heating bit clear (14 Dec 05:00–05:18);
+- one frame with byte 0 = `11`.
+
+Checked here:
+
+- **Check byte.** All 20 frames carry the standard eBUS CRC (`0x9b`) over the bytes as sent.
+  In one frame (12 Dec 22:00:15) the check byte is `a9`, sent as `a9 00`.
+- **Flow setpoint** (bytes 2–3, `SupplyHCSetTemp`) equals the room unit's register 2 to
+  0.002 K in all 20 frames. It is within 1/16 K of the flow setpoint of the room unit's own
+  `05 07` (the owner's column). This is a third installation for the layout of 3.5.0.
+- **Room temperature** (byte 4, `RoomTemp`):
+  - **Truncated, not rounded.** It equals the room unit's register 17, rounded down, in
+    19 of 20 frames. Rounding is ruled out by 17.8, 17.6, 15.9 and 16.7, sent as 17, 17, 15
+    and 16.
+  - **Read earlier.** The exception (13 Dec 02:00:14: 16 against 17.0) is the owner's polling
+    lag. The frame changes 2 to 4 min before the register as read, in the three cases the
+    owner lists.
+- **Byte 6**:
+  - `5a` in every frame by day and `3c` in every frame at night.
+  - In both pairs the switch falls between two frames 20 s apart, at 22:00 and at 06:00, the
+    edges of the time program.
+  - The owner gives the room unit's night hot-water setpoint (FS No. 650) as 30.0 and its
+    set hot-water setpoint as 45 throughout. So `5a` / `3c` are 45 / 30 °C in half degrees:
+    the hot-water setpoint in force.
+  - The owner also lists the nine switches of 12–17 Dec, at 21–22 h and 05–06 h, with one
+    switch lost in a gap in the log.
+- **Byte 5**:
+  - `08` exactly in the four frames where bit 1 of byte 0 (heating) is clear (14 Dec, three
+    frames; 13 Dec 11:45:15) and `00` in the 16 others.
+  - It is bit 3 of byte 5, already `DHW`.
+  - The owner's count over 43 133 frames: 12 phases of 3 to 34 min, mostly just after the
+    switch to the day hot-water setpoint. That fits hot-water charging; not shown here.
+- **Byte 0, bit 4**:
+  - Set in one frame only: 13 Dec 11:45:15, byte 0 = `11`.
+  - The owner ties it to the comfort times of the room unit's program.
+  - On the test site the room units send `01` and `03` only (all frames of
+    [em-hcmode.md](em-hcmode.md) and [hcmode-layout.md](hcmode-layout.md)).
+  - Bit 0 of byte 0 is set in all 20.
+- **No fixture possible.** No frame of this installation can be a fixture:
+  - `50` never answers here, and each frame is sent twice and dropped, as on the WTC 45-A.
+  - ebusd refuses an `HcMode` telegram without its answer part ("invalid position",
+    [hcmode-layout.md](hcmode-layout.md)).
+  - Where `50` answers (the test site), byte 6 is `ff`.
+
 ## Not verified
 
-- No raw telegram here backs the `50 14` counts: they are the owner's statement. A few raw
-  frames with byte 6 = `3c` at night and `5a` by day, beside the room unit's display, would make
-  byte 6 a fixture.
+- Byte 6 against the room unit's hot-water setpoint in 43 133 of 43 133 frames: the owner's
+  statement. Here, 20 raw frames follow the day / night edges, and the owner's FS No. 650 is
+  30.0. No register read of the hot-water setpoint sits beside a frame; the `05 07` frames
+  carrying it are not in the files.
+- Byte 0 bit 4 as comfort period: one frame and the owner's reading.
 - The 22 Nov and 11 Dec 22:31 rows are reconstructions. Only the seven "verified" rows can serve
   as fixtures.
 - Equipment, room-unit values and times as reported by the owner.
