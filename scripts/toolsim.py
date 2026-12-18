@@ -738,7 +738,8 @@ def build(profile_path, fixtures_path, extra_path=TOOL_READINGS):
     for d in profile.devices.values():
         sd = SimDevice(d)
         sd.seed(readings)
-        sd.seed_extra(r for r in extra if int(r["device"], 16) == d.slave)
+        sd.seed_extra(r for r in extra if int(r["device"], 16) == d.slave
+                      and busim.hexbytes(r["ident"])[1:] == list(d.ident or []))
         devices[d.slave] = sd
     return profile, devices
 

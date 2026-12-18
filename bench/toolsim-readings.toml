@@ -9,12 +9,14 @@
 #   reg = [register, "lo hi"]        a register, as 50 22 or 09 02 answer it
 #   mem = [area, address, "bytes"]   memory bytes, as 50 00 answers them (area 2: EEPROM)
 # The simulator applies them after the fixtures, to the device of `device` when the bench
-# profile has it.
+# profile has it with the identification `ident` (its 07 04 answer, length byte first): the
+# device that was read, never another installation's device at the same address.
 
 # Boiler window, tab "Statistic": the 50 22 read of registers 0x0001 and 0x019a, boilers A and B
 # (0x019a is defined: SoftwareVersionCUI).
 [[reading]]
 device = "08"
+ident = "0a 50 57 fa 00 19 33 11 04 05 01"   # two-wtc-gb-manager-two-em, the device read
 evidence = "automat-statistics-inventory"
 date = "2026-12-16"
 request = "a9 01 00 9a 01"
@@ -23,6 +25,7 @@ set = { reg = [1, "00 00"] }
 
 [[reading]]
 device = "18"
+ident = "0a 50 57 fa 00 19 13 11 04 05 01"   # two-wtc-gb-manager-two-em, the device read
 evidence = "automat-statistics-inventory"
 date = "2026-12-16"
 request = "a9 01 00 9a 01"
@@ -32,6 +35,7 @@ set = { reg = [1, "00 00"] }
 # Same tab: EEPROM 0x305, burner hours at the last service (reference of info value I46).
 [[reading]]
 device = "08"
+ident = "0a 50 57 fa 00 19 33 11 04 05 01"   # two-wtc-gb-manager-two-em, the device read
 evidence = "automat-statistics-inventory"
 date = "2026-12-16"
 request = "a5 06 03 12 05"
@@ -40,6 +44,7 @@ set = { mem = [2, 0x305, "4d 27"] }
 
 [[reading]]
 device = "18"
+ident = "0a 50 57 fa 00 19 13 11 04 05 01"   # two-wtc-gb-manager-two-em, the device read
 evidence = "automat-statistics-inventory"
 date = "2026-12-16"
 request = "a5 06 03 12 05"
@@ -50,6 +55,7 @@ set = { mem = [2, 0x305, "4c ca"] }
 # (hot-water setpoint, 80 shown as 8).
 [[reading]]
 device = "f6"
+ident = "0a 50 57 01 00 41 20 66 18 ff 01"   # two-wtc-gb-manager-two-em, the device read
 evidence = "service-tool-pass-2026-11-29"
 date = "2026-11-29"
 request = "ff f6 09 02 03 03 00 02"
@@ -60,6 +66,7 @@ set = { reg = [3, "50 00"] }
 # reducing operation ("reduce" on the service tool's screen of 2026-11-19); both read 1.
 [[reading]]
 device = "35"
+ident = "0a 50 57 02 00 18 00 27 26 ff ff"   # two-wtc-gb-manager-two-em, the device read
 evidence = "raw-probe-2026-12-01"
 date = "2026-12-01"
 request = "65 28 01"
@@ -68,6 +75,7 @@ set = { reg = [296, "01 00"] }
 
 [[reading]]
 device = "35"
+ident = "0a 50 57 02 00 18 00 27 26 ff ff"   # two-wtc-gb-manager-two-em, the device read
 evidence = "raw-probe-2026-12-01"
 date = "2026-12-01"
 request = "35 32 01"
