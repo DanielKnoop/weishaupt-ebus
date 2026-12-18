@@ -15,6 +15,7 @@ import toolsim  # noqa: E402
 
 PROFILE = os.path.join(ROOT, "bench", "profiles", "two-wtc-gb-manager-two-em.toml")
 FIXTURES = os.path.join(ROOT, "evidence", "fixtures.toml")
+TREE = os.environ.get("BENCH_TREE")  # a release CSV tree, as for tests/test_bench.py
 
 
 def with_wcrc(body):
@@ -148,11 +149,63 @@ class Session:
         self.assertIsNone(self.tool.transact(0xFF, 0x26, 0x07, 0x04, []))
         self.assertIn("no device at 26", self.log.getvalue())
 
+    def test_8_manufacturer_reads_pass_the_tool_check(self):
+        # the two requests of the boiler window's Manufacturer tab, as the tool sent them
+        a = self.tool.transact(0xFF, 0x08, 0x50, 0x00, busim.hexbytes("09 a2 0e 02 2d"))
+        b = self.tool.transact(0xFF, 0x08, 0x50, 0x00, busim.hexbytes("8a 02 25 02 2e"))
+        self.assertEqual(len(a), 1 + 11 + 1)
+        self.assertEqual(len(b), 1 + 2)
+        self.assertEqual(a[0], 0)
+        self.assertEqual(b[0], 0)
+        # 0x0e..0x18: the last byte is the check byte of the block 0x02..0x17, which the tool
+        # recomputes; the bytes the tool did not read stay 0 in its copy, as in the state
+        block = [0] * (0x0E - 0x02) + a[1:11]
+        self.assertEqual(a[11], toolsim.eeprom_check(block))
+        self.assertIn("check byte computed: 2:0018", self.log.getvalue())
+
     def test_6_marker_in_the_log(self):
         self.bus.mark("Boiler 1 / Info")
         self.tool.transact(0xFF, 0x08, 0x07, 0x04, [])
         last = self.log.getvalue().strip().splitlines()[-1]
         self.assertIn("[Boiler 1 / Info]", last)
+
+
+class EepromCheck(unittest.TestCase):
+    def test_check_byte_of_recorded_blocks(self):
+        # the tool's check, over the recorded bytes 0x1b..0x50, gives the recorded byte at 0x51
+        _, devices = toolsim.build(PROFILE, FIXTURES)
+        for slave in (0x08, 0x18):
+            mem = devices[slave].mem
+            block = [mem[(2, a)] for a in range(0x1B, 0x51)]
+            self.assertEqual(toolsim.eeprom_check(block), mem[(2, 0x51)])
+            self.assertEqual(devices[slave].mem_byte(2, 0x51), (mem[(2, 0x51)], "state"))
+            self.assertEqual(devices[slave].mem_byte(2, 0x18)[1], "check")
+            self.assertEqual(devices[0x15].mem_byte(2, 0x18), (None, "unknown"))
+
+
+class Cyclic(unittest.TestCase):
+    def test_cyclic_telegram_reaches_the_tool(self):
+        profile, devices = toolsim.build(PROFILE, FIXTURES)
+        log = io.StringIO()
+        bus = toolsim.ToolBus(devices, log)
+        got = []
+        bus.write = got.append
+        tel = busim.part(busim.hexbytes("03 10 05 04 03 36 17 64"))
+        bus.start_cyclic([(0.5, 0.0, tel, "test status")])
+        bus.running.set()
+        threading.Thread(target=bus.run_syn, daemon=True).start()
+        time.sleep(0.4)
+        bus.stopped.set()
+        stream = b"".join(got)
+        self.assertIn(bytes(tel), stream)
+        self.assertEqual(log.getvalue().count("cyclic test status"), 1)
+
+    @unittest.skipUnless(os.path.isdir(TREE or ""), "no release tree")
+    def test_cyclic_list_from_the_fixtures(self):
+        traffic = toolsim.cyclic_traffic(PROFILE, TREE, FIXTURES)
+        labels = [t[3] for t in traffic]
+        self.assertTrue(any(x.startswith("ka/Boiler1Status") for x in labels))
+        self.assertTrue(any(x.startswith("em3/HcMode") for x in labels))
 
 
 class MobileSession(Session, unittest.TestCase):
