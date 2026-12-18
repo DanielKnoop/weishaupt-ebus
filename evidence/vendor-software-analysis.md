@@ -219,6 +219,27 @@ is raw eBUS from the first byte. On "Mobile" it is enough to wait for the switch
 answer it. Not established: whether the `b` build offers the same types, and how a real adapter
 in transparent mode handles arbitration and acknowledgements on the TCP route.
 
+### EEPROM check bytes (2026-12-18)
+
+- **Where.** Before the boiler window shows the manufacturer block of a gas automat, the program
+  recomputes two check bytes from its copy of the EEPROM and shows "CRC-Error!" when one does not
+  match. The two blocks are named by symbols of the automat's table: `EEA_CONST_ANF` to
+  `EEA_CONST_CRC`, then `EEAEPIANF` to `EEAEPICRC`. A symbol the table lacks resolves to 0.
+- **The check.** Start at 0; for each byte of the block, shift left by one, and if the result
+  passes `0xff`, drop the carry and XOR `0x21`; then XOR the byte. The check byte is `0xff` minus
+  the result, stored at the address that ends the block.
+- **Checked on recorded bytes.** Over EEPROM `0x1b`–`0x50` (`EEAEPKANF` to `EEAEPKCRC` of
+  `WH11928`) the check gives `b8` for boiler 08 and `c8` for boiler 18: the bytes recorded at
+  `0x51` on each (`evidence/fixtures.toml`, the boilers' EEPROM reads). The algorithm is the one of
+  the EEPROM's own check bytes.
+- **In `WH11928`** (automat software 11.xx): `EEA_CONST_ANF` = `0x02`, `EEA_CONST_CRC` = `0x18`;
+  `EEAEPKANF` = `0x1b`, `EEAEPKCRC` = `0x51`; `EEAEPKANF2` = `0x53`, `EEAEPKCRC2` = `0x89`;
+  `EEAEPIANF` and `EEAEPICRC` are not in the table. *Inferred, not checked:* the second check then
+  compares `0xff` with the program's copy of EEPROM `0x00`, which the Manufacturer tab does not
+  read; whether the tab passes on a real boiler was not seen.
+- **Used by** the simulator for the vendor tool ([docs](../docs/vendor-tool-simulator.md)): it
+  computes a check byte the state lacks.
+
 ### Could ebusd use this adapter?
 
 Assessment, not a test:

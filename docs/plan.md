@@ -1613,7 +1613,7 @@ identification answer of a boiler, so no further profile; it found a WTC-60 with
 pair `17` / `1c` and modules `51`–`53`, which no file covers (for the cascade work). Outreach list
 for the owner in `out/outreach/` (not versioned).
 
-### Simulator for the vendor service tool (2026-12-18, local branch, blocked on the tool's access level)
+### Simulator for the vendor service tool (2026-12-18, local branch, first session done)
 
 `scripts/toolsim.py` ([doc](vendor-tool-simulator.md)): a closed eBUS loop the vendor tool
 connects to, with the devices of a bench profile. Each device has a register and memory state,
@@ -1626,10 +1626,13 @@ address of the Mac and accepts the tool's PC only. Tested with a scripted client
 the tool there from his copy and adds a `cocopc` line to its hosts file; the simulator runs on the
 Mac, reached over Tailscale): the first session. It should check the
 handshake and the simulator's reply as the adapter (`--trace`), then run the bus scan, one window
-per device, and one history tab. Its log becomes a record under `evidence/`. First try
-(2026-12-18): the network path works, but the tool offers "Mobile" only at an access level above
-3, set by the owner's password or safety key; at the default level it lists only the direct and
-modem types. Waits for the owner to open the tool at that level; nothing works around it.
+per device, and one history tab. Its log becomes a record under `evidence/`. The tool
+offers "Mobile" only at an access level above 3 (the owner's). First session, 2026-12-18
+([record](../evidence/vendor-tool-simulator-2026-12-18.md)): handshake, scan, boiler parameters,
+fault history and room units worked. Fixed since: cyclic telegrams (`--tree`) for the windows the
+tool fills without asking, and the EEPROM check byte behind the Manufacturer tab's "CRC-Error!".
+Next: re-test those two; then compare, in the tool's Terminal, an opening boiler window on the
+simulator and on the real interface (the owner's side, read only).
 
 ### WCM-COM gateway (2026-12-17, study, no definition)
 

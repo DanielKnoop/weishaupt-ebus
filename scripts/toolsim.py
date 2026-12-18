@@ -4,7 +4,7 @@ to as if to its own adapter.
 
     scripts/toolsim.py <profile.toml> --bind <address> --allow <address of the tool's PC>
                        [--port 63154] [--log FILE] [--state FILE] [--unknown nan|zero|silent]
-                       [--no-echo] [--trace]
+                       [--no-echo] [--trace] [--tree <release CSV tree>]
 
 The tool (docs/vendor-tool-simulator.md) reaches the simulator by TCP, its connection type
 "Mobile": it connects to the host name `cocopc`, port 63154, and runs its adapter handshake.
@@ -22,7 +22,15 @@ the bench profile. Each slave keeps a **state**, not a list of recorded answers:
 - registers (16-bit, by number): `50 22` reads (single or grouped) and `09 02` reads answer
   from it; `50 23` and `09 03` writes change it, so a later read shows the written value;
 - memory, by area and address: `50 00` reads (items `<n><area> <low>`, `06 <high>`) answer
-  from it.
+  from it. The tool checks some EEPROM blocks of a boiler automat against a check byte
+  (`EEPROM_BLOCKS`); where the state lacks that byte, it is computed from the block as the
+  state holds it, so that the tool accepts the block.
+
+With `--tree` (the CSV tree of a release), the bus also carries the cyclic telegrams of the
+installation (`CYCLIC`): the boilers' status and load to the system manager, the manager's
+status broadcast and heat demands, the room units' demands and the modules' `50 14`. Their bytes
+are passive readings of evidence/fixtures.toml; the tool shows several windows from these
+telegrams alone, without asking.
 
 The state is seeded from evidence/fixtures.toml, the readings of the circuits the profile gives
 each device, and can be changed from the console (`set`). What the tool asks and the state
@@ -52,6 +60,44 @@ DEFAULT_PORT = 63154  # fixed in the tool, connection type "Mobile", with the ho
 SYN_INTERVAL = 0.04
 OWNER_TIMEOUT = 0.3
 AREAS = {1: "RAM", 2: "EEPROM", 3: "XRAM"}
+
+# EEPROM blocks the tool checks before it shows them, by automat software (high byte of the
+# software version in the identification): (first address, address of the check byte). From the
+# automat's symbol table (WH11928, every software 11.xx): EEA_CONST_ANF / EEA_CONST_CRC,
+# EEAEPKANF / EEAEPKCRC, EEAEPKANF2 / EEAEPKCRC2 (evidence/vendor-software-analysis.md).
+EEPROM_BLOCKS = {0x11: [(0x02, 0x18), (0x1B, 0x51), (0x53, 0x89)]}
+
+# Cyclic telegrams: (fixture circuit/message, circuit a device of the profile must have, period
+# in s, first after the start in s). 05 07 every 20 s is recorded (evidence/heat-demand.md);
+# the other periods are assumed, not measured.
+CYCLIC = [
+    ("ka/Boiler1Status", "bc1", 10, 1.0),
+    ("ka/Boiler1Power", "bc1", 10, 1.5),
+    ("ka/Boiler2Status", "bc2", 10, 3.0),
+    ("ka/Boiler2Power", "bc2", 10, 3.5),
+    ("ka/Status", "ka", 20, 2.0),
+    ("bc1/PowerDemand", "bc1", 20, 4.0),
+    ("bc2/PowerDemand", "bc2", 20, 6.0),
+    ("fs1/PowerDemand", "fs1", 20, 8.0),
+    ("fs2/PowerDemand", "fs2", 20, 10.0),
+    ("fs3/PowerDemand", "fs3", 20, 12.0),
+    ("em1/HcMode", "em1", 20, 14.0),
+    ("em2/HcMode", "em2", 20, 16.0),
+    ("em3/HcMode", "em3", 20, 18.0),
+]
+
+
+def eeprom_check(data):
+    """The check byte the tool computes over an EEPROM block (read from its code; it matches the
+    check bytes recorded at 0x51 on both boilers): shift left, fold an overflow back with 0x21,
+    add each byte by XOR; the check byte is the complement."""
+    c = 0
+    for b in data:
+        c <<= 1
+        if c > 0xFF:
+            c = (c - 0x100) ^ 0x21
+        c ^= b
+    return 0xFF - c
 
 
 def wcrc(data):
@@ -116,6 +162,18 @@ class SimDevice:
         self.regs = {}
         self.mem = {}  # (area, address) -> byte
         self.seeded = {"reg": 0, "mem": 0}
+        ident = dev.ident or []
+        self.blocks = EEPROM_BLOCKS.get(ident[6], []) if len(ident) > 7 and ident[2] == 0xFA else []
+
+    def mem_byte(self, area, addr):
+        """(byte, how): the state's byte, a computed check byte, or None when unknown."""
+        if (area, addr) in self.mem:
+            return self.mem[(area, addr)], "state"
+        if area == 2:
+            for first, at in self.blocks:
+                if addr == at:
+                    return eeprom_check([self.mem.get((2, a), 0) for a in range(first, at)]), "check"
+        return None, "unknown"
 
     def seed(self, readings):
         circuits = {src for _, src in self.dev.circuits}
@@ -182,6 +240,7 @@ class ToolBus:
         self.adapter_acks = False
         self.trace = False
         self.answered = False
+        self.cyclic = []  # [due (monotonic), period, wire symbols, label]
 
     # log -------------------------------------------------------------------------------------
 
@@ -350,16 +409,21 @@ class ToolBus:
             items = memory_items(payload[1:])
             if items is None:
                 return None, f"memory request does not parse; {self._check(payload)}"
-            out, notes, missing = [0], [self._check(payload)], []
+            out, notes, missing, checks = [0], [self._check(payload)], [], []
             for area, addr, n in items:
                 notes.append(f"{AREAS.get(area, f'area {area}')} 0x{addr:04x}+{n}")
                 for k in range(n):
-                    a = (area, (addr + k) & 0xFFFF)
-                    if a not in dev.mem:
-                        missing.append(f"{area}:{a[1]:04x}")
-                    out.append(dev.mem.get(a, 0))
+                    a = (addr + k) & 0xFFFF
+                    b, how = dev.mem_byte(area, a)
+                    if how == "unknown":
+                        missing.append(f"{area}:{a:04x}")
+                    elif how == "check":
+                        checks.append(f"{area}:{a:04x}={b:02x}")
+                    out.append(b or 0)
             if missing:
                 notes.append(f"unknown bytes answered 00: {' '.join(missing)}")
+            if checks:
+                notes.append(f"check byte computed: {' '.join(checks)}")
             return out, "; ".join(x for x in notes if x)
         if svc == (0x07, 0x04) and dev.dev.ident:
             return list(dev.dev.ident), "identification"
@@ -385,6 +449,20 @@ class ToolBus:
                     self.note(f"tool stalled in {self.phase}: bus released; held {hx(self.sent) or 'nothing'}")
                 self._release()
                 self._out([SYN])
+                now = time.monotonic()
+                for t in self.cyclic:
+                    if now >= t[0]:
+                        t[0] = now + t[1]
+                        self._put(t[2])
+                        self._out([SYN])
+                        self.last = time.monotonic()
+                        self.note(f"cyclic {t[3]}")
+                        break
+
+    def start_cyclic(self, traffic):
+        """traffic: (period, first, wire symbols, label) as busim.Profile builds it."""
+        now = time.monotonic()
+        self.cyclic = [[now + first, every, sym, label] for every, first, sym, label in traffic]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -529,6 +607,18 @@ def build(profile_path, fixtures_path):
     return profile, devices
 
 
+def cyclic_traffic(profile_path, tree, fixtures_path):
+    """The cyclic telegrams of CYCLIC whose circuits the profile has, with the bytes of the
+    fixtures and the IDs of the release in `tree`. A separate busim profile builds them, so that
+    the devices' state stays the only source of the answers to the tool."""
+    p = busim.Profile(profile_path)
+    have = {src for d in p.devices.values() for _, src in d.circuits}
+    p.traffic_spec = [{"fixture": f, "every": every, "first": first}
+                      for f, need, every, first in CYCLIC if need in have]
+    p.bind(tree, fixtures_path)
+    return p.traffic
+
+
 def console(bus, devices, state_path):
     for line in sys.stdin:
         words = line.split()
@@ -592,6 +682,7 @@ def main():
     ap.add_argument("--trace", action="store_true", help="log every chunk received from the tool, before parsing")
     ap.add_argument("--log", help="append the log to this file too")
     ap.add_argument("--state", help="JSON file: loaded at start if present, saved at quit and on `save`")
+    ap.add_argument("--tree", help="CSV tree of a release (an unpacked archive): adds the cyclic telegrams")
     a = ap.parse_args()
 
     profile, devices = build(a.profile, a.fixtures)
@@ -619,6 +710,12 @@ def main():
     bus.trace = a.trace
     bus.note(f"profile {profile.name}: " + ", ".join(
         f"{s:02x} ({d.seeded['reg']} reg, {d.seeded['mem']} mem)" for s, d in sorted(devices.items())))
+    if a.tree:
+        traffic = cyclic_traffic(a.profile, a.tree, a.fixtures)
+        bus.start_cyclic(traffic)
+        bus.note(f"{len(traffic)} cyclic telegrams: " + ", ".join(t[3] for t in traffic))
+    else:
+        bus.note("no --tree: no cyclic telegrams")
     threading.Thread(target=bus.run_syn, daemon=True).start()
     threading.Thread(target=console, args=(bus, devices, a.state), daemon=True).start()
     try:

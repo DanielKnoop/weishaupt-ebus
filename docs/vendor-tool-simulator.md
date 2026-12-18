@@ -146,13 +146,22 @@ serial port driver on the PC, and a separate decision.
 ## Running a session
 
 ```
-python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--trace] [--log FILE] [--state FILE]
+python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--tree <release CSV tree>] [--trace] [--log FILE] [--state FILE]
 ```
 
 - **Profile.** Any profile of `bench/profiles/` (format: `bench/profiles/README.md`). Each device
   answers at its slave address, with its identification. Its registers and memory are seeded from
-  `evidence/fixtures.toml`, the readings of the circuits the profile gives it. Periodic traffic of
-  the profile is not sent.
+  `evidence/fixtures.toml`, the readings of the circuits the profile gives it.
+- **Cyclic telegrams** (`--tree`, the CSV tree of an unpacked release, for the message IDs). The
+  tool reads some windows from the installation's own traffic and asks nothing: the boiler
+  window's process values, the system manager's heat control. With `--tree` the simulator sends,
+  where the profile has the circuits: the boilers' status `50 0a` and load `05 04` to the system
+  manager (`03`/`13` → `10`), the manager's status broadcast (`f1` → `fe`), its heat demands to
+  the boilers (`05 07`, `10` → `03`/`13`), the room units' demands (`05 07` → `f1`) and their
+  `50 14` to the modules, with the module's answer. Bytes: the passive readings of
+  `evidence/fixtures.toml`. Periods: 20 s for `05 07` (recorded), 10 s for the boilers' telegrams
+  and 20 s for the others (assumed). Each is logged as `cyclic <message>`. Without `--tree` the
+  bus carries only the tool's own telegrams and the SYN.
 - **State.** Registers by number (`50 22`, `09 02` reads; `50 23`, `09 03` writes, where a
   `50 23` with several pairs takes the last one, as the devices do). Memory by area and address
   (`50 00`, items `<n><area> <low>` and `06 <high>`). `--state` saves it on `save` and `quit`,
@@ -161,6 +170,12 @@ python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--tr
   value; `--unknown zero` answers 0, `--unknown silent` does not answer). An unknown memory byte
   answers `00`. Both are logged. An absent slave, and a service the simulator does not know, get no
   answer.
+- **EEPROM check bytes.** Before it shows some EEPROM blocks of a boiler automat (the
+  Manufacturer tab, for one), the tool recomputes the block's check byte and shows "CRC-Error!" on
+  a mismatch. Where the state lacks a check byte, the simulator computes it from the block as the
+  state holds it (unknown bytes 0), and logs `check byte computed`. Blocks, for automat software
+  11.xx: `0x02`–`0x17` checked at `0x18`, `0x1b`–`0x50` at `0x51`, `0x53`–`0x88` at `0x89`
+  ([record](../evidence/vendor-software-analysis.md), "EEPROM check bytes").
 - **Console** (type in the simulator's window):
 
 | Command | Effect |
@@ -200,19 +215,21 @@ manager. It writes register 37 (`BlockingTime`) and reads it back, by `50 22` an
 reads an unknown register, and asks an absent slave for its identification. All are answered as
 above (`tests/test_toolsim.py`, which runs in `python3 -m unittest discover -s tests`).
 
-*With the tool, 2026-12-18, second Windows PC:* the network path works (the PC's port check
-reached the simulator, connected and closed). The tool, at its default access level, offered only
-the direct and modem types: "Mobile" needs an access level above 3 (see above). Nothing was sent to
-the simulator. The session that has that level settles what the code does not:
+*With the tool, 2026-12-18, second Windows PC:* first at the tool's default access level it
+offered only the direct and modem types ("Mobile" needs a level above 3, see above). At the
+owner's level, the session went through:
+[evidence/vendor-tool-simulator-2026-12-18.md](../evidence/vendor-tool-simulator-2026-12-18.md).
+The handshake, the switch to transparent mode, the bus scan, the boiler windows' parameters, the
+fault history and the room units' live values worked on the simulated bus. Three gaps came out
+and are fixed since: no cyclic telegrams (now `--tree`), the Manufacturer tab's "CRC-Error!" (the
+EEPROM check byte, now computed), and the statistics counters, which stay empty with the real
+bus too (a tool behaviour, nothing to fix).
 
-1. whether the handshake goes through on the TCP route;
-2. what the tool sends on each route, and whether the simulator's reply as the adapter (the bus
-   traffic, its acknowledgement and SYN) is what the tool reads (`--trace`);
-3. whether the tool's timing tolerates the simulated bus (one byte every 4.2 ms, SYN every 40 ms)
-   over the network;
-4. whether the program starts on the second PC without the hardware key and its runtime.
+**A tool bug, not the simulator's:** opening the window of a boiler automat shows an access
+violation in the tool (a write to a near-null address), each time, on both boilers; the window
+opens after it. The owner sees the same with the real interface.
 
-Then: the bus scan, one window per device of the profile (identification, info values,
-parameters), one history tab (selector write `09 03`, then reads), each logged under its marker.
-The log goes into a record under `evidence/` (`vendor-tool-simulator-<date>.md`), the screens as
-the operator names them, nothing else of the vendor's.
+**Next:** with the Terminal of the tool (Extras), the telegrams exchanged while a boiler window
+opens, once on the simulator and once on the real interface (the owner's side, read only); the
+difference says what the simulator still lacks. Then the screens one by one, each under its
+`mark`.
