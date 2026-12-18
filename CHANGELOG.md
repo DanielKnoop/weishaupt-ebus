@@ -5,22 +5,21 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## 3.6.0 (2026-12-18)
 
-3.6.0 rather than 3.5.1: one message and one metadata entry are added, new content a client sees.
-Compatible with 3.5.0: no message or field renamed or removed. The positional output of
-`ga315/InstallerParameters` gains a value before P42 (`0;3;60;70` in place of `0;60;70`);
-clients that read fields by name are not affected.
+3.6.0 rather than 3.5.1: two messages and two metadata entries are added, new content a client
+sees. Compatible with 3.5.0: no existing message or field is renamed, removed or changed.
 
 - **Gas boilers with automat software 03.15 (`ga315`): P31 and P41 read from memory.**
   `InstallerParameters0` (`50 00`, `23 32 17`, field `SupplyMaxTemp`, P31 at EEPROM `0x17`) and
-  the field `PumpRunOnHeating` of `InstallerParameters` (P41, low six bits of `0x1f`), read only.
+  `InstallerParameters4` (`a7 02 1f`, field `PumpRunOnHeating`, P41 in the low six bits of
+  `0x1f`), read only; `InstallerParameters` keeps exactly its fields of 3.5.0.
   On one WTC 25-A both equal the display (44 °C, 3 min), placed by the vendor tool's table, whose
-  two check bytes of the block (`0x3c`, `0x43`) the same unit's EEPROM dump confirms. The request
-  `23 32 17` has not been seen answered yet; on that installation P31 is moved several times a
-  day by a room-led control. P36 and P37 equal the display too but are left out: their scale has
+  two check bytes of the block (`0x3c`, `0x43`) the same unit's EEPROM dump confirms. The requests
+  `23 32 17` and `a7 02 1f` have not been seen answered yet. On that installation P31 is moved
+  several times a day by a room-led control. P36 and P37 equal the display too but are left out: their scale has
   no integer divisor in ebusd. EEPROM dump and display values given by `turbolooser` on
   `aghulas/weishaupt-ebus#1` ([record](evidence/second-installation-ebus2mqtt.md), section 7).
-- **Metadata:** one entry, "Maximum flow temperature (P31)", and the field "Pump run-on, heating
-  (P41)", with the labels already accepted for the WTC 45-A file (`ga12`).
+- **Metadata:** two entries, "Maximum flow temperature (P31)" and "Pump run-on, heating (P41)",
+  with the labels already accepted for the WTC 45-A file (`ga12`).
 
 ## 3.5.0 (2026-12-18)
 

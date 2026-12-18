@@ -397,6 +397,15 @@ the hot-water tank, and gives the buffer separate addresses. The 3.4.0 names `Bu
 `BufferBottomTemp` stay until the owner's panel labels and hydraulic variant are known: a rename is
 a client-visible change.
 
+**Hydraulic variant 54 in the WRSol 2.0 manual** (83258305, 10/2008, read online 2026-12-18).
+The table "Entrées et sorties des différentes variantes hydrauliques" (page 10) gives variant 54
+the sensors TKO, TKV, TSU, TSO and TZW, and no buffer sensor (TPO / TPU): "–" in that column. Page
+37 names variant 54 "Accumulateur d'énergie multifonctions WES". On #8 the owner of the 2522 unit
+reports variant 54 and a main screen showing TSU, "lower tank temperature". The vendor map,
+the manual and the panel all say the two values at `0xf48a` / `0xf48e` are the tank's TSO / TSU.
+Here the tank is the multifunction WES. The 3.4.0 names `BufferTopTemp` / `BufferBottomTemp` are
+therefore the vendor's tank sensors. A rename is the owner's call, since clients see it.
+
 ### Other versions: what published sources hold (third party, read 2026-12-18)
 
 The sources were read in full by this project's WRSol contact session:
