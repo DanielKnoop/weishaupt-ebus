@@ -1168,22 +1168,29 @@ pump running: (b)); ga315 P36 / P37 (scale: (b)); presence `0x006d` and the circ
 
 #### (d) Bench
 
-Possible now (identification from a scan result, composed as in `wtc25a-0315-wrsol`, plus bytes
-on record):
-1. **`wtc-ob-5101-tem-solar`** (Tiff1112): `08 W 0510/5101`, `15`/`f6` `W 4241/5100`, `35 W 2730`,
-   `75 W 7203`, his status telegrams. Highest value: it asserts that nothing loads at `08`, and
-   shows that `15.w.ka` loads for a `W` device at `15` that may not be a system manager (a hazard
-   the bench would expose; decide the file condition after).
-2. **`wtc15a-1200-em2305`** (coisarica): `08` / `f6` 1200/0302, `51 W 2305`, `75 W 2726`, his raw
-   `50 0a`: `ga12/Status` decodes `storagetemp`; `51.w.em2` loads for software 2305.
-3. **`wtc-ow-0410`** (benoti): raw `f6` answer on record, `35 W 2726`; nothing at `08` (known
-   limit), phases 13 / 14 / 16 printed as numbers.
-4. **`wtc32a-em21-fs20`** (baba): `50 14` and `09 02` bytes on record; HcMode decodes on 3.5.0
-   (asserts the 3.5.0 fix); passive `09 02` stays unknown (allowed error). Needs his scan lines,
-   or composed answers marked as such.
-5. **WRSol at `06` and at `fc`**: add to an existing profile as identified devices with no file
-   (`scanned` check), as `two-wtc-gb-manager-two-em-wrsol-16` does; `fc` gets its file with (a)2.
-6. **`wtc25a-0315-ebus2mqtt`** (turbolooser): scan, `f6` WWST1, `05 07`, the complete `df b2 1b`
+Built 2026-12-18 (workbench branch `bench-third-party`, checked on fork `ga315-more`, stock and
+fork ebusd; raw lines in [third-party-forum](../evidence/third-party-forum-and-repositories.md),
+section 8; identifications composed from scan results where no raw answer is on record):
+1. **`wtc-ob-5101-w4241-fs-em`** (Tiff1112, msg1330261). Masters `03` and `10` send on record, so
+   `08` and `15` are scanned with plain `--scanconfig` (no known limit here). Result: upstream's
+   `08..hc` at `08` (51.01 is not 51.03: the oil file stays out), **`15.w.ka` loads for the
+   42.41 / 51.00 device** (the file has no software condition), status `ka/Status`, `03` → `10`
+   decoded as `ka/Boiler1Status`, no error line. Whether `ka`'s active reads answer on that device
+   is not seen (ebusd polls nothing): a software condition on `15.w.ka` is the owner's call.
+2. **`wtc15a-1200-em2305`** (coisarica, msg1369309): only the status broadcast is on record, so
+   plain `--scanconfig` loads nothing (known limit asserted); `--scanconfig=08` gives `ga12` and
+   `ga12/Status`, `--scanconfig=51` gives `em2` for 23.05.
+3. **`wtc-ow-0410-fs`** (benoti, msg1329664): `35.w.fs1`, `f6` no file, `broadcast/KaStatus`
+   with phases 13 / 14 / 16, no error. `08` and `0c` not on record, not modelled.
+4. **`wtc32a-em-hcmode`** (baba, msg1334012): no scan line, placeholder identification at `51`;
+   asserts that the `50 14` exchange is not refused (fails on 3.0.0 with the refusal; passes on
+   3.4.0 in the old layout, the bench does not compare traffic values). His scan lines would
+   make it a real installation.
+5. **`wrsol21-0201-at-06`** (nokia001): the WRSol alone with `--scanconfig=06`, identified as
+   TEM, no file. `fc`: left to the `defs-wrsol-240` session (file and profile together).
+
+Still possible:
+1. **`wtc25a-0315-ebus2mqtt`** (turbolooser): scan, `f6` WWST1, `05 07`, the complete `df b2 1b`
    answer; adds the `ga315/InstallerParameters` read with its status byte. Low added value beside
    `wtc25a-0315-wrsol` until the other memory answers come with status bytes.
 

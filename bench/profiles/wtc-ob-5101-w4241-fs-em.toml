@@ -1,0 +1,111 @@
+# An oil boiler with automat software 05.10, hardware 51.01 (not the 51.03 of 08.w.ob.HW5103), a
+# Kromschroeder "W" device with software 42.41, hardware 51.00 answering at 15 and at f6, a room
+# unit 27.30 at 35 and a device answering 72.03 (a heating module's software) at 75. The poster
+# also states a WCM-COM and solar thermal; neither is seen on the bus in the log.
+# Third-party data: third-party-forum-and-repositories, section 1 (scan results) and section 8
+# (the raw lines of msg1330261, an ebusd log). Every telegram below is copied from section 8.
+#
+# What the device at 15 / f6 is, is not on record: a system manager would be addressed as 10 / 15
+# (the boiler's master 03 sends it its status, 03 -> 10 50 0a, and 10 sends 03 a heat demand,
+# 10 -> 03 05 07, as a manager does), but its software 42.41 / 51.00 is no WCM-KA's we know
+# (66.18). 15.w.ka has no software condition, so ebusd loads it for any "W" answer at 15: the run
+# asserts what loads, so that a change of that file condition shows here.
+#
+# Identification answers: only the scan results are on record. Composed as in wtc25a-0315-wrsol:
+# manufacturer 50, the ID "W" padded with spaces, software, hardware (ff ff where the result has
+# none).
+#
+# Discovery: the masters 03, 10, 30, 70 and f1 send on record, so ebusd scans 08, 15, 35, 75 and
+# f6 with plain --scanconfig, as in the log (no --scanconfig=08 needed here).
+# Not modelled: the WCM-COM (not seen); what 75 answers beside 72.03 (nothing on record).
+
+name = "wtc-ob-5101-w4241-fs-em"
+equipment = "oil boiler (automat 05.10, HW 51.01), Kromschroeder W 42.41 / HW 51.00 at 15 and f6, room unit 27.30 at 35, W 72.03 at 75"
+
+[[device]]
+slave = "08"
+ident = "0a 50 57 20 20 20 20 05 10 51 01"   # composed from the scan result W;0510;5101
+[[device]]
+slave = "15"
+ident = "0a 50 57 20 20 20 20 42 41 51 00"   # composed from the scan result W;4241;5100
+[[device]]
+slave = "f6"
+ident = "0a 50 57 20 20 20 20 42 41 51 00"   # composed: the same scan result as at 15
+[[device]]
+slave = "35"
+ident = "0a 50 57 20 20 20 20 27 30 ff ff"   # composed from the scan result W;2730;-
+[[device]]
+slave = "75"
+ident = "0a 50 57 20 20 20 20 72 03 ff ff"   # composed from the scan result W;7203;-
+
+[[traffic]]                                   # the status broadcast from f1
+telegram = "f1 fe 50 0a 0d 01 00 00 10 ff 52 50 60 00 fc 80 fd 24"
+label = "f1 status 50 0a (msg1330261)"
+every = 20
+first = 2
+[[traffic]]                                   # the boiler's status to 10
+telegram = "03 10 50 0a 0d 01 00 00 50 00 52 ff 60 00 fc 80 fd 08"
+label = "03 -> 10 status 50 0a (msg1330261)"
+every = 20
+first = 3
+[[traffic]]                                   # 10's heat demand to the boiler's master 03
+telegram = "10 03 05 07 09 55 03 45 02 00 80 00 46 ff"
+label = "10 -> 03 05 07 (msg1330261)"
+every = 20
+first = 4
+[[traffic]]
+telegram = "10 03 05 07 09 55 06 45 02 00 80 00 46 ff"
+label = "10 -> 03 05 07, second form (msg1330261)"
+every = 20
+first = 14
+[[traffic]]                                   # heat demands of 30 and 70 to f1
+telegram = "30 f1 05 07 09 bb 03 35 02 00 80 ff 46 ff"
+label = "30 -> f1 05 07 (msg1330261)"
+every = 20
+first = 5
+[[traffic]]
+telegram = "70 f1 05 07 09 bb ff 30 02 00 80 ff ff ff"
+label = "70 -> f1 05 07 (msg1330261)"
+every = 20
+first = 6
+[[traffic]]                                   # broadcasts 09 03 from f1: no definition reads them
+telegram = "f1 fe 09 03 04 f4 02 00 00"
+label = "f1 09 03 (msg1330261)"
+every = 20
+first = 7
+[[traffic]]
+telegram = "f1 fe 09 03 04 8e 13 60 60"
+label = "f1 09 03 (msg1330261)"
+every = 20
+first = 8
+[[traffic]]
+telegram = "f1 fe 09 03 04 2b 13 b1 00"
+label = "f1 09 03 (msg1330261)"
+every = 20
+first = 9
+[[traffic]]
+telegram = "f1 fe 09 03 04 76 00 90 01"
+label = "f1 09 03 (msg1330261)"
+every = 20
+first = 10
+[[traffic]]
+telegram = "f1 fe 09 03 04 78 00 91 01"
+label = "f1 09 03 (msg1330261)"
+every = 20
+first = 11
+
+[[run]]
+scan = ""                                     # --scanconfig, as in the log
+allowed_errors = [
+  'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
+  'scan config f6: ERR: element not found',
+]
+scanned = { "08" = "Kromschroeder", "15" = "Kromschroeder", "f6" = "Kromschroeder" }
+[run.files]
+"08" = "kromschroeder/08..hc.csv"             # 51.01 is not 51.03: upstream's file, as for any W automat without one of ours
+"15" = "kromschroeder/15.w.ka.csv"            # loads for 42.41 / 51.00 (no software condition): see the header
+"35" = "kromschroeder/35.w.fs1.csv"
+"75" = "kromschroeder/75.w.fs2.csv"
+"f6" = ""
+[run.status]
+message = "ka/Status"                         # 15.w.ka holds it; 03 -> 10 decodes as ka/Boiler1Status, no error

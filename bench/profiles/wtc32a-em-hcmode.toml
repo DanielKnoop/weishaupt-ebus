@@ -1,0 +1,70 @@
+# A WTC 32-A with a WCM-EM 2.1 heating module at 51 and a WCM-FS 2.0, as posted (third-party data:
+# third-party-forum-and-repositories, section 3 "Refused 1" and section 8, msg1334012). Every
+# telegram below is copied from section 8: the exchanges of the masters 30 and 70 with the module.
+#
+# What it asserts: the 50 14 exchange 70 -> 51 (HcMode, 4d 9c in the master part where a room
+# unit without room sensor puts "no value") decodes with em2 loaded at 51, with no error line.
+# 3.0.0 refuses it (run on the bench, 2026-12-18: "unable to parse update-read em2 HcMode ...
+# ERR: argument value out of valid range", the refusal of section 3); 3.4.0 decodes it without
+# error, in the old layout (setpoint 42.000, room -99.699); 3.5.0 and later in the layout of
+# hcmode-layout (42.301, -100, flow 40.199). The bench does not compare the values of traffic,
+# so the layout of 3.5.0 is not what this profile checks: only that the message is not refused.
+# The 09 02 / 09 03 exchanges stay unknown to the release (no definition reads them; ebusd logs
+# them as notices, not errors).
+#
+# Not on record, so not modelled or placeholders:
+# - no scan line at all. The module's identification is a placeholder (ID "W", software and
+#   hardware ff ff): 51.w.em2 is selected by address only, so any W answer loads it.
+# - the boiler: no raw status broadcast (only ebusd's decoded line), no scan of 08 or f6.
+# - the room units' own slaves 35 and 75: ebusd sees the masters 30 and 70 and scans them, with no
+#   answer (timeouts allowed below).
+
+name = "wtc32a-em-hcmode"
+equipment = "WTC 32-A, WCM-EM 2.1 at 51, WCM-FS 2.0 (masters 30 and 70), as posted; boiler not modelled"
+
+[[device]]
+slave = "51"
+ident = "0a 50 57 20 20 20 20 ff ff ff ff"   # placeholder: no scan line on record (see above)
+
+[[traffic]]                                   # 70 -> 51 50 14, HcMode with no room sensor
+telegram = "70 51 50 14 07 03 00 2a 4d 9c 00 ff / 09 00 01 33 28 00 9c 04 96 10"
+label = "70 -> 51 50 14 (msg1334012)"
+every = 20
+first = 3
+[[traffic]]                                   # 30 reads the module's flow temperature, 0x000f
+telegram = "30 51 09 02 03 0f 00 02 / 02 92 01"
+label = "30 -> 51 09 02 (msg1334012)"
+every = 20
+first = 5
+[[traffic]]
+telegram = "70 51 09 02 03 0c 0a 02 / 02 ea ff"
+label = "70 -> 51 09 02 (msg1334012)"
+every = 20
+first = 7
+[[traffic]]
+telegram = "70 51 09 02 03 29 0a 02 / 02 00 00"
+label = "70 -> 51 09 02 (msg1334012)"
+every = 20
+first = 9
+[[traffic]]
+telegram = "70 51 09 03 04 20 0a 00 00 / 00"
+label = "70 -> 51 09 03 (msg1334012)"
+every = 20
+first = 11
+[[traffic]]
+telegram = "70 51 09 03 04 85 02 00 00 / 00"
+label = "70 -> 51 09 03 (msg1334012)"
+every = 20
+first = 13
+
+[[run]]
+scan = ""                                     # --scanconfig
+allowed_errors = [
+  'scan config 35: ERR: read timeout',        # 35 not modelled: no scan line on record
+  'scan config 75: ERR: read timeout',        # 75 not modelled: no scan line on record
+]
+scanned = { "51" = "Kromschroeder" }
+[run.files]
+"51" = "kromschroeder/51.w.em2.csv"
+[run.status]
+message = ""                                  # no status broadcast on record
