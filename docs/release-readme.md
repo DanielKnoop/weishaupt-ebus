@@ -595,6 +595,9 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.8.0, the WRSol solar pump speed** `wrsol/CollectorPumpSpeed` (%), in both WRSol
+  files, and **the WTC-OB warning and fault codes** in the metadata (list `wtc-ob-faults`, on
+  the fault history of `ob`; never the gas list `wtc-gb-faults` for an oil automat).
 - **Since 3.7.0, the WRSol messages are in circuit `wrsol` and the tank values are renamed:**
   the file is `tem/15..wrsol.SW2522` (`15..sol.SW2522` up to 3.6.x), every `sol/<name>` is
   `wrsol/<name>` (MQTT topics `ebusd/wrsol/...`), and `sol/BufferTopTemp` /

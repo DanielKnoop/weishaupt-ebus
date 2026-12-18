@@ -3,6 +3,30 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.8.0 (2026-12-18)
+
+3.8.0: compatible with 3.7.0. Nothing is renamed, removed or moved; two messages are added, the
+oil automat gets its own list of warning and fault codes, and one comment changes. Same library
+as 3.7.0 (`v0.31.0-weishaupt.3`).
+
+- **WRSol: the solar pump speed.** New message `wrsol/CollectorPumpSpeed` (%, read only), in both
+  WRSol files: at `0xf53c` on the WRSol 2.0 (`tem/15..wrsol.SW2522`), read with `09 00` next to
+  the pump speed PS on the controller's main screen while the pump started (40.0, 60.4 … 100.0,
+  then 40.0 and 0.0; `ThomasPietrzak`); at `0xf530` on the WRSol 2.40 (`tem/fc..wrsol.SW2422`),
+  from the vendor's RAM map at the same shift as the other values of that file, not read on a
+  2.40 yet. Label "Solar pump speed" / "Vitesse pompe solaire" / "Drehzahl Solarpumpe" /
+  "Toerental zonnepomp".
+- **WTC-OB: warning and fault codes of the oil automat.** The fault history of `08.w.ob` gives a
+  number and a letter; the metadata now says what the number means: list `wtc-ob-faults` (scheme
+  `wtc-ob`, 55 numbers, from the oil boiler manual 83314005, chapters 10.3 and 10.4), on the field
+  `number` of `ob/FaultHistoryEntry1`–`16`. Do not look an oil code up in the gas list
+  `wtc-gb-faults`: F30, W35, F37, F38, F41, F47 and F55 mean other things there. Metadata only,
+  the CSV does not change. A client that does not know the scheme shows the number without a
+  label, as before.
+- **WTC-OB: service counter and burner hours are two counters.** A WTC-OB 18-B H-O (automat
+  05.20) read the service counter at 903 and the burner hours at 3661 (`EOSSCHFRE`); the 35-B had
+  shown 340 for both. Only the comment of `ob/ServiceCounter` changes.
+
 ## 3.7.0 (2026-12-18)
 
 3.7.0: a WRSol file is added, and every WRSol message moves to a new circuit, two of them under

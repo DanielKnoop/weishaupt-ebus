@@ -1149,10 +1149,10 @@ registers called "not defined" below has an `@ext` on either.
 
 *WRSol pump speed, 2026-12-18:* `wrsol/CollectorPumpSpeed`, `0xf53c` on 2522 (UIN ÷ 10, %),
 read by ThomasPietrzak while the pump started and twice beside PS on the panel; fork branch
-`wrsol-pump-speed` (from `c0dc97a`), workbench branch of the same name, not pushed, for the next
-release. A second commit adds it to the 2422 file at the vendor's `0xf530` (droppable on its
-own); its label ("Solar pump speed", « Vitesse pompe solaire », "Drehzahl Solarpumpe",
-"Toerental zonnepomp") waits for the owner's acceptance
+`wrsol-pump-speed` (from `c0dc97a`), workbench branch of the same name; **released as 3.8.0**,
+with the 2422 file at the vendor's `0xf530` (owner's decision, 2026-12-18) and the label ("Solar
+pump speed", « Vitesse pompe solaire », "Drehzahl Solarpumpe", "Toerental zonnepomp") accepted
+by the owner the same day
 ([record](../evidence/sol-identification.md), "Pump speed").
 
 Not ready, though listed as candidates: WRSol collector power and average pump speed (`0xf542`,
@@ -1255,10 +1255,9 @@ bytes (2422, 2.1, 1.x).
 |---|---|---|
 | **3.6.0** | ga315 P31, P41 | clients on 3.5.0 (in progress); then announce on `#1` |
 | **3.7.0** | 13 room-unit vendor codes from the service tool form (decided, section below); whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
-| **3.8.0** | WRSol 2522 pump speed / average speed / collector power / flow; ga315 P36 / P37 as slot reads; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
+| **3.8.0** (prepared 2026-12-18) | released content: WRSol pump speed (2522 read, 2422 from the map), WTC-OB fault list `wtc-ob-faults`, second WTC-OB report comments. Still open for a later release: WRSol average speed / collector power / flow; ga315 P36 / P37 as slot reads; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
 
 | **3.7.0** | whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
-| **3.8.0** | WRSol 2522 pump speed / average speed / collector power / flow; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
 | **3.9.0 or later** | WRSol 2.1 (`10 06`); WRSol 1.x per software; WTC-OB 5101; room unit 8002 file; WCM-SOL; `1c.w.fs4` | each its contact's bytes (b) |
 | **3.7.0 (decided 2026-12-18)** | Rename `BufferTopTemp` / `BufferBottomTemp` → `StorageTopTemp` / `StorageBottomTemp` (variant 54, TSU on his panel), with `renamed_from`; on fork branch `wrsol-240` | clients follow `renamed_from` |
 
@@ -1358,7 +1357,7 @@ point at slope 14 noted in [heating-curve.md](../evidence/heating-curve.md), the
 `ob-18b-report` (`ef7af66`, one commit on `weishaupt` `90ab70c`, which does not hold the 3.6.0
 ga315 commits `255804f` / `251b01d` yet: comments of `ServiceCounter` and
 `_oilFaultKind`, metadata evidence; `INTEGRATION=ob-18b-report BENCH=1 scripts/integrate.sh`
-green, bench 9 runs stock and fork), to merge into `weishaupt` by the main session. Contributors:
+green, bench 9 runs stock and fork); **released as 3.8.0**. Contributors:
 EOSSCHFRE added to `README.md` and the notice. Open: the
 panel questions of the record; add-on and report proposals in the shared notes (hand-over
 `eosschfre-report-handover.md`).
@@ -1386,7 +1385,7 @@ accepted by the owner (2026-12-18). Open:
   `ga12/InstallerParameters3`, with a text value list, built on a branch from `ga12-more` by the
   session working on their scale. Offsets kept in the record (`0x1c`, `0x1e`, `0x24`).
 
-### Oil fault-code list `wtc-ob-faults` (2026-12-18) — labels accepted, for 3.7.0
+### Oil fault-code list `wtc-ob-faults` (2026-12-18) — labels accepted, released as 3.8.0
 
 What the numbers of the WTC-OB fault history mean, from manual 83314005 (1/2024-06, chapters
 10.3 and 10.4, pp. 106–113; the 04/2022 edition prints the same list; Dutch and German editions not
