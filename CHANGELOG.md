@@ -13,9 +13,9 @@ sees. Compatible with 3.5.0: no existing message or field is renamed, removed or
   `InstallerParameters4` (`a7 02 1f`, field `PumpRunOnHeating`, P41 in the low six bits of
   `0x1f`), read only; `InstallerParameters` keeps exactly its fields of 3.5.0.
   On one WTC 25-A both equal the display (44 °C, 3 min), placed by the vendor tool's table, whose
-  two check bytes of the block (`0x3c`, `0x43`) the same unit's EEPROM dump confirms. The request
-  `23 32 17` and `a7 02 1f` have not been seen answered yet; on that installation P31 is moved several times a
-  day by a room-led control. P36 and P37 equal the display too but are left out: their scale has
+  two check bytes of the block (`0x3c`, `0x43`) the same unit's EEPROM dump confirms. The requests
+  `23 32 17` and `a7 02 1f` have not been seen answered yet. On that installation P31 is moved
+  several times a day by a room-led control. P36 and P37 equal the display too but are left out: their scale has
   no integer divisor in ebusd. EEPROM dump and display values given by `turbolooser` on
   `aghulas/weishaupt-ebus#1` ([record](evidence/second-installation-ebus2mqtt.md), section 7).
 - **Metadata:** two entries, "Maximum flow temperature (P31)" and "Pump run-on, heating (P41)",
