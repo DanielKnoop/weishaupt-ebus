@@ -72,17 +72,33 @@ class TestFileKeyed(unittest.TestCase):
 
 class TestSubsetFiles(unittest.TestCase):
     def test_a_second_file_with_every_message_is_not_listed(self):
-        msgs = {"wrsol/A": {"circuit": "wrsol", "name": "A", "also": [{"file": "fc..wrsol.SW2422", "address": "fc",
+        msgs = {"wrsol/A": {"circuit": "wrsol", "name": "A", "file": "15..wrsol.SW2522", "address": "15",
+                            "ids": {"r": "0"}, "also": [{"file": "fc..wrsol.SW2422", "address": "fc",
                                                                        "ids": {"r": "1"}}]}}
         self.assertEqual(md.subset_files(msgs), {})
 
     def test_writes_are_those_with_a_write_line_in_the_second_file(self):
         also = lambda ids: [{"file": "35.w.fs1.HW0000", "address": "35", "ids": ids}]
-        msgs = {"fs1/A": {"circuit": "fs1", "name": "A", "also": also({"r": "1", "w": "2"})},
-                "fs1/B": {"circuit": "fs1", "name": "B", "also": also({"r": "3"})},
-                "fs1/C": {"circuit": "fs1", "name": "C"}}
+        own = {"file": "35.w.fs1", "address": "35", "ids": {"r": "0"}}
+        msgs = {"fs1/A": {"circuit": "fs1", "name": "A", **own, "also": also({"r": "1", "w": "2"})},
+                "fs1/B": {"circuit": "fs1", "name": "B", **own, "also": also({"r": "3"})},
+                "fs1/C": {"circuit": "fs1", "name": "C", **own}}
         self.assertEqual(md.subset_files(msgs), {"35.w.fs1.HW0000": {
             "circuit": "fs1", "address": "35", "holds": ["A", "B"], "writes": ["A"]}})
+
+    def test_a_second_file_with_messages_of_its_own(self):
+        # the remote control's file: hidden Fb<name> messages, none of the room unit's
+        msgs = {"fs1/A": {"circuit": "fs1", "name": "A", "file": "35.w.fs1", "address": "35", "ids": {"r": "0", "w": "1"}},
+                "fs1/FbA": {"circuit": "fs1", "name": "FbA", "file": "35.w.fs1.HW0000", "address": "35",
+                            "ids": {"r": "2"}}}
+        self.assertEqual(md.subset_files(msgs), {"35.w.fs1.HW0000": {
+            "circuit": "fs1", "address": "35", "holds": ["FbA"], "writes": []}})
+
+    def test_the_broadcast_file_is_no_second_file(self):
+        msgs = {"ka/A": {"circuit": "ka", "name": "A", "file": "15.w.ka", "address": "15", "ids": {"r": "0"}},
+                "ka/Status": {"circuit": "ka", "name": "Status", "file": "broadcast", "address": "15",
+                              "ids": {"u": "1"}}}
+        self.assertEqual(md.subset_files(msgs), {})
 
 
 if __name__ == "__main__":
