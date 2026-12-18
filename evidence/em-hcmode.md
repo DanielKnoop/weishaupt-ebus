@@ -239,3 +239,26 @@ of a room unit that sends about -100 in `HcMode` would show whether it answers t
 
 **Not verified.** As above: the case was not seen on the test site; the threshold rests on the
 two third-party sources and the former range of the field.
+
+## Addition of 2026-12-18 — the room controller's part was read one byte off
+
+**What.** Bytes 1–4 of the master part are not two `D2B`: byte 1 is not interpreted, bytes 2–3
+are the flow setpoint (whole degrees, then 1/256) and byte 4 the room temperature in signed whole
+degrees. The proof, against the room units' own registers read in the same snapshot, and the
+third-party telegrams are in [hcmode-layout.md](hcmode-layout.md). The two additions of
+2026-12-16 above rest on the old layout: the "about -100, the fraction varies" of a room unit
+without room temperature was the setpoint's fraction read as the room's; that room unit sends
+exactly `9c`, -100. `absent_below = -50.0` stays on `roomtemp`.
+
+The four exchanges of this record, read with the corrected definition (`read -v -c <circuit>
+HcMode`, fixtures of [fixtures.toml](fixtures.toml)); the answer part is unchanged:
+
+| Circuit, date | Master part | `SupplyHCSetTemp` new (old) | `RoomTemp` new (old) |
+|---|---|---|---|
+| em1, 2026-11-16 | `01 00 31 4d 1b 08 ff` | 49.3 (49.0) | 27 (27.3) |
+| em1, 2026-11-18 | `01 00 06 4d 17 08 ff` | 6.3 (6.0) | 23 (23.3) |
+| em2, 2026-11-18 | `01 00 05 e6 17 08 ff` | 5.9 (5.0) | 23 (23.9) |
+| em3, 2026-11-18 | `03 00 1b b3 17 00 ff` | 27.7 (27.0) | 23 (23.7) |
+
+The low setpoints of em1 and em2 go with their flag byte `01` (`Heating` off); em3, heating,
+asks 27.7 for a flow of 25.8.

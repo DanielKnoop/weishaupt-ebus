@@ -116,3 +116,11 @@ Left out, read on the three units the same day:
 | operating mode, circuit type, control variation, construction type and other choices | small integers | value lists come from the running configuration only |
 | weekly programs (sub-byte `14`, `15`, `16` heating, `17` hot water, `1a` circulation, 21 slots each) | answered with two bytes per slot | a lot of its own (rule 5); slot format not compared with lot A for this record |
 | most other candidates of the running configuration | `00 80` or `18 fc` | not available on this device type |
+
+## Addition of 2026-12-18 — the `50 14` figures above were read one byte off
+
+Points 4 (`SupplyHCSetTemp`, `RoomTemp`) compare the registers with the `50 14` telegrams of the
+same snapshot under the layout of that time. With the layout of
+[hcmode-layout.md](hcmode-layout.md) the setpoints in the telegrams are 42.30, 43.00 and 43.80,
+the register values exactly, and the room temperatures 28, 28 and 28 in whole degrees (registers
+28.2, 28.2, 28.4). These pairs are the proof of that record.
