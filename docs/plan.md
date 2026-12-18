@@ -1150,7 +1150,8 @@ registers called "not defined" below has an `@ext` on either.
 *WRSol pump speed, 2026-12-18:* `wrsol/CollectorPumpSpeed`, `0xf53c` on 2522 (UIN ÷ 10, %),
 read by ThomasPietrzak while the pump started and twice beside PS on the panel; fork branch
 `wrsol-pump-speed` (from `c0dc97a`), workbench branch of the same name, not pushed, for the next
-release. Its label ("Solar pump speed", « Vitesse pompe solaire », "Drehzahl Solarpumpe",
+release. A second commit adds it to the 2422 file at the vendor's `0xf530` (droppable on its
+own); its label ("Solar pump speed", « Vitesse pompe solaire », "Drehzahl Solarpumpe",
 "Toerental zonnepomp") waits for the owner's acceptance
 ([record](../evidence/sol-identification.md), "Pump speed").
 

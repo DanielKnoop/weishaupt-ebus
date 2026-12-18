@@ -17,7 +17,7 @@ fork's own TEM files only; upstream's `tem/` files are not shipped (its `tem/15.
 pump, is not compiled upstream either).
 
 From 3.7.0, `tem/fc..wrsol.SW2422` (fork, `src/tem/fc..wrsol.SW2422.tsp`) defines the same
-seven values for the WRSol at internal version 2.40 (software 2422, slave `fc`, master `f7`), at
+seven values (eight with the pump speed, from the release after 3.7.0) for the WRSol at internal version 2.40 (software 2422, slave `fc`, master `f7`), at
 the addresses of the vendor's RAM map for that version. **That file rests on the vendor document
 and the 2522 display comparison; no unit with software 2422 has been read next to its display**
 (section "Software 2422 file").
@@ -511,9 +511,14 @@ with the address low byte first and length 2:
 - **Signed temperatures.** kneschi2's file reads the tank pair and the collector maximum as
   unsigned; the vendor map and the 2522 file read every temperature as signed tenths. The file
   follows the vendor.
-- **Not included.** The other 36 entries of the map (pump speed, power, flow, second collector,
-  …): none of them is equal to a display value on any unit (table "The other `0xf5xx` entries").
-  The pump speed is since 2026-12-18 on the 2522 unit (section "Pump speed"); not added here.
+- **Pump speed (from the release after 3.7.0).** `CollectorPumpSpeed` at `0xf530` (ID
+  `30 f5 02`), the vendor's Drehzahl_K1, UIN ÷ 10, %: the same rule as the seven, once the 2522
+  value at `0xf53c` (+0x0c) was read next to the display (section "Pump speed"). Defined as in
+  the 2522 file but for the request ID. In a commit of its own, as it extends the vendor-document
+  basis to one more entry.
+- **Not included.** The other 35 entries of the map (power, average speed, flow, second
+  collector, …): none of them is equal to a display value on any unit (table "The other `0xf5xx`
+  entries").
 - **Circuit name.** The circuit of the 2522 file (owner's decision of 2026-12-18; `wrsol` from
   3.7.0, section "Circuit wrsol"): a client sees one solar controller with the same message
   names whichever file the scan loads (`15` with 2522, `fc` with 2422). The TypeSpec namespace
