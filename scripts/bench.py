@@ -16,6 +16,9 @@ For every profile under bench/profiles/ (or the ones given) and every run of it,
    - reads: every read the profile can answer (fixtures of the circuits of its devices) read by
      ebusd itself (`read -f -v`), decoded to the value of the evidence record,
    - the status broadcast from f1 decoded by the message the run names, and by it only;
+   a run whose only fault is an expected file that ebusd's scan did not load (an intermittent
+   miss of the bench) is run again, twice at most, each attempt checked in full and logged with
+   its cause; the summary counts these scan retries;
 4. with --bridge, runs the weishaupt2mqtt bridge of that checkout and Mosquitto against the same
    ebusd, and checks `bridge/info` and the published state (scripts/bench_bridge.py).
 
@@ -337,36 +340,79 @@ def unpack(archive, into):
     return hits[0]
 
 
-def run_profile(path, tree, which, verbose=True, log_dir=None):
+SCAN_MISS = re.compile(r"^address ([0-9a-f]{2}): no file loaded, expected (?!none$)")
+SCAN_RETRIES = 2  # further attempts of a run whose only fault is an intermittent scan miss
+
+
+def scan_miss_retryable(bad):
+    """The addresses of a run's problems when the run failed only because ebusd's scan missed an
+    expected file (seen intermittently on the bench, each time loaded on a rerun), else None.
+    Besides the misses themselves, only their consequences are admitted: the status broadcast held
+    by another message (its holder is in a missed file) and ebusd lines about the scan of a missed
+    address. Any other problem (a wrong file, a read, a cut file, any other error line) is not
+    retried. A retry is a whole new run with every check: nothing is relaxed on the last one."""
+    missed = {m.group(1) for b in bad for m in [SCAN_MISS.match(b)] if m}
+    if not missed:
+        return None
+    for b in bad:
+        if SCAN_MISS.match(b) or b.startswith("the status broadcast from f1 is held by"):
+            continue
+        m = re.match(r"ebusd: .*\bscan(?: config)? ([0-9a-f]{2})\b", b)
+        if m and m.group(1) in missed:
+            continue
+        return None
+    return sorted(missed)
+
+
+def _attempt(profile, run, n, tree, msgs, which, log_dir, suffix=""):
+    """One run of a profile: adapter, ebusd, checks. Returns (result, problems, unmatched)."""
+    scan = run.get("scan", "")
+    log = open(os.path.join(log_dir, f"{profile.name}-{n}{suffix}-bus.log"), "w") if log_dir else None
+    adapter = busim.TcpAdapter(profile, "127.0.0.1", 0, log)
+    ebusd = None
+    try:
+        ebusd = Ebusd(which, tree, adapter.port, scan)
+        if not ebusd.wait_up():
+            raise RuntimeError("ebusd did not answer on its command port:\n" + ebusd.logs()[-2000:])
+        result, bad = check_run(ebusd, profile, run, tree, msgs)
+        result["bus"] = dict(adapter.bus.counts)
+        if log_dir:
+            with open(os.path.join(log_dir, f"{profile.name}-{n}{suffix}-ebusd.log"), "w") as f:
+                f.write(ebusd.logs())
+    except Exception as e:  # noqa: BLE001  a run that cannot start is a failure of the run
+        result, bad = {}, [f"run did not complete: {e}"]
+    finally:
+        if ebusd:
+            ebusd.stop()
+        adapter.stop()
+        if log:
+            log.close()
+    return result, bad, len(adapter.bus.unmatched)
+
+
+def run_profile(path, tree, which, verbose=True, log_dir=None, attempt=_attempt):
     profile = busim.Profile(path, tree, FIXTURES)
     msgs = busim.lot_messages(tree)
     out, failures = [], 0
     for n, run in enumerate(profile.doc.get("run", [{}]), 1):
         scan = run.get("scan", "")
         label = f"{profile.name} / run {n} (--scanconfig{'=' + scan if scan else ''}, {which})"
-        log = open(os.path.join(log_dir, f"{profile.name}-{n}-bus.log"), "w") if log_dir else None
-        adapter = busim.TcpAdapter(profile, "127.0.0.1", 0, log)
-        ebusd = None
-        try:
-            ebusd = Ebusd(which, tree, adapter.port, scan)
-            if not ebusd.wait_up():
-                raise RuntimeError("ebusd did not answer on its command port:\n" + ebusd.logs()[-2000:])
-            result, bad = check_run(ebusd, profile, run, tree, msgs)
-            result["bus"] = dict(adapter.bus.counts)
-            if log_dir:
-                with open(os.path.join(log_dir, f"{profile.name}-{n}-ebusd.log"), "w") as f:
-                    f.write(ebusd.logs())
-        except Exception as e:  # noqa: BLE001  a run that cannot start is a failure of the run
-            result, bad = {}, [f"run did not complete: {e}"]
-        finally:
-            if ebusd:
-                ebusd.stop()
-            adapter.stop()
-            if log:
-                log.close()
+        causes = []  # one per retry: the problems of the attempt that was retried
+        result, bad, unmatched = attempt(profile, run, n, tree, msgs, which, log_dir)
+        while len(causes) < SCAN_RETRIES:
+            missed = scan_miss_retryable(bad)
+            if not missed:
+                break
+            causes.append({"missed": missed, "problems": bad})
+            if verbose:
+                print(f"retry {label} ({len(causes)}/{SCAN_RETRIES}): scan missed the file at "
+                      f"{', '.join(missed)}: {'; '.join(bad)}", flush=True)
+            result, bad, unmatched = attempt(profile, run, n, tree, msgs, which, log_dir,
+                                             suffix=f"-retry{len(causes)}")
         result.update({"profile": profile.name, "run": n, "scan": scan, "ebusd": which,
                        "known_limit": run.get("known_limit"), "problems": bad,
-                       "unmatched_requests": len(adapter.bus.unmatched)})
+                       "unmatched_requests": unmatched,
+                       "scan_retries": len(causes), "scan_retry_causes": causes})
         out.append(result)
         failures += bool(bad)
         if verbose:
@@ -374,6 +420,7 @@ def run_profile(path, tree, which, verbose=True, log_dir=None):
                   f"reads {result.get('reads', 0)} ({result.get('reads_failed', 0)} failed), "
                   f"status {', '.join(result.get('status_holders', [])) or '-'}, "
                   f"retries {result.get('retries', 0)}"
+                  + (f", scan retries {len(causes)}" if causes else "")
                   + (f"  [known limit: {run['known_limit']}]" if run.get("known_limit") else ""), flush=True)
             for b in bad[:40]:
                 print("       " + b)
@@ -419,7 +466,11 @@ def main():
     if a.json:
         with open(a.json, "w") as f:
             json.dump(results, f, indent=1)
-    print(f"bench: {'FAIL' if failures else 'ok'}, {len(results)} run(s), {failures} failed")
+    scan_retries = sum(r.get("scan_retries", 0) for r in results)
+    print(f"bench: {'FAIL' if failures else 'ok'}, {len(results)} run(s), {failures} failed, "
+          f"{scan_retries} scan retr{'y' if scan_retries == 1 else 'ies'}"
+          + (" (" + ", ".join(f"{r['profile']} run {r['run']} x{r['scan_retries']}" for r in results
+                             if r.get("scan_retries")) + ")" if scan_retries else ""))
     return 1 if failures else 0
 
 

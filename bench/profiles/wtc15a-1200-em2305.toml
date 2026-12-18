@@ -1,0 +1,76 @@
+# A gas WTC 15-A K-PEA (automat software 12.00, hardware 03.02), a heating module answering 23.05
+# at 51, a room unit 27.26 at 75 (third-party data: third-party-forum-and-repositories, section 1
+# for the scan results and section 8 for the one raw line, msg1369309). The status broadcast below
+# is copied from section 8; it carries a value in byte 6 (storagetemp in the release, 28.0 °C in
+# half degrees). The bench checks which message holds it, not its values.
+#
+# Identification answers: the post gives only ebusd's summary of the scan. Composed as in
+# wtc25a-0315-wrsol (manufacturer 50, the ID padded with spaces, software, hardware, ff ff where
+# the result has none). At f6, "WWST?" means a fifth ID byte that does not print: b1 is used, the
+# byte of the raw f6 answers of two other automats (msg1296172, msg1329664), not this one's.
+#
+# Discovery: the only traffic on record is the status broadcast from f1, so with plain --scanconfig
+# ebusd scans f6 only; what addressed 08, 51 and 75 on that bus is not in the post (ebusd scanned
+# them there). Run 1 asserts that limit; runs 2 and 3 name the address, as --scanconfig=08 does
+# for a boiler alone: 08 gets ga12, 51 gets em2 for module software 23.05. 75 (fs2, loaded by
+# address for any W answer) is not run on its own: the other profiles cover it.
+
+name = "wtc15a-1200-em2305"
+equipment = "WTC 15-A K-PEA (automat 12.00, HW 03.02), heating module 23.05 at 51, room unit 27.26 at 75, no system manager"
+
+[[device]]
+slave = "08"
+ident = "0a 50 57 20 20 20 20 12 00 03 02"   # composed from the scan result W;1200;0302
+[[device]]
+slave = "f6"
+ident = "0a 50 57 57 53 54 b1 12 00 03 02"   # composed from WWST?;1200;0302 (b1 assumed, see above)
+[[device]]
+slave = "51"
+ident = "0a 50 57 20 20 20 20 23 05 ff ff"   # composed from the scan result W;2305;-
+[[device]]
+slave = "75"
+ident = "0a 50 57 20 20 20 20 27 26 ff ff"   # composed from the scan result W;2726;-
+
+[[traffic]]                                   # the status broadcast from f1, the one raw line
+telegram = "f1 fe 50 0a 0d 01 00 07 00 00 68 38 6e 00 0e c3 10 08"
+label = "f1 status 50 0a (msg1369309)"
+every = 20
+first = 2
+
+[[run]]
+scan = ""                                     # --scanconfig: only f1 is seen, so only f6 is scanned
+known_limit = "08, 51 and 75 are not scanned without --scanconfig=<address>: no traffic of their masters is on record"
+allowed_errors = [
+  'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
+  'scan config f6: ERR: element not found',
+]
+scanned = { "f6" = "Kromschroeder" }
+[run.files]
+"08" = ""
+"51" = ""
+"75" = ""
+"f6" = ""
+[run.status]
+message = ""                                  # nothing of kromschroeder/ is loaded, not even broadcast.csv
+
+[[run]]
+scan = "08"                                   # --scanconfig=08, as the release notice advises
+allowed_errors = [
+  'scan config f6: no file from kromschroeder with prefix f6 found',
+  'scan config f6: ERR: element not found',
+]
+scanned = { "08" = "Kromschroeder" }
+[run.files]
+"08" = "kromschroeder/08.w.ga12.SW1200.csv"
+[run.status]
+message = "ga12/Status"
+
+[[run]]
+scan = "51"                                   # --scanconfig=51: the module of software 23.05
+allowed_errors = [
+  'scan config f6: no file from kromschroeder with prefix f6 found',
+  'scan config f6: ERR: element not found',
+]
+scanned = { "51" = "Kromschroeder" }
+[run.files]
+"51" = "kromschroeder/51.w.em2.csv"

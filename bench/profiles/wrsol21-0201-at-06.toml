@@ -1,0 +1,34 @@
+# A WRSol 2.1 solar controller (manufacturer TEM, software 02.01, hardware 65.21) answering at 06,
+# not at 15 (sol-identification, table of scan answers: an ebusd log of john30/ebusd-configuration#9,
+# comment of 2024-11-22). The installation also has a WTC, a WCM-FS at master 70 and a module at
+# 51; they are not modelled here (no identification of theirs on record), the profile is the
+# WRSol alone.
+#
+# Identification answer: composed from ebusd's line (ID "wrsol" as ebusd prints it lowercase,
+# "WRSOL" in the scan result of the same version at 15, msg749385): manufacturer 10, "WRSOL",
+# software 02 01, hardware 65 21.
+#
+# Discovery: what made ebusd scan 06 on that bus is not on record (no telegram of master 01 in the
+# log). The run names the address. Expected: the controller identified as TEM, no file (the
+# release has a WRSol file for software 25.22 at 15 only); the 2.1 family reads through 10 06, not
+# yet defined (docs/plan.md, "Roadmap after 3.6.0", row 4).
+
+name = "wrsol21-0201-at-06"
+equipment = "WRSol 2.1 (TEM, software 02.01, HW 65.21) at 06, alone"
+
+[[device]]
+slave = "06"
+ident = "0a 10 57 52 53 4f 4c 02 01 65 21"   # composed from TEM;WRSOL;0201;6521
+
+[[run]]
+scan = "06"                                   # --scanconfig=06: no traffic of master 01 on record
+allowed_errors = [
+  'scan config 06: no file from tem with prefix 06 found',  # identified, no file (expected)
+  'scan config 06: ERR: element not found',
+  'initial scan failed: ERR: element not found',            # --scanconfig=06 with no file there: ebusd
+]                                                           # reports its single scan as failed and retries it
+scanned = { "06" = "TEM" }
+[run.files]
+"06" = ""
+[run.status]
+message = ""                                  # no boiler modelled

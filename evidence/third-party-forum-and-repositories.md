@@ -296,6 +296,57 @@ room unit. Neither side shows the other's case.
 - **Fault codes and the error history at `0x29f`** of the WTC 15-A are in J0EK3R's 2017 files;
   not compared here.
 
+## 8. Raw lines replayed on the test bench (2026-12-18)
+
+Read again on 2026-12-18 from the posts (public pages, no login) for the profiles of
+`bench/profiles/` that cite this section. Each line is an ebusd log line of the poster, copied
+as ebusd printed it (master part / slave part, no frame check bytes); the address of the
+poster's adapter is left out. What a log shows as a scan result (`scan 08: ;Kromschroeder;W
+;0510;5101`) is ebusd's text, not the answer bytes: a profile composes the answer from it and
+says so.
+
+**Oil boiler `0510/5101` with `W ;4241;5100` at `15` and `f6`** ([msg1330261](https://forum.fhem.de/index.php/topic,61017.msg1330261.html),
+log of 2025-01-12, ebusd 24.1, own address `31`). Masters seen, in this order: `f1`, `03`, `10`,
+`30`, `70`; ebusd then scanned `08`, `15`, `35`, `75`, `f6` with the answers of section 1.
+
+| Kind | Line |
+|---|---|
+| status broadcast from `f1` | `f1fe500a0d01000010ff52506000fc80fd24` (twice) |
+| status to the manager, `03` → `10` | `0310500a0d010000500052ff6000fc80fd08` (twice) |
+| heat demand, `10` → `03` | `10030507095503450200800046ff` (twice), `10030507095506450200800046ff` (twice) |
+| heat demand, `30` → `f1` | `30f1050709bb0335020080ff46ff` |
+| heat demand, `70` → `f1` | `70f1050709bbff30020080ffffff` |
+| broadcasts `09 03` from `f1` (unknown) | `f1fe090304f4020000`, `f1fe0903048e136060`, `f1fe0903042b13b100`, `f1fe09030476009001`, `f1fe09030478009101`; [msg1323246](https://forum.fhem.de/index.php/topic,61017.msg1323246.html) adds `f1fe0903042b138c01` |
+
+**WTC 15-A K-PEA, automat `1200/0302`** ([msg1369309](https://forum.fhem.de/index.php/topic,61017.msg1369309.html),
+2026-09-21). The post gives the scan results as ebusd's summary (`08` `W` 1200 / 0302, `51` `W`
+2305, `75` `W` 2726, `f6` `WWST?` 1200 / 0302), no answer bytes and no other traffic than one
+status broadcast: `f1fe500a0d010007000068386e000ec31008`.
+
+**"WTC-OW 15-A", automat `0410/5000`, WCM-FS 2.0** ([msg1329664](https://forum.fhem.de/index.php/topic,61017.msg1329664.html),
+log of 2025-01-05, ebusd 24.1 with `info` level, own address `31`). Masters seen: `30`, `f1`,
+then `07` (no telegram of `07` in the log); no line of `08`.
+
+| Kind | Line |
+|---|---|
+| scan answers | `3135070400 / 0a5057020008002726ffff`, `31f6070400 / 0a5057575354b104105000`, `310c070400 / 0affffff000080ffffffff` |
+| status broadcasts from `f1`, phase 13 | `f1fe500a0d010d7f425a50ff5a00085a082c`, `f1fe500a0d010d7f423e5aff5a00085a082c` |
+| phase 14 | `f1fe500a0d010e7f423e60ff5a00085a082c`, `f1fe500a0d010e7f423066ff5a00085a082c` |
+| phase 16 | `f1fe500a0d011047020068ff5a00085a082c`, `f1fe500a0d011047020066ff5a00085a082c`, `f1fe500a0d01104702005eff5a00085a082c` |
+| heat demand, `30` → `f1` | `30f1050709bb03c6020080ff62ff` (every 20 s) |
+| date and time from `30` | `30fe0700090008ff242305010725`, `30fe0700090008ff252305010725`, `30fe0700090008ff262305010725` |
+
+**WTC 32-A, WCM-EM 2.1, WCM-FS 2.0** ([msg1334012](https://forum.fhem.de/index.php/topic,61017.msg1334012.html),
+2025-02-16). No scan line and no raw status broadcast in the post (its status is ebusd's decoded
+line only). The exchanges with the module at `51`:
+
+| Kind | Line |
+|---|---|
+| `30` → `51`, `09 02` | `30510902030f0002 / 029201` (three times) |
+| `70` → `51`, `50 14` (section 3, "Refused 1") | `705150140703002a4d9c00ff / 0900013328009c049610` |
+| `70` → `51`, `09 02` | `70510902030c0a02 / 02eaff`, `7051090203290a02 / 020000` |
+| `70` → `51`, `09 03` | `7051090304200a0000 / 00`, `705109030485020000 / 00` |
+
 ## Fixtures
 
 None. The sources have no licence or are GPL-3.0, and rule 3 needs a bus read of this project

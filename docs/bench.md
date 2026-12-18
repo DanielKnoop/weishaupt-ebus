@@ -51,6 +51,14 @@ profile; where a record has only a scan result, the profile says the answer is c
   one the run names and no other (`""`: none).
 - **No ERR line.** Every error line of ebusd fails the run, unless the run lists it in
   `allowed_errors` (regular expressions, each with its reason in the profile).
+- **Scan retries.** A run whose only fault is an expected file that ebusd's scan did not load
+  (`address XX: no file loaded`, with at most its consequences: the status held by another
+  message, ebusd's error lines about the scan of that address) is run again, twice at most.
+  Seen intermittently on 2026-12-18 at `78`, `15` and `18` of three profiles, each loaded on a
+  rerun. Each retry is a new run checked in full, printed with its cause (`retry … (1/2): scan
+  missed the file at 78: …`) and counted (`scan retries` in the run's line, the summary and
+  the JSON with `scan_retry_causes`); a file still missing after the second retry fails the
+  run. A wrong file, a read, a cut file or any other error line is never retried.
 - The requests the bus did not know are counted (`unmatched_requests` in the JSON, each with the
   nearest known request in the bus log of `--logs`).
 
@@ -66,6 +74,11 @@ profile; where a record has only a scan result, the profile says the answer is c
 | `two-wtc-gb-manager-two-em-wrsol-16` | the test installation plus a WRSol 2.0 at `16` (setting 7, inferred: `evidence/sol-identification.md`, "eBUS address") | `--scanconfig`: the 9 files of the test installation, the WRSol identified at `16` with no file, `ka/Status` |
 | `wtc45a-1200-fs` | WTC 45-A (12.00 / HW 04.01), WCM-FS (master `30`), no system manager; third-party capture | `--scanconfig`: `08.w.ga12.SW1200`, `ga12/Status`; `35` not on record (timeout allowed) |
 | `wtc32-0424-two-fs-em` | WTC 32 (04.24 / HW 04.00), two WCM-FS, WCM-EM, no system manager; third-party log | `--scanconfig`: upstream `08..hc` (no file for 04.24), `35.w.fs1`, `51.w.em2`, `75.w.fs2` from `70`'s broadcast; `broadcast/KaStatus` |
+| `wtc-ob-5101-w4241-fs-em` | oil boiler 05.10 / HW 51.01, a Kromschröder `W` 42.41 / HW 51.00 at `15` and `f6`, room unit 27.30, `W` 72.03 at `75`; third-party log (forum msg1330261) | `--scanconfig`: upstream `08..hc` (no file for 51.01), `15.w.ka` for the 42.41 device (no software condition), `35.w.fs1`, `75.w.fs2`, `ka/Status`; `03` → `10` decodes as `ka/Boiler1Status` |
+| `wtc15a-1200-em2305` | WTC 15-A 12.00 / HW 03.02, module 23.05 at `51`, room unit at `75`; third-party scan results and one status broadcast (msg1369309) | `--scanconfig`: only `f6` scanned, nothing loads (known limit: no traffic of the other masters on record); `--scanconfig=08`: `08.w.ga12.SW1200`, `ga12/Status`; `--scanconfig=51`: `51.w.em2` |
+| `wtc-ow-0410-fs` | "WTC-OW 15-A" 04.10 / HW 50.00 (at `f6`), WCM-FS 27.26; third-party log (msg1329664) | `--scanconfig`: `35.w.fs1`, `f6` none, `broadcast/KaStatus` with phases 13, 14, 16; `08` not on record |
+| `wtc32a-em-hcmode` | WTC 32-A, WCM-EM 2.1 at `51` (placeholder identification), WCM-FS; third-party log (msg1334012) | `--scanconfig`: `51.w.em2`; the `70` → `51` `50 14` exchange decodes with no error (3.0.0 refuses it: fails there) |
+| `wrsol21-0201-at-06` | WRSol 2.1 (TEM, 02.01 / 65.21) at `06`, alone; third-party log (john30/ebusd-configuration#9) | `--scanconfig=06`: identified as TEM, no file |
 
 Profile format: comments in the files. A device: `slave`, `ident` (the `07 04` answer, length byte
 first), `circuits` (fixtures that answer; `bc3=bc1`: circuit `bc3` answered with the readings of
