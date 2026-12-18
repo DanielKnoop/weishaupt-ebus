@@ -1126,7 +1126,11 @@ registers called "not defined" below has an `@ext` on either.
    vendor-UI sources, never seen on a bus, and absent from the vendor tool's mode list. Low value
    (ebusd prints the number). **Owner decision**; label to accept. *Mode 20* (standby of the
    boiler) is in the tool's list ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 1): a label for
-   value 20 now has a vendor-tool source; same owner decision, same release.
+   value 20 now has a vendor-tool source; same owner decision, same release. *Mode 20 decided
+   2026-12-18:* added as `BoilerStandby` (fork branch `mode-20`, from `251b01d`), labels
+   accepted ("Boiler standby (WTC)", « Veille chaudière (WTC) », "Kessel-Standby (WTC)",
+   "Stand-by ketel (WTC)"), basis in [operating-mode](../evidence/operating-mode.md). Mode 255
+   stays open.
 4. **Comment on operating phases above 9** (no new value): "values above 9 also occur without a
    fault (19 at burner start on a 03.15 automat)", beside the existing gateway-manual comment.
    Comment-only, no client impact.
