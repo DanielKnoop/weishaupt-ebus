@@ -1235,15 +1235,18 @@ Owner's request through turbolooser's contact session, aimed at an announcement 
 branch `ga315-more` (from `weishaupt` `90ab70c`), workbench branch `ga315-more` (from
 `main` `ede8d36`). His EEPROM dump `0x00`–`0xdf` and four display values (P31, P36, P37, P41) went
 into [second-installation-ebus2mqtt.md](../evidence/second-installation-ebus2mqtt.md) section 7.
-`InstallerParameters0` (P31, request `23 32 17`, never seen answered) and P41 in
-`InstallerParameters`. Open:
+`InstallerParameters0` (P31, request `23 32 17`) and `InstallerParameters4` (P41, `a7 02 1f`),
+both requests never seen answered. P41 was first a field of `InstallerParameters`; on the owner's
+word (2026-12-18) it moved to a message of its own, since all three clients read that message's
+values by position and a bridge on 3.5.0 metadata would have published P41 as `pumploadmin`.
+`InstallerParameters` is identical to 3.5.0 (compiled CSV and metadata). Open:
 - **Version:** 3.6.0, the owner's word on 2026-12-18 (« go pour 3.6.0 »), after the clients on 3.5.0.
 - **P36, P37:** equal the display, but ×0.390625 + 0.39 has no integer divisor in ebusd. Asked
   for his raw `50 03` answers of slots `24` / `25`: if the value byte is the display value, slot
   reads with `percent0` take them.
 - **Fixtures:** no answer with its status byte exists for `23 32 17`, `e3 b2 27`, `f7 b2 33`;
-  asked for the raw answers of the requests behind his dump. P41 is in the fixture of
-  2026-11-27 (`df b2 1b`, complete answer).
+  asked for the raw answers of the requests behind his dump. No fixture for `a7 02 1f` either;
+  P41's byte stands in the complete answer of 2026-11-27 to `df b2 1b`, which no longer decodes it.
 
 ### Promised for the next definitions release (2026-12-18) — released as 3.5.0
 
