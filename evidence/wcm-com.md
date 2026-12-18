@@ -199,6 +199,45 @@ push 2021-09-08), shows a WTC-15A with a WCM-COM 1.0 Home and adds:
 - **The mode list adds 255 "Wie Leitstelle"** (as the control station), beside 5 summer and the
   others. Our `OperatingMode` list does not have it; on the bus it has not been seen.
 
+### Other HTTP-side sources (third party, read 2026-12-18)
+
+These sources were read by this project's WCM-COM contact session and are listed here unverified
+byte by byte. None has eBUS data:
+- [`4gismo/HA-Weishaupt-WCM-COM`](https://github.com/4gismo/HA-Weishaupt-WCM-COM), with its
+  predecessor `phamels/HA-Weishaupt-WCM-COM`;
+- the ioBroker WCM-COM module by foxriver76;
+- ioBroker forum topics 51333 and 62112.
+
+- **Telegram fields** (foxriver76): `[module type, bus id, command, info number, index, prot,
+  data low, data high]`. Command 1 reads, 2 writes, 255 is an error. Module types: 0 system,
+  10 WTC-G, 6 heating circuit, 3 WCM-SOL. The bus id is 0 in every example.
+- **IDs are per module type.** 2601 is collector T1 on the WCM-SOL, and `H1Status` (`0x0a29`)
+  in our heating-module files.
+- **WCM-SOL** (module 3), none of it in our files:
+  - 2601 T1 and 2602 T2, in tenths;
+  - 130 flow, in hundredths of l/min;
+  - 475 solar power, in hundredths of W;
+  - 118 B10 and 120 B11, in tenths.
+- **Boiler (WTC-G page "Fachmann")**:
+  - 31 = P30, 39 = P31, 34 = P32 (tenths);
+  - 323 = P34 (min), 345 = P38 (tenths of %), 384 = P52 (min);
+  - 2560 = P23, 3102 = P18 (whole °C).
+  `2560` and `3102` are in no file of 3.4.0.
+- **Scalings:**
+  - 3158 burner starts ×1000;
+  - 3159 hours ×100, 700 hours ×10;
+  - oil meter in litres = 3793 + 3792 × 1000.
+- **Mode 255 "Wie Leitstelle"** is in a second source: 4gismo's mode select, citing the device
+  XML element `idT0112HK`. The web element ids are the registers in hex (`idT0C1D` = 3101).
+- **A third installation writes 274 (`0x0112`)** through the WCM-COM: a WTC-G with one circuit
+  and an oil meter. No bus capture.
+- **Limits:**
+  - HTTP digest authentication, often switched off;
+  - about 19 IDs per request, the rest silently dropped;
+  - one user at a time: polling blocks the browser login.
+- **ioBroker 62112** is not about the WCM-COM. It has a WRSol 2.1 read over eBUS (user
+  Freeride79), handed to the WRSol contact session.
+
 ### What ebusd makes of it: offline run
 
 Stock ebusd 26.1 (`john30/ebusd:v26.1`, Docker), no bus (`-d /dev/null`), `--scanconfig=off`,
