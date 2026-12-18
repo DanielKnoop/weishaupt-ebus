@@ -1663,6 +1663,24 @@ state saved. Open: the value 14 ("as the remote station") of the type of operati
 tool's list only. Next: compare, in the tool's Terminal, an opening
 boiler window on the simulator and on the real interface (the owner's side, read only).
 
+### Device recognition of the vendor tool against ebusd's file choice (2026-12-18, study, no definition)
+
+How the tool's scan finds and tells devices apart, read in its code
+([record](../evidence/vendor-tool-bus-scan.md)): `07 04` only, sixteen addresses in a fixed
+order, and a type, configuration and hardware byte that ebusd drops (every Weishaupt device is
+`w` to ebusd). Seeds, each waiting for a contributor or the owner's decision:
+- Files without `SW`/`HW` (`15.w.ka`, `35.w.fs1`, `75.w.fs2`, `f5.w.fs3`, `50.w.em1` …
+  `57.w.em8`) load for FS 1.x room units, remote controls (26xx, modules 32xx), the heat-pump
+  room unit (8002) and a solar module at `15`, which the tool reads otherwise. Decide whether to
+  key them by software.
+- `08.w.ga315.SW0315`: the tool uses one table for every 03.xx on hardware 03.01 (`HW0301` would
+  follow it, once a 03.06 owner confirms the reads).
+- `08.w.ob.HW5103`: the tool separates software 04 from 05 (and ships no table for 05).
+- WTC-GB software other than 11.04, the boiler's own controller at `f6` (`wwst`), room units
+  #4–#8, the oil WTO, WCM first generation, WTC-A 04.24 on board 00, WCM-SOL: no file.
+- The tool writes register 40 of a remote control at `35` by itself (2-minute timer, on by
+  default) when it reads 80 or less: to tell owners who connect the tool with a remote control.
+
 ### WCM-COM gateway (2026-12-17, study, no definition)
 
 The vendor's network gateway, studied for replacing it and for running beside it ([record](../evidence/wcm-com.md), [design](design-wcm-com.md)). Replacement gaps: the operating-mode write (`12 01` read only; the WCM-COM's path is observed on a third-party WTC-60, ours needs the operator's write test of the 4-byte form), room units #4–#8, WCM-SOL. Coexistence: a WCM-COM at master `ff` collides with our `ff` writes; its writes are invisible to ebusd and HA stays stale up to the hourly settings poll. Next, for the client sessions on the owner's word: bridge detection of foreign masters and refresh after a foreign write, an integration repair; captures from an owner with a WCM-COM for a bench profile.
