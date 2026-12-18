@@ -1631,8 +1631,11 @@ offers "Mobile" only at an access level above 3 (the owner's). First session, 20
 ([record](../evidence/vendor-tool-simulator-2026-12-18.md)): handshake, scan, boiler parameters,
 fault history and room units worked. Fixed since: cyclic telegrams (`--tree`) for the windows the
 tool fills without asking, and the EEPROM check byte behind the Manufacturer tab's "CRC-Error!".
-Next: re-test those two; then compare, in the tool's Terminal, an opening boiler window on the
-simulator and on the real interface (the owner's side, read only).
+Re-tested the same day: both work (the cyclic telegrams yield to the tool; KA-WST fills from
+them). Answers the tool asks for that no message defines come from `bench/toolsim-readings.toml`,
+each from a record. The Statistic counters stay empty on the real bus too: the tool's code has
+no gate there; the fields are lost inside it. Next: compare, in the tool's Terminal, an opening
+boiler window on the simulator and on the real interface (the owner's side, read only).
 
 ### WCM-COM gateway (2026-12-17, study, no definition)
 

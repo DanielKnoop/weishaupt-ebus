@@ -240,6 +240,38 @@ in transparent mode handles arbitration and acknowledgements on the TCP route.
 - **Used by** the simulator for the vendor tool ([docs](../docs/vendor-tool-simulator.md)): it
   computes a check byte the state lacks.
 
+### The boiler window's Statistic tab (R5 form, 2026-12-18)
+
+Read in the code of the R5 boiler form, to find why its counter fields stay empty (on the real
+bus as on the simulator: [automat-statistics-inventory.md](automat-statistics-inventory.md),
+section 2; [vendor-tool-simulator-2026-12-18.md](vendor-tool-simulator-2026-12-18.md)).
+
+- **What the Read button sends.** One EEPROM range, one byte item per address, from two bytes
+  past `EEA_FCODE_NOT` to two bytes past `EEA_N_ZUE` (`0x196`–`0x1ed` in `WH11928`); EEPROM `0x24`
+  (the RAM symbol of the service interval, moved to the EEPROM by the parameter block's offset);
+  `EEA_MAINPARACRC` + 1 and + 2 (`0x305`, `0x306`); then a `50 22` read of registers `0x0001`
+  and `0x019a`. These are exactly the reads seen on the real bus and on the simulator, and all of
+  them were answered in both. A flag only keeps a second Read from starting while one runs.
+- **No gate.** Neither the Read routine nor the routine that handles the answers tests an access
+  level, a software or hardware version, a check byte or a flag. `EEA_STATI_AKTIV` (`0xfa` in
+  `WH11928`, the same address as `EEA_P_CODE`) is not named anywhere in the program.
+- **Two ways a field is filled.** The service figure (from `0x305`–`0x306`), P70 (from `0x24`)
+  and the CUI version are written by the form's own code when their answer comes in. The 36
+  counter fields (33 fault counters, burner starts, burner hours, mains switch-ons, operating
+  hours) are items of a generic list, each bound to its `EEA_` symbol with a data type of 2 or 3
+  bytes. Each answered byte is offered to that list; an item takes it when its key equals the
+  byte's address, its area is the EEPROM, and its device byte equals the request's. The key is
+  the item's last byte (address + 1 for 2 bytes, + 2 for 3 bytes) after subtracting a page
+  (`EEA_PAGE_DEFAULT` × 256; absent from `WH11928`, so 0). A matched item formats its value and
+  writes it into its field unconditionally.
+- **So far.** Every field the form fills itself shows; every field of the generic list stays
+  empty. The cause lies in the matching of answered bytes to the list's items, inside the
+  program, and no answer of the bus changes it: the real bus gives the same result. Not found:
+  which of the three conditions fails. *Inferred, not checked.*
+- **The other R5 symbol tables** (software 00, 01, 02, 10, 90, 91) were compared with `WH11928`:
+  10 has the same EEPROM layout; the others move ten EEPROM symbols, the fault counters 49 to 57
+  among them. None has `EEAEPIANF`/`EEAEPICRC`.
+
 ### Could ebusd use this adapter?
 
 Assessment, not a test:

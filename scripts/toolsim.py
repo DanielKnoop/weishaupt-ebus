@@ -34,7 +34,8 @@ telegrams alone, without asking. The tool always goes first: a cyclic telegram t
 after a SYN only when the tool is quiet (`ToolBus.tool_quiet`). `--no-cyclic` leaves them out.
 
 The state is seeded from evidence/fixtures.toml, the readings of the circuits the profile gives
-each device, and can be changed from the console (`set`). What the tool asks and the state
+each device, then from bench/toolsim-readings.toml (recorded answers to what the tool asks that
+no message defines), and can be changed from the console (`set`). What the tool asks and the state
 does not hold is answered as `--unknown` says and logged: that is what the simulator is for.
 
 Console commands (stdin): `mark <screen>` names the tool screen the next telegrams come from;
@@ -201,6 +202,20 @@ class SimDevice:
                         self.mem[(area, (addr + k) & 0xFFFF)] = slave[pos + k]
                     pos += n
                     self.seeded["mem"] += n
+
+    def seed_extra(self, readings):
+        for r in readings:
+            s = r["set"]
+            if "reg" in s:
+                reg, data = s["reg"]
+                b = busim.hexbytes(data)
+                self.regs[reg] = b[0] | b[1] << 8
+                self.seeded["reg"] += 1
+            if "mem" in s:
+                area, addr, data = s["mem"]
+                for k, v in enumerate(busim.hexbytes(data)):
+                    self.mem[(area, (addr + k) & 0xFFFF)] = v
+                self.seeded["mem"] += len(busim.hexbytes(data))
 
     def state(self):
         return {"regs": {str(k): v for k, v in sorted(self.regs.items())},
@@ -614,13 +629,28 @@ def serve_tcp(bus, host, port, allow):
 # ---------------------------------------------------------------------------------------------
 
 
-def build(profile_path, fixtures_path):
+TOOL_READINGS = os.path.join(ROOT, "bench", "toolsim-readings.toml")
+
+
+def tool_readings(path=TOOL_READINGS):
+    """The readings of bench/toolsim-readings.toml: what the tool asks for that no message
+    defines, as recorded (that file says how)."""
+    import tomllib
+    if not path or not os.path.exists(path):
+        return []
+    with open(path, "rb") as f:
+        return tomllib.load(f).get("reading", [])
+
+
+def build(profile_path, fixtures_path, extra_path=TOOL_READINGS):
     profile = busim.Profile(profile_path)
     readings = busim.fixture_readings(fixtures_path)
+    extra = tool_readings(extra_path)
     devices = {}
     for d in profile.devices.values():
         sd = SimDevice(d)
         sd.seed(readings)
+        sd.seed_extra(r for r in extra if int(r["device"], 16) == d.slave)
         devices[d.slave] = sd
     return profile, devices
 

@@ -1,0 +1,57 @@
+# Readings for the simulator of the vendor service tool (scripts/toolsim.py) that no ebusd
+# message defines, so that evidence/fixtures.toml cannot hold them: its readings are messages
+# ebusd decodes. The tool's screens ask for them, and a real device answered them.
+#
+# Same rule as the fixtures: a transcription. Each reading names its record (evidence) and the
+# day of the capture (date), and gives the request and the answer as the record writes them,
+# in one paragraph or table row of it; tests/test_toolsim.py checks that. `set` is what the
+# device's state takes from the answer, bytes in bus order:
+#   reg = [register, "lo hi"]        a register, as 50 22 or 09 02 answer it
+#   mem = [area, address, "bytes"]   memory bytes, as 50 00 answers them (area 2: EEPROM)
+# The simulator applies them after the fixtures, to the device of `device` when the bench
+# profile has it.
+
+# Boiler window, tab "Statistic": the 50 22 read of registers 0x0001 and 0x019a, boilers A and B
+# (0x019a is defined: SoftwareVersionCUI).
+[[reading]]
+device = "08"
+evidence = "automat-statistics-inventory"
+date = "2026-12-16"
+request = "a9 01 00 9a 01"
+answer = "00 00 11 04"
+set = { reg = [1, "00 00"] }
+
+[[reading]]
+device = "18"
+evidence = "automat-statistics-inventory"
+date = "2026-12-16"
+request = "a9 01 00 9a 01"
+answer = "00 00 11 04"
+set = { reg = [1, "00 00"] }
+
+# Same tab: EEPROM 0x305, burner hours at the last service (reference of info value I46).
+[[reading]]
+device = "08"
+evidence = "automat-statistics-inventory"
+date = "2026-12-16"
+request = "a5 06 03 12 05"
+answer = "4d 27"
+set = { mem = [2, 0x305, "4d 27"] }
+
+[[reading]]
+device = "18"
+evidence = "automat-statistics-inventory"
+date = "2026-12-16"
+request = "a5 06 03 12 05"
+answer = "4c ca"
+set = { mem = [2, 0x305, "4c ca"] }
+
+# System manager window "System heat control" (entry KA-WST at f6): its one request, register 3
+# (hot-water setpoint, 80 shown as 8).
+[[reading]]
+device = "f6"
+evidence = "service-tool-pass-2026-11-29"
+date = "2026-11-29"
+request = "ff f6 09 02 03 03 00 02"
+answer = "02 50 00"
+set = { reg = [3, "50 00"] }

@@ -2,6 +2,7 @@
 sends what the tool sends, as read from its code (docs/vendor-tool-simulator.md)."""
 import io
 import os
+import re
 import socket
 import sys
 import threading
@@ -168,6 +169,36 @@ class Session:
         self.tool.transact(0xFF, 0x08, 0x07, 0x04, [])
         last = self.log.getvalue().strip().splitlines()[-1]
         self.assertIn("[Boiler 1 / Info]", last)
+
+
+class ToolReadings(unittest.TestCase):
+    """bench/toolsim-readings.toml: every reading is in its record, and reaches the state."""
+
+    def paragraphs(self, name):
+        with open(os.path.join(ROOT, "evidence", name + ".md"), encoding="utf-8") as f:
+            text = f.read()
+        return [re.sub(r"\s+", " ", re.sub(r"[`|]", " ", p)) for p in re.split(r"\n\s*\n|\n(?=\|)", text)]
+
+    def test_readings_are_in_their_records(self):
+        import fixtures
+        rs = toolsim.tool_readings()
+        self.assertTrue(rs)
+        for r in rs:
+            paras = self.paragraphs(r["evidence"])
+            whole = " ".join(paras)
+            self.assertIn(r["date"], whole, r)
+            self.assertTrue(any(fixtures.holds(p, r["request"]) and fixtures.holds(p, r["answer"])
+                                for p in paras), r)
+            data = r["set"].get("reg", r["set"].get("mem"))[-1]
+            self.assertTrue(fixtures.holds(r["answer"], data), r)
+
+    def test_readings_reach_the_state(self):
+        _, devices = toolsim.build(PROFILE, FIXTURES)
+        self.assertEqual(devices[0x08].regs[1], 0)
+        self.assertEqual(devices[0x18].regs[1], 0)
+        self.assertEqual((devices[0x08].mem[(2, 0x305)], devices[0x08].mem[(2, 0x306)]), (0x4D, 0x27))
+        self.assertEqual((devices[0x18].mem[(2, 0x305)], devices[0x18].mem[(2, 0x306)]), (0x4C, 0xCA))
+        self.assertEqual(devices[0xF6].regs[3], 80)
 
 
 class EepromCheck(unittest.TestCase):
