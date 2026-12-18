@@ -330,6 +330,24 @@ offer: a list of registers per type in the code. The registers come from the rea
 send, which the simulator logs. On a real bus an entry would send room-unit reads, and on Write
 room-unit writes, to whichever device holds the second entry: it is for the simulator only.
 
+Run on the simulator the same day (batch 2, reads only, no Write): FS+EWW and EWW answered "no"
+to "FS1.0 ?", EM, then FS1 answered "yes". **Every room-unit read went to `f6`**, the system
+manager, the second entry after the bus scan; the hot water module windows also read address
+`05`. No write was sent. A bus scan afterwards restored the list.
+
+- FS 2.0 window with a hot water module: besides the user tab's registers, the hot water and
+  circulation programmes (`<day><pair> 17` and `<day><pair> 1a`, 5904–6002 and 6672–6770, as on
+  the real room unit) and registers 13, 257, 385, 1415, 2481, 5105, 5107, 65012.
+- Hot water module window (`05`): registers 83, 100, 128, 320, 384, 409, 410, 1193, 1257, 2601,
+  2661, 65019.
+- FS 1.x window: the same tabs; it read heating programmes 1–3 (`14`, `15`, `16`), the hot water
+  and circulation programmes and the engineer registers already known from the FS 2.0 window
+  (271, 272, 277, 296, 299, 306, 321, 702, 2414, 2417, 2419, …). Nothing in the reads tells the
+  two generations apart.
+
+None of these registers had an answer (the simulator holds no state for them at `f6`), so this
+gives which registers each screen asks for, not their meaning.
+
 ## The other programs
 
 - **Bus monitor and driver library**: generic tools of the eBUS user association. They show
