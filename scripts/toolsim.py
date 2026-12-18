@@ -5,6 +5,7 @@ to as if to its own adapter.
     scripts/toolsim.py <profile.toml> --bind <address> --allow <address of the tool's PC>
                        [--port 63154] [--log FILE] [--state FILE] [--unknown nan|zero|silent]
                        [--no-echo] [--trace] [--tree <release CSV tree>] [--no-cyclic]
+                       [--step-port 63155]
 
 The tool (docs/vendor-tool-simulator.md) reaches the simulator by TCP, its connection type
 "Mobile": it connects to the host name `cocopc`, port 63154, and runs its adapter handshake.
@@ -41,6 +42,11 @@ does not hold is answered as `--unknown` says and logged: that is what the simul
 Console commands (stdin): `mark <screen>` names the tool screen the next telegrams come from;
 `set <slave> reg <number> <value>`; `set <slave> mem <area> <address> <hex bytes>`;
 `show <slave> reg <number>`; `save`; `quit`. Numbers are decimal or 0x-prefixed.
+
+Step markers (`--step-port`): a second TCP port, on the same address and for the same peers as
+the tool's, takes lines `step <n> start <text>` and `step <n> end [<text>]` from the PC that runs
+a batch of screens, and writes them into the log, so that scripts/toolsim_report.py can tell the
+telegrams of each step. It takes nothing else: a marker never changes the simulated state.
 
 The simulator proves what the tool sends and how it shows the bytes it is given, never that a
 real device has a register. It never opens a real bus: no eBUS adapter is in the loop.
@@ -272,6 +278,15 @@ class ToolBus:
     def mark(self, screen):
         self.marker = screen or "-"
         self.note(f"--- screen: {self.marker}")
+
+    def step(self, n, kind, text):
+        """A step marker from the PC: start names the telegrams that follow, end closes them."""
+        if kind == "start":
+            self.marker = f"step {n}: {text}"
+            self.note(f"--- step {n} start: {text}")
+        else:
+            self.note(f"--- step {n} end: {text}")
+            self.marker = "-"
 
     # output ----------------------------------------------------------------------------------
 
@@ -626,6 +641,66 @@ def serve_tcp(bus, host, port, allow):
         conn.close()
 
 
+STEP_LINE = 200  # the longest marker line taken
+
+
+def parse_step(line):
+    """`step <n> start <text>` / `step <n> end [<text>]` -> (n, kind, text); anything else None."""
+    if len(line) > STEP_LINE or any(ord(c) < 0x20 or c in "[]" for c in line):
+        return None
+    words = line.split(None, 3)
+    if len(words) < 3 or words[0].lower() != "step" or not words[1].isdigit():
+        return None
+    kind = words[2].lower()
+    text = words[3].strip() if len(words) > 3 else ""
+    if kind not in ("start", "end") or (kind == "start" and not text):
+        return None
+    return int(words[1]), kind, text
+
+
+def serve_steps(bus, host, port, allow):
+    """Step markers: same address and peers as the tool; marker lines only, never a state change."""
+    if host in WILDCARDS:
+        raise SystemExit("--bind: one address of this machine, never all interfaces")
+    server = socket.create_server((host, port))
+    bus.note(f"step markers on {host}:{port}, accepting {', '.join(sorted(allow))} only")
+    while not bus.stopped.is_set():
+        conn, peer = server.accept()
+        if peer[0] not in allow:
+            bus.note(f"REFUSED a step-marker connection from {peer[0]} (not in --allow)")
+            conn.close()
+            continue
+        threading.Thread(target=_steps_from, args=(bus, conn), daemon=True).start()
+
+
+def _steps_from(bus, conn):
+    buf = b""
+    with conn:
+        conn.settimeout(600)
+        try:
+            while True:
+                data = conn.recv(512)
+                if not data:
+                    break
+                buf += data
+                while b"\n" in buf:
+                    raw, buf = buf.split(b"\n", 1)
+                    line = raw.decode("utf-8", "replace").strip()
+                    if not line:
+                        continue
+                    m = parse_step(line)
+                    if m:
+                        bus.step(*m)
+                        conn.sendall(b"ok\n")
+                    else:
+                        bus.note(f"step marker ignored: {line[:60]!r}")
+                        conn.sendall(b"?\n")
+                if len(buf) > STEP_LINE:
+                    buf = b""
+        except OSError:
+            pass
+
+
 # ---------------------------------------------------------------------------------------------
 
 
@@ -732,6 +807,8 @@ def main():
     ap.add_argument("--state", help="JSON file: loaded at start if present, saved at quit and on `save`")
     ap.add_argument("--tree", help="CSV tree of a release (an unpacked archive): adds the cyclic telegrams")
     ap.add_argument("--no-cyclic", action="store_true", help="no cyclic telegrams, even with --tree")
+    ap.add_argument("--step-port", type=int,
+                    help=f"also take step markers on this port (e.g. {DEFAULT_PORT + 1}), same address and peers")
     a = ap.parse_args()
 
     profile, devices = build(a.profile, a.fixtures)
@@ -767,6 +844,9 @@ def main():
         bus.note("no cyclic telegrams" + (" (--no-cyclic)" if a.no_cyclic else " (no --tree)"))
     threading.Thread(target=bus.run_syn, daemon=True).start()
     threading.Thread(target=console, args=(bus, devices, a.state), daemon=True).start()
+    if a.step_port:
+        threading.Thread(target=serve_steps, args=(bus, a.bind, a.step_port, set(a.allow)),
+                         daemon=True).start()
     try:
         serve_tcp(bus, a.bind, a.port, set(a.allow))
     except KeyboardInterrupt:

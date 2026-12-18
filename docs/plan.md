@@ -1403,7 +1403,13 @@ Re-tested the same day: both work (the cyclic telegrams yield to the tool; KA-WS
 them). Answers the tool asks for that no message defines come from `bench/toolsim-readings.toml`,
 each from a record. The Statistic counters stay empty on the real bus too: the tool's code has
 no gate there; the fields are lost inside it. Owner's decision (2026-12-18): a behaviour of
-this build of the tool, like the boiler process values; the tab is closed. Next: compare, in the tool's Terminal, an opening
+this build of the tool, like the boiler process values; the tab is closed. Write buttons of a room-unit
+window, on the simulator only ([record](../evidence/vendor-tool-writes-room-unit.md)): `09 03`
+plain register writes, same registers and bytes as ebusd's `50 23`; three behaviours of the
+tool that no writer of ours may copy (it writes fields it could not read, resets a date shown as
+"--", refuses a whole tab for one field out of range). Batches of steps now run without a round
+trip per step: step markers (`--step-port`) and a report per step (`scripts/toolsim_report.py`).
+Next: the type of operation's other entries; the second room unit's window. Next: compare, in the tool's Terminal, an opening
 boiler window on the simulator and on the real interface (the owner's side, read only).
 
 ### WCM-COM gateway (2026-12-17, study, no definition)
