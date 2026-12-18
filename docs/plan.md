@@ -1618,14 +1618,15 @@ for the owner in `out/outreach/` (not versioned).
 `scripts/toolsim.py` ([doc](vendor-tool-simulator.md)): a closed eBUS loop the vendor tool
 connects to, with the devices of a bench profile. Each device has a register and memory state,
 seeded from `evidence/fixtures.toml`; writes change it. The log gives every telegram with the
-screen marker the operator types. No serial capture was needed: the tool's code has a passive
-adapter type (raw eBUS on a COM port) and a TCP type, "Mobile", that connects to `cocopc:63154`
-([record](../evidence/vendor-software-analysis.md), "The connection types"). Tested with a scripted
-client only (`tests/test_toolsim.py`). Next, with the owner at the service PC (real adapter
-unplugged, `Cxe.Ini` copied, a `cocopc` line in the hosts file): first session on route A. It
-should check the handshake, the timing and the echo, then run the bus scan, one window per
-device, and one history tab. Its log becomes a record under `evidence/`. Route B (com0com) only if
-the `b` build lacks "Mobile"; it needs a download, asked first.
+screen marker the operator types. No serial capture was needed: the tool's TCP connection type,
+"Mobile", connects to `cocopc:63154` ([record](../evidence/vendor-software-analysis.md), "The
+connection types"). The simulator is a TCP server only: it opens no serial port, binds one
+address of the Mac and accepts the tool's PC only. Tested with a scripted client only
+(`tests/test_toolsim.py`). Next, when the owner is at the service PC (real adapter unplugged,
+`Cxe.Ini` copied, a `cocopc` line in the hosts file): the first session. It should check the
+handshake and the simulator's reply as the adapter (`--trace`), then run the bus scan, one window
+per device, and one history tab. Its log becomes a record under `evidence/`. If the `b` build
+lacks "Mobile", the passive COM route needs a driver and a separate decision.
 
 ### WCM-COM gateway (2026-12-17, study, no definition)
 
