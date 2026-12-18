@@ -20,8 +20,8 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   no integer divisor in ebusd; they are read in a message of their own
   ([record](evidence/wtc45a-third-party-data.md), last section).
 - **Metadata:** one entry, "Burner lock, gas type and pump", with "Burner short-cycle lock (P34)"
-  and "Maximum pump speed (P43)" as accepted for the oil and 03.15 files; "Gas type (P11)" and
-  its three values proposed.
+  and "Maximum pump speed (P43)" as accepted for the oil and 03.15 files; "Gas type (P11)", its three
+  values and the entry label accepted by the owner (2026-12-18).
 
 ## 3.6.0 (2026-12-18)
 
