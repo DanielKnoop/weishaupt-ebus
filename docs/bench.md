@@ -65,6 +65,7 @@ profile; where a record has only a scan result, the profile says the answer is c
 | `two-wtc-gb-manager-two-em-wrsol-16` | the test installation plus a WRSol 2.0 at `16` (setting 7, inferred: `evidence/sol-identification.md`, "eBUS address") | `--scanconfig`: the 9 files of the test installation, the WRSol identified at `16` with no file, `ka/Status` |
 | `wtc45a-1200-fs` | WTC 45-A (12.00 / HW 04.01), WCM-FS (master `30`), no system manager; third-party capture | `--scanconfig`: `08.w.ga12.SW1200`, `ga12/Status`; `35` not on record (timeout allowed) |
 | `wtc32-0424-two-fs-em` | WTC 32 (04.24 / HW 04.00), two WCM-FS, WCM-EM, no system manager; third-party log | `--scanconfig`: upstream `08..hc` (no file for 04.24), `35.w.fs1`, `51.w.em2`, `75.w.fs2` from `70`'s broadcast; `broadcast/KaStatus` |
+| `report-issue-9` | WTC-OB 18-B H-O (05.20 / HW 51.03), room-unit addresses `35` and `75` (27.30), WCM-EM at `51` (72.03), no system manager; the first installation report (`aghulas/weishaupt-ebus#9`), converted with a supplement: status from `f1` with the 35-B's bytes, a scan cycle of `00` assumed | `--scanconfig` (the add-on's): `08.w.ob.HW5103`, `35.w.fs1`, `51.w.em2`, `75.w.fs2`, 46 reads, `ob/Status` |
 
 Profile format: comments in the files. A device: `slave`, `ident` (the `07 04` answer, length byte
 first), `circuits` (fixtures that answer; `bc3=bc1`: circuit `bc3` answered with the readings of

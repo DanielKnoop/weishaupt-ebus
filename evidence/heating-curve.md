@@ -324,7 +324,11 @@ manager did not compute a curve of their own here.
   slope, and that the offset c0 does not, rests on the chart for any other slope. The write
   tests of 2026-11-18 changed each slope by 0.5 for under a minute. No statistics exist under
   today's entity ids for that day, hourly values could not resolve the step anyway, and the
-  entity ids of the time were not searched.
+  entity ids of the time were not searched. One third-party point agrees at slope 14.0
+  (2026-12-18, room unit software 27.30, control on the outside temperature only): setpoint
+  22.0, mixed outside 9.1, flow setpoint 48.6 against 48.58 from the formula
+  ([report-issue-9.md](report-issue-9.md); values decoded by the user's ebusd, no bytes). One
+  point; the established range is left at 19 to 21.
 - **The jump between slopes 9.5 and 10** (c0 = 0 below 10, about 7 K from 10) is in the vendor
   chart and agrees with the 7 K found on the bus at slopes 19–21. No circuit here runs with a
   slope under 10, so whether the units really jump there is not established. Only unit 1

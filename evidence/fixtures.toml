@@ -2859,3 +2859,51 @@ readings = [
   { message = "CollectorPumpHours", master = "4c f5 02", slave = "01 56", expect = { value = 22017 } },
   { message = "CollectorMaxTemp", master = "96 f5 02", slave = "1c 02", expect = { value = 54.0 } },
 ]
+
+# report-issue-9: reads of an installation report (aghulas/weishaupt-ebus#9), converted by scripts/report_to_profile.py
+[[block]]
+evidence = "report-issue-9"
+date = "2026-12-18"
+circuit = "em2"
+where = "row"
+readings = [
+  { message = "SupplyHCTemp", master = "90 0f 00", slave = "ca 01", expect = { value = 45.8 } },
+  { message = "SupplyHCSetTemp", master = "2c 04 00", slave = "e0 01", expect = { value = 48.0 } },
+  { message = "OperatingMode", master = "09 12 01", slave = "0b 00", expect = { value = "HeatingProgram1" } },
+]
+[[block]]
+evidence = "report-issue-9"
+date = "2026-12-18"
+circuit = "fs1"
+where = "row"
+readings = [
+  { message = "RoomTemp", master = "ec 11 00", slave = "b9 00", expect = { value = 18.5 } },
+  { message = "RoomSetpointTemp", master = "08 12 00", slave = "dc 00", expect = { value = 22.0 } },
+  { message = "RoomNormalTemp", master = "70 05 00", slave = "dc 00", expect = { value = 22.0 } },
+  { message = "GradientCurve", master = "cd 0e 01", slave = "87 00", expect = { value = 13.5 } },
+]
+[[block]]
+evidence = "report-issue-9"
+date = "2026-12-18"
+circuit = "fs2"
+where = "row"
+readings = [
+  { message = "RoomTemp", master = "ec 11 00", slave = "b9 00", expect = { value = 18.5 } },
+  { message = "RoomSetpointTemp", master = "08 12 00", slave = "dc 00", expect = { value = 22.0 } },
+  { message = "RoomNormalTemp", master = "70 05 00", slave = "dc 00", expect = { value = 22.0 } },
+  { message = "GradientCurve", master = "cd 0e 01", slave = "8c 00", expect = { value = 14.0 } },
+]
+[[block]]
+evidence = "report-issue-9"
+date = "2026-12-18"
+circuit = "ob"
+where = "row"
+readings = [
+  { message = "Load", master = "d8 50 10", slave = "73 00", expect = { value = 11.5 } },
+  { message = "OutsideWeightedTemp", master = "7e 0c 0a", slave = "24 00", expect = { value = 3.6 } },
+  { message = "HeatDemandTemp", master = "b8 02 00", slave = "58 02", expect = { value = 60.0 } },
+  { message = "FlueGasTemp", master = "09 45 01", slave = "7c 01", expect = { value = 38.0 } },
+  { message = "OutsideTemp", master = "74 0c 00", slave = "6e 00", expect = { value = 11.0 } },
+  { message = "DHWTemp", master = "cc 0e 00", slave = "4a 01", expect = { value = 33.0 } },
+  { message = "SensorValues", master = "4e 06 e3 63 16", slave = "00 3d 27 21 1a d8 11 02", expect = { firstbyte = 0, supplytemp = 61, fluegastemp = 39, returntemp = 33, combustionairtemp = 26, waterpressure = 1.7, combustionchamberpressure = 0.2 } },
+]

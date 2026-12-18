@@ -202,6 +202,17 @@ approval, raw `hex` from `31`; no telegram from the vendor service tool (`ff`) b
 Two `50 23`, both `31 → 35`, none to `75`: heating program 3 of `75` is the program of `35`, as
 heating programs 1 and 2 are. Raw output: installation data, not in this repository.
 
+## A second installation (third party, 2026-12-18)
+
+An oil boiler WTC-OB 18-B H-O with room-unit addresses `35` and `75`, both answering the scan with
+`50 57 02 00 18 00 27 30 ff ff` (software 27.30, ID byte `18` as units 1 and 2 here), a heating
+module at `51` and no system manager ([report-issue-9.md](report-issue-9.md), values decoded by
+the user's ebusd with 3.5.0, no bytes for most of them). Read once, no write: `35` and `75` give
+the same weekly programs (heating 1 to 3, hot water, circulation), room temperature, room
+setpoints (normal, setback, frost) and last error; they differ in slope, control variation,
+circuit type, boost and flow setpoint. The same split as here. Whether one unit answers at both
+addresses is not in the report.
+
 ## Not established
 
 - (Heating program 3 of `75` was the one open point here; established on 2026-11-22, section 5.)
