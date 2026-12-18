@@ -3,6 +3,27 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## Unreleased (draft; version open: 3.5.1 asked, 3.6.0 by the project's convention)
+
+One message is added (`ga315/InstallerParameters0`) and one field is added to an existing
+message (`ga315/InstallerParameters`), with a metadata entry and a field: by the convention of
+3.4.0 and 3.5.0 that is new content a client sees, so 3.6.0; 3.5.1 was asked for the
+announcement. Compatible with 3.5.0: no message or field renamed or removed. The positional
+output of `ga315/InstallerParameters` gains a value before P42 (`0;3;60;70` in place of
+`0;60;70`); clients that read fields by name are not affected.
+
+- **Gas boilers with automat software 03.15 (`ga315`): P31 and P41 read from memory.**
+  `InstallerParameters0` (`50 00`, `23 32 17`, field `SupplyMaxTemp`, P31 at EEPROM `0x17`) and
+  the field `PumpRunOnHeating` of `InstallerParameters` (P41, low six bits of `0x1f`), read only.
+  On one WTC 25-A both equal the display (44 °C, 3 min), placed by the vendor tool's table, whose
+  two check bytes of the block (`0x3c`, `0x43`) the same unit's EEPROM dump confirms. The request
+  `23 32 17` has not been seen answered yet; on that installation P31 is moved several times a
+  day by a room-led control. P36 and P37 equal the display too but are left out: their scale has
+  no integer divisor in ebusd. EEPROM dump and display values given by `turbolooser` on
+  `aghulas/weishaupt-ebus#1` ([record](evidence/second-installation-ebus2mqtt.md), section 7).
+- **Metadata:** one entry, "Maximum flow temperature (P31)", and the field "Pump run-on, heating
+  (P41)", with the labels already accepted for the WTC 45-A file (`ga12`).
+
 ## 3.5.0 (2026-12-18)
 
 3.5.0 rather than 3.4.1: two messages and two metadata entries are added, new content a client

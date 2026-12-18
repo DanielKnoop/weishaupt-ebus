@@ -366,8 +366,9 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   seen answered by a 1200 automat. The 0315 file reads P42 and P43 from memory, compared with
   the display of one WTC 25-A; P30 and P20 through the display, compared with the displays of
   two WTC 25-A (from 3.2.3; before, the two reads sent a wrong request and showed a wrong value);
-  and, from 3.5.0, P20 and P30 from memory too, compared with the display of one WTC 25-A. The
-  flue gas byte of the broadcast is not established on these boilers.
+  and, from 3.5.0, P20 and P30 from memory too, compared with the display of one WTC 25-A; after
+  3.5.0 also P31 and P41 from memory, compared with the same display (the request for P31 has
+  not been seen answered yet). The flue gas byte of the broadcast is not established on these boilers.
 - **Oil boiler WTC-OB (`08.w.ob.HW5103`), read only, third-party data.** This project has no
   oil boiler. The file rests on the reads that the owner of one WTC-OB 35-B (automat software
   05.20, hardware 5103, single boiler without system manager) reported on
