@@ -142,6 +142,9 @@ are composed from the scan text (flagged: an ID byte the text does not show, suc
 - *Bytes ebusd sent otherwise.* A read whose `sent` bytes differ from the list's is kept out (the
   answer belongs to ebusd's bytes), and so is a read whose definition in the release under test
   sends other bytes: both go to the reviewer.
+- *Files of the add-on's folder.* The add-on loads the release from a folder of its own
+  (`weishaupt2mqtt/`): a reported file absent from the release whose name is in the lot folder is
+  expected there (with a note); any other stays for the reviewer.
 - *Files of an older release.* A file the user's ebusd loaded that the release under test no
   longer has (the WRSol's `tem/` after 3.2.2) is expected as none, for the reviewer.
 - Readings already on record are not repeated; `--link-evidence <record>` replays that record's

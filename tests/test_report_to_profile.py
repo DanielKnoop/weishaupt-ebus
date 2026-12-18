@@ -262,6 +262,22 @@ class Converter(unittest.TestCase):
         self.assertIn("no new reading", out)  # no reading of an answer without data
         self.assertIn("**Masters ebusd had seen**", written)  # from the diagnostics, addresses only
 
+    def test_files_of_the_addon_folder_are_the_releases(self):
+        """The add-on loads the release's files from a folder of its own (weishaupt2mqtt/): the same file
+        name in the lot folder is expected; a file of another folder that the release lacks is not."""
+        report = copy.deepcopy(sample("integration-nohex"))
+        for a in report["diagnostics"]["ebusd"]["addresses"]:
+            a["files"] = [f.replace("kromschroeder/", "weishaupt2mqtt/", 1) for f in a["files"]]
+            if a["address"] == "15":
+                a["files"] = ["tem/15..sol.SW2522.csv"]
+        code, out, err = self.convert(report, "--assume", "scan-cycle")
+        self.assertEqual(code, 0, err)
+        _, _, doc = self.profile()
+        self.assertEqual(doc["run"][0]["files"]["51"], "kromschroeder/51.w.em2.csv")
+        self.assertIn("51: the report's ebusd loaded weishaupt2mqtt/51.w.em2.csv", out)
+        self.assertEqual(doc["run"][0]["files"]["15"], "")
+        self.assertIn("15: the report's ebusd loaded tem/15..sol.SW2522.csv, which the release under test", out)
+
     def test_schema_takes_the_samples(self):
         try:
             import jsonschema

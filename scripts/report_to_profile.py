@@ -473,8 +473,15 @@ def build(report, tree, msgs, name, source, supplement, link_evidence, fixtures_
                     reported.append(f)
         kept = []
         for f in reported:
-            if os.path.exists(os.path.join(tree, f.replace("kromschroeder/", lot_folder(tree) + "/", 1))):
+            lot_name = f.replace("kromschroeder/", lot_folder(tree) + "/", 1)
+            in_lot = "kromschroeder/" + f.split("/", 1)[1]
+            if os.path.exists(os.path.join(tree, lot_name)):
                 kept.append(f)
+            elif os.path.exists(os.path.join(tree, lot_folder(tree), f.split("/", 1)[1])):
+                # the add-on loads the release's files from a folder of its own (weishaupt2mqtt/): the
+                # same file name in the lot folder is the file of the release under test
+                kept.append(in_lot)
+                notes.append(f"{addr}: the report's ebusd loaded {f}: the release's {in_lot} expected")
             else:
                 review.append(f"{addr}: the report's ebusd loaded {f}, which the release under test does not have: "
                               f"none expected")
