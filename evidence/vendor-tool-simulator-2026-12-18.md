@@ -158,7 +158,7 @@ What the tool asked for and no record holds, by device type (the reads to ask co
 |---|---|
 | WTC automat 03.15 / 04.24 (boiler window) | RAM `0x20`–`0x22`, `0x27`–`0x28`, `0x2b`–`0x2c`, `0x5b`, `0x5f`–`0x60`, `0x64`, `0x66` (`50 00`, area 1) |
 | Automat's second participant `f6` (System heat control) | XRAM `0xa5`–`0xa6`, `0xb4`–`0xbb` (`50 00`, area 3) |
-| WCM-FS 96.31 / 96.33 (room unit window) | registers 1–5, 8, 13, 17–19, 40, 257, 270–274, 277, 278, 282–288, 296–299, 306, 317, 321, 385, 650, 702, 2414, 2417, 2419, 2481, 2578, 2580, 2586, 2588, 64990–64993, 65012, and the programmes 5136–6770 (`09 02`) |
+| WCM-FS 96.31 / 96.33 (room unit window) | registers 1–5, 8, 13, 17–19, 40, 257, 270–272, 274, 277, 278, 282–288, 296–299, 306, 317, 321, 385, 650, 702, 2414, 2417, 2419, 2481, 2578, 2580, 2586, 2588, 64990–64993, 65012, and the programmes 5136–6770 (`09 02`) |
 | WTC-OB 05.20 | nothing: the tool sends no request |
 | WRSol 2.0 (TEM) | nothing: the tool does not open it |
 
