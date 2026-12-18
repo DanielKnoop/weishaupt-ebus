@@ -428,6 +428,13 @@ record.
     5 minutes.
   - A 2016 owner reports a password-protected setting "ebus adresse 2..16" that changed the bus
     pace and the LED rate.
+- **Software 0201** (`TEM;WRSOL;0201;6521` at `15`, john30/ebusd#1713): the owner's own file
+  reads through service `10 06` with three-byte IDs (`00 0f 00` / `00 10 00` tank top / bottom,
+  `00 0e 00` collector, `02 1e 00` power ×10), with `10 04` and `10 05`, not `09 00`. No answer
+  bytes or display values are posted. If the 2.1 family uses another service set, that would
+  explain why the 0213 unit's `09 00` answers echo the address. Not established.
+- **A unit at `fc` read at `0xf484`** (john30/ebusd#1597): the v2.40 map, probably software 2422.
+  No scan line or bytes are posted. The issue is an ebusd runtime regression, not a definition.
 - **Candidates on 2522, not findings.** If the layout shift between versions (+`0x0c`) holds,
   the pump speed would sit at `0xf53c` and the collector power at `0xf542`. Both need a read with
   the pump running.
