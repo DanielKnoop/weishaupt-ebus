@@ -69,7 +69,8 @@ marked). Equipment is what the poster says; "–" where nothing is said.
 | `51`, `52`, `f5` | `W ;3234;0001` | two WCM-EM (misc2000) | msg565978, msg566995 |
 | `51` | `W ;7203;-` | Spassat35i; EOSSCHFRE (raw `0a 50 57 03 00 08 00 72 03 ff ff`) | msg749385, issue #6 |
 | `51` | `W ;2305;-` | coisarica | msg1369309 |
-| `75` | `W ;7203;-` | WCM-EM 2.1 and WCM-FS 2.0, no `51` in the list (carlos); Tiff1112; EOSSCHFRE (with `51` too) | msg801870, msg1330261, issue #6 |
+| `75` | `W ;7203;-` | WCM-EM 2.1 and WCM-FS 2.0, no `51` in the list (carlos); Tiff1112; EOSSCHFRE in August 2026 (with `51` too; their installation report of 2026-12-18 has `75` answering `W ;2730;-`, see below) | msg801870, msg1330261, issue #6 |
+| `35`, `75` | `W ;2730;-` (raw `0a 50 57 02 00 18 00 27 30 ff ff` at both) | EOSSCHFRE, WTC-OB 18-B H-O with `51` at `7203`: [report-issue-9.md](report-issue-9.md) | `aghulas/weishaupt-ebus#9` |
 | `0c` | `-;??;-;-` (`0a ff ff ff 00 00 80 ff ff ff ff`) | always with a master `07`: Spassat35i, carlos, rob, benoti | msg749385, msg801870, msg1185639, msg1329664 |
 
 What it adds to what this project knows (our boilers `W ;1104;0501`, room units `2726`,
@@ -93,8 +94,11 @@ heating modules `7203`, system manager `6618`; from earlier third-party records,
   version 2.51), and SW `2422` at `fc`.
 - **`0c`** answers with manufacturer `ff` on four installations that also have a master `07`;
   `07` + 5 = `0c`, so it is that master's slave. What device it is, nobody in the thread knows.
-- **`75` answers `7203`**, the software of a heating module, on three installations, two of
-  them (carlos, Tiff1112) without any `51`. On this installation `75` is the second room unit (`2726`), and
+- **`75` answers `7203`**, the software of a heating module, on two installations (carlos,
+  Tiff1112), both without any `51`. A third, EOSSCHFRE's, showed `7203` at `75` in an August 2026
+  scan with `51` present; its installation report of 2026-12-18 has `75` answering `2730`, the
+  same bytes as its room unit at `35` ([report-issue-9.md](report-issue-9.md)). What answered
+  in August, or whether that scan line was attributed to the wrong address, is not known. On this installation `75` is the second room unit (`2726`), and
   [choice-date-program-writes.md](choice-date-program-writes.md) saw `7203` at `75` once and left
   its origin open.
 
@@ -351,7 +355,8 @@ anyone is the owner's call (rule 8).
    in issue #6. `0x0c1d` is already proposed in `docs/plan.md`.
 4. **`75` answering `7203`**: on this installation, look at the scan answer of `75` if room
    unit 2 is ever disconnected; two installations of the thread without `51` suggest that a
-   heating module answers at `75` when no second room unit does. `75.w.fs2` would then be loaded
+   heating module answers at `75` when no second room unit does (EOSSCHFRE's, counted here first,
+   answers `2730` at `75` in December: [report-issue-9.md](report-issue-9.md)). `75.w.fs2` would then be loaded
    for a module (section 1).
 5. **Operating phases beyond 9** (13, 14, 16 on `0410/5000`, 19 on the gas `0315/0301`): find
    the phase lists of the other automat families in the vendor documentation before extending
@@ -366,7 +371,7 @@ anyone is the owner's call (rule 8).
 
 - coisarica (WTC 15-A K-PEA) and Tiff1112: the `fluegastemp` byte against the panel's i31;
   Tiff1112 also the boiler type and what answers at `15` and `f6`.
-- dnai92 and EOSSCHFRE (issue #6, WTC-OB 20-A and 14), who both offered to test: answers of
+- dnai92 and EOSSCHFRE (issue #6, WTC-OB 20-A and 18-B H-O; EOSSCHFRE first wrote "14"), who both offered to test: answers of
   `0x0c7c` … `0x0ed1` on an oil boiler.
 - benoti: the operating phases 13, 14 and 16 against the panel's state.
 - DanielKnoop: the answer of `0x21` on the WTC 15-A against the panel's P43 / P52.
