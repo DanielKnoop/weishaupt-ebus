@@ -46,6 +46,40 @@ room unit, acknowledged with an empty answer; no `50 23`, no checksum byte.
 | 11 | User, 141 holiday dates → "--" | `1b 01 00 00` … `20 01 00 00` (283–288 = 0), then the tab read again | -- |
 | 12 | User, 111 → "(3) Standby", holiday dates cleared | none: the same two dialogs as step 10 | (0) Prog 1 |
 
+**Second run, the same day (batch of 19 steps, field 381 loaded with the real unit's value).**
+The steps were driven by Windows messages to the tool's controls (no clicks), one step marker
+before and after each (`docs/vendor-tool-simulator.md`, "Batches of steps"); the table is the
+output of `scripts/toolsim_report.py` on the simulator's log. Steps 3–7 were skipped because step
+2 stopped at a dialog. Every change was set back in the next step.
+
+| Step | Screen, field, change | Telegrams sent | Read back |
+|---|---|---|---|
+| 1 | FS#1+2 User, Read | none; reads 274, 283–288, 317, 64990–64993 only | (0) Prog 1 |
+| 2 | FS#1+2 User, 111 → "(3) Standby" | none: the two dialogs of step 10 again, with 381 now "Reduce" and enabled | (0) Prog 1 |
+| 8 | FS#1+2 Engineer HC2, Read | none; 20 registers of `75` answered "not available" | 317 radiator 75 °C, 361 8.0, 362 75.0 |
+| 9 | Heating 2, Monday pair 1, on 06:00 → 07:15 | `ff 35 09 03 04 10 15 48 1d` (register 5392: off 18:00, on 07:15) | 07:15 |
+| 10 | the same, back to 06:00 | `10 15 48 18` | 06:00 |
+| 11 | Heating 3, Tuesday pair 1, off 22:00 → 21:45 | `ff 35 09 03 04 20 16 57 18` (register 5664: off 21:45, on 06:00) | 21:45 |
+| 12 | the same, back to 22:00 | `20 16 58 18` | 22:00 |
+| 13 | Configuration, Read | none | version RS 327.26 |
+| 14 | History, opened | `ff 35 09 03 04 9a 0b 00 00` (selector 2970 = 0), then `09 02 9c 0b 02 00` repeated without end: the simulator did not answer that form (corrected since) | entries empty |
+| 15–16 | FS#3 (`f5`) Process values and User, Read | none | 112 21.0, 113 14.0 |
+| 17 | FS#3 Heating 1, Monday pair 1, on 06:30 → 06:45 | `ff f5 09 03 04 10 14 48 1b` (register 5136: off 18:00, on 06:45) | 06:45 |
+| 18 | the same, back to 06:30 | `10 14 48 1a` | 06:30 |
+| 19 | FS#3 Engineer HC, Read | none | 341 8.0, 342 75.0 |
+
+- **Programs 2 and 3 follow the same rule as program 1**: register `<day><pair> <0x15 | 0x16>`,
+  one telegram per changed pair, and the second room unit (`f5`) takes the same telegrams as `35`.
+  The fork defines these registers (`HCProgram2Mon1`, …) and writes the same bytes with `50 23`.
+- **Two forms of the `09 02` read.** The tabs give the byte count as one byte
+  (`09 02 03 <lo> <hi> 02`), the History tab as a word (`09 02 04 <lo> <hi> 02 00`); the real
+  unit answers both `02 <lo> <hi>` ([service-tool-ui-exploration.md](service-tool-ui-exploration.md),
+  History). Without an answer the tool asks again and again, and shows the entries empty.
+- **The Standby refusal is not field 381.** The User tab of `35` reads no room temperature,
+  where the one of `f5` reads more registers (270, 278, 2580 among them) and shows 112 normal room 21.0 and 113 reduced room
+  14.0. *Not established:* that the value checked against 8.0–20.0 is a room temperature the
+  tool holds for `35` without reading it.
+
 - **A weekly program is written pair by pair.** One telegram per changed pair, register
   `<day><pair> <program>` as read in [service-tool-ui-exploration.md](service-tool-ui-exploration.md);
   bytes: off time, then on time, in quarter hours; `80` in both = unused. After Write the tool

@@ -421,7 +421,9 @@ class ToolBus:
                 notes.append(n)
                 out += [v & 0xFF, v >> 8]
             return out, "; ".join(x for x in notes if x)
-        if svc == (0x09, 0x02) and len(payload) == 3:
+        # 09 02: register lo, hi, then the byte count (2), as one byte (most tabs) or as a
+        # 16-bit word (the History tab: `9b 0b 02 00`); the real room unit answers both alike.
+        if svc == (0x09, 0x02) and (payload[2:] == [2] or payload[2:] == [2, 0]):
             reg = payload[0] | payload[1] << 8
             v, n = self._reg(dev, reg)
             text = "; ".join(x for x in (f"read {reg} (09 02)", n) if x)

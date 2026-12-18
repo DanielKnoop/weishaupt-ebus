@@ -1409,7 +1409,10 @@ plain register writes, same registers and bytes as ebusd's `50 23`; three behavi
 tool that no writer of ours may copy (it writes fields it could not read, resets a date shown as
 "--", refuses a whole tab for one field out of range). Batches of steps now run without a round
 trip per step: step markers (`--step-port`) and a report per step (`scripts/toolsim_report.py`).
-Next: the type of operation's other entries; the second room unit's window. Next: compare, in the tool's Terminal, an opening
+Batch 1 (19 steps): programs 2 and 3 and the second room unit's window written and set back,
+same format; Standby still refused with 381 loaded. Next: Standby on the second room unit, whose
+User tab holds room temperatures in range, to find what the check reads; then the History tab
+on the corrected simulator. Next: compare, in the tool's Terminal, an opening
 boiler window on the simulator and on the real interface (the owner's side, read only).
 
 ### WCM-COM gateway (2026-12-17, study, no definition)

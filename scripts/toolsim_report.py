@@ -16,6 +16,7 @@ import glob
 import os
 import re
 import sys
+from datetime import datetime
 
 LINE = re.compile(r"^(?P<time>\S+ \S+) \[(?P<marker>[^\]]*)\] (?P<text>.*)$")
 STEP = re.compile(r"^--- step (?P<n>\d+) (?P<kind>start|end):\s?(?P<text>.*)$")
@@ -37,14 +38,38 @@ def parse_steps(lines):
             continue
         s = STEP.match(m["text"])
         if s and s["kind"] == "start":
-            cur = {"n": int(s["n"]), "text": s["text"], "lines": [], "ended": False}
+            cur = {"n": int(s["n"]), "text": s["text"], "lines": [], "ended": False,
+                   "start": m["time"], "end": None, "note": ""}
             steps.append(cur)
         elif s and cur and int(s["n"]) == cur["n"]:
             cur["ended"] = True
+            cur["end"] = m["time"]
+            cur["note"] = s["text"].strip()
             cur = None
         elif cur is not None:
             cur["lines"].append(m["text"])
     return steps
+
+
+def seconds(step):
+    """Duration of a step, start to end marker, in seconds; None without an end."""
+    if not step.get("end"):
+        return None
+    f = "%Y-%m-%d %H:%M:%S.%f"
+    return (datetime.strptime(step["end"], f) - datetime.strptime(step["start"], f)).total_seconds()
+
+
+def summary(steps, wanted=None):
+    """One row per step: number, text, duration, writes, registers without a value, end note."""
+    out = ["| Step | What | Duration | Writes | Not available | End note |", "|---|---|---|---|---|---|"]
+    for st in steps:
+        if wanted and st["n"] not in wanted:
+            continue
+        writes, unknown, _ = step_events(st)
+        d = seconds(st)
+        out.append(f"| {st['n']} | {st['text']} | {'interrupted' if d is None else f'{d:.0f} s'} | "
+                   f"{len(writes)} | {len(unknown)} | {st.get('note', '')} |")
+    return "\n".join(out) + "\n"
 
 
 def step_events(step):
@@ -165,7 +190,7 @@ def main():
     a = ap.parse_args()
     with open(a.log, errors="replace") as f:
         steps = parse_steps(f)
-    sys.stdout.write(report(steps, load_definitions(a.tree), a.steps) + "\n")
+    sys.stdout.write(summary(steps, a.steps) + "\n" + report(steps, load_definitions(a.tree), a.steps) + "\n")
 
 
 if __name__ == "__main__":
