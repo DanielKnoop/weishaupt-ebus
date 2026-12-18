@@ -98,6 +98,19 @@ output of `scripts/toolsim_report.py` on the simulator's log. Steps 3–7 were s
   the tool shows "--" for a date whose year is 0, even when day and month are stored. Clearing a
   date writes 0 into its three registers.
 
+**Third run, the same day (batch 2): Standby on the second room unit (`f5`).** Its User tab reads
+and shows 113 reduced room temperature 14.0. "(3) Standby" went through without a dialog:
+`ff f5 09 03 04 12 01 01 00` (274 = 1, `Standby` in the fork's list), then `1b 01`, `1c 01`, `1e 01`,
+`1f 01` = 0 (283, 284, 286, 287: the holiday start and end, day and month, were 30.10 and 01.11
+with year 0, as on `35` in step 7). Back to "(0) Prog 1": `12 01 0b 00` only. So the refusal on
+`35` depends on the room unit, and the unit that passes is the one whose User tab reads its room
+temperatures. *Supported, not established:* that the value the tool checks on `35` is a room
+temperature it holds without reading it (113, or another).
+
+The History tab of `35` on the corrected simulator: ten `09 03` writes of the selector 2970
+(0 … 9), each followed by eight reads `09 02 04 <register> 02 00` of 2971–2979 (no 2974), as on
+the real bus; the tab filled.
+
 ## Write behaviours of the tool that the assistant and the bridge must never copy
 
 1. **It writes fields it could not read.** A field whose register answered "not available"
