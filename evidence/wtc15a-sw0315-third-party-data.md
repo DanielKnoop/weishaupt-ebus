@@ -61,6 +61,21 @@ Five more broadcasts exist only as the owner's old decoding (raw bytes rotated a
 The owner withdraws an older decoding of 10 Dec 17:44:29 (an escape bug in their listener). The
 telegram above decodes to phase 0.
 
+### Data bytes of the received broadcasts
+
+The seven verified rows above, as data bytes after the length `0d` (the escape `a9 01` resolved
+to `aa`), for the fixtures. The four computed rows are left out.
+
+| Day | Time (CET) | Data bytes |
+|---|---|---|
+| 2026-12-10 | 17:44:29 | `01 00 47 08 3c 62 ff 5e 00 07 aa 05 08` |
+| 2026-12-10 | 17:44:59 | `01 00 47 08 00 5c ff 5e 00 07 aa 05 2b` |
+| 2026-12-12 | 08:06:35 | `01 06 7f 5a 29 50 ff 70 00 ff 75 01 28` |
+| 2026-12-14 | 08:27:30 | `01 06 7f 5a 20 4e ff 5e 00 03 1b 04 26` |
+| 2026-12-16 | 17:13:32 | `01 06 7f 4a 29 48 ff 56 00 05 29 07 24` |
+| 2026-12-17 | 10:21:49 | `01 06 7f 4a 21 4c ff 5c 00 05 78 05 24` |
+| 2026-12-17 | 15:28:29 | `01 06 7f 4a 20 4c ff 5e 00 07 e0 05 23` |
+
 ### Decoded with `GasAStatus`, against the room unit
 
 Data bytes counted from 0 after the length byte. "FS" = what the room unit reported, from the

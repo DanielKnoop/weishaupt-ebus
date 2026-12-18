@@ -31,7 +31,7 @@ NAME="weishaupt-ebusd-config-$VERSION"
 REL="$ROOT/out/release"
 LANGS="${RELEASE_LANGS-fr de nl}"
 TERMS="$ROOT/evidence/terms.md"
-OWN="${OWN_FILES-tem/15..sol.*}"   # the fork's own files outside the lot folder, as in check.sh
+OWN="${OWN_FILES-tem/15..wrsol.* tem/fc..wrsol.*}"   # the fork's own files outside the lot folder, as in check.sh
 export OWN_FILES="$OWN"
 
 # The scripts that build the release are tested first: no archive from a broken workbench.

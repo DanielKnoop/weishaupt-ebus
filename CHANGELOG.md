@@ -3,6 +3,117 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.7.0 (2026-12-18)
+
+3.7.0: a WRSol file is added, and every WRSol message moves to a new circuit, two of them under
+new names. **Not compatible with 3.6.0 for clients of the WRSol 2.0** (below). Elsewhere nothing
+is renamed, removed or moved: the WTC-A automats 12.00 and 03.15 gain read-only messages of their
+own, the room units and modules gain value 20 of their operating mode and 13 vendor codes, and
+some messages gain comments. Builds with the library `v0.31.0-weishaupt.3` of the `ebus-typespec`
+fork (bit ranges `BI0:4`, `BI4:2`).
+
+- **WRSol owners: every `sol/...` message is now `wrsol/...`, and the two tank values have new
+  names.** The file `tem/15..sol.SW2522` becomes `tem/15..wrsol.SW2522`, circuit `wrsol`:
+
+  | Up to 3.6.x | From 3.7.0 |
+  |---|---|
+  | `sol/BufferTopTemp` | `wrsol/StorageTopTemp` |
+  | `sol/BufferBottomTemp` | `wrsol/StorageBottomTemp` |
+  | `sol/CollectorTemp`, `sol/CollectorMaxTemp`, `sol/YieldPartial`, `sol/YieldTotal`, `sol/CollectorPumpHours` | the same names under `wrsol/` |
+
+  Requests (`09 00` at the same addresses) and values are unchanged. **Why the circuit:** a
+  Kromschröder WCM-SOL solar module also exists and answers at the same address `15`; `sol` did
+  not say which device it is, `wrsol` does (a future WCM-SOL file will have its own circuit).
+  **Why the tank names:** they are the storage tank's sensors TSO / TSU, not the buffer tank's
+  TPO / TPU as 3.4.0 assumed. Three sources agree: the vendor's RAM map (TSO / TSU, the buffer
+  at other addresses), the WRSol 2.0 manual 83258305 (p. 10: hydraulic variant 54 has TSO and
+  TSU and no buffer sensor; p. 37: variant 54 is the multifunction energy store WES), and the
+  controller's display on the unit the file was built on (variant 54, "lower tank temperature"
+  on the main screen; `ThomasPietrzak`, `aghulas/weishaupt-ebus#8`). Comments: "storage tank
+  temperature, top (sensor TSO; on hydraulic variant 54 the WES energy store)", the same for
+  the bottom with TSU. **What to do:** every metadata entry of `wrsol` carries `renamed_from`
+  with its 3.6.x key (`sol/BufferTopTemp`, `sol/CollectorTemp`, …), so an integration that
+  follows `renamed_from` moves the entities and keeps their history. A client that reads the
+  old names directly must switch: the ebusd MQTT topics move from `ebusd/sol/<name>` to
+  `ebusd/wrsol/<name>`, an ebusd poll names `wrsol`, and an automation or dashboard on a `sol`
+  topic or entity must follow. Labels of the five other values are unchanged; the tank labels
+  accepted by the owner on 2026-12-18: "Storage tank top / bottom temperature", "Température
+  haut / bas ballon", "Speichertemperatur oben / unten", "Temperatuur opslagvat boven / onder".
+
+- **WRSol solar controller at internal version 2.40: `tem/fc..wrsol.SW2422`, from a vendor
+  document, not yet read on such a unit.** The controller answers the scan at `fc` (master `f7`)
+  with `TEM;WRSol;2422;1112` (two units on record, DanielKnoop and kneschi2). The file holds the
+  seven values of `tem/15..wrsol.SW2522` under the same names and circuit, read only, with `09 00`, at the
+  addresses the vendor document "Implementierte eBUS-Befehle der Weishaupt-Geräte" (2007,
+  chapter 11) gives for internal version 2.40: tank top and bottom `0xf484` / `0xf488`,
+  collector `0xf51c`, partial and total yield `0xf53a` / `0xf53e`, solar pump hours `0xf540`,
+  collector maximum `0xf58a`. Each of the seven 2522 values read next to the display sits in
+  that map with the same meaning, at a constant shift (`0x0c` in the `0xf5xx` range, 6 for the
+  tank pair), and the two published files for software 2422 use the same addresses. No unit
+  with software 2422 has been read next to its display yet. The vendor names the tank pair TSO /
+  TSU (storage tank); the file uses the new names `StorageTopTemp` / `StorageBottomTemp` and
+  the comments of the 2522 file ([record](evidence/sol-identification.md), "Vendor RAM map",
+  "Naming" and "Software 2422 file").
+- **Metadata:** the 2422 file has circuit `wrsol` too, the same message names and comments, so
+  the same entries and labels cover it; the device `solar` lists `wrsol` at `15`
+  (`15..wrsol.SW2522`) and at `fc` (`fc..wrsol.SW2422`). A message keeps the `address` of the 2522
+  file (`15`): a consumer that needs the address of a WRSol message takes it from the device's
+  circuit whose address answered on the bus (WRSol messages are read only; clients read them by
+  circuit and name). The two tank comment strings replace the buffer ones in fr, de and nl.
+- **Gas boilers with automat software 12.00 (`ga12`): P34, P11 and P43 read from memory.**
+  `InstallerParameters2` (`50 00`, `dd b2 19`, twelve bytes from EEPROM `0x19`), read only:
+  `BurnerBlockingTime` (P34, low nibble of `0x19`, minutes), `GasType` (P11, bits 4–5 of `0x19`:
+  liquefied gas, natural gas, natural gas with flue-gas damper) and `PumpLoadMax` (P43, `0x21`,
+  %). P34 changed with the panel in the memory dumps of one WTC 45-A; P11 and P43 rest on the
+  vendor tool's table for that software (`0012366`), which places every changed byte of those
+  dumps right, and one unchanged value each. The request has not been seen answered by a 12.00
+  automat. P36, P37 and P38 are not in this message: their scale (0.390625 per step plus 0.39) has
+  no integer divisor in ebusd; they are read in a message of their own
+  ([record](evidence/wtc45a-third-party-data.md), last section).
+- **Metadata:** one entry, "Burner lock, gas type and pump", with "Burner short-cycle lock (P34)"
+  and "Maximum pump speed (P43)" as accepted for the oil and 03.15 files; "Gas type (P11)", its three
+  values and the entry label accepted by the owner (2026-12-18).
+- **Gas boilers of the WTC-A series: the boiler ratings P36, P37 (and P38 on `ga12`) read from
+  memory, as the display shows them.** `ga12/InstallerParameters3` (`50 00`, `54 82 1c`: P36
+  `LoadMin` at EEPROM `0x1c`, P37 `LoadMaxHeating` at `0x1e`, P38 `LoadMaxDHW` at `0x24`) and
+  `ga315/InstallerParameters5` (`98 22 1c`: P36, P37), read only; no existing message changes.
+  The automat stores a rating as raw × 0.390625 + 0.39 %, a scale with no integer divisor in
+  ebusd, so the fields take a value list that names each of the 256 raw values: by its whole
+  percent where the panel sets it (the panel stores percent × 2.55 rounded down: `252` → `99`),
+  by the vendor formula to one decimal elsewhere (`253` → `99.2`). The value is the name, as
+  text; in the metadata each name is labelled by its number (decimal comma in fr, de, nl), under
+an entry "Boiler ratings" (« Puissances de la chaudière »). On the
+  WTC 25-A both equalled the display (32 and 60 %); on the WTC 45-A P37 followed a change on the
+  panel (100 → 99 %), P36 and P38 rest on the vendor table. None of the three requests has been
+  seen answered yet ([record](evidence/vendor-tool-against-new-data.md), section 7;
+  [record](evidence/second-installation-ebus2mqtt.md), section 7).
+- **Room unit's `50 14` (`HcMode`), comments only:** the room temperature is truncated to whole
+  degrees; byte 6, from a WCM-FS without a system manager, is twice the hot-water setpoint in
+  force (`ff` where `50` answers); byte 0 bit 4 a comfort-period candidate. Fields unchanged
+  ([record](evidence/wtc15a-sw0315-third-party-data.md), section 3).
+- **Status of the gas WTC-A (`GasAStatus`), comments only:** byte 3 bit `02` (`Ukn3_2`) is set
+  on single boilers except after a restart of the room unit and once with burner and pump off;
+  bit `20` (`Ukn3_6`) was never set without a system manager. On a WTC-GB both follow the
+  manager's demand. Meanings not established; fields unchanged.
+- **Fixtures and bench:** seven status broadcasts of a WTC 15-A with automat 03.15, and a bench
+  profile `wtc15a-0315-fs` (WCM-FS, no system manager).
+- **Room units and modules: 13 vendor codes from the vendor service tool's form, metadata
+  only.** `fs1` `SupplyMaxTemp` P422 and `BoilerMCBoostTemp` P424; `fs2`, `em2` `SupplyMaxTemp`
+  P462 and `SupplyMinTemp` P461; `fs3`, `em3` `GradientCurve` P117 and
+  `SummerWinterChangeOverTemp` P119; `fs1`, `fs3`, `em3` `OperatingMode` P111. Each is the number
+  the tool's room-unit form (`TfrmWCMFS20`, room-unit software 27xx) prints beside the register,
+  where the manual 83277504 prints the same number for the same setting; none was read on a
+  screen (owner's decision of 2026-12-18, a change of the display-pass rule for these codes).
+  The open list drops from 24 to 11 messages; `DHWLoadingPriority` of `fs1` / `fs2`,
+  `fs3/HeatingCircuitType` and `OperatingMode` of `fs2` / `em2` wait for a screen. No message or
+  field changes ([record](evidence/vendor-codes.md), "Codes of the service tool form").
+- **Operating mode 20 named.** `OperatingMode` of the room units and heating modules (`12 01`,
+  register 274, read only) names value 20 `BoilerStandby`, "Boiler standby (WTC)" (« Veille
+  chaudière (WTC) »). From the vendor service tool's system-manager list and a third party's
+  name on a heat-pump room unit (software 8002); outside the range of the gateway manual for
+  these devices and never read on this project's bus, so it only names a 20 if one is sent.
+  The other values and the message are unchanged ([record](evidence/operating-mode.md)).
+
 ## 3.6.0 (2026-12-18)
 
 3.6.0 rather than 3.5.1: two messages and two metadata entries are added, new content a client

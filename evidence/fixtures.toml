@@ -2791,6 +2791,71 @@ readings = [
   { message = "OutsideTempCorrection", master = "14", slave = "37 00 11 15 fc fc", expect = { value = 0 }, note = "P20 0 K, as on the panel" },
 ]
 
+# wtc15a-sw0315-third-party-data: the status broadcast of a gas WTC 15-A (automat software 03.15)
+# with one WCM-FS and no system manager, as Status of 08.w.ga315.SW0315; third-party data posted on
+# aghulas/ebusd-configuration#3. The seven received broadcasts with a verified eBUS check byte;
+# the four the owner reconstructed are left out.
+[[block]]
+evidence = "wtc15a-sw0315-third-party-data"
+date = "2026-12-10"
+circuit = "ga315"
+type = "passive"
+qq = "f1"
+where = "text"
+without = ["ka"]
+readings = [
+  { message = "Status", master = "01 00 47 08 3c 62 ff 5e 00 07 aa 05 08", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", gasvalve1 = "off", gasvalve2 = "off", pump = "on", burnerrunning = "off", load = 60, supplytemp = 49.0, storagetemp = "-", dhwtemp = 47.0, outsidetemp = 7.0, outsideweightedtemp = 5.66, supplysettemp = 8 }, note = "17:44:29 CET, about 1.5 min after a restart of the room unit; aa in the data, sent as a9 01" },
+  { message = "Status", master = "01 00 47 08 00 5c ff 5e 00 07 aa 05 2b", expect = { status1 = 1, operatingphase = "BurnerOff", flame = "off", gasvalve1 = "off", gasvalve2 = "off", pump = "on", burnerrunning = "off", load = 0, supplytemp = 46.0, storagetemp = "-", dhwtemp = 47.0, outsidetemp = 7.0, outsideweightedtemp = 5.66, supplysettemp = 43 }, note = "17:44:59 CET; aa in the data, sent as a9 01" },
+]
+
+[[block]]
+evidence = "wtc15a-sw0315-third-party-data"
+date = "2026-12-12"
+circuit = "ga315"
+type = "passive"
+qq = "f1"
+where = "text"
+without = ["ka"]
+readings = [
+  { message = "Status", master = "01 06 7f 5a 29 50 ff 70 00 ff 75 01 28", expect = { status1 = 1, operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", burnerrunning = "on", load = 41, supplytemp = 40.0, storagetemp = "-", dhwtemp = 56.0, outsidetemp = -1.0, outsideweightedtemp = 1.46, supplysettemp = 40 }, note = "08:06:35 CET; the room unit's flow 40, outside -1" },
+]
+
+[[block]]
+evidence = "wtc15a-sw0315-third-party-data"
+date = "2026-12-14"
+circuit = "ga315"
+type = "passive"
+qq = "f1"
+where = "text"
+without = ["ka"]
+readings = [
+  { message = "Status", master = "01 06 7f 5a 20 4e ff 5e 00 03 1b 04 26", expect = { status1 = 1, operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", burnerrunning = "on", load = 32, supplytemp = 39.0, storagetemp = "-", dhwtemp = 47.0, outsidetemp = 3.0, outsideweightedtemp = 4.11, supplysettemp = 38 }, note = "08:27:30 CET; the room unit's flow 39, outside 3" },
+]
+
+[[block]]
+evidence = "wtc15a-sw0315-third-party-data"
+date = "2026-12-16"
+circuit = "ga315"
+type = "passive"
+qq = "f1"
+where = "text"
+without = ["ka"]
+readings = [
+  { message = "Status", master = "01 06 7f 4a 29 48 ff 56 00 05 29 07 24", expect = { status1 = 1, operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", burnerrunning = "on", load = 41, supplytemp = 36.0, storagetemp = "-", dhwtemp = 43.0, outsidetemp = 5.0, outsideweightedtemp = 7.16, supplysettemp = 36 }, note = "17:13:32 CET; the room unit's flow 36, outside 5" },
+]
+
+[[block]]
+evidence = "wtc15a-sw0315-third-party-data"
+date = "2026-12-17"
+circuit = "ga315"
+type = "passive"
+qq = "f1"
+where = "text"
+without = ["ka"]
+readings = [
+  { message = "Status", master = "01 06 7f 4a 21 4c ff 5c 00 05 78 05 24", expect = { status1 = 1, operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", burnerrunning = "on", load = 33, supplytemp = 38.0, storagetemp = "-", dhwtemp = 46.0, outsidetemp = 5.0, outsideweightedtemp = 5.47, supplysettemp = 36 }, note = "10:21:49 CET; the room unit's flow 37, outside 5" },
+  { message = "Status", master = "01 06 7f 4a 20 4c ff 5e 00 07 e0 05 23", expect = { status1 = 1, operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", burnerrunning = "on", load = 32, supplytemp = 38.0, storagetemp = "-", dhwtemp = 47.0, outsidetemp = 7.0, outsideweightedtemp = 5.88, supplysettemp = 35 }, note = "15:28:29 CET; the room unit's flow 38, outside 7" },
+]
 # decouple-min-range: the operator's write of 50.5 above the former bound, and its read; source ff
 [[block]]
 evidence = "decouple-min-range"
@@ -2848,11 +2913,11 @@ readings = [
 [[block]]
 evidence = "sol-identification"
 date = "2026-12-17"
-circuit = "sol"
+circuit = "wrsol"
 where = "row"
 readings = [
-  { message = "BufferTopTemp", master = "8a f4 02", slave = "17 02", expect = { value = 53.5 } },
-  { message = "BufferBottomTemp", master = "8e f4 02", slave = "23 01", expect = { value = 29.1 } },
+  { message = "StorageTopTemp", master = "8a f4 02", slave = "17 02", expect = { value = 53.5 } },
+  { message = "StorageBottomTemp", master = "8e f4 02", slave = "23 01", expect = { value = 29.1 } },
   { message = "CollectorTemp", master = "28 f5 02", slave = "21 01", expect = { value = 28.9 } },
   { message = "YieldPartial", master = "46 f5 02", slave = "2c 1e", expect = { value = 7724 } },
   { message = "YieldTotal", master = "4a f5 02", slave = "35 04", expect = { value = 107.7 } },

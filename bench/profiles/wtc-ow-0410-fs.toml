@@ -1,0 +1,61 @@
+# A boiler posted as "WTC-OW 15-A" (automat software 04.10, hardware 50.00, seen at f6 only) with a
+# WCM-FS 2.0 room unit 27.26 at 35, no system manager (third-party data:
+# third-party-forum-and-repositories, section 8, the ebusd log of msg1329664). Every byte below is
+# copied from that section: the raw scan answers of 35 and f6, the status broadcasts with
+# operating phases 13, 14 and 16 (above the value list 0-9: ebusd prints the number), the room
+# unit's heat demand and date-time broadcasts.
+#
+# Not on record, so not modelled:
+# - 08: no line of 08 in the log, neither a scan nor traffic; nothing is asserted there.
+# - master 07 and its slave 0c (answer 0a ff ff ff 00 00 80 ff ff ff ff): ebusd logs 07 as a new
+#   master, but no telegram of 07 is quoted, so a replayed bus never shows it and 0c is never
+#   scanned.
+
+name = "wtc-ow-0410-fs"
+equipment = "WTC-OW 15-A as posted (automat 04.10, HW 50.00, at f6), WCM-FS 2.0 (27.26) at 35, no system manager"
+
+[[device]]
+slave = "35"
+ident = "0a 50 57 02 00 08 00 27 26 ff ff"   # raw answer (msg1329664)
+[[device]]
+slave = "f6"
+ident = "0a 50 57 57 53 54 b1 04 10 50 00"   # raw answer (msg1329664)
+
+[[traffic]]                                   # status broadcasts from f1: phases 13, 14, 16, one every 20 s
+telegram = "f1 fe 50 0a 0d 01 0d 7f 42 5a 50 ff 5a 00 08 5a 08 2c"
+label = "f1 status, phase 13 (msg1329664)"
+every = 60
+first = 2
+[[traffic]]
+telegram = "f1 fe 50 0a 0d 01 0e 7f 42 3e 60 ff 5a 00 08 5a 08 2c"
+label = "f1 status, phase 14 (msg1329664)"
+every = 60
+first = 22
+[[traffic]]
+telegram = "f1 fe 50 0a 0d 01 10 47 02 00 68 ff 5a 00 08 5a 08 2c"
+label = "f1 status, phase 16 (msg1329664)"
+every = 60
+first = 42
+[[traffic]]                                   # the room unit's heat demand to f1, every 20 s
+telegram = "30 f1 05 07 09 bb 03 c6 02 00 80 ff 62 ff"
+label = "30 -> f1 05 07 (msg1329664)"
+every = 20
+first = 4
+[[traffic]]                                   # the room unit's date and time, every minute
+telegram = "30 fe 07 00 09 00 08 ff 24 23 05 01 07 25"
+label = "30 date and time (msg1329664)"
+every = 60
+first = 6
+
+[[run]]
+scan = ""                                     # --scanconfig, as in the log
+allowed_errors = [
+  'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
+  'scan config f6: ERR: element not found',
+]
+scanned = { "35" = "Kromschroeder", "f6" = "Kromschroeder" }
+[run.files]
+"35" = "kromschroeder/35.w.fs1.csv"
+"f6" = ""
+[run.status]
+message = "broadcast/KaStatus"                # no manager, no boiler file: kromschroeder/broadcast.csv

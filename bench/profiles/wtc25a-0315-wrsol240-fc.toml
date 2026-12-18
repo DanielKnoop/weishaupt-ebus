@@ -1,0 +1,65 @@
+# wtc25a-0315-wrsol with its WRSol 2.0 (software 2522, at 15) replaced by a WRSol at internal
+# version 2.40 (software 2422) at fc, master f7. Every other device, telegram and record is
+# copied from wtc25a-0315-wrsol, bytes as there.
+#
+# COMPOSED, not an installation on record: the two WRSol 2.40 on record (sol-identification,
+# "Vendor RAM map" and "Other versions") gave their scan result only, not the rest of their
+# installation. Their identification answer is composed from that scan result and the vendor
+# document (ID WRSol, software 24 22, hardware 11 12, manufacturer byte 10): 0a, manufacturer,
+# the ID, software, hardware. Whether the controller sends anything as master f7 is not on record:
+# it does not answer ebusd's inquiry of existence here, and is found by master 00's identification
+# requests only (master-00-slave-05), as in wtc25a-0315-wrsol.
+#
+# No answer to the file's reads: no 09 00 answer of a unit with software 2422 is on record, and
+# the 2522 readings are other requests. The run checks that ebusd scans fc, selects
+# tem/fc..wrsol.SW2422 for it and reads the file whole, beside the other files of the installation.
+
+name = "wtc25a-0315-wrsol240-fc"
+equipment = "WTC 25-A (automat 03.15, HW 03.01), WRSol 2.40 (TEM, 24.22) at fc (composed), WCM-EM 2.0 (23.05), WCM-FS (96.33), no system manager"
+
+[[device]]
+slave = "08"
+circuits = ["ga315"]                          # reads: the other WTC 25-A 03.15 on record (second-installation-ebus2mqtt)
+ident = "0a 50 57 0f 00 0f b1 03 15 03 01"   # raw answer of a WTC 03.15/03.01 (third-party-forum-and-repositories)
+[[device]]
+slave = "f6"                                  # the automat's second participant (second-installation-ebus2mqtt)
+ident = "0a 50 57 57 53 54 31 03 15 03 01"
+[[device]]
+slave = "fc"                                  # the WRSol 2.40, master f7 (sol-identification: TEM;WRSol;2422;1112)
+ident = "0a 10 57 52 53 6f 6c 24 22 11 12"   # composed from the scan result and the vendor document
+[[device]]
+slave = "35"
+ident = "0a 50 57 20 20 20 20 96 33 ff ff"   # composed from the scan result W;9633;-
+[[device]]
+slave = "75"
+ident = "0a 50 57 20 20 20 20 96 33 ff ff"   # composed from the scan result W;9633;-
+[[device]]
+slave = "51"
+ident = "0a 50 57 20 20 20 20 23 05 ff ff"   # composed from the scan result W;2305;-
+
+[[traffic]]                                   # the automat's status broadcast from f1
+fixture = "ga315/Status"
+evidence = "wtc25a-sw0315-third-party-reads"
+every = 20
+first = 2
+[[traffic]]                                   # master 00 is seen on that bus; its identification
+scan_cycle = "00"                             # requests are assumed to be those of the test site's
+every = 600                                   # master 00 (master-00-slave-05)
+first = 8
+
+[[run]]
+scan = ""
+allowed_errors = [
+  'scan config 05: ERR: read timeout',                   # master 00 is seen, its slave 05 is not modelled
+  'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
+  'scan config f6: ERR: element not found',
+]
+scanned = { "fc" = "TEM" }
+[run.files]
+"fc" = "tem/fc..wrsol.SW2422.csv"            # the WRSol 2.40 file, selected by software 2422 (from 3.7.0)
+"08" = "kromschroeder/08.w.ga315.SW0315.csv"
+"35" = "kromschroeder/35.w.fs1.csv"
+"75" = "kromschroeder/75.w.fs2.csv"
+"51" = "kromschroeder/51.w.em2.csv"
+[run.status]
+message = "ga315/Status"

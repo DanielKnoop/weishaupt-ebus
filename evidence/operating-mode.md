@@ -69,16 +69,35 @@ the evidence of this definition. **One read on site confirms the tie**: a unit s
 or reduced by its operator should read 1 or 4 (item 12 of
 [owner-checklist-room-units.md](../docs/owner-checklist-room-units.md)).
 
-**Vendor code, candidate only.** The room unit's user level has P111 "Mode Fct Chauf" in menu
-"Réglage#1" (83277504, edition 3/2012-10, p. 32); the screen of the second circuit's heating
-function also shows 111 (p. 98). Because the tie of `12 01` to that setting is inferred, the
-code is not published: the metadata lists the five messages in `open.vendor_codes` with reason
-`display` and the candidate in the note, to be checked with item 12 of the checklist.
+**Vendor code.** The room unit's user level has P111 "Mode Fct Chauf" in menu "Réglage#1"
+(83277504, edition 3/2012-10, p. 32); the screen of the second circuit's heating function also
+shows 111 (p. 98). Up to 3.6.x the code was not published, the tie of `12 01` to that setting
+being inferred. From 3.7.0 `fs1`, `fs3` and `em3` carry P111: the vendor service tool's room-unit
+form numbers register 274 (`0x0112`) 111, and the owner decided on 2026-12-18 to publish such
+codes without a screen reading ([vendor-codes.md](vendor-codes.md), "Codes of the service tool
+form"). `fs2` and `em2` stay open (no second-circuit number in the form).
 
 **Modules.** `51` and `52` read 12 (heating program 2) while their own heating programs are
 shown not to be applied with a room unit fitted ([modules-programs.md](modules-programs.md)).
 Read as the gateway page puts it: the module holds the mode it would apply on its own; with a
 room unit, the unit's mode is the one in effect. The comment of the definition says so.
+
+**Value 20 (3.7.0, owner's decision of 2026-12-18).** Added to the list as `BoilerStandby`,
+labels "Boiler standby (WTC)" / « Veille chaudière (WTC) » / "Kessel-Standby (WTC)" /
+"Stand-by ketel (WTC)", accepted by the owner the same day. Its basis is weaker than the rest of
+the list, and the comment of the definition says so:
+
+- the vendor service tool's **system-manager** form lists value 20 of register 274 as a standby
+  of the boiler (WTC) ([vendor-tool-against-new-data.md](vendor-tool-against-new-data.md),
+  section 1); its room-unit forms have an item for 274 but no list;
+- a third party names the same value "standbyWtc" on a heat-pump room unit, software 8002,
+  without bytes ([heatpump-room-unit-8002.md](heatpump-room-unit-8002.md));
+- it lies outside the range 1 to 13 the gateway manual gives a room unit or a heating module;
+- it has never been read on this project's bus.
+
+The entry only names a 20 if a unit sends one; without it ebusd showed the number. The existing
+values, their names and the message are unchanged, and the message stays read only, so no
+write can send 20. Chosen over leaving the value unnamed to serve the 8002 installation now.
 
 ## Equipment
 
@@ -98,6 +117,7 @@ Bus reads 2026-11-17 and 2026-11-19; manual pages read 2026-11-27.
   effect.
 - Whether a value outside the list occurs (the third-party bridge names 255, "control centre",
   which no vendor page lists).
-- The vendor code P111 (display).
+- Value 20, named `BoilerStandby` from 3.7.0 (below): never read on this bus.
+- The vendor code P111 on a screen (published from the service tool's form, 3.7.0).
 - Writing: the gateway writes this mode, but this project does not (rule 7); the definition is
   read only.

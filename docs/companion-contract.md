@@ -101,9 +101,10 @@ One per controller, not per bus address: `manager` has the circuits `ka` (addres
 `em1` (address `50`), which are one device. `type` selects the menu tree: `boiler`,
 `oil_boiler` (from 2.4.0, the oil automat WTC-OB, circuit `ob`), `gas_boiler_a` (from 3.1.0, the
 gas automats of the WTC-A series, circuits `ga12` and `ga315`, of which a scan loads one),
-`manager`, `module`, `room`, `solar` (from 3.4.0, the WRSol 2.0 solar controller, circuit `sol`,
-file `tem/15..sol.SW2522`: its `file` names the CSV without its folder, `tem/` here and
-`kromschroeder/` for every other device), `system`. A device whose address is absent from the scan of ebusd gets no device in the
+`manager`, `module`, `room`, `solar` (from 3.4.0, the WRSol 2.0 solar controller, circuit `wrsol`, `sol` up to 3.6.x,
+file `tem/15..wrsol.SW2522`; from 3.7.0 also the WRSol 2.40, the same circuit `wrsol` at `fc`, file
+`tem/fc..wrsol.SW2422`, of which a scan loads one: `circuits` then lists `wrsol` twice, once per
+address and file; its `file` names the CSV without its folder, `tem/` here and `kromschroeder/` for every other device), `system`. A device whose address is absent from the scan of ebusd gets no device in the
 interface. A consumer should show the device of a type it does not know with no type-specific
 handling rather than refuse the file; the oil boiler has no write line.
 
@@ -158,7 +159,7 @@ menu of the vendor manual or the tab of the vendor service tool the grouping fol
 
 | Key | Meaning |
 |---|---|
-| `circuit`, `name`, `address` | as in the CSV |
+| `circuit`, `name`, `address` | as in the CSV. A circuit in two files at two addresses (from 3.7.0, `wrsol` at `15` and `fc`, one per software, of which a scan loads one) has one message per name, with the address of its first file; the device's `circuits` lists every address |
 | `device`, `menu` | where it belongs |
 | `kind` | `live`, `state`, `counter`, `diagnostic`, `setting`, `program_slot` |
 | `label` | short label, a name for an entity or a table row |
@@ -174,7 +175,7 @@ menu of the vendor manual or the tab of the vendor service tool the grouping fol
 | `part_of` | (from 2.4.0) key of the member of a family this message continues, see "Families" |
 | `compose` | for a message with several fields, see "Fields" |
 | `vendor_codes` | (from 1.4.0) the numbers a vendor manual prints for this value, see "Vendor codes". Absent where none is established, and on a message whose codes sit on its fields |
-| `renamed_from` | former key (`<circuit>/<name>`), when a release renames a message. Kept in later releases. First case: `ka/DHWLoadingPriority`, `ka/DHWOperationMode` up to 0.4.3; second: `ka/DHWExcessTemp`, `ka/DHWExceeded` up to 0.5.15; from 3.0.0 `fs1`–`fs3` `HolidayStartYear` and `HolidayEndYear`, `HolidayStartThird` and `HolidayEndThird` up to 2.x (in the sidecar `"{circuit}/HolidayStartThird"`, the circuit of each match); from 3.2.0 `ob/WaterPressureMin`, `ob/SystemPressureMin` up to 3.1.2 |
+| `renamed_from` | former key (`<circuit>/<name>`), when a release renames a message. Kept in later releases. First case: `ka/DHWLoadingPriority`, `ka/DHWOperationMode` up to 0.4.3; second: `ka/DHWExcessTemp`, `ka/DHWExceeded` up to 0.5.15; from 3.0.0 `fs1`–`fs3` `HolidayStartYear` and `HolidayEndYear`, `HolidayStartThird` and `HolidayEndThird` up to 2.x (in the sidecar `"{circuit}/HolidayStartThird"`, the circuit of each match); from 3.2.0 `ob/WaterPressureMin`, `ob/SystemPressureMin` up to 3.1.2; from 3.7.0 every `wrsol/<name>` has `sol/<name>` up to 3.6.x, the first rename across circuits (in the sidecar `"sol/{name}"`), with `wrsol/StorageTopTemp` and `wrsol/StorageBottomTemp` from `sol/BufferTopTemp` and `sol/BufferBottomTemp` |
 | `fields` | list, in the order of the telegram |
 
 `kind` on the message is the default for its fields; a field may carry its own.
@@ -260,6 +261,12 @@ has `value_labels`, with the same raw values as keys:
 - Every entry of every value list has a label in each language of the file (the check fails
   otherwise): 7 lists, 38 entries, 793 fields in release 0.5.0. One name has one label
   wherever it is used (`on` is "On" / "Marche" on every bit).
+- An entry named by a number (from 3.7.0: `_ratingPercent` of `ga12/InstallerParameters3`, a
+  rating in % whose scale, raw × 0.390625 + 0.39, has no integer divisor in ebusd, so each raw
+  value is named by its percentage: whole as the panel shows it, `252` → `99`, or with decimals
+  where the panel does not set it, `253` → `99.2`) is labelled by that number, with a decimal
+  comma in French, German and Dutch (`99,2`). The name is the value: a consumer
+  may show it as a number in the unit of the field rather than as a choice.
 - `open.value_labels` names the entries whose label is provisional because no source says
   what the entry is (`ForcedVenting` in 0.5.0); such a label may change in a release of the
   third number.

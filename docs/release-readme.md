@@ -363,7 +363,9 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   `08..hc`. Both read the status broadcast, with the phase names of the vendor manual of the
   WTC 15-A to 32-A. The 1200 file reads P31, P32, P41 and P42 from memory: established from
   memory dumps of one WTC 45-A taken around changes on its panel; the request itself was never
-  seen answered by a 1200 automat. The 0315 file reads P42 and P43 from memory, compared with
+  seen answered by a 1200 automat. After 3.6.0 it also reads P34 (changed with the panel in the
+  same dumps), P11 and P43 (placed by the vendor tool's table, one unchanged value each), with a
+  request never seen answered by a 1200 automat either. The 0315 file reads P42 and P43 from memory, compared with
   the display of one WTC 25-A; P30 and P20 through the display, compared with the displays of
   two WTC 25-A (from 3.2.3; before, the two reads sent a wrong request and showed a wrong value);
   and, from 3.5.0, P20 and P30 from memory too, compared with the display of one WTC 25-A; from
@@ -467,6 +469,16 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   interface of the vendor's service tool, left connected (its version registers hold the version
   the tool displays for its interface); it is not a part of the heating system and no file is
   defined for it.
+- **WRSol 2.40 (`tem/fc..wrsol.SW2422`, from 3.7.0): from a vendor document, not read.** Its
+  seven addresses are those of the RAM map the vendor document "Implementierte eBUS-Befehle der
+  Weishaupt-Geräte" (2007, chapter 11) gives for internal version 2.40. Each holds the value of
+  the same name in the WRSol 2.0 file (software 2522), compared there with the display, at a
+  constant shift between the two maps, and two published files for software 2422 use the same
+  addresses; but no unit with software 2422 has been read next to its display. The two tank
+  values are the storage tank's sensors TSO / TSU (`StorageTopTemp` / `StorageBottomTemp`); on
+  other hydraulic variants than 54 which tank they measure is not established. Compare each
+  value with the controller's display before relying on it, and report the result (see "Report
+  a problem").
 - **`storagetemp` of the boiler status:** a storage tank temperature in half degrees, compared
   with a display once (third-party data). Which sensor it is (buffer top B10 or bottom B11 on a
   WTC 15-A … 32-A) is not established; without such a sensor it is not available.
@@ -489,12 +501,17 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   `75.w.fs2`, `f5.w.fs3` (the room-unit addresses of circuits 1, 2 and 3), and `broadcast.csv`.
   The numbers are the vendor's circuit numbers. The folder also holds the upstream Wolf files that
   share it (the official configuration keeps Kromschröder and Wolf definitions in one folder).
-- `tem/15..sol.SW2522` (from 3.4.0) — the WRSol 2.0 solar controller (circuit `sol`), which
-  answers the scan at `15` as manufacturer TEM with software 2522 (display version 2.51),
-  whatever its device ID: buffer tank top and bottom, collector and collector maximum
+- `tem/15..wrsol.SW2522` (from 3.4.0; `15..sol.SW2522` up to 3.6.x) — the WRSol 2.0 solar
+  controller (circuit `wrsol`, `sol` up to 3.6.x), which answers the scan at `15` as
+  manufacturer TEM with software 2522 (display version 2.51), whatever its device ID: storage
+  tank top and bottom (named buffer tank up to 3.6.x), collector and collector maximum
   temperatures, partial and total yield, solar pump hours; read only, with `09 00`, third-party
-  data. Only the upstream TEM files are left out of the folder. A WRSol with other software (the
-  2.1, software 0201) or at another address than `15` is identified by the scan and gets no file:
+  data. `tem/fc..wrsol.SW2422` (from 3.7.0) — the WRSol at internal version 2.40 (circuit
+  `wrsol`, as the 2.0), which answers the scan at `fc` (master `f7`) as `TEM;WRSol;2422;1112`: the same
+  seven values, at the addresses of the vendor's RAM map for that version, **not yet read on a
+  unit with software 2422** (see "Known limits"). Only the upstream TEM files are left out of the
+  folder. A WRSol with other software (the 2.1, software 0201) or at another address than `15`
+  and `fc` is identified by the scan and gets no file:
   ebusd logs `no file from tem with prefix … found` or `unable to load scan config …` for it, as
   for any device without a file. 3.1.0 to 3.2.1 shipped a file of that name holding only the
   identification read, which ebusd refused after a scan; 3.2.2 to 3.3.x had no `tem/` folder.
@@ -575,6 +592,22 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.7.0, the WRSol messages are in circuit `wrsol` and the tank values are renamed:**
+  the file is `tem/15..wrsol.SW2522` (`15..sol.SW2522` up to 3.6.x), every `sol/<name>` is
+  `wrsol/<name>` (MQTT topics `ebusd/wrsol/...`), and `sol/BufferTopTemp` /
+  `sol/BufferBottomTemp` are `wrsol/StorageTopTemp` / `wrsol/StorageBottomTemp`, with the labels
+  "Storage tank top / bottom temperature" ("Température haut / bas ballon"). The circuit says
+  the device: a Kromschröder WCM-SOL solar module also answers at `15`. The tank pair is the
+  storage tank's sensors TSO / TSU, not a buffer: the vendor's RAM map, the WRSol 2.0 manual's
+  sensor table for hydraulic variant 54 (no buffer sensor) and the controller's display agree.
+  Same addresses, same values; a client that reads the old names gets nothing from 3.7.0 on.
+  The metadata file names each old message in `renamed_from`, so an integration that follows it
+  can move the entities and keep their history.
+- **Since 3.7.0, the WRSol at internal version 2.40:** `tem/fc..wrsol.SW2422` (circuit
+  `wrsol`, at `fc`; the same messages, device and labels as the 2.0 in the metadata) with the
+  seven values of the WRSol 2.0 file, read only, with `09 00`. From the vendor document and the
+  2522 display comparison, not yet read on a unit with software 2422 (see "Known limits"). An
+  installation without a WRSol at `fc` loads exactly what it loaded before.
 - **Since 3.5.0, `HcMode` (`50 14`) of the heating modules:** the room unit's flow setpoint is
   read in whole degrees and 1/256 (bytes 2–3) and its room temperature in signed whole degrees
   (byte 4), one byte later than up to 3.4.0, which truncated the setpoint and gave the room
@@ -582,7 +615,7 @@ The history of every release is in
   automat software 03.15 (`ga315`):** P20 and P30 are also read from memory
   (`InstallerParameters2`, `InstallerParameters3`), read only, next to the display reads.
 - **Since 3.4.0, the WRSol 2.0 solar controller:** `tem/15..sol.SW2522` (circuit `sol`, device
-  type `solar` in the metadata) with seven values compared with the controller's display: buffer
+  type `solar` in the metadata; from 3.7.0 `tem/15..wrsol.SW2522`, circuit `wrsol`) with seven values compared with the controller's display: buffer
   tank top and bottom, collector, collector maximum (reset at midnight), partial and total yield,
   solar pump hours. Read only, with `09 00`. An installation without a WRSol at `15` loads
   exactly what it loaded before.

@@ -1088,7 +1088,7 @@ registers called "not defined" below has an `@ext` on either.
 | # | Finding | Source | Def | Bench | Missing |
 |---|---|---|---|---|---|
 | 1 | WRSol 2.0 (SW 2522) at `15`: seven `09 00` registers, panel-checked; released in 3.4.0 | ThomasPietrzak, `aghulas/weishaupt-ebus#8` ([record](../evidence/sol-identification.md)) | done | done (`wtc25a-0315-wrsol`) | pump speed and collector power (pump at rest every time); panel labels of the two tank values |
-| 2 | Vendor WRSol RAM map v2.40 (43 addresses, chapter 11 of "Implementierte eBUS-Befehle", 2007): all seven 2522 registers are in it, +0x0c in `0xf5xx`, +6 for the tank pair | Project-Helianthus transcription ([record](../evidence/sol-identification.md), "Vendor RAM map") | yes for software 2422 at `fc` (vendor document, cross-checked by the 2522 panel reads) — owner's call; no for the other 2522 addresses (shift +6 not established past `0xf48e`) | identification only (`TEM;WRSol;2422;1112`, two scan results); no answer bytes | one 2422 read beside its panel would make it a read, not a document; the map names the tank pair TSO/TSU (hot-water tank), our 3.4.0 names say buffer |
+| 2 | Vendor WRSol RAM map v2.40 (43 addresses, chapter 11 of "Implementierte eBUS-Befehle", 2007): all seven 2522 registers are in it, +0x0c in `0xf5xx`, +6 for the tank pair | Project-Helianthus transcription ([record](../evidence/sol-identification.md), "Vendor RAM map") | built for 3.7.0 (`tem/fc..sol.SW2422`, owner's decision of 2026-12-18); no for the other 2522 addresses (shift +6 not established past `0xf48e`) | identification only (`TEM;WRSol;2422;1112`, two scan results); no answer bytes | one 2422 read beside its panel would make it a read, not a document; the map names the tank pair TSO/TSU (hot-water tank), our 3.4.0 names say buffer |
 | 3 | WRSol 2422 at `fc` (master `f7`): two scan results and two posted files with the map's addresses | DanielKnoop, kneschi2 (`fc.wrsol.csv`, john30/ebusd-configuration#635); a third unit read at `0xf484` (john30/ebusd#1597) | as row 2 | identification composed from the scan result | answer bytes beside a panel (asked on `aghulas/weishaupt-ebus#13`; #635 comment approved for 2026-12-19) |
 | 4 | WRSol 2.1, software 0201 / 0213 at `15`, and 0201 at `06`: reads go through service `10 06` with three-byte IDs (`10 04`, `10 05` too), not `09 00`; `09 00` answers echo the address | john30/ebusd#1713 (own file, no answer bytes); #9 (0213, a third-party file runs on it); nokia001's log on #9 (`06`) | no: no answer byte with a display value | identification only (scan results at `15` and `06`) | one `10 06` read with its answer and the panel value; the 04-020 setting of the unit at `06` (asked of nokia001) |
 | 5 | WRSol 1.x, software 0100 and 0120 at `15`: addresses `0x0exx`–`0x19xx`, different between the two; one raw answer (`02 97 32` = 12951 pump hours, equal to the owner's figure) | simon42 thread t/60014 ([record](../evidence/sol-identification.md), "Other versions") | one register on 0100 (pump hours) — too little for a file | identification only | one raw read beside the panel per value, per software; contact only through the owner's own forum post |
@@ -1113,25 +1113,31 @@ registers called "not defined" below has an `@ext` on either.
 
 1. **3.6.0** (ga315 P31, P41): built; goes out after the clients on 3.5.0 (clients-350 session).
    Then announce on `aghulas/weishaupt-ebus#1` (owed).
-2. **WRSol software 2422 at `fc`** (`tem/fc..sol.SW2422`, read only): the seven registers of the
-   2522 file at the vendor map's v2.40 addresses (`0xf484`, `0xf488`, `0xf51c`, `0xf53a`,
-   `0xf53e`, `0xf540`, `0xf58a`), condition `TEM` / `WRSol` / 2422. Evidence: the vendor document,
-   cross-checked by the 2522 panel reads at the constant shifts, and two independent scans at
-   `fc`. Precedent: 3.3.0 shipped `bc3` / `bc4` / `em4`–`em8` from manuals, unread on a bus.
-   **Owner decision:** ship from the document, or wait for one 2422 read beside its panel
-   (asked, rows 2–3). Names: the map's TSO / TSU (tank) for the pair, so 2422 does not inherit the
-   open naming question. Bench: a WRSol at `fc` in a copy of `wtc25a-0315-wrsol` (composed
-   identification, answers by `sol=` the 2522 readings only if the owner accepts borrowed readings,
-   as `four-wtc-gb-manager-seven-em` does).
+2. **WRSol software 2422 at `fc`** (`tem/fc..wrsol.SW2422`, circuit `wrsol`, read only):
+   **built for 3.7.0** on fork branch `wrsol-240` (rebased on the final `ga315-more`, `251b01d`)
+   and workbench branch `wrsol-240`, 2026-12-18, not pushed. The seven registers of the 2522
+   file at the vendor map's v2.40 addresses, unshifted; the owner decided on 2026-12-18 to ship
+   from the document without waiting for a 2422 read. Names: those of the 2522 file, which 3.7.0
+   renames to `StorageTopTemp` / `StorageBottomTemp` and moves to circuit `wrsol` (section
+   "WRSol tank names"). Bench:
+   `wtc25a-0315-wrsol240-fc` (composed identification, no read answered). **Open:** acceptance of
+   the two tank comment strings (fr/de/nl); the clients' installation reports aim WRSol reads at
+   `15` only (a `fc` unit sends none); a 2422 read beside its panel would make it a read
+   ([record](../evidence/sol-identification.md), "Software 2422 file").
 3. **Mode 255** "as control station" in `_operatingMode` (read value only, never written): two
    vendor-UI sources, never seen on a bus, and absent from the vendor tool's mode list. Low value
    (ebusd prints the number). **Owner decision**; label to accept. *Mode 20* (standby of the
    boiler) is in the tool's list ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 1): a label for
-   value 20 now has a vendor-tool source; same owner decision, same release.
+   value 20 now has a vendor-tool source; same owner decision, same release. *Mode 20 decided
+   2026-12-18:* added as `BoilerStandby` (fork branch `mode-20`, from `251b01d`), labels
+   accepted ("Boiler standby (WTC)", « Veille chaudière (WTC) », "Kessel-Standby (WTC)",
+   "Stand-by ketel (WTC)"), basis in [operating-mode](../evidence/operating-mode.md). Mode 255
+   stays open.
 4. **Comment on operating phases above 9** (no new value): "values above 9 also occur without a
    fault (19 at burner start on a 03.15 automat)", beside the existing gateway-manual comment.
    Comment-only, no client impact.
-5. **`ga12` P34 and P37** from the vendor table `0012366`: the bytes and
+5. **`ga12` P34 and P37** (*done for 3.7.0:* P34, P11, P43 on fork branch `ga12-more`, P36, P37,
+   P38 on `ga12-loads`, see "ga12 P36, P37, P38" below) from the vendor table `0012366`: the bytes and
    masks of every parameter that moved in the WTC 45-A dumps match the table, check byte
    included ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 7). P34 (low nibble of `0x19`) and
    P37 (`0x1e`, × 0.390625 + 0.39) each have a changed-parameter dump and the table: rule 3 met.
@@ -1142,7 +1148,7 @@ registers called "not defined" below has an `@ext` on either.
    **owner's call** under the vendor-document precedent of (a)2.
 
 Not ready, though listed as candidates: WRSol pump speed and collector power (no read with the
-pump running: (b)); ga315 P36 / P37 (scale: (b)); presence `0x006d` and the circuit registers
+pump running: (b)); presence `0x006d` and the circuit registers
 297 / 298 / 306 / 2588 (one own-bus read each first: (e)).
 
 #### (b) Needs one read or capture from a named contact
@@ -1180,22 +1186,29 @@ pump running: (b)); ga315 P36 / P37 (scale: (b)); presence `0x006d` and the circ
 
 #### (d) Bench
 
-Possible now (identification from a scan result, composed as in `wtc25a-0315-wrsol`, plus bytes
-on record):
-1. **`wtc-ob-5101-tem-solar`** (Tiff1112): `08 W 0510/5101`, `15`/`f6` `W 4241/5100`, `35 W 2730`,
-   `75 W 7203`, his status telegrams. Highest value: it asserts that nothing loads at `08`, and
-   shows that `15.w.ka` loads for a `W` device at `15` that may not be a system manager (a hazard
-   the bench would expose; decide the file condition after).
-2. **`wtc15a-1200-em2305`** (coisarica): `08` / `f6` 1200/0302, `51 W 2305`, `75 W 2726`, his raw
-   `50 0a`: `ga12/Status` decodes `storagetemp`; `51.w.em2` loads for software 2305.
-3. **`wtc-ow-0410`** (benoti): raw `f6` answer on record, `35 W 2726`; nothing at `08` (known
-   limit), phases 13 / 14 / 16 printed as numbers.
-4. **`wtc32a-em21-fs20`** (baba): `50 14` and `09 02` bytes on record; HcMode decodes on 3.5.0
-   (asserts the 3.5.0 fix); passive `09 02` stays unknown (allowed error). Needs his scan lines,
-   or composed answers marked as such.
-5. **WRSol at `06` and at `fc`**: add to an existing profile as identified devices with no file
-   (`scanned` check), as `two-wtc-gb-manager-two-em-wrsol-16` does; `fc` gets its file with (a)2.
-6. **`wtc25a-0315-ebus2mqtt`** (turbolooser): scan, `f6` WWST1, `05 07`, the complete `df b2 1b`
+Built 2026-12-18 (workbench branch `bench-third-party`, checked on fork `ga315-more`, stock and
+fork ebusd; raw lines in [third-party-forum](../evidence/third-party-forum-and-repositories.md),
+section 8; identifications composed from scan results where no raw answer is on record):
+1. **`wtc-ob-5101-w4241-fs-em`** (Tiff1112, msg1330261). Masters `03` and `10` send on record, so
+   `08` and `15` are scanned with plain `--scanconfig` (no known limit here). Result: upstream's
+   `08..hc` at `08` (51.01 is not 51.03: the oil file stays out), **`15.w.ka` loads for the
+   42.41 / 51.00 device** (the file has no software condition), status `ka/Status`, `03` → `10`
+   decoded as `ka/Boiler1Status`, no error line. Whether `ka`'s active reads answer on that device
+   is not seen (ebusd polls nothing): a software condition on `15.w.ka` is the owner's call.
+2. **`wtc15a-1200-em2305`** (coisarica, msg1369309): only the status broadcast is on record, so
+   plain `--scanconfig` loads nothing (known limit asserted); `--scanconfig=08` gives `ga12` and
+   `ga12/Status`, `--scanconfig=51` gives `em2` for 23.05.
+3. **`wtc-ow-0410-fs`** (benoti, msg1329664): `35.w.fs1`, `f6` no file, `broadcast/KaStatus`
+   with phases 13 / 14 / 16, no error. `08` and `0c` not on record, not modelled.
+4. **`wtc32a-em-hcmode`** (baba, msg1334012): no scan line, placeholder identification at `51`;
+   asserts that the `50 14` exchange is not refused (fails on 3.0.0 with the refusal; passes on
+   3.4.0 in the old layout, the bench does not compare traffic values). His scan lines would
+   make it a real installation.
+5. **`wrsol21-0201-at-06`** (nokia001): the WRSol alone with `--scanconfig=06`, identified as
+   TEM, no file. `fc`: left to the `defs-wrsol-240` session (file and profile together).
+
+Still possible:
+1. **`wtc25a-0315-ebus2mqtt`** (turbolooser): scan, `f6` WWST1, `05 07`, the complete `df b2 1b`
    answer; adds the `ga315/InstallerParameters` read with its status byte. Low added value beside
    `wtc25a-0315-wrsol` until the other memory answers come with status bytes.
 
@@ -1233,24 +1246,93 @@ bytes (2422, 2.1, 1.x).
 | Release | Content | Waits for |
 |---|---|---|
 | **3.6.0** | ga315 P31, P41 | clients on 3.5.0 (in progress); then announce on `#1` |
-| **3.7.0** | whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
+| **3.7.0** | 13 room-unit vendor codes from the service tool form (decided, section below); whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
 | **3.8.0** | WRSol 2522 pump speed / average speed / collector power / flow; ga315 P36 / P37 as slot reads; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
+
+| **3.7.0** | whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
+| **3.8.0** | WRSol 2522 pump speed / average speed / collector power / flow; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
 | **3.9.0 or later** | WRSol 2.1 (`10 06`); WRSol 1.x per software; WTC-OB 5101; room unit 8002 file; WCM-SOL; `1c.w.fs4` | each its contact's bytes (b) |
-| **Separate, version the owner's** | Rename `BufferTopTemp` / `BufferBottomTemp` → tank names if ThomasPietrzak's panel shows TSO / TSU | his panel labels; client-visible, so with the clients (3.1.0 / 4.0.0 question again) |
+| **3.7.0 (decided 2026-12-18)** | Rename `BufferTopTemp` / `BufferBottomTemp` → `StorageTopTemp` / `StorageBottomTemp` (variant 54, TSU on his panel), with `renamed_from`; on fork branch `wrsol-240` | clients follow `renamed_from` |
 
 Owed in passing (from earlier items): announce 3.6.0 on `#1`; francisdb's repair note naming
 `--scanconfig=08`; the WCM-COM client proposals (foreign-master detection, refresh after a foreign
 write) wait for a capture; the bridge / integration installation reports aim WRSol reads at `15`
 only and should follow the scanned address (`fc`, `06`, `16`).
 
-### WRSol tank names (decided 2026-12-18, for 3.7.0)
+### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18) — released as 3.7.0
+
+Owner's decision (option A of three): `ga12/InstallerParameters3` reads EEPROM `0x1c`–`0x24`
+(request `54 82 1c`, read only) on fork branch `ga12-loads`, from `ga12-more`. The scale raw ×
+0.390625 + 0.39 % has no integer divisor in ebusd, so each field takes the value list
+`_ratingPercent`: all 256 raw values, the 101 the panel sets (percent × 2.55 rounded down, every
+known pair agrees) named by their whole percent (252 → `99`), the others by the vendor formula to
+one decimal (253 → `99.2`). Correct on a stock ebusd and in the clients without a client change; the
+value is text (an enum in Home Assistant), not a number. Rejected: a fork-only fractional divisor
+(stock ebusd refuses the line and may stop reading the file) and a metadata scale applied by the
+clients (ebusd's own outputs would show the raw byte; four repositories). `scripts/metadata.py`
+labels a value named by a number with that number (decimal comma outside English). P37 rests on a
+changed-parameter dump and the vendor table, P36 and P38 on the table only
+([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 7). Field
+labels: those accepted for `bc*`; the entry label "Boiler ratings" / « Puissances de la
+chaudière » / "Kesselleistungen" / "Ketelvermogens", on both automats, accepted by the owner on
+2026-12-18. Keep the list out
+of upstream pull requests. Later, optional: clients show numeric-named lists as numbers in %.
+**ga315 too** (owner, 2026-12-18): `ga315/InstallerParameters5` (`98 22 1c`, P36 `0x1c`, P37
+`0x1e`, read only) on the same branch, the list moved to `wtc_inc.tsp` and shared; his bytes
+`0x51` / `0x99` give 32 / 60 %, the display. Slot reads of P36 / P37 are no longer needed.
+
+### WRSol tank names (decided 2026-12-18) — released as 3.7.0
 
 Owner's decision: `sol/BufferTopTemp` / `sol/BufferBottomTemp` become `sol/StorageTopTemp` /
 `sol/StorageBottomTemp` (metadata `renamed_from`). Labels accepted on 2026-12-18: en "Storage tank
 top / bottom temperature", fr « Température haut ballon » / « Température bas ballon », de
 "Speichertemperatur oben / unten", nl "Temperatuur opslagvat boven / onder". Basis: the vendor RAM
 map, manual 83258305 (variant 54: TSO/TSU, no buffer sensor) and the panel of the 2522 unit (TSU).
-Done on the branch of the WRSol 2.40 file.
+Done on the branch of the WRSol 2.40 file. Second decision the same day: circuit `sol` becomes
+`wrsol` in both files (`tem/15..wrsol.SW2522`, `tem/fc..wrsol.SW2422`), every entry with
+`renamed_from` its `sol/` key, because a Kromschröder WCM-SOL module also answers at `15`. Done on
+the same branch.
+
+### WCM-KA file at `15` and a WCM-SOL (2026-12-18, decided: option B)
+
+`kromschroeder/15.w.ka` loads for any Kromschröder device at `15`, a WCM-SOL module included
+(vendor tool: second ID byte 4, [record](../evidence/vendor-tool-against-new-data.md) §3).
+**The ID part of the file name cannot tell them apart:** ebusd 26.1 (`src/ebusd/scan.cpp`)
+decodes the five ID bytes as a string that ends at the first `00` and shows a byte below `0x20`
+as a space (`StringDataType::readSymbols`), then lowercases it, drops every character that is not
+a letter, digit or `_`, and takes a file whose ID equals the result or the result less trailing
+digits (no prefix match). The KA's ID bytes `57 01 00 41 20` give `W ` and then `w` (bench log:
+`read scan config file kromschroeder/15.w.ka.csv for ID "w", SW6618`): the second byte is lost,
+so the KA file cannot be narrowed by its ID. Whether `15.w.ka` really loads on a WCM-SOL
+depends on the WCM-SOL's bytes 3 to 5: if a `00` follows its second byte (`04`), as on the KA,
+room units and modules here, its ID is `w` and the KA file loads; if letters follow, it is not
+`w` and the KA file does not load. Tiff1112's raw `07 04` answer at `15` / `f6` (roadmap (b),
+FHEM 61017) settles it. Options if it is `w`:
+- (A) `15.w.ka.SW6618`: a WCM-SOL with other software gets no file, but so does a KA with other
+  software (the only KA scanned is 6618; the WCM-COM reports a KA with "software 266");
+- (B) keep `15.w.ka`, and give the future WCM-SOL file a software suffix
+  (`15.w.wcmsol.SW<its software>`): at an equal ID match ebusd takes the longer file name, so it
+  wins for that software; until then a WCM-SOL loads the KA file (reads only harm the values;
+  writes are the client's to guard);
+- (C) both: (B) now, (A) once more KA software versions are known.
+Bench check either way: no profile loses its KA file (all KAs on record are `6618`).
+
+**Decision (owner, 2026-12-18): option B.** `15.w.ka` stays as it is, no file change now. A
+future WCM-SOL file is named `15.w.wcmsol.SW<its software>` (circuit `wcmsol`), so it wins over
+the KA file for that software when both match. Still open: Tiff1112's raw `07 04` answer at `15`
+/ `f6` tells whether a WCM-SOL reads as `w` at all, i.e. whether the KA file loads on it today.
+
+### Room-unit vendor codes from the service tool form (decided 2026-12-18) — released as 3.7.0
+
+Owner's decision ("Oui, dans la 3.7.0", relayed 2026-12-18; asked in `aghulas/weishaupt2mqtt#16`):
+publish the vendor codes of room-unit settings that the service tool's form `TfrmWCMFS20` gives,
+without a screen reading, where the form and manual 83277504 agree. 13 codes, all checked against
+the manual (meaning, factory value, range where printed): `fs1` P422, P424, P111; `fs2` / `em2`
+P462, P461; `fs3` / `em3` P117, P119; `fs3`, `em3` P111. Built on fork branch `fs-vendor-codes`
+(from `251b01d`) and workbench branch `fs-vendor-codes`, not pushed
+([record](../evidence/vendor-codes.md), "Codes of the service tool form"). Still for a screen on
+site with the owner: `DHWLoadingPriority` of `fs1` / `fs2`, `fs3/HeatingCircuitType`,
+`OperatingMode` of `fs2` / `em2`; `ka/DHWLoadingPriority` stays a mismatch.
 
 ## Open
 
@@ -1274,6 +1356,29 @@ panel questions of the record; an oil fault-code list `wtc-ob-faults` from manua
 (owner's labels); add-on and report proposals in the shared notes (hand-over
 `eosschfre-report-handover.md`).
 
+### WTC 15-A findings (2026-12-18) — released as 3.7.0
+
+From [wtc15a-sw0315-third-party-data.md](../evidence/wtc15a-sw0315-third-party-data.md),
+sections 1 to 3. Fork branch `hcmode-notes` (from `251b01d`): `HcMode` comments (RoomTemp
+truncated, byte 6 hot-water setpoint in force, byte 0 bit 4 comfort candidate), no field change.
+Workbench: 7 `ga315/Status` fixtures, bench profile `wtc15a-0315-fs`, the open rounding point of
+[hcmode-layout.md](../evidence/hcmode-layout.md) closed.
+
+### ga12: P34, P11 and P43 from memory (2026-12-18) — released as 3.7.0
+
+Owner's decision: P34 and P37, and also P11, P36, P38 and P43, in the WTC 45-A file. Fork branch
+`ga12-more` (from `251b01d`): library pin `v0.31.0-weishaupt.3`, `ga12/InstallerParameters2`
+(`dd b2 19`: P34, P11, P43), metadata. Library: `ebus-typespec` fork branch `bit-fields` (from
+`v0.31.0-weishaupt.2`), `BI0_4` and `BI4_2` with a test, version commit `0.31.0-weishaupt.3`.
+Record: [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md), last section.
+Done: library `v0.31.0-weishaupt.3` published (pre-release, tag on the `bit-fields` version
+commit, asset `ebusd-ebus-typespec-0.31.0-weishaupt.3.tgz`); labels of P11, its list and the entry
+accepted by the owner (2026-12-18). Open:
+- **P36, P37, P38:** not in `InstallerParameters2` (ebusd has no scale for ×0.390625 + 0.39).
+  On the owner's decision (2026-12-18, option A) they go in their own message,
+  `ga12/InstallerParameters3`, with a text value list, built on a branch from `ga12-more` by the
+  session working on their scale. Offsets kept in the record (`0x1c`, `0x1e`, `0x24`).
+
 ### ga315: P31 and P41 from memory (2026-12-18) — released as 3.6.0
 
 Owner's request through turbolooser's contact session, aimed at an announcement as 3.5.1. Fork
@@ -1286,9 +1391,8 @@ word (2026-12-18) it moved to a message of its own, since all three clients read
 values by position and a bridge on 3.5.0 metadata would have published P41 as `pumploadmin`.
 `InstallerParameters` is identical to 3.5.0 (compiled CSV and metadata). Open:
 - **Version:** 3.6.0, the owner's word on 2026-12-18 (« go pour 3.6.0 »), after the clients on 3.5.0.
-- **P36, P37:** equal the display, but ×0.390625 + 0.39 has no integer divisor in ebusd. Asked
-  for his raw `50 03` answers of slots `24` / `25`: if the value byte is the display value, slot
-  reads with `percent0` take them.
+- **P36, P37:** equal the display, but ×0.390625 + 0.39 has no integer divisor in ebusd. Read
+  from memory in 3.7.0 with a value list (section "ga12 P36, P37, P38"); slot reads not needed.
 - **Fixtures:** no answer with its status byte exists for `23 32 17`, `e3 b2 27`, `f7 b2 33`;
   asked for the raw answers of the requests behind his dump. No fixture for `a7 02 1f` either;
   P41's byte stands in the complete answer of 2026-11-27 to `df b2 1b`, which no longer decodes it.
@@ -1880,6 +1984,8 @@ The vendor's network gateway, studied for replacing it and for running beside it
   after editing workbench scripts or schemas.
 - **File names.** `ZZ.w.<circuit>.tsp`: slave address, scan identification (`W`), circuit. Imports
   in `src/main.tsp` are kept sorted by hand (`npm run maintsp` rewrites unrelated lines).
+- **Circuit names.** A circuit name says the device, never only its function (`wrsol`, future
+  `wcmsol`).
 - **Translations.** Every English comment added or changed needs its key in `src/fr.yaml`,
   `src/de.yaml` and `src/nl.yaml` (patterned entries regenerated via `scripts/i18n-patterns.py ...
   fr|de|nl`; terms recorded in `evidence/terms.md`, German and Dutch with their own source and
