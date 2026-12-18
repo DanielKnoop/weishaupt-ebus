@@ -34,17 +34,19 @@ catalogue, a batch only has to confirm a sample (section 5).
   simulator: for the room unit at `35` with two circuits, `75` and `51`; for the one at `f5`
   with a heating module, `52`; for the "Sim FS" entries with a hot-water module, `05`. Two
   literal targets of the code were never seen asked (`f1`, and one item of the solar window).
-- **Against the simulator.** The simulator's logs of 2026-12-18 (`out/toolsim/*.log` of the
-  simulator's work tree: the first session, the re-test, batches 1 to 5 on the profile
-  `two-wtc-gb-manager-two-em`, and the start of `wtc-ob-alone`, where the tool read nothing).
-  Every request was decoded: `07 04`, `09 02` (both byte-count forms), `09 03`, `50 22`, `50 00`
-  with its memory items. 1 020 distinct requests (address, service, register or memory byte).
+- **Against the simulator.** The simulator's logs of 2026-12-18 (`out/toolsim/toolsim-*.log` of
+  the simulator's work tree: the first session, the re-test, batches 1 to 5 on the profile
+  `two-wtc-gb-manager-two-em`; the later `wtc-ob-alone` log holds only a bus scan and is left
+  out). Every request was decoded: `07 04`, `09 02` (both byte-count forms), `09 03`, `50 22`,
+  `50 00` with its memory items. 1 019 distinct requests (address, service, register or memory
+  byte), 548 of them register reads.
   The simulator records are
   `vendor-tool-simulator-2026-12-18.md` and `vendor-tool-writes-room-unit.md`, on the same
   branch.
 - **Against the fork.** The compiled CSV of release 3.8.0: a register is "defined" when a file
   of that address reads the same register (`50 22` or `09 02`); a memory byte when a `50 00`
-  read of the boiler file covers it.
+  read of the boiler file covers it. Release 3.8.0 was built from `weishaupt` at `8945928`, which
+  is still the head of that branch: no definition has been added since.
 - **Against the records.** Each bench profile is loaded as the simulator loads it: the readings
   of [fixtures.toml](fixtures.toml) for its circuits, and the simulator's tool readings
   (`bench/toolsim-readings.toml`, simulator branch). "Record" means one of these holds the
@@ -52,7 +54,9 @@ catalogue, a batch only has to confirm a sample (section 5).
 - The generator reads vendor-derived files and stays outside the repository, with them
   (`out/vendor-analysis/`). No vendor file, caption or range text is copied: meanings and value
   lists are our glosses; what could not be glossed is left out or shown as `(not glossed)`
-  (44 list entries); range texts are kept only as numbers and parameter references.
+  (44 list entries); range texts are kept only as numbers and parameter references; vendor unit
+  abbreviations are given in English (rpm, points), and `KW` of two solar fields is kept as
+  shown because it may mean kW or a calendar week.
 
 ## Equipment
 
@@ -93,13 +97,19 @@ these the catalogue gives the steps of batch 5 that asked for them, which name t
 
 **Every register the tool asked of a room unit, a module, the system manager or `f6` is an item
 of the catalogue**, at the target the catalogue gives, with three exceptions that are not
-items but routines of their own:
+items but routines of their own. The check is strict: a read at an address is matched only
+against the window that the profile's device at that address opens, and only against the role
+whose address it is on the installation (`35` unit, `75` circuit 2, `51` module circuit 2 of
+`35`, `f5` unit, `52` module of `f5`, `15` system manager). The "Sim FS" steps are matched
+against the window each one emulates (FS 1.x for "sim fs1", FS 2.0 for the others), at `f6`
+as unit and at `05` as module. Of the 548 register reads, 528 match that way; the 20 others are
+the first two routines below. Register 3 at `f6` matches only in the "Sim FS" steps:
 
 | Request seen | Where | Routine |
 |---|---|---|
 | `09 03` of 2970 = 0…9, then `09 02` word form of 2971–2979 | room units `35`, `f5` | History tab: selector, then the entry (code and simulator) |
 | `50 22` of registers 1 and 410 | boilers `08`, `18` | Statistic tab of the boiler window (simulator; routine read in the analysis record) |
-| `09 02` of register 3 at `f6` | system heat control | not traced: it matches an item of the room unit window only because the "Sim FS" entries also read at `f6` |
+| `09 02` of register 3 at `f6`, outside the "Sim FS" steps | system heat control | not traced (seen whenever the tool runs, and in the KA-WST step) |
 
 **Boiler memory (`50 00`)**: of the 228 bytes asked of `08` (the same for `18`), 127 are bytes of
 an item of the R5 window (with the EEPROM address of the installer parameters). The other 101
@@ -120,18 +130,27 @@ belong to block reads that are not items:
   batches 2–4 (`wtc25a-0315-wrsol`, `wtc32-0424-two-fs-em`, `wtc45a-1200-fs`) were not run and
   `wtc-ob-alone` was started without a window opened: "never triggered" there means "not run
   yet", not unreachable.
-- *System manager*: 15 of 197 (registers 11, 307, 410, 64972–64974, 64982–64984 and repeats);
-  the second Engineer tab and the History tab were not opened.
-- *Room units* (`35`, `f5` and their targets): 266 of 672 marks. The hot-water and circulation
-  programmes (both units: not opened), the Engineer hot-water tab, part of the Engineer tab of
-  circuit 1 (the module registers 273, 282, 303, 304, 399, 443, 444, 1556, 2204–2210, 2560, 2578,
-  2651, 3103, 3105: the tool asked them at `75` for circuit 2 but not at `35` or `52` for
-  circuit 1), registers 3, 14, 15, 83, 100, 1257 of the process values, 19 and 650 of the User
-  tab. *Inferred*: the Engineer circuit-1 tab reads its module part only when the unit has a
-  heating module on circuit 1.
-- *Boiler R5*: 65 of 179: 24 process values (the tool takes them from the cyclic telegrams and asks
-  nothing, as on the real bus), the 34 Manufacturer fields (above), and 7 fields placed at run
-  time.
+Two kinds, marked apart in the catalogue. *Tab opened, not asked* (`simulator = "tab opened,
+not asked"`): another field of the same tab was asked at that address, this one was not, so the
+tab's code skipped it on this installation and its target is inferred, not confirmed. *Tab not
+opened* (`simulator = false`): no field of the tab was asked there; nothing is known beyond the
+code.
+
+- *System manager*: 15 of 197, all "opened, not asked" (registers 11, 307, 410, 64972–64974,
+  64982–64984 and repeats, in the Engineer tab and in the tab not resolved).
+- *Room units* (`35`, `f5` and their targets): 266 of 672 marks. *Opened, not asked*: 67. Most
+  are the module part of the Engineer tab of circuit 1 (registers 273, 282, 303, 304, 443, 444,
+  1556, 2204–2210, 2560, 2578, 2651, 3105 at `35` and `f5`, 399 and 3103 at `35` and `52`: the
+  tool asked the same registers at `75` for circuit 2), with registers 3, 14, 15, 83, 100, 1257
+  of the process values, 19, 128, 650, 2418 and 64990–64993 of the User tab, 1710 and 1711 of
+  the Engineer tab of circuit 2 and 1257 of the configuration tab. *Inferred*: the Engineer
+  circuit-1 tab reads its module part only when the unit has a heating module on circuit 1.
+  *Tab not opened*: 199 (the hot-water and circulation programmes of both units, the Engineer
+  hot-water tab and the others not run).
+- *Boiler R5*: 65 of 179. *Tab not opened*: 55, the process values the tool takes from the
+  cyclic telegrams without asking (21, as on the real bus) and the 34 Manufacturer fields
+  (above). *Opened, not asked*: 10, the 7 fields placed at run time (their tab is not resolved)
+  and `SecBrOff`, `TWWSOLL_HS`, `PUHZPWM`.
 
 ## 3. Against the fork and the records
 
@@ -139,9 +158,9 @@ Per target address on the installation (a field read at two targets counts twice
 
 | Window | Marks | Defined in 3.8.0 | Record holds the bytes | Asked on the simulator | To settle |
 |---|---|---|---|---|---|
-| system manager `15` | 197 | 65 | 62 | 182 | 132 by a read-only ebusd read |
-| room units `35`/`75`/`51`, `f5`/`52` | 672 | 527 | 529 | 406 | 145 by a read-only ebusd read; 2 already have bytes on record without a definition |
-| boiler R5 `08` | 179 | 129 | 115 | 114 | 50 by a read-only ebusd read (34 of them need the Manufacturer block's EEPROM address first) |
+| system manager `15` | 197 | 65 | 62 | 182 | 132 by a read-only ebusd read: 118 with the target confirmed by the simulator, 14 inferred (tab opened, not asked) |
+| room units `35`/`75`/`51`, `f5`/`52` | 672 | 527 | 529 | 406 | 145 by a read-only ebusd read: 72 confirmed, 53 inferred, 20 in tabs not opened; 2 already have bytes on record without a definition: registers 296 (building construction) and 306 (reduced operation) at `35`, Engineer tab of circuit 1 |
+| boiler R5 `08` | 179 | 129 | 115 | 114 | 50 by a read-only ebusd read: 7 confirmed, 7 inferred, 36 in tabs not opened (34 of them need the Manufacturer block's EEPROM address first) |
 | system heat control `f6` | 34 | 0 | 0 | 0 | the symbols apply only when `f6` is a boiler's own controller: contributor's read |
 
 Devices this installation lacks: every field is "contributor-read".
@@ -175,8 +194,10 @@ never to copy).
 
 ## 5. How the simulator can use the catalogue
 
-1. **Expected requests per tab.** Each tab has `expected` (register windows: target role and
-   registers) or `expected_memory_WH11928` (R5). For a profile, replace the roles by addresses
+1. **Expected requests per tab.** Each tab has `expected` (register windows: target role,
+   service with whether it was observed or is inferred, and registers) or
+   `expected_memory_WH11928` (R5). The WTC-OB window's service is unknown: the fork reads its
+   registers at `08` with `50 22`, the tool was never seen reading them. For a profile, replace the roles by addresses
    (unit, unit + `0x40`, `50` + n − 1 or `05`, as in the header) and the symbol addresses by
    the device's symbol file. A batch step then only checks that the log of the step asked the
    expected set, and lists what it asked beyond it (a routine, or a build difference). A sample
@@ -192,10 +213,12 @@ never to copy).
 ## Not verified
 
 - The catalogue comes from the installer build; the simulator ran the build with the
-  development menu. Every register the simulator saw is in the catalogue, so the two builds
-  agree on the windows that were opened; the others are not compared.
+  development menu. The development build asked nothing beyond these items on the windows that
+  were opened; that does not show the two builds' items are the same, and the windows not
+  opened are not compared.
 - The targets "module-circuit2" and "circuit2" of two literal items rest on one observation each.
-- The tab of the fields placed at run time, and the services of the WTC-OB window.
+- The tab of the fields placed at run time, and the services of the WTC-OB window; the `09 02`
+  service of the FS 1.x, remote control and solar module windows is inferred.
 - The EEPROM address of the R5 Manufacturer parameters, and the RAM-to-EEPROM mirror of every
   symbol file other than `WH11928`.
 - That the solar module window reads at `15` or at `f6`.
