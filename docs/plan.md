@@ -1116,10 +1116,10 @@ registers called "not defined" below has an `@ext` on either.
    **built for 3.7.0** on fork branch `wrsol-240` (on `ga315-more`) and workbench branch
    `wrsol-240`, 2026-12-18, not pushed. The seven registers of the 2522 file at the vendor map's
    v2.40 addresses, unshifted; the owner decided on 2026-12-18 to ship from the document without
-   waiting for a 2422 read. Names: those of the 2522 file (shared metadata entries and labels);
-   the two tank comments give the vendor's TSO / TSU. Bench: `wtc25a-0315-wrsol240-fc` (composed
+   waiting for a 2422 read. Names: those of the 2522 file, which 3.7.0 renames to
+   `StorageTopTemp` / `StorageBottomTemp` (owner's decision of 2026-12-18, labels accepted). Bench: `wtc25a-0315-wrsol240-fc` (composed
    identification, no read answered). `integrate.sh` with the bench clean. **Open:** acceptance
-   of the two new comment strings (fr/de/nl); release after 3.6.0; the clients' installation
+   of the two tank comment strings (fr/de/nl); rebase on the final `ga315-more`; release after 3.6.0; the clients' installation
    reports aim WRSol reads at `15` only (a `fc` unit sends none); a 2422 read beside its panel
    would make it a read ([record](../evidence/sol-identification.md), "Software 2422 file").
 3. **Mode 255** "as control station" in `_operatingMode` (read value only, never written): two
@@ -1220,7 +1220,7 @@ bytes (2422, 2.1, 1.x).
 | **3.7.0** | whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
 | **3.8.0** | WRSol 2522 pump speed / average speed / collector power / flow; ga315 P36 / P37 as slot reads; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
 | **3.9.0 or later** | WRSol 2.1 (`10 06`); WRSol 1.x per software; WTC-OB 5101; room unit 8002 file; WCM-SOL; `1c.w.fs4` | each its contact's bytes (b) |
-| **Separate, version the owner's** | Rename `BufferTopTemp` / `BufferBottomTemp` → tank names if ThomasPietrzak's panel shows TSO / TSU | his panel labels; client-visible, so with the clients (3.1.0 / 4.0.0 question again) |
+| **3.7.0 (decided 2026-12-18)** | Rename `BufferTopTemp` / `BufferBottomTemp` → `StorageTopTemp` / `StorageBottomTemp` (variant 54, TSU on his panel), with `renamed_from`; on fork branch `wrsol-240` | clients follow `renamed_from` |
 
 Owed in passing (from earlier items): announce 3.6.0 on `#1`; francisdb's repair note naming
 `--scanconfig=08`; the WCM-COM client proposals (foreign-master detection, refresh after a foreign

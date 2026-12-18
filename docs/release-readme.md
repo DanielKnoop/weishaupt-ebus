@@ -472,11 +472,11 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   Weishaupt-Geräte" (2007, chapter 11) gives for internal version 2.40. Each holds the value of
   the same name in the WRSol 2.0 file (software 2522), compared there with the display, at a
   constant shift between the two maps, and two published files for software 2422 use the same
-  addresses; but no unit with software 2422 has been read next to its display. The vendor names
-  the two tank values TSO / TSU, the storage tank, where the 2522 file says buffer tank (names
-  `BufferTopTemp` / `BufferBottomTemp` in both files): which tank they measure may depend on
-  the hydraulic variant. Compare each value with the controller's display before relying on it,
-  and report the result (see "Report a problem").
+  addresses; but no unit with software 2422 has been read next to its display. The two tank
+  values are the storage tank's sensors TSO / TSU (`StorageTopTemp` / `StorageBottomTemp`); on
+  other hydraulic variants than 54 which tank they measure is not established. Compare each
+  value with the controller's display before relying on it, and report the result (see "Report
+  a problem").
 - **`storagetemp` of the boiler status:** a storage tank temperature in half degrees, compared
   with a display once (third-party data). Which sensor it is (buffer top B10 or bottom B11 on a
   WTC 15-A … 32-A) is not established; without such a sensor it is not available.
@@ -501,7 +501,7 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   share it (the official configuration keeps Kromschröder and Wolf definitions in one folder).
 - `tem/15..sol.SW2522` (from 3.4.0) — the WRSol 2.0 solar controller (circuit `sol`), which
   answers the scan at `15` as manufacturer TEM with software 2522 (display version 2.51),
-  whatever its device ID: buffer tank top and bottom, collector and collector maximum
+  whatever its device ID: storage tank top and bottom (named buffer tank up to 3.6.x), collector and collector maximum
   temperatures, partial and total yield, solar pump hours; read only, with `09 00`, third-party
   data. `tem/fc..sol240.SW2422` (from 3.7.0) — the WRSol at internal version 2.40 (circuit
   `sol240`), which answers the scan at `fc` (master `f7`) as `TEM;WRSol;2422;1112`: the same
@@ -589,6 +589,14 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.7.0, the WRSol tank values are renamed:** `sol/BufferTopTemp` → `sol/StorageTopTemp`
+  and `sol/BufferBottomTemp` → `sol/StorageBottomTemp`, with the labels "Storage tank top /
+  bottom temperature" ("Température haut / bas ballon"). They are the storage tank's sensors TSO
+  / TSU, not a buffer: the vendor's RAM map, the WRSol 2.0 manual's sensor table for hydraulic
+  variant 54 (no buffer sensor) and the controller's display agree. Same addresses, same values;
+  a client that reads the old names gets nothing from 3.7.0 on. The metadata file names the old
+  message in `renamed_from`, so an integration that follows it can move the entity and keep its
+  history.
 - **Since 3.7.0, the WRSol at internal version 2.40:** `tem/fc..sol240.SW2422` (circuit
   `sol240`, at `fc`; the same device type `solar` and labels as `sol` in the metadata) with the
   seven values of the WRSol 2.0 file, read only, with `09 00`. From the vendor document and the

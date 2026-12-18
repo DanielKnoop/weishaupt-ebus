@@ -5,9 +5,27 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## Unreleased (draft; 3.7.0)
 
-3.7.0: a file and seven messages are added, new content a client sees. Compatible with 3.6.0: no
-message or field renamed or removed; an installation without a WRSol at `fc` loads exactly what
-it loaded before.
+3.7.0: a file and seven messages are added, and two WRSol messages are renamed. **Not fully
+compatible with 3.6.0 for clients of the WRSol 2.0:** `sol/BufferTopTemp` and
+`sol/BufferBottomTemp` no longer exist (below). Nothing else is renamed or removed; an
+installation without a WRSol loads exactly what it loaded before.
+
+- **WRSol 2.0 (`tem/15..sol.SW2522`): the tank values renamed, client-visible.**
+  `sol/BufferTopTemp` → `sol/StorageTopTemp` and `sol/BufferBottomTemp` →
+  `sol/StorageBottomTemp`: same requests (`09 00` at `0xf48a` / `0xf48e`), same values. They are
+  the storage tank's sensors TSO / TSU, not the buffer tank's TPO / TPU as 3.4.0 assumed. Three
+  sources agree: the vendor's RAM map (TSO / TSU, the buffer at other addresses), the WRSol 2.0
+  manual 83258305 (p. 10: hydraulic variant 54 has TSO and TSU and no buffer sensor; p. 37:
+  variant 54 is the multifunction energy store WES), and the controller's display on the unit
+  the file was built on (variant 54, "lower tank temperature" on the main screen;
+  `ThomasPietrzak`, `aghulas/weishaupt-ebus#8`). Comments: "storage tank temperature, top
+  (sensor TSO; on hydraulic variant 54 the WES energy store)", the same for the bottom with TSU.
+  **Clients:** the metadata entries carry `renamed_from = "sol/BufferTopTemp"` /
+  `"sol/BufferBottomTemp"`, so an integration that follows `renamed_from` moves the entity and
+  keeps its history; a client that reads the old names directly (an ebusd poll, an MQTT topic
+  `ebusd/sol/BufferTopTemp`) must switch to the new ones. Labels accepted by the owner on
+  2026-12-18: "Storage tank top / bottom temperature", "Température haut / bas ballon",
+  "Speichertemperatur oben / unten", "Temperatuur opslagvat boven / onder".
 
 - **WRSol solar controller at internal version 2.40: `tem/fc..sol240.SW2422`, from a vendor
   document, not yet read on such a unit.** The controller answers the scan at `fc` (master `f7`)
@@ -20,13 +38,13 @@ it loaded before.
   that map with the same meaning, at a constant shift (`0x0c` in the `0xf5xx` range, 6 for the
   tank pair), and the two published files for software 2422 use the same addresses. No unit
   with software 2422 has been read next to its display yet. The vendor names the tank pair TSO /
-  TSU (storage tank); the names stay `BufferTopTemp` / `BufferBottomTemp` as in the 2522 file,
-  and the two comments give the vendor's sensor names ([record](evidence/sol-identification.md),
-  "Vendor RAM map" and "Software 2422 file").
+  TSU (storage tank); the file uses the new names `StorageTopTemp` / `StorageBottomTemp` and
+  the comments of the 2522 file ([record](evidence/sol-identification.md), "Vendor RAM map",
+  "Naming" and "Software 2422 file").
 - **Metadata:** circuit `sol240` joins the device `solar` (one device for both WRSol files, of
   which a scan loads one, as `ga12` and `ga315` share `gas_boiler_a`); its seven messages take
-  the entries and labels already accepted for `sol`. Two new comment strings, the tank pair, in
-  fr, de and nl.
+  the entries and labels of `sol` (the two tank entries without `renamed_from`: `sol240` never
+  had the old names). The two tank comment strings replace the buffer ones in fr, de and nl.
 
 ## 3.6.0 (2026-12-18)
 

@@ -2851,8 +2851,8 @@ date = "2026-12-17"
 circuit = "sol"
 where = "row"
 readings = [
-  { message = "BufferTopTemp", master = "8a f4 02", slave = "17 02", expect = { value = 53.5 } },
-  { message = "BufferBottomTemp", master = "8e f4 02", slave = "23 01", expect = { value = 29.1 } },
+  { message = "StorageTopTemp", master = "8a f4 02", slave = "17 02", expect = { value = 53.5 } },
+  { message = "StorageBottomTemp", master = "8e f4 02", slave = "23 01", expect = { value = 29.1 } },
   { message = "CollectorTemp", master = "28 f5 02", slave = "21 01", expect = { value = 28.9 } },
   { message = "YieldPartial", master = "46 f5 02", slave = "2c 1e", expect = { value = 7724 } },
   { message = "YieldTotal", master = "4a f5 02", slave = "35 04", expect = { value = 107.7 } },
