@@ -28,7 +28,9 @@ check fails (exit 1) when
   - an entry has no evidence record, or names a record that is not under evidence/;
   - a label lacks one of the languages, a menu or a device is unknown, the menus are not a tree;
   - an entry of a value list of the lot files has no label in every language, or a label
-    names an entry no value list has, or a weekday is labelled in [values] as well as [days];
+    names an entry no value list has, or a weekday is labelled in [values] as well as [days]
+    (an entry named by a number needs none: the number is its label, with a decimal comma
+    outside English);
   - the sidecar repeats a range the CSV already has;
   - absent (one value, from 0.5.12) or absent_below (a threshold, from 3.0.2) is not a number,
     sits on an entry of a message of several fields, or absent_below sits on a field with a
@@ -309,6 +311,9 @@ def fmt(label, groups, days):
     return out
 
 
+NUMBER_NAME = re.compile(r"-?[0-9]+(\.[0-9]+)?")
+
+
 def value_labels(side, msgs):
     """Labels of the value-list entries, by ebusd name: ({name: {lang: label}}, provisional
     names, problems). The weekdays come from [days], the same source as the labels of the
@@ -335,7 +340,11 @@ def value_labels(side, msgs):
             for name in f.get("values", {}).values():
                 used.setdefault(name, f"{key}.{f['name']}")
     for name, where in used.items():
-        if name not in labels:
+        if name not in labels and NUMBER_NAME.fullmatch(name):
+            # a value list that names each raw value by its number (ga12 _ratingPercent, a scale with no integer
+            # divisor): the number is its own label, with the decimal comma of French, German and Dutch
+            labels[name] = {lang: name if lang == "en" else name.replace(".", ",") for lang in LANGS}
+        elif name not in labels:
             bad.append(f"value-list entry {name} ({where}): no label in [values]")
     for name in side.get("values", {}):
         if name not in used:

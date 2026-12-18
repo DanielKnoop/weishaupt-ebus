@@ -212,6 +212,19 @@ class TestMetadata(unittest.TestCase):
         problems = self.problems_of(bad)
         self.assertTrue(any(p.startswith("values.on") for p in problems), problems)
 
+    def test_value_named_by_a_number_is_its_own_label(self):
+        md.LANGS = ("en", "fr", "de")
+        try:
+            msgs = {"ga12/InstallerParameters3": {"fields": [
+                {"name": "LoadMaxHeating", "values": {"252": "98.8", "255": "100.0", "0": "0.4"}},
+                {"name": "Other", "values": {"1": "Sliding"}}]}}
+            labels, _, bad = md.value_labels({"values": {}}, msgs)
+        finally:
+            md.LANGS = md.DEFAULT_LANGS
+        self.assertEqual(labels["98.8"], {"en": "98.8", "fr": "98,8", "de": "98,8"})
+        self.assertEqual(labels["100.0"]["fr"], "100,0")
+        self.assertEqual(bad, ["value-list entry Sliding (ga12/InstallerParameters3.Other): no label in [values]"])
+
     def test_further_language_needs_its_own_status(self):
         problems = self.problems_of(self.german_sidecar(status=""))
         self.assertTrue(any("status.languages.de" in p for p in problems), problems)

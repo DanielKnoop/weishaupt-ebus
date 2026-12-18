@@ -1131,7 +1131,8 @@ registers called "not defined" below has an `@ext` on either.
 4. **Comment on operating phases above 9** (no new value): "values above 9 also occur without a
    fault (19 at burner start on a 03.15 automat)", beside the existing gateway-manual comment.
    Comment-only, no client impact.
-5. **`ga12` P34 and P37** from the vendor table `0012366`: the bytes and
+5. **`ga12` P34 and P37** (*done for 3.7.0:* P34, P11, P43 on fork branch `ga12-more`, P36, P37,
+   P38 on `ga12-loads`, see "ga12 P36, P37, P38" below) from the vendor table `0012366`: the bytes and
    masks of every parameter that moved in the WTC 45-A dumps match the table, check byte
    included ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 7). P34 (low nibble of `0x19`) and
    P37 (`0x1e`, × 0.390625 + 0.39) each have a changed-parameter dump and the table: rule 3 met.
@@ -1142,7 +1143,7 @@ registers called "not defined" below has an `@ext` on either.
    **owner's call** under the vendor-document precedent of (a)2.
 
 Not ready, though listed as candidates: WRSol pump speed and collector power (no read with the
-pump running: (b)); ga315 P36 / P37 (scale: (b)); presence `0x006d` and the circuit registers
+pump running: (b)); presence `0x006d` and the circuit registers
 297 / 298 / 306 / 2588 (one own-bus read each first: (e)).
 
 #### (b) Needs one read or capture from a named contact
@@ -1234,7 +1235,7 @@ bytes (2422, 2.1, 1.x).
 |---|---|---|
 | **3.6.0** | ga315 P31, P41 | clients on 3.5.0 (in progress); then announce on `#1` |
 | **3.7.0** | whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
-| **3.8.0** | WRSol 2522 pump speed / average speed / collector power / flow; ga315 P36 / P37 as slot reads; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
+| **3.8.0** | WRSol 2522 pump speed / average speed / collector power / flow; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
 | **3.9.0 or later** | WRSol 2.1 (`10 06`); WRSol 1.x per software; WTC-OB 5101; room unit 8002 file; WCM-SOL; `1c.w.fs4` | each its contact's bytes (b) |
 | **3.7.0 (decided 2026-12-18)** | Rename `BufferTopTemp` / `BufferBottomTemp` → `StorageTopTemp` / `StorageBottomTemp` (variant 54, TSU on his panel), with `renamed_from`; on fork branch `wrsol-240` | clients follow `renamed_from` |
 
@@ -1242,6 +1243,28 @@ Owed in passing (from earlier items): announce 3.6.0 on `#1`; francisdb's repair
 `--scanconfig=08`; the WCM-COM client proposals (foreign-master detection, refresh after a foreign
 write) wait for a capture; the bridge / integration installation reports aim WRSol reads at `15`
 only and should follow the scanned address (`fc`, `06`, `16`).
+
+### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18, for 3.7.0)
+
+Owner's decision (option A of three): `ga12/InstallerParameters3` reads EEPROM `0x1c`–`0x24`
+(request `54 82 1c`, read only) on fork branch `ga12-loads`, from `ga12-more`. The scale raw ×
+0.390625 + 0.39 % has no integer divisor in ebusd, so each field takes the value list
+`_ratingPercent`: all 256 raw values, the 101 the panel sets (percent × 2.55 rounded down, every
+known pair agrees) named by their whole percent (252 → `99`), the others by the vendor formula to
+one decimal (253 → `99.2`). Correct on a stock ebusd and in the clients without a client change; the
+value is text (an enum in Home Assistant), not a number. Rejected: a fork-only fractional divisor
+(stock ebusd refuses the line and may stop reading the file) and a metadata scale applied by the
+clients (ebusd's own outputs would show the raw byte; four repositories). `scripts/metadata.py`
+labels a value named by a number with that number (decimal comma outside English). P37 rests on a
+changed-parameter dump and the vendor table, P36 and P38 on the table only
+([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 7). Field
+labels: those accepted for `bc*`; the entry label "Boiler ratings" / « Puissances de la
+chaudière » / "Kesselleistungen" / "Ketelvermogens", on both automats, accepted by the owner on
+2026-12-18. Keep the list out
+of upstream pull requests. Later, optional: clients show numeric-named lists as numbers in %.
+**ga315 too** (owner, 2026-12-18): `ga315/InstallerParameters5` (`98 22 1c`, P36 `0x1c`, P37
+`0x1e`, read only) on the same branch, the list moved to `wtc_inc.tsp` and shared; his bytes
+`0x51` / `0x99` give 32 / 60 %, the display. Slot reads of P36 / P37 are no longer needed.
 
 ### WRSol tank names (decided 2026-12-18, for 3.7.0)
 
@@ -1313,9 +1336,8 @@ word (2026-12-18) it moved to a message of its own, since all three clients read
 values by position and a bridge on 3.5.0 metadata would have published P41 as `pumploadmin`.
 `InstallerParameters` is identical to 3.5.0 (compiled CSV and metadata). Open:
 - **Version:** 3.6.0, the owner's word on 2026-12-18 (« go pour 3.6.0 »), after the clients on 3.5.0.
-- **P36, P37:** equal the display, but ×0.390625 + 0.39 has no integer divisor in ebusd. Asked
-  for his raw `50 03` answers of slots `24` / `25`: if the value byte is the display value, slot
-  reads with `percent0` take them.
+- **P36, P37:** equal the display, but ×0.390625 + 0.39 has no integer divisor in ebusd. Read
+  from memory in 3.7.0 with a value list (section "ga12 P36, P37, P38"); slot reads not needed.
 - **Fixtures:** no answer with its status byte exists for `23 32 17`, `e3 b2 27`, `f7 b2 33`;
   asked for the raw answers of the requests behind his dump. No fixture for `a7 02 1f` either;
   P41's byte stands in the complete answer of 2026-11-27 to `df b2 1b`, which no longer decodes it.

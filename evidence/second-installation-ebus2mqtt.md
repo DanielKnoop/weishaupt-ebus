@@ -418,10 +418,22 @@ Definitions from these values (3.6.0): P41 gets `InstallerParameters4`, request 
 byte, `BI0_6`; bits 6 and 7, P40 and P21, unnamed), so that `InstallerParameters` keeps its fields;
 P31 gets `InstallerParameters0`, request `23 32 17` (four bytes from `0x17`). Both check bytes by
 `docs/ebus-protocol.md`, section 3, which gives `df`, `e3`, `f7`, `fb` for the four requests
-above. Neither request was among his, so neither has been seen answered. P36 and P37 are left
-out: their scale (0.390625 per step, plus 0.39) cannot be written with ebusd's integer divisors.
+above. Neither request was among his, so neither has been seen answered. P36 and P37 were left
+out of 3.6.0: their scale (0.390625 per step, plus 0.39) cannot be written with ebusd's integer
+divisors (read from 3.7.0, below).
 No fixture for `InstallerParameters0` or `InstallerParameters4`: no answer to their requests
-exists. The fixture of 2026-11-27 above (`df b2 1b`) holds the byte of P41 but, its message
+exists.
+
+**P36 and P37 (3.7.0).** Read by `InstallerParameters5`, request `98 22 1c` (three bytes from
+`0x1c`, check byte by [ebus-protocol.md](../docs/ebus-protocol.md), section 3), a message of its
+own so that `InstallerParameters` keeps its fields; `0x1d` (A11 by the vendor table) is left
+out. They take the value list of `ga12` ([vendor-tool-against-new-data.md](vendor-tool-against-new-data.md),
+section 7), which names each raw value by its whole percent where the panel sets it. A third
+party describes the panel's store as percent × 2.55 rounded down; on these bytes it gives the
+display exactly: 32 × 2.55 = 81.6 → 81 = `0x51` (P36, 32 %) and 60 × 2.55 = 153 = `0x99` (P37,
+60 %, the gateway showing 60 too), and the vendor formula agrees (32.0, 60.2). The request was
+not among his and has not been seen answered; the bytes are known from his answer to
+`df b2 1b` and from his dump. No fixture for the same reason. The fixture of 2026-11-27 above (`df b2 1b`) holds the byte of P41 but, its message
 unchanged, does not decode it.
 
 ## What this changes

@@ -154,6 +154,42 @@ P36 (`0x1c`) and P38 (`0x24`) have the table and one unchanged value each. Taken
 (P34, P11, P43 in `ga12/InstallerParameters2`; P36, P37, P38 left out for their scale):
 [wtc45a-third-party-data.md](wtc45a-third-party-data.md), last section.
 
+P36, P37 and P38 (3.7.0, `ga12/InstallerParameters3`, fork branch `ga12-loads`, read only): one
+read of the nine bytes `0x1c`–`0x24` (request `54 82 1c`: code `82`, nine bytes of area 2; check
+byte `54` by [ebus-protocol.md](../docs/ebus-protocol.md), section 3, which gives `ef` and `dd` for
+the two other `ga12` requests). The scale of the table, raw × 0.390625 + 0.39 %, has no integer
+divisor in ebusd, which also has no offset; each field therefore takes a value list naming all
+256 raw values, since ebusd shows the raw number for a value missing from a list. Type `U1L`,
+because `0xff` is a value here (100 %) and not the replacement of `UCH`.
+
+The names follow the panel where the panel can set the value. A third party describes the
+stored byte as the percent × 2.55, rounded down
+([third-party-forum-and-repositories.md](third-party-forum-and-repositories.md), "Scale"). Every
+known pair matches that rule:
+
+| Raw | Shown | Source |
+|---|---|---|
+| `ff` 255 | 100 % | WTC 45-A dumps, P37 before (`0x1e`) |
+| `fc` 252 | 99 % | WTC 45-A dumps, P37 after |
+| `51` 81 | 32 % | WTC 25-A (`ga315`), P36, panel ([second-installation-ebus2mqtt.md](second-installation-ebus2mqtt.md), section 7) |
+| `99` 153 | 60 % | WTC 25-A, P37, panel and gateway |
+
+So the 101 raw values the panel can set (0, 2, 5, … 249, 252, 255) are named by their whole
+percent. For each of them the vendor formula, rounded to a whole percent, gives the same number,
+so the two sources agree wherever the panel reaches. The 155 other raw values, which the panel does
+not set, are named by the vendor formula to one decimal (`253` → `99.2`). Raw 4 and 250 get two
+decimals (`1.95`, `98.05`), because one decimal would give `2.0` and `98.0`, the same numbers as
+the names of raw 5 and 249. All 256 names are distinct as numbers. Per parameter:
+
+| Parameter | EEPROM | Basis |
+|---|---|---|
+| P37 maximum load, heating | `0x1e` | vendor table, and the dumps: `ff` → `fc` with the panel 100 → 99 % |
+| P36 minimum boiler load | `0x1c` | vendor table only; `44` (68, named `27`, a value the panel can set) in all three dumps, not compared with the panel |
+| P38 maximum load, hot water | `0x24` | vendor table only; `ff` (255, named `100`) in all three dumps, not compared with the panel |
+
+No fixture: the dumps were read eight bytes at a time and no answer
+to `54 82 1c` exists.
+
 ## 8. The two other bytes that moved
 
 The third-party record left the meaning of EEPROM `0xeb` and `0xf0` open (each +1 between dumps).

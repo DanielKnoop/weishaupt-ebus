@@ -261,6 +261,12 @@ has `value_labels`, with the same raw values as keys:
 - Every entry of every value list has a label in each language of the file (the check fails
   otherwise): 7 lists, 38 entries, 793 fields in release 0.5.0. One name has one label
   wherever it is used (`on` is "On" / "Marche" on every bit).
+- An entry named by a number (from 3.7.0: `_ratingPercent` of `ga12/InstallerParameters3`, a
+  rating in % whose scale, raw × 0.390625 + 0.39, has no integer divisor in ebusd, so each raw
+  value is named by its percentage: whole as the panel shows it, `252` → `99`, or with decimals
+  where the panel does not set it, `253` → `99.2`) is labelled by that number, with a decimal
+  comma in French, German and Dutch (`99,2`). The name is the value: a consumer
+  may show it as a number in the unit of the field rather than as a choice.
 - `open.value_labels` names the entries whose label is provisional because no source says
   what the entry is (`ForcedVenting` in 0.5.0); such a label may change in a release of the
   third number.
