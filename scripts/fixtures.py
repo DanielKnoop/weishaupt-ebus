@@ -361,8 +361,8 @@ def run_ebusd(binary, tree, args, exclude=()):
             if name != "broadcast.csv":
                 present.add(name[:2])
     apply_conditions(os.path.join(cfg, md.LOT), present)
-    # The fork's own files outside the lot folder (md.OWN, the WRSol's tem/15..sol.* and tem/fc..sol.*), same layout.
-    # One file per circuit, the first: a circuit in two files at two addresses (sol, one file per
+    # The fork's own files outside the lot folder (md.OWN, the WRSol's tem/15..wrsol.* and tem/fc..wrsol.*), same layout.
+    # One file per circuit, the first: a circuit in two files at two addresses (wrsol, one file per
     # software) has the same message names in both, which ebusd refuses with --scanconfig=off
     # ("duplicate name") and then loads no file at all; a scan loads one of them. The readings are
     # those of the first file (md.read_tree keeps its IDs).

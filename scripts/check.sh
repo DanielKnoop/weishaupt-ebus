@@ -8,8 +8,8 @@
 #
 # LOT_DIR      folder under src/ that holds the definitions (default: wolf)
 # OWN_FILES    the fork's own files outside the lot folder, as stems relative to src/, for a
-#              device that scans as another manufacturer (default: tem/15..sol.* and, from
-#              3.7.0, tem/fc..sol.*, the WRSol; none in 3.2.2 to 3.3.x; OWN_FILES= for none). Checked for format, loaded with the
+#              device that scans as another manufacturer (default: tem/15..wrsol.* and, from
+#              3.7.0, tem/fc..wrsol.*, the WRSol; none in 3.2.2 to 3.3.x; OWN_FILES= for none). Checked for format, loaded with the
 #              lot folder by --checkconfig and, each with its own scan answer, by the scan check;
 #              their messages count as the lot's for translations, metadata and fixtures.
 # LOT_BASE     ref the lot branch is rebased on (default: upstream/master, detected otherwise)
@@ -53,7 +53,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CFG="${CFG_REPO:-$ROOT/repos/ebusd-configuration}"
 LOT="${LOT_DIR:-wolf}"
-OWN="${OWN_FILES-tem/15..sol.* tem/fc..sol.*}"
+OWN="${OWN_FILES-tem/15..wrsol.* tem/fc..wrsol.*}"
 export OWN_FILES="$OWN"  # the same for scripts/metadata.py, i18n-keys.py, fixtures.py
 OUT="$ROOT/out"
 RELEASE="${EBUSD_RELEASE:-v26.1-weishaupt.2}"

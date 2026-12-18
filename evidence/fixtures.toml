@@ -2848,7 +2848,7 @@ readings = [
 [[block]]
 evidence = "sol-identification"
 date = "2026-12-17"
-circuit = "sol"
+circuit = "wrsol"
 where = "row"
 readings = [
   { message = "StorageTopTemp", master = "8a f4 02", slave = "17 02", expect = { value = 53.5 } },

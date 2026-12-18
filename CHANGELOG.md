@@ -5,32 +5,42 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## Unreleased (draft; 3.7.0)
 
-3.7.0: a file and seven messages are added, and two WRSol messages are renamed. **Not fully
-compatible with 3.6.0 for clients of the WRSol 2.0:** `sol/BufferTopTemp` and
-`sol/BufferBottomTemp` no longer exist (below). Nothing else is renamed or removed; an
-installation without a WRSol loads exactly what it loaded before.
+3.7.0: a file is added, and every WRSol message moves to a new circuit, two of them under new
+names. **Not compatible with 3.6.0 for clients of the WRSol 2.0** (below). Nothing else is
+renamed or removed; an installation without a WRSol loads exactly what it loaded before.
 
-- **WRSol 2.0 (`tem/15..sol.SW2522`): the tank values renamed, client-visible.**
-  `sol/BufferTopTemp` → `sol/StorageTopTemp` and `sol/BufferBottomTemp` →
-  `sol/StorageBottomTemp`: same requests (`09 00` at `0xf48a` / `0xf48e`), same values. They are
-  the storage tank's sensors TSO / TSU, not the buffer tank's TPO / TPU as 3.4.0 assumed. Three
-  sources agree: the vendor's RAM map (TSO / TSU, the buffer at other addresses), the WRSol 2.0
-  manual 83258305 (p. 10: hydraulic variant 54 has TSO and TSU and no buffer sensor; p. 37:
-  variant 54 is the multifunction energy store WES), and the controller's display on the unit
-  the file was built on (variant 54, "lower tank temperature" on the main screen;
-  `ThomasPietrzak`, `aghulas/weishaupt-ebus#8`). Comments: "storage tank temperature, top
-  (sensor TSO; on hydraulic variant 54 the WES energy store)", the same for the bottom with TSU.
-  **Clients:** the metadata entries carry `renamed_from = "sol/BufferTopTemp"` /
-  `"sol/BufferBottomTemp"`, so an integration that follows `renamed_from` moves the entity and
-  keeps its history; a client that reads the old names directly (an ebusd poll, an MQTT topic
-  `ebusd/sol/BufferTopTemp`) must switch to the new ones. Labels accepted by the owner on
-  2026-12-18: "Storage tank top / bottom temperature", "Température haut / bas ballon",
-  "Speichertemperatur oben / unten", "Temperatuur opslagvat boven / onder".
+- **WRSol owners: every `sol/...` message is now `wrsol/...`, and the two tank values have new
+  names.** The file `tem/15..sol.SW2522` becomes `tem/15..wrsol.SW2522`, circuit `wrsol`:
 
-- **WRSol solar controller at internal version 2.40: `tem/fc..sol.SW2422`, from a vendor
+  | Up to 3.6.x | From 3.7.0 |
+  |---|---|
+  | `sol/BufferTopTemp` | `wrsol/StorageTopTemp` |
+  | `sol/BufferBottomTemp` | `wrsol/StorageBottomTemp` |
+  | `sol/CollectorTemp`, `sol/CollectorMaxTemp`, `sol/YieldPartial`, `sol/YieldTotal`, `sol/CollectorPumpHours` | the same names under `wrsol/` |
+
+  Requests (`09 00` at the same addresses) and values are unchanged. **Why the circuit:** a
+  Kromschröder WCM-SOL solar module also exists and answers at the same address `15`; `sol` did
+  not say which device it is, `wrsol` does (a future WCM-SOL file will have its own circuit).
+  **Why the tank names:** they are the storage tank's sensors TSO / TSU, not the buffer tank's
+  TPO / TPU as 3.4.0 assumed. Three sources agree: the vendor's RAM map (TSO / TSU, the buffer
+  at other addresses), the WRSol 2.0 manual 83258305 (p. 10: hydraulic variant 54 has TSO and
+  TSU and no buffer sensor; p. 37: variant 54 is the multifunction energy store WES), and the
+  controller's display on the unit the file was built on (variant 54, "lower tank temperature"
+  on the main screen; `ThomasPietrzak`, `aghulas/weishaupt-ebus#8`). Comments: "storage tank
+  temperature, top (sensor TSO; on hydraulic variant 54 the WES energy store)", the same for
+  the bottom with TSU. **What to do:** every metadata entry of `wrsol` carries `renamed_from`
+  with its 3.6.x key (`sol/BufferTopTemp`, `sol/CollectorTemp`, …), so an integration that
+  follows `renamed_from` moves the entities and keeps their history. A client that reads the
+  old names directly must switch: the ebusd MQTT topics move from `ebusd/sol/<name>` to
+  `ebusd/wrsol/<name>`, an ebusd poll names `wrsol`, and an automation or dashboard on a `sol`
+  topic or entity must follow. Labels of the five other values are unchanged; the tank labels
+  accepted by the owner on 2026-12-18: "Storage tank top / bottom temperature", "Température
+  haut / bas ballon", "Speichertemperatur oben / unten", "Temperatuur opslagvat boven / onder".
+
+- **WRSol solar controller at internal version 2.40: `tem/fc..wrsol.SW2422`, from a vendor
   document, not yet read on such a unit.** The controller answers the scan at `fc` (master `f7`)
   with `TEM;WRSol;2422;1112` (two units on record, DanielKnoop and kneschi2). The file holds the
-  seven values of `tem/15..sol.SW2522` under the same names, read only, with `09 00`, at the
+  seven values of `tem/15..wrsol.SW2522` under the same names and circuit, read only, with `09 00`, at the
   addresses the vendor document "Implementierte eBUS-Befehle der Weishaupt-Geräte" (2007,
   chapter 11) gives for internal version 2.40: tank top and bottom `0xf484` / `0xf488`,
   collector `0xf51c`, partial and total yield `0xf53a` / `0xf53e`, solar pump hours `0xf540`,
@@ -41,9 +51,9 @@ installation without a WRSol loads exactly what it loaded before.
   TSU (storage tank); the file uses the new names `StorageTopTemp` / `StorageBottomTemp` and
   the comments of the 2522 file ([record](evidence/sol-identification.md), "Vendor RAM map",
   "Naming" and "Software 2422 file").
-- **Metadata:** the 2422 file has circuit `sol` too, the same message names and comments, so
-  the existing entries and labels cover it; the device `solar` lists `sol` at `15`
-  (`15..sol.SW2522`) and at `fc` (`fc..sol.SW2422`). A message keeps the `address` of the 2522
+- **Metadata:** the 2422 file has circuit `wrsol` too, the same message names and comments, so
+  the same entries and labels cover it; the device `solar` lists `wrsol` at `15`
+  (`15..wrsol.SW2522`) and at `fc` (`fc..wrsol.SW2422`). A message keeps the `address` of the 2522
   file (`15`): a consumer that needs the address of a WRSol message takes it from the device's
   circuit whose address answered on the bus (WRSol messages are read only; clients read them by
   circuit and name). The two tank comment strings replace the buffer ones in fr, de and nl.
