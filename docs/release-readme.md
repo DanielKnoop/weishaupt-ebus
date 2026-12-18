@@ -801,6 +801,11 @@ reviews from their own installations; what they provided is marked as third-part
   03.15) with a WCM-FS, and the reading of the room unit's `HcMode` telegram that showed its
   setpoint and room temperature to sit one byte later than defined
   ([issue 3](https://github.com/aghulas/ebusd-configuration/issues/3)).
+- [EOSSCHFRE](https://github.com/EOSSCHFRE): the first installation report, from an oil
+  boiler WTC-OB 18-B H-O (automat software 05.20) with WCM-FS room units, a WCM-EM and no system
+  manager, which became a bench profile and showed the service counter apart from the burner
+  hours and the oil automat's fault codes in its fault history
+  ([issue 9](https://github.com/aghulas/weishaupt-ebus/issues/9)).
 
 ## Checked with
 
