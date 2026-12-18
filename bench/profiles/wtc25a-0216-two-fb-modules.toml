@@ -1,0 +1,66 @@
+# Two remote controls WCM-FB (software 26.34, hardware 00.00) at 35 and 75, with the modules that
+# answer 32.34 / hardware 00.01 at 51, 52 and f5, on a WTC 25-A (automat 02.16) with a WRSol 2.1
+# (third-party data: third-party-forum-and-repositories, section 1, the scan results of
+# msg565978 and msg566995). The bench checks which file ebusd loads at each address
+# (file-layout-proposal): from the prototype of that proposal, 35.w.fs1.HW0000 and
+# 75.w.fs2.HW0000 instead of the room-unit files.
+#
+# Identification answers: the posts give only ebusd's summary of the scan. Composed as in
+# wtc15a-1200-em2305 (manufacturer 50, the ID padded with spaces, software, hardware).
+#
+# Not modelled: the automat at 08 and its controller at f6 (on this bus the scan of f6 failed with
+# a range error), the WRSol (its identification is not on record) and any traffic: no telegram of
+# this bus is quoted, so each address is scanned with --scanconfig=<address>. No reading of a
+# remote control or of its module is on record, so nothing is read.
+
+name = "wtc25a-0216-two-fb-modules"
+equipment = "WTC 25-A (automat 02.16), two remote controls WCM-FB 26.34 (HW 00.00) at 35 and 75, modules 32.34 (HW 00.01) at 51, 52 and f5"
+
+[[device]]
+slave = "35"
+ident = "0a 50 57 20 20 20 20 26 34 00 00"   # composed from the scan result W ;2634;0000
+[[device]]
+slave = "75"
+ident = "0a 50 57 20 20 20 20 26 34 00 00"   # composed from the scan result W ;2634;0000
+[[device]]
+slave = "51"
+ident = "0a 50 57 20 20 20 20 32 34 00 01"   # composed from the scan result W ;3234;0001
+[[device]]
+slave = "52"
+ident = "0a 50 57 20 20 20 20 32 34 00 01"   # composed from the scan result W ;3234;0001
+[[device]]
+slave = "f5"
+ident = "0a 50 57 20 20 20 20 32 34 00 01"   # composed from the scan result W ;3234;0001
+
+[[run]]
+scan = "35"                                   # --scanconfig=35: remote control #1
+scanned = { "35" = "Kromschroeder" }
+[run.files]
+"35" = "kromschroeder/35.w.fs1.HW0000.csv"
+[run.status]
+message = ""                                  # no status broadcast on record
+
+[[run]]
+scan = "75"                                   # --scanconfig=75: remote control #2
+scanned = { "75" = "Kromschroeder" }
+[run.files]
+"75" = "kromschroeder/75.w.fs2.HW0000.csv"
+[run.status]
+message = ""
+
+[[run]]
+scan = "51"                                   # --scanconfig=51: the module keeps the module file
+scanned = { "51" = "Kromschroeder" }
+[run.files]
+"51" = "kromschroeder/51.w.em2.csv"
+[run.status]
+message = ""
+
+[[run]]
+scan = "f5"                                   # --scanconfig=f5: a module at a room-unit address
+known_limit = "the module answering at f5 loads the room-unit file f5.w.fs3; a file keyed HW0001 is proposed, not made (file-layout-proposal)"
+scanned = { "f5" = "Kromschroeder" }
+[run.files]
+"f5" = "kromschroeder/f5.w.fs3.csv"
+[run.status]
+message = ""
