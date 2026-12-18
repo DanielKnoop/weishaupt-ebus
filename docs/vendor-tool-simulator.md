@@ -247,8 +247,8 @@ registers and memory bytes the tool asked for that no record holds: the reads to
 contributor for.
 
 The tool finds participants with `07 04` to a fixed list of addresses (`f6 08 18 38 78 f8 84 35
-f5 1c 3c 7c fc 24 15`): a device of a profile at another address (`05`, `16`, `50`–`57`, `70`,
-`75`) gets no window of its own. A switch of profile is a restart of the simulator, so the tool's
+75 f5 1c 3c 7c fc 24 15`, as logged on 2026-12-18): a device of a profile at another address
+(`05`, `16`, `50`–`57`, `70`) gets no window of its own. A switch of profile is a restart of the simulator, so the tool's
 connection has to be reset on the PC (below).
 
 ## Restarting the simulator
