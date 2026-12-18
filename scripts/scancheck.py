@@ -69,8 +69,11 @@ MANAGERS = ("ka",)
 
 def answer(sw, hw, mf="50", ident="W    "):
     """Scan answer (data of 07 04): manufacturer code, five ID characters, software, hardware.
-    Default: a Kromschroeder device with identification W."""
-    return "0a" + mf + ident.ljust(5)[:5].encode("ascii").hex() + (sw or "0000") + (hw or "0000")
+    Default: a Kromschroeder device with identification W. A file without HW in its name gets
+    hardware ff ff, the answer of the FS 2.0 room units, modules and system manager: ebusd reads
+    it as 65535, which no file name can carry, so a file keyed HWxxxx at the same address (the
+    remote controls' HW0000) does not take the answer meant for the unkeyed file."""
+    return "0a" + mf + ident.ljust(5)[:5].encode("ascii").hex() + (sw or "0000") + (hw or "ffff")
 
 
 def manufacturers(tree):

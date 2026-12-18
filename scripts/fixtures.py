@@ -414,8 +414,23 @@ def decode(items, binary, tree):
     bad, left = [], list(items)
     lot = os.path.join(tree, md.LOT)
     names = [n for n in os.listdir(lot) if re.fullmatch(r"..\.w\..*\.csv", n)]
+    # A circuit can have two files at one address (35.w.fs1 and 35.w.fs1.HW0000, one per hardware),
+    # the second with part of the messages of the first: a reading goes to a set whose file of its
+    # circuit has its message, of the same kind (read, write or passive).
+    held = {}
+    for n in names:
+        with open(os.path.join(lot, n), encoding="utf-8") as f:
+            held[n] = {(row[0][0], row[3]) for row in csv.reader(f)
+                       if len(row) > 3 and row[0] and not row[0].startswith("*")}
+
+    def fits(it, exclude):
+        if it["circuit"] not in shared:
+            return True
+        key = ({"read": "r", "write": "w", "passive": "u"}[it["type"]], it["message"])
+        return any(n.split(".")[2] == it["circuit"] and key in held[n] for n in names if n not in exclude)
+
     for exclude, chosen in sets:
-        group = [it for it in left if it["circuit"] not in shared or it["circuit"] in chosen]
+        group = [it for it in left if fits(it, exclude)]
         left = [it for it in left if it not in group]
         for without in sorted({tuple(it.get("without", ())) for it in group}):
             sub = [it for it in group if tuple(it.get("without", ())) == without]

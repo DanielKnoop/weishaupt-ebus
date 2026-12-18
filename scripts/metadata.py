@@ -144,7 +144,10 @@ def own_files(tree):
 def read_tree(tree):
     """Messages of the lot files: {key: message}, key = <circuit>/<name>, in file order.
     The read and the write line of a setting are one message."""
-    files = sorted(glob.glob(os.path.join(tree, LOT, "??.w.*.csv")))
+    # A file keyed by software or hardware (35.w.fs1.HW0000) after the file of its circuit
+    # without a key (35.w.fs1), which then gives the message its address, file and IDs.
+    files = sorted(glob.glob(os.path.join(tree, LOT, "??.w.*.csv")),
+                   key=lambda f: (os.path.basename(f).split(".")[:3], os.path.basename(f).count("."), f))
     if not files:
         sys.exit(f"no {LOT}/??.w.*.csv under {tree}")
     files += own_files(tree)

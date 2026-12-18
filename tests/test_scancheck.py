@@ -19,7 +19,7 @@ class ScanCheck(unittest.TestCase):
     def test_answer_carries_software_and_hardware(self):
         self.assertEqual(sc.answer("0315", "0301"), "0a50572020202003150301")
         self.assertEqual(sc.answer(None, "5103"), "0a50572020202000005103")
-        self.assertEqual(sc.answer(None, None), "0a50572020202000000000")
+        self.assertEqual(sc.answer(None, None), "0a5057202020200000ffff")
 
     def test_combinations_cover_every_file_of_a_shared_address(self):
         with tempfile.TemporaryDirectory() as lot:
@@ -67,7 +67,7 @@ class ScanCheck(unittest.TestCase):
 
     def test_answer_of_another_manufacturer(self):
         self.assertEqual(sc.answer("2522", "1112", "10", "19146"), "0a10313931343625221112")
-        self.assertEqual(sc.answer("2522", None, "10", "00000"), "0a10303030303025220000")
+        self.assertEqual(sc.answer("2522", None, "10", "00000"), "0a1030303030302522ffff")
 
     def test_own_files_and_their_manufacturer(self):
         hdr = "type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type,divisor/values\n"
