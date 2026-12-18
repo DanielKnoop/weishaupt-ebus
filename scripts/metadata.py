@@ -161,22 +161,35 @@ def own_files(tree):
 
 
 def subset_files(msgs):
-    """The second files of a circuit (`also`) that hold part of its messages: file -> circuit,
-    address, the names it holds and those it writes (35.w.fs1.HW0000, the remote control WCM-FB,
-    beside 35.w.fs1). A second file with every message of its circuit (the WRSol's at `fc`) is not
-    listed. A top-level key, so that a consumer of `devices` before it reads the file unchanged."""
-    of, files = {}, {}
+    """The second files of a circuit that hold part of its messages: file -> circuit, address,
+    the names it holds and those it writes. A second file is any file of the circuit but the one
+    of its first message: one that repeats messages of the first (`also`, as the WRSol's at
+    `fc`), or one with messages of its own (35.w.fs1.HW0000, the remote control WCM-FB beside
+    35.w.fs1, whose messages are the hidden Fb<name> hypotheses). A second file with every message
+    of its circuit is not listed, nor a file that is no device file of the circuit (`broadcast`,
+    where a message of `ka` is defined). A top-level key, so that a consumer of `devices` before
+    it reads the file unchanged."""
+    of, primary, files = {}, {}, {}
+
+    def add(file, circuit, address, name, ids):
+        parts = file.rsplit("/", 1)[-1].split(".")
+        if len(parts) < 3 or parts[2] != circuit:  # not a device file of the circuit (broadcast)
+            return
+        f = files.setdefault(file, {"circuit": circuit, "address": address, "holds": set(), "writes": set()})
+        f["holds"].add(name)
+        if "w" in ids:
+            f["writes"].add(name)
     for m in msgs.values():
-        of.setdefault(m["circuit"], set()).add(m["name"])
+        c = m["circuit"]
+        of.setdefault(c, set()).add(m["name"])
+        primary.setdefault(c, m["file"])
+        if m["file"] != primary[c]:
+            add(m["file"], c, m["address"], m["name"], m["ids"])
         for x in m.get("also", []):
-            f = files.setdefault(x["file"], {"circuit": m["circuit"], "address": x["address"],
-                                              "holds": set(), "writes": set()})
-            f["holds"].add(m["name"])
-            if "w" in x["ids"]:
-                f["writes"].add(m["name"])
+            add(x["file"], c, x["address"], m["name"], x["ids"])
     return {file: {"circuit": f["circuit"], "address": f["address"], "holds": sorted(f["holds"]),
                    "writes": sorted(f["writes"])}
-            for file, f in sorted(files.items()) if len(f["holds"]) < len(of[f["circuit"]])}
+            for file, f in sorted(files.items()) if not of[f["circuit"]] <= f["holds"]}
 
 
 def read_tree(tree):
