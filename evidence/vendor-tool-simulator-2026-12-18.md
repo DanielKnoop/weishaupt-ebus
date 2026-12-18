@@ -81,6 +81,47 @@ simulator with the fixes, in two stages.
   answered. The fields are lost inside the program. Owner's decision: a behaviour of this build of the
   tool, like the boiler process values; no further work on the tab.
 
+## Batch 5, same day: every window, read only
+
+On the owner's request, the owner's Claude session on the second PC opened every window of the
+installation the tool finds (boilers `08` and `18`, system manager `15`, system heat control
+`f6`, room units `35` and `f5`), every tab, pressed Read where there is one, and closed each
+window; step markers throughout (18:35–19:07). No Write, no "Sim FS". 34 steps ran; the tabs the
+owner's session did not reach (Io-Parameter, the manager's second Engineer tab, the room units'
+Engineer DHW, DHW and Circulation tabs, the History tabs of `15` and `35`) are not in it.
+
+- **Writes.** One kind only: the History tab of `f5` wrote the selector, register 2970, ten times
+  (`ff f5 09 03 04 9a 0b <n> 00`, n = 0…9), each followed by the reads of 2971–2979. Read in the
+  code, every History Read of the tool (room unit, system manager, WRSol) and the WRSol's daily
+  and monthly yield Reads (registers 1640 and 1620) start with such a write. The simulator's 2970
+  was set back to its value before the batch.
+- **Boiler windows** (`50 00`, `50 22`): the End user and Heating engineer tabs sent nothing of
+  their own (the window reads its EEPROM when it opens); Manufacturer, Statistic and Error history
+  read as in the first session. Not on record: the EEPROM block `0x02`–`0x17` (Manufacturer)
+  and RAM bytes `0x21`, `0x25`, `0x65`, `0x6a`, on both boilers.
+- **System manager** (`09 02`): Process values, Engineer, Engineer DHW, DHW, Circulation and
+  Configuration read 100 registers; 64 of them on no record, most the hot-water and circulation
+  programmes (5904–6002, 6672–6770).
+- **System heat control** (`f6`): one register read (3), on record; the rest from the cyclic
+  telegrams.
+- **Room units**: every tab read registers of its own unit and of the module or circuit behind it
+  (`75`, `51`, `52`): the Heating 1–3 programmes all on record; the User, Engineer and
+  Configuration tabs ask for registers no record holds.
+
+Asked by the tool and on no record (`scripts/toolsim_report.py --coverage`; register names
+where a release defines them):
+
+- `08`: 26 memory bytes: 1:0021, 1:0025, 1:0065, 1:006a, 2:0002-0017
+- `15`: 64 registers: 118, 120, 274, 309, 320 (ka/DHWSwitchDiff), 385, 425, 426, 671 (ka/RegulationP), 2600, 2702, 5105, 5106, 5904, 5905, 5906, 5920, 5921, 5922, 5936, 5937, 5938, 5952, 5953, 5954, 5968, 5969, 5970, 5984, 5985, 5986, 6000, 6001, 6002, 6672, 6673, 6674, 6688, 6689, 6690, 6704, 6705, 6706, 6720, 6721, 6722, 6736, 6737, 6738, 6752, 6753, 6754, 6768, 6769, 6770, 64932, 64962, 65005, 65006, 65007, 65008, 65009, 65010, 65011
+- `18`: 26 memory bytes: 1:0021, 1:0025, 1:0065, 1:006a, 2:0002-0017
+- `35`: 19 registers: 1, 3, 13, 16, 82, 86, 87, 129, 271, 277, 297, 298, 645, 857, 1710, 2418, 2588, 2601, 65019
+- `52`: 7 registers: 12, 86, 87, 645, 857, 1710, 65019
+- `75`: 22 registers: 15, 282, 297, 298, 303, 304, 443, 444, 1556, 2204, 2205, 2206, 2207, 2208, 2209, 2210, 2560, 2578, 2588, 2651, 3103, 3105
+- `f5`: 14 registers: 1, 13, 16, 129, 271, 277, 296, 297, 298, 306, 315, 1711, 2417, 2588
+
+These are reads for the owner's ebusd (read only) or the next raw probe, not definitions: the
+tool asking for a register proves the tool's screen, not what the device answers.
+
 ## Conclusion
 
 The "Mobile" route works with the tool as the code says. The simulator's answers to `50 00`,
