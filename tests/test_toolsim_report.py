@@ -50,6 +50,11 @@ class Report(unittest.TestCase):
         self.assertEqual(trouble, [])
         self.assertEqual(tr.step_events(self.steps[1])[2], ["link stalled: 3 symbols dropped"])
 
+    def test_summary(self):
+        md = tr.summary(self.steps)
+        self.assertIn("| 1 | FS#1+2 Engineer HC: 341 8.0 -> 23.4 | 3 s | 2 | 1 |  |", md)
+        self.assertIn("| 2 | FS#1+2 Heating 1: Mon 1 on 06:30 -> 12:30 | interrupted | 1 | 0 |  |", md)
+
     def test_decode(self):
         self.assertEqual(tr.decode(DEFS[(0x35, 299)]["fields"], [0xEA, 0x00]), "23.4")
         self.assertEqual(tr.decode(DEFS[(0x35, 0x1410)]["fields"], [0x48, 0x32]), "to 18:00, from 12:30")
