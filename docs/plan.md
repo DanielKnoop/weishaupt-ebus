@@ -1426,6 +1426,23 @@ uninstalled in every case.
 only for values that are not "no value", named by a panel reading where the form leaves a doubt.
 Nothing is pushed or released without the owner's word.
 
+### Vendor tool: per-window catalogue from its code (2026-12-18, local, not pushed)
+
+[Catalogue](../evidence/vendor-tool-window-catalogue.toml) and
+[report](../evidence/vendor-tool-window-catalogue.md): 16 windows, 3 153 fields, each with its
+target, service, type, factor, limits and value list, marked against release 3.8.0, the records
+and the simulator logs of 2026-12-18. Every register the tool asked on the simulator is an item
+of the catalogue, except three routines (History selector and entries, boiler Statistic `50 22`,
+`f6` register 3); 101 of the 228 boiler memory bytes asked are whole-block reads, not items.
+Depends on the tool-simulator branch (not yet on `main`) and the bus-scan commit `51331a2`
+for the records it cites by name. Next:
+
+- Read-only ebusd reads on our bus: 132 system-manager registers, 145 room-unit targets, 50 R5
+  memory fields not defined in 3.8.0 (`settle = ["ebusd-read"]` in the catalogue).
+- The EEPROM address of the R5 Manufacturer parameters, and the RAM-to-EEPROM mirror of
+  `0003362` and `0012366` (would mark the board-362 and 364 windows against `ga315` / `ga12`).
+- Simulator batches 2–4: use the `expected` lists so each window needs one tab opened.
+
 ### Second WTC-OB installation report (2026-12-18, local, not pushed)
 
 EOSSCHFRE's installation report on `aghulas/weishaupt-ebus#9` turned into evidence, nothing
