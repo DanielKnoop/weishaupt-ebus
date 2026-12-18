@@ -302,6 +302,34 @@ and how long after a byte from the PC the same byte appears on the bus. A delay 
 bit time (0.4 ms) would mean a plain converter after the handshake; several milliseconds would
 rule out sending with ebusd.
 
+## The "Sim FS" entries of the development menu (read in the code, 2026-12-18)
+
+The hidden development menu has a "Sim FS" sub-menu with nine entries: FS1, FS2, FS1+2, a remote
+station ("FS#L"), FS+EM, EM, FS+EWW, EWW and KA. Read in the code, none of them simulates a
+device on the bus, and none holds a table of registers or telegrams of its own:
+
+- Each entry overwrites the **second entry of the tool's participant list** (index 1, the first
+  device after the PC) with a name ("FS#1", "FS#2 EM-HZ#2", …), a software version (196.00 for the
+  room units, 267.00 for the modules, 266.18 for KA), a circuit mask (1 = circuit 1, 2 = circuit
+  2, 3 = both, 4 = room unit with heating module, 0x10 = heating module, 8 = room unit with hot
+  water module, 0x20 = hot water module) and a type byte.
+- It then opens the window of that device type, as a bus scan followed by a click in the tree
+  would: the KA window for KA; for the others a question "FS1.0 ?" chooses between the window of
+  the first room-unit generation (FS 1.x) and that of the second (FS 2.0). The two windows have the
+  same twelve tabs: process values, user, engineer heating circuit 1 and 2, engineer hot water,
+  heating programs 1–3, hot water, circulation, configuration, history.
+- The window takes which tabs it shows from the circuit mask and its target from the participant
+  entry. **The entries change the mask and the name, not the bus address**: the window talks to
+  the address the second participant entry already held (after a bus scan of this installation,
+  most likely the system manager). *Inferred from the code, not observed.*
+
+What it offers: the screens, and the register reads behind them, of device types this
+installation does not have (hot water tabs of a room unit with a hot water module, the modules'
+own windows, the first room-unit generation), without a device of that type. What it does not
+offer: a list of registers per type in the code. The registers come from the reads the windows
+send, which the simulator logs. On a real bus an entry would send room-unit reads, and on Write
+room-unit writes, to whichever device holds the second entry: it is for the simulator only.
+
 ## The other programs
 
 - **Bus monitor and driver library**: generic tools of the eBUS user association. They show
