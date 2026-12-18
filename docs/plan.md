@@ -1255,7 +1255,7 @@ Done on the branch of the WRSol 2.40 file. Second decision the same day: circuit
 `renamed_from` its `sol/` key, because a Kromschröder WCM-SOL module also answers at `15`. Done on
 the same branch.
 
-### WCM-KA file at `15` and a WCM-SOL (2026-12-18, owner decision pending)
+### WCM-KA file at `15` and a WCM-SOL (2026-12-18, decided: option B)
 
 `kromschroeder/15.w.ka` loads for any Kromschröder device at `15`, a WCM-SOL module included
 (vendor tool: second ID byte 4, [record](../evidence/vendor-tool-against-new-data.md) §3).
@@ -1278,6 +1278,11 @@ FHEM 61017) settles it. Options if it is `w`:
   writes are the client's to guard);
 - (C) both: (B) now, (A) once more KA software versions are known.
 Bench check either way: no profile loses its KA file (all KAs on record are `6618`).
+
+**Decision (owner, 2026-12-18): option B.** `15.w.ka` stays as it is, no file change now. A
+future WCM-SOL file is named `15.w.wcmsol.SW<its software>` (circuit `wcmsol`), so it wins over
+the KA file for that software when both match. Still open: Tiff1112's raw `07 04` answer at `15`
+/ `f6` tells whether a WCM-SOL reads as `w` at all, i.e. whether the KA file loads on it today.
 
 ## Open
 
