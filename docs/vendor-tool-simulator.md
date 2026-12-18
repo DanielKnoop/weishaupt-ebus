@@ -151,7 +151,9 @@ python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--tr
 
 - **Profile.** Any profile of `bench/profiles/` (format: `bench/profiles/README.md`). Each device
   answers at its slave address, with its identification. Its registers and memory are seeded from
-  `evidence/fixtures.toml`, the readings of the circuits the profile gives it.
+  `evidence/fixtures.toml`, the readings of the circuits the profile gives it, then from
+  `bench/toolsim-readings.toml`: recorded answers to reads of the tool that no message defines,
+  each citing its record.
 - **Cyclic telegrams** (`--tree`, the CSV tree of an unpacked release, for the message IDs). The
   tool reads some windows from the installation's own traffic and asks nothing: the boiler
   window's process values, the system manager's heat control. With `--tree` the simulator sends,

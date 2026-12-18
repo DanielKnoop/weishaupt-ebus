@@ -52,10 +52,39 @@ summarised here; screens are named as the operator named them.
   address 0), each time, on both boilers; the window opens after it. The owner sees the same with
   the real interface.
 
+## Second session, same day: re-test
+
+The owner's Claude session on the second PC drove the tool, screen by screen, against the
+simulator with the fixes, in two stages.
+
+- **Without cyclic telegrams** (`--no-cyclic`). Bus scan, parameters, Statistic, room units: no
+  error. The Manufacturer tab no longer shows "CRC-Error!": first the tool now reads `0x02`+12
+  itself, then `0x0e`+11 with `0x2d`, and accepts the check byte the simulator computes (`ff`
+  over the zeros it answers for `0x02`–`0x17`, which no capture holds). Its fields S0–S64 stay
+  empty: the block's content is not in any record, so this tab cannot be checked further here.
+- **With the 13 cyclic telegrams**, each sent only after a SYN when the tool is quiet. Bus scan
+  (7 participants) and active reads without "Error during data transfer"; the cyclic telegrams
+  went out between the tool's transactions, never inside one. The boiler's "Process values WTC"
+  tab stayed empty, without a request, as on the real bus
+  ([service-tool-pass-2026-11-29.md](service-tool-pass-2026-11-29.md)). The system manager's
+  "System heat control" (KA-WST, `f6`) filled from the room units' `05 07` alone: heating demand
+  5 / 7 / 25 °C, heating release on circuit 3, hot-water release on the three, system setpoint
+  36: the bytes of the fixtures of 2026-11-18 that the simulator replays. Its one request,
+  register 3 of `f6`, was answered `0x8000` first; with the recorded `50 00` (80) the hot-water
+  setpoint showed 8.
+- **Answers added from records** (`bench/toolsim-readings.toml`): register 1 of both boilers
+  (`00 00`), EEPROM `0x305` of both boilers, register 3 of `f6`. No ebusd message defines them,
+  so they are not fixtures.
+- **Statistic counters.** Read in the tool's code
+  ([vendor-software-analysis.md](vendor-software-analysis.md), "The boiler window's Statistic
+  tab"): no access level, version, check or flag decides it, and every read it needs is sent and
+  answered. The fields are lost inside the program.
+
 ## Conclusion
 
 The "Mobile" route works with the tool as the code says. The simulator's answers to `50 00`,
-`50 22`, `09 02` and `07 04` are taken by the tool. Next: re-test the Manufacturer tab and the
-windows fed by cyclic telegrams; then, with the tool's Terminal, compare the telegrams of an
-opening boiler window on the simulator and on the real interface (the real side read only, by the
-owner).
+`50 22`, `09 02` and `07 04` are taken by the tool, and so are its cyclic telegrams: the tool
+decodes them as recorded. What stays empty (boiler process values, Statistic counters,
+Manufacturer values) stays empty on the real bus too, or has no record to answer from. Next: with
+the tool's Terminal, compare the telegrams of an opening boiler window on the simulator and on
+the real interface (the real side read only, by the owner).
