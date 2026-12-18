@@ -154,6 +154,25 @@ def own_files(tree):
     return sorted({f for stem in OWN for f in glob.glob(os.path.join(tree, stem + ".csv"))})
 
 
+def subset_files(msgs):
+    """The second files of a circuit (`also`) that hold part of its messages: file -> circuit,
+    address, the names it holds and those it writes (35.w.fs1.HW0000, the remote control WCM-FB,
+    beside 35.w.fs1). A second file with every message of its circuit (the WRSol's at `fc`) is not
+    listed. A top-level key, so that a consumer of `devices` before it reads the file unchanged."""
+    of, files = {}, {}
+    for m in msgs.values():
+        of.setdefault(m["circuit"], set()).add(m["name"])
+        for x in m.get("also", []):
+            f = files.setdefault(x["file"], {"circuit": m["circuit"], "address": x["address"],
+                                              "holds": set(), "writes": set()})
+            f["holds"].add(m["name"])
+            if "w" in x["ids"]:
+                f["writes"].add(m["name"])
+    return {file: {"circuit": f["circuit"], "address": f["address"], "holds": sorted(f["holds"]),
+                   "writes": sorted(f["writes"])}
+            for file, f in sorted(files.items()) if len(f["holds"]) < len(of[f["circuit"]])}
+
+
 def read_tree(tree):
     """Messages of the lot files: {key: message}, key = <circuit>/<name>, in file order.
     The read and the write line of a setting are one message."""
@@ -1183,6 +1202,9 @@ def assemble(side, msgs, resolved, langs):
         out["curve_formulas"] = cformulas
     if ccurves:
         out["curves"] = ccurves
+    subset = subset_files(msgs)
+    if subset:
+        out["subset_files"] = subset
     out.update({
         "messages": out_msgs, "groups": list(groups.values()),
         "open": {"poll": open_poll, "range": open_range, "step": open_step, "value_labels": vprovisional},

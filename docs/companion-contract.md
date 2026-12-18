@@ -73,6 +73,9 @@ vendor_code_lists (from 1.6.0) <list>: {scheme, label, source, status, entries},
                codes a field may read, see "Code lists"
 curve_formulas (from 3.0.1) <id>: how a controller computes its flow setpoint, see "Curves"
 curves         (from 3.0.1) <circuit>: the formula and the inputs of a circuit's curve
+subset_files   (from the first release with such a file) <file>: {circuit, address, holds,
+               writes}, a second file of a circuit that holds part of its messages, see
+               "A file that holds part of its circuit"
 messages       <circuit>/<name>: see below
 groups         [{family, circuit, device, id, label, members}]
 open           { poll, range, step }: keys of the messages that lack one (see "Left empty");
@@ -110,6 +113,21 @@ file `tem/15..wrsol.SW2522`; from 3.7.0 also the WRSol 2.40, the same circuit `w
 address and file; its `file` names the CSV without its folder, `tem/` here and `kromschroeder/` for every other device), `system`. A device whose address is absent from the scan of ebusd gets no device in the
 interface. A consumer should show the device of a type it does not know with no type-specific
 handling rather than refuse the file; the oil boiler has no write line.
+
+**A file that holds part of its circuit.** A circuit can have a second file at the same
+address, keyed by software or hardware, that ebusd loads in place of the first for one kind of
+device: the remote control WCM-FB (software 26xx, hardware `00 00`) at `35` and `75` loads
+`35.w.fs1.HW0000` / `75.w.fs2.HW0000`; the FS 2.0 room unit (hardware `ff ff`) keeps
+`35.w.fs1` / `75.w.fs2`. Such a file has the circuit's name, so `devices` does not change: the
+device lists the first file only. `subset_files` names it, with `holds`, the messages it has,
+and `writes`, those it writes (empty: the remote-control files are read only). Where `info`
+shows that ebusd loaded that file at that address, a message of the circuit not in `holds` is
+left out on purpose: the consumer does not read it, does not count it as missing in its
+comparison with `find -f`, and its entities are gone on that installation. A setting not in
+`writes` is not offered for writing: ebusd has no write line for it, and refuses a write.
+`subset_files` is a top-level key, so a consumer that does not know it reads the rest of the
+file as before; the schema lists it. A second file that has every message of its circuit (the
+WRSol's at `fc`) is not in it.
 
 Devices of one type share their names: a message name (and a field name in it) has one label
 on every device of a type, and so has a group id. A consumer may build a name key from the
