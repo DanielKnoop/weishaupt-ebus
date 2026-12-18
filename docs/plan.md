@@ -1130,7 +1130,8 @@ registers called "not defined" below has an `@ext` on either.
 4. **Comment on operating phases above 9** (no new value): "values above 9 also occur without a
    fault (19 at burner start on a 03.15 automat)", beside the existing gateway-manual comment.
    Comment-only, no client impact.
-5. **`ga12` P34 and P37** from the vendor table `0012366`: the bytes and
+5. **`ga12` P34 and P37** (*done for 3.7.0:* P34, P11, P43 on fork branch `ga12-more`, P36, P37,
+   P38 on `ga12-loads`, see "ga12 P36, P37, P38" below) from the vendor table `0012366`: the bytes and
    masks of every parameter that moved in the WTC 45-A dumps match the table, check byte
    included ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 7). P34 (low nibble of `0x19`) and
    P37 (`0x1e`, × 0.390625 + 0.39) each have a changed-parameter dump and the table: rule 3 met.
@@ -1241,6 +1242,24 @@ Owed in passing (from earlier items): announce 3.6.0 on `#1`; francisdb's repair
 `--scanconfig=08`; the WCM-COM client proposals (foreign-master detection, refresh after a foreign
 write) wait for a capture; the bridge / integration installation reports aim WRSol reads at `15`
 only and should follow the scanned address (`fc`, `06`, `16`).
+
+### ga12 P36, P37, P38 (decided 2026-12-18, for 3.7.0)
+
+Owner's decision (option A of three): `ga12/InstallerParameters3` reads EEPROM `0x1c`–`0x24`
+(request `54 82 1c`, read only) on fork branch `ga12-loads`, from `ga12-more`. The scale raw ×
+0.390625 + 0.39 % has no integer divisor in ebusd, so each field takes the value list
+`_ratingPercent`: all 256 raw values, the 101 the panel sets (percent × 2.55 rounded down, every
+known pair agrees) named by their whole percent (252 → `99`), the others by the vendor formula to
+one decimal (253 → `99.2`). Correct on a stock ebusd and in the clients without a client change; the
+value is text (an enum in Home Assistant), not a number. Rejected: a fork-only fractional divisor
+(stock ebusd refuses the line and may stop reading the file) and a metadata scale applied by the
+clients (ebusd's own outputs would show the raw byte; four repositories). `scripts/metadata.py`
+labels a value named by a number with that number (decimal comma outside English). P37 rests on a
+changed-parameter dump and the vendor table, P36 and P38 on the table only
+([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 7). Field
+labels: those accepted for `bc*`; the entry label "Boiler ratings" is proposed. Keep the list out
+of upstream pull requests. Later, optional: clients show numeric-named lists as numbers in %;
+the same list for `ga315` P36 / P37 (`0x1c`, `0x1e`), which the vendor table places alike.
 
 ### WRSol tank names (decided 2026-12-18, for 3.7.0)
 
