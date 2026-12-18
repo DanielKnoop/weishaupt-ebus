@@ -1392,7 +1392,7 @@ connection types"). The simulator is a TCP server only: it opens no serial port,
 address of the Mac and accepts the tool's PC only. Tested with a scripted client only
 (`tests/test_toolsim.py`). Next, on a second Windows PC without an eBUS adapter (the owner installs
 the tool there from his copy and adds a `cocopc` line to its hosts file; the simulator runs on the
-Mac over Tailscale, or on that PC): the first session. It should check the
+Mac, reached over Tailscale): the first session. It should check the
 handshake and the simulator's reply as the adapter (`--trace`), then run the bus scan, one window
 per device, and one history tab. Its log becomes a record under `evidence/`. If the `b` build
 lacks "Mobile", the passive COM route needs a driver and a separate decision.

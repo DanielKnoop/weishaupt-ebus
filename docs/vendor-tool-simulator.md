@@ -65,82 +65,77 @@ what the tool really sends even where the simulator's guess is wrong.
 
 ## Where it runs
 
-The tool runs on **a second Windows PC without an eBUS adapter**, installed there by the owner from
-his own copy of the vendor software. The simulator runs either on the Mac, reached over a private
-network (route 1), or on that PC itself (route 2). A Windows VM on the Mac is not used: it would
-mean running the vendor software on the Mac, which the project does not do.
+The tool runs on **a second Windows PC without an eBUS adapter**. The owner installs it there from
+his own copy of the vendor software. The simulator runs on the **Mac**. The two machines are on the
+same tailnet, and the PC reaches the Mac over Tailscale. A Windows VM on the Mac is not used: it
+would mean running the vendor software on the Mac, which the project does not do.
 
-### Installing the tool on the second PC (the owner)
+No address is written in this repository (rule 4). Both are read at run time.
 
-Nothing of the vendor software passes through this project; the owner installs from his copy.
+### The owner's checklist
 
-- **Run the 5.5.19 installer.** It puts in one folder everything the program needs: the
-  program, the key library, the 36 symbol files of the boiler automats (`.SYC`, needed for the
-  boiler windows), and the two settings files (`Cxe.Ini`, which the program requires at start,
-  and `DL.Ini`). Do not use the loose copies of the program and of the key library from the vendor
-  software folder: they are damaged ([record](../evidence/vendor-software-analysis.md)).
-- **Add the `b` build.** It is not in the installer. Copy the owner's `b` executable from the
-  service PC into the installed folder, beside the other program.
-- **Not needed:** the USB-to-serial driver, the eBUS driver package, the bus monitor, the
-  remote-control software, the modem tool. "Mobile" uses neither a COM port nor a driver.
-- **The hardware key** is needed only for the manufacturer level. Without it, the user and
-  installer levels open. Its library loads the key maker's runtime. If the program does not start
-  without that runtime, or without the key, note it: that is a finding, not a fault of the setup.
+**Once: install the tool on the second PC.** Nothing of the vendor software passes through this
+project. The owner installs from his own copy.
 
-### Route 1: the simulator on the Mac, over Tailscale (preferred)
+1. Check that no eBUS adapter is connected to that PC.
+2. Run the 5.5.19 installer from his copy of the vendor software. It puts into one folder all the
+   tool needs, and nothing more is needed:
 
-The Mac runs the simulator, and the session can be followed live from the Mac (console and log).
-This needs both machines on the same tailnet, with port 63154 from the PC to the Mac allowed by
-the tailnet's access rules.
+   | File | Why |
+   |---|---|
+   | the program | the tool |
+   | `Cxe.Ini` | interface settings; the program refuses to start without it |
+   | `DL.Ini` | data-logger channels |
+   | the 36 `.SYC` files | symbol tables of the boiler automats; the boiler windows need them |
+   | the key library (`HL_DLL.dll`) | the hardware key, for the manufacturer level only |
 
-1. On the Mac, `tailscale ip -4` gives the Mac's tailnet address. On the PC, the Tailscale window
-   or `tailscale ip -4` gives the PC's.
-2. Check the path from the PC, in PowerShell, once the simulator is started (step 4):
-   `Test-NetConnection <Mac tailnet address> -Port 63154` must say `TcpTestSucceeded : True`.
-3. On the PC, open Notepad as administrator, then open
-   `C:\Windows\System32\drivers\etc\hosts`. Add one line at the end and save:
+   Do not use the loose copies of the program and of the key library from the vendor software
+   folder: they are damaged ([record](../evidence/vendor-software-analysis.md)).
+3. Copy the `b` executable from the service PC into the same folder, beside the program. The
+   installer does not hold it.
+4. Install nothing else. No USB-to-serial driver, no eBUS driver package, no bus monitor, no
+   modem tool: "Mobile" uses neither a COM port nor a driver. The key maker's runtime is needed
+   only with the hardware key. If the program does not start without it, note it for the log.
+
+**Each session.**
+
+1. Read the two tailnet addresses: on the Mac, `tailscale ip -4`; on the PC, the Tailscale window
+   or `tailscale ip -4`.
+2. On the PC, open Notepad as administrator, then open `C:\Windows\System32\drivers\etc\hosts`.
+   Add one line at the end and save:
 
    ```
    <Mac tailnet address>  cocopc
    ```
 
-   The tool looks the name `cocopc` up, so this line decides where it connects.
-4. On the Mac:
+   The tool looks the name `cocopc` up, so this line decides where it connects. The line can stay
+   between sessions as long as the Mac's tailnet address does not change.
+3. On the Mac, start the simulator:
 
    ```
    python3 scripts/toolsim.py bench/profiles/two-wtc-gb-manager-two-em.toml \
-       --bind <Mac tailnet address> --allow <PC tailnet address> --trace --log toolsim.log --state toolsim-state.json
+       --bind <Mac tailnet address> --allow <PC tailnet address> \
+       --trace --log toolsim.log --state toolsim-state.json
    ```
 
    macOS may ask whether Python may accept incoming connections: allow it.
+4. On the PC, check the path in PowerShell:
+   `Test-NetConnection <Mac tailnet address> -Port 63154`. It must say `TcpTestSucceeded : True`.
+   This test opens and closes a connection, which the simulator logs.
+   - If it fails, the tailnet's access rules may block port 63154 from the PC to the Mac.
+   - A connection from any other address is logged as `REFUSED`.
+5. Start the `b` build and open the interface dialog. Choose the connection type "Mobile" and
+   PC address `$FF`, then connect. The simulator logs `tool connected from <PC tailnet address>`,
+   then `transparent mode: the bus starts`. The tool retries its version reads for about four
+   seconds before the switch.
+6. Before each screen, type `mark <screen>` in the simulator, then open the screen in the tool.
 
-### Route 2: the simulator on the second PC
+**Afterwards.**
 
-If the PC cannot reach the Mac. Everything then stays on the PC, on the loopback address.
-
-- **Python 3.11 or later** for Windows (python.org). No package beyond the standard library.
-- **The minimal set of workbench files**, about 600 KB, in the same layout:
-  `scripts/toolsim.py`, `scripts/busim.py`, `scripts/fixtures.py`, `scripts/metadata.py`,
-  `evidence/fixtures.toml`, and the profiles wanted from `bench/profiles/`. A clone of the
-  workbench works too.
-- Hosts line: `127.0.0.1  cocopc`.
-- Start, in a command prompt in that folder:
-
-  ```
-  python scripts\toolsim.py bench\profiles\two-wtc-gb-manager-two-em.toml --bind 127.0.0.1 --allow 127.0.0.1 --trace --log toolsim.log --state toolsim-state.json
-  ```
-
-- The owner types the `mark` commands himself and sends back `toolsim.log`.
-
-### The session (both routes)
-
-1. In the tool (the `b` build), open the interface dialog. Choose the connection type "Mobile",
-   PC address `$FF`, then connect. The simulator logs `tool connected from <address>`, then
-   `transparent mode: the bus starts`.
-2. Before each screen, type `mark <screen>` in the simulator.
-
-**Afterwards:** disconnect and quit the tool; type `quit` in the simulator (it saves the state).
-Delete the `cocopc` line from the hosts file of the second PC, unless more sessions follow.
+1. In the tool, disconnect, then quit it.
+2. Type `quit` in the simulator, which saves the state.
+3. When no more sessions are planned, delete the `cocopc` line from the PC's hosts file (Notepad
+   as administrator).
 
 If "Mobile" is missing from the `b` build, nothing more can be done with this simulator. The
 passive COM route would need a virtual serial port driver on the PC, and a separate decision.
