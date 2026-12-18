@@ -582,7 +582,7 @@ def main():
     ap.add_argument("profile")
     ap.add_argument("--fixtures", default=os.path.join(ROOT, "evidence", "fixtures.toml"))
     ap.add_argument("--bind", required=True,
-                    help="the address of this machine the tool's PC reaches (its LAN address); never a wildcard")
+                    help="the address of this machine the tool's PC reaches (LAN or tailnet address, or 127.0.0.1); never a wildcard")
     ap.add_argument("--allow", required=True, action="append",
                     help="the address of the tool's PC; every other peer is refused (repeat for more)")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"default {DEFAULT_PORT}, fixed in the tool")
