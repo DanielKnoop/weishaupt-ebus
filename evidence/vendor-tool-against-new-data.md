@@ -150,7 +150,9 @@ table, `PumpRunOnHeating` as a 6-bit field included. The two bytes it leaves out
 settled by the vendor table and a changed-parameter dump each: `0x19` (P34 in the low nibble,
 P11 in bits 4–5) and `0x1e` (P37, the scale of `ga315`'s P36 / P37 in
 [second-installation-ebus2mqtt.md](second-installation-ebus2mqtt.md), section 7). P43 (`0x21`),
-P36 (`0x1c`) and P38 (`0x24`) have the table and one unchanged value each.
+P36 (`0x1c`) and P38 (`0x24`) have the table and one unchanged value each. Taken after 3.6.0
+(P34, P11, P43 in `ga12/InstallerParameters2`; P36, P37, P38 left out for their scale):
+[wtc45a-third-party-data.md](wtc45a-third-party-data.md), last section.
 
 ## 8. The two other bytes that moved
 

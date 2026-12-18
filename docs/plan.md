@@ -1286,6 +1286,21 @@ the KA file for that software when both match. Still open: Tiff1112's raw `07 04
 
 ## Open
 
+### ga12: P34, P11 and P43 from memory (2026-12-18, not pushed or released) — for 3.7.0
+
+Owner's decision: P34 and P37, and also P11, P36, P38 and P43, in the WTC 45-A file. Fork branch
+`ga12-more` (from `251b01d`): library pin `v0.31.0-weishaupt.3`, `ga12/InstallerParameters2`
+(`dd b2 19`: P34, P11, P43), metadata. Library: `ebus-typespec` fork branch `bit-fields` (from
+`v0.31.0-weishaupt.2`), `BI0_4` and `BI4_2` with a test, version commit `0.31.0-weishaupt.3`.
+Record: [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md), last section.
+Done: library `v0.31.0-weishaupt.3` published (pre-release, tag on the `bit-fields` version
+commit, asset `ebusd-ebus-typespec-0.31.0-weishaupt.3.tgz`); labels of P11, its list and the entry
+accepted by the owner (2026-12-18). Open:
+- **P36, P37, P38:** not in `InstallerParameters2` (ebusd has no scale for ×0.390625 + 0.39).
+  On the owner's decision (2026-12-18, option A) they go in their own message,
+  `ga12/InstallerParameters3`, with a text value list, built on a branch from `ga12-more` by the
+  session working on their scale. Offsets kept in the record (`0x1c`, `0x1e`, `0x24`).
+
 ### ga315: P31 and P41 from memory (2026-12-18) — released as 3.6.0
 
 Owner's request through turbolooser's contact session, aimed at an announcement as 3.5.1. Fork

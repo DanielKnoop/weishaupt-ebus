@@ -57,6 +57,19 @@ renamed or removed; an installation without a WRSol loads exactly what it loaded
   file (`15`): a consumer that needs the address of a WRSol message takes it from the device's
   circuit whose address answered on the bus (WRSol messages are read only; clients read them by
   circuit and name). The two tank comment strings replace the buffer ones in fr, de and nl.
+- **Gas boilers with automat software 12.00 (`ga12`): P34, P11 and P43 read from memory.**
+  `InstallerParameters2` (`50 00`, `dd b2 19`, twelve bytes from EEPROM `0x19`), read only:
+  `BurnerBlockingTime` (P34, low nibble of `0x19`, minutes), `GasType` (P11, bits 4–5 of `0x19`:
+  liquefied gas, natural gas, natural gas with flue-gas damper) and `PumpLoadMax` (P43, `0x21`,
+  %). P34 changed with the panel in the memory dumps of one WTC 45-A; P11 and P43 rest on the
+  vendor tool's table for that software (`0012366`), which places every changed byte of those
+  dumps right, and one unchanged value each. The request has not been seen answered by a 12.00
+  automat. P36, P37 and P38 are not in this message: their scale (0.390625 per step plus 0.39) has
+  no integer divisor in ebusd; they are read in a message of their own
+  ([record](evidence/wtc45a-third-party-data.md), last section).
+- **Metadata:** one entry, "Burner lock, gas type and pump", with "Burner short-cycle lock (P34)"
+  and "Maximum pump speed (P43)" as accepted for the oil and 03.15 files; "Gas type (P11)", its three
+  values and the entry label accepted by the owner (2026-12-18).
 
 ## 3.6.0 (2026-12-18)
 
