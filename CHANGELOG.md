@@ -9,6 +9,10 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   degrees; byte 6, from a WCM-FS without a system manager, is twice the hot-water setpoint in
   force (`ff` where `50` answers); byte 0 bit 4 a comfort-period candidate. Fields unchanged
   ([record](evidence/wtc15a-sw0315-third-party-data.md), section 3).
+- **Status of the gas WTC-A (`GasAStatus`), comments only:** byte 3 bit `02` (`Ukn3_2`) is set
+  on single boilers except after a restart of the room unit and once with burner and pump off;
+  bit `20` (`Ukn3_6`) was never set without a system manager. On a WTC-GB both follow the
+  manager's demand. Meanings not established; fields unchanged.
 - **Fixtures and bench:** seven status broadcasts of a WTC 15-A with automat 03.15, and a bench
   profile `wtc15a-0315-fs` (WCM-FS, no system manager).
 
