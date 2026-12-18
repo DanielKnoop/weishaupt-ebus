@@ -180,9 +180,19 @@ form `frmWCM362FW1` for each symbol (our own short descriptions of the vendor ca
 **Verdict.** The vendor table and an independent bus read agree on the two bytes that can be
 compared, and every other byte of the read is plausible under the table. That supports the
 layout of `0003362` for `0x17`–`0x3c` on this automat; it does not establish it field by field.
-Two more bytes are already predicted. The third party also read `e3 b2 27` and `f7 b2 33`. If
-the table is right, `0x2e` (`TAUSSEN_KORR`, signed) holds `ff` = −1 K, their P20 by the `50 03`
-slot read, and `0x37` (`MINTVSOLL`) holds `29` = 41 °C, their P30 by the slot read.
+Two more bytes were predicted here: if the table is right, `0x2e` (`TAUSSEN_KORR`, signed)
+holds `ff` = −1 K, their P20 by the `50 03` slot read, and `0x37` (`MINTVSOLL`) holds `29` =
+41 °C, their P30 by the slot read.
+
+**Tested (2026-12-18).** The third party then gave the answers to `e3 b2 27`, `f7 b2 33` and
+`fb b2 3f` (`0x27`–`0x4a`, read 2026-11-23;
+[second-installation-ebus2mqtt.md](second-installation-ebus2mqtt.md), section 7): `0x2e` = `ff`
+and `0x37` = `29`, both predictions hold, and both equal the display that day. The table now
+agrees with that automat on four bytes (P20, P30, P42, P43), each compared with an independent
+value. A fifth, structural agreement: the six bytes `EEAEPMANF` `0x3d` to `0x42` give, by the
+check-byte rule of the WTC-GB ([bc-parameter-block-check-byte.md](bc-parameter-block-check-byte.md)),
+the byte read at `EEAEPMCRC` `0x43` (`e3`). `EEAEPKCRC` at `0x3c` cannot be tested without
+`0x17`–`0x1a`. The other bytes of `0x27`–`0x4a` are still placed by the table only.
 
 ### 5. Parameter ranges of the WTC 15-A … 32-A manual
 
@@ -261,7 +271,9 @@ No definition changes with this record.
 3. **A WTC 25-A file: possible later, not on this evidence.** It would be a file of its own
    (`08.w.<circuit>.SW0315`, from table `0003362`), not a variant of ours. Rule 3 still needs, from
    that boiler: the other three blocks the third party already read (`e3 b2 27`, `f7 b2 33`,
-   `fb b2 3f`) to test the two predictions above and decode the rest; a display or `50 03` value for
+   `fb b2 3f`) to test the two predictions above and decode the rest (given 2026-12-18; both
+   predictions hold, section 4; from the release after 3.4.0, `08.w.ga315.SW0315` reads P20 and
+   P30 from them); a display or `50 03` value for
    each parameter put in a field, with at least one set differently from its default (as for our
    files); the history, counters and live values of that family, which this record does not map
    (other symbol names, `EEAHIST_*` from `0x100`); and its `50 22` registers, if any. A second
@@ -276,5 +288,5 @@ No definition changes with this record.
   and what the tool does when the table for a software byte is not shipped.
 - The board codes `360`–`370` are read only as far as needed for hardware 5 and 03.01; the
   branches for hardware 1 depend on a rating in the label and were not followed further.
-- The WTC 25-A block is third-party data, one read, decoded here by hand; only `0x20` / `0x21`
-  are compared with an independent value.
+- The WTC 25-A blocks are third-party data, one read each, decoded here by hand; only `0x20`,
+  `0x21`, `0x2e` and `0x37` are compared with an independent value.

@@ -3,6 +3,24 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## Unreleased (draft; 3.5.0 proposed)
+
+3.5.0 rather than 3.4.1: two messages and two metadata entries are added, new content a client
+sees. Compatible with 3.4.0: no message renamed or removed, and an installation without a gas
+boiler with automat software 03.15 loads exactly what it loaded before.
+
+- **Gas boilers with automat software 03.15 (`ga315`): P20 and P30 read from memory too.**
+  `InstallerParameters2` (`50 00`, `e3 b2 27`, field `OutsideTempCorrection`, P20 at EEPROM
+  `0x2e`) and `InstallerParameters3` (`f7 b2 33`, field `SupplyMinTemp`, P30 at `0x37`), read
+  only, next to the display slot reads `OutsideTempCorrection` and `SupplyMinTemp` that read the
+  same parameters. On one WTC 25-A both bytes equal the display and the slot reads (−1 K,
+  41 °C), the bytes the vendor tool's table predicted; the other 22 bytes of the two blocks stay
+  unnamed. Third-party data given by `turbolooser` on `aghulas/weishaupt-ebus#1`
+  ([record](evidence/second-installation-ebus2mqtt.md), section 7).
+- **Metadata:** two entries under the WTC-A device, menu "specialist", labels "Outside sensor
+  correction (P20, EEPROM)" and "Minimum flow temperature (P30, EEPROM)" in four languages,
+  proposed. Clients show them once they bundle the new metadata.
+
 ## 3.4.0 (2026-12-17)
 
 3.4.0 rather than 3.3.1: a file and a metadata device type are added, new content a client sees.

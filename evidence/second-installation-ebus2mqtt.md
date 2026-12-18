@@ -329,6 +329,44 @@ read, where the system manager, room units and heating modules here take a `50 2
 one (`write-methods.md`). One attempt, not repeated: an indication for open question 2 of
 `docs/ebus-protocol.md`, not an answer.
 
+### The three other memory blocks (given 2026-12-18)
+
+On the same issue (comment of 2026-12-18 07:29 UTC) the author gave the answers to the three
+other requests, read on 2026-11-23 from ebusd (source `31`) on the same WTC 25-A (automat `W`
+`0315` / `0301`), "taken from the full dump 0x00-0xff" of that day. Twelve bytes each, after the
+status byte; the status byte itself was not given. Third-party data, as posted:
+
+| Request (`31 08 50 00 03` …) | EEPROM | Answer after the status byte |
+|---|---|---|
+| `e3 b2 27` | `0x27`–`0x32` | `1e 37 04 44 0f 1c 19 ff 96 20 29 61` |
+| `f7 b2 33` | `0x33`–`0x3e` | `3c 1e 78 d1 29 2d f0 21 11 dd 29 29` |
+| `fb b2 3f` | `0x3f`–`0x4a` | `14 32 16 0f e3 31 4d 4d b2 d4 44 69` |
+
+Checked on 2026-12-18 with `check_byte` of `scripts/fixtures.py` and by reading the bytes off,
+not through ebusd:
+
+- **`0x2e` = `ff`, signed −1**: P20 (outside sensor correction) on the author's display that
+  day, −1 K, and the value of the `50 03` slot `14` (section 6: `37 ff 11 15 fc fc`).
+- **`0x37` = `29` = 41**: P30 (minimum flow temperature) on the display, 41 °C, and the value of
+  the slot `1e` (`36 29 17 1f 08 08`).
+- These are the two bytes the vendor table `0003362` predicted (`TAUSSEN_KORR` and `MINTVSOLL`,
+  [automat-firmware-tables.md](automat-firmware-tables.md), section 4). With P42 / P43 at
+  `0x20` / `0x21` (above) the table now agrees with this automat on four bytes.
+- **Check byte of the second block.** The rule of the WTC-GB parameter block
+  ([bc-parameter-block-check-byte.md](bc-parameter-block-check-byte.md)) over the six bytes
+  `0x3d`–`0x42` (`29 29 14 32 16 0f`) gives `e3`, the byte at `0x43` (`EEAEPMCRC` in the
+  table). So that block, `EEAEPMANF` `0x3d` to `0x43`, carries its own check byte, as the table
+  says, computed the WTC-GB way.
+- **`0x3c` = `dd`** (`EEAEPKCRC`, the check byte of the block from `0x17` in the table) cannot
+  be checked: `0x17`–`0x1a` were not given.
+
+Definitions from these bytes (from the release after 3.4.0): P20 and P30 only, the two bytes a
+display value backs, as `InstallerParameters2` and `InstallerParameters3` of
+`08.w.ga315.SW0315` (requests `e3 b2 27` and `f7 b2 33`, read only), next to the slot reads
+`OutsideTempCorrection` and `SupplyMinTemp` that read the same parameters. The other 34 bytes
+stay unnamed: the table places them, no value backs them. No fixture: a fixture decodes the
+whole answer through ebusd, and its first byte is not in the post.
+
 ## What this changes
 
 **Confirmed on a second installation** (another boiler series, a room unit of the same family,
@@ -397,14 +435,16 @@ compare, stop at the first refusal or odd answer, as for the memory areas in
 
 ## Date
 
-Their captures: 2026-11-23 (one reading 2026-11-27). Comparison: 2026-11-27.
+Their captures: 2026-11-23 (one reading 2026-11-27). Comparison: 2026-11-27. The three other
+memory blocks of section 7 (read 2026-11-23): given and checked 2026-12-18.
 
 ## Not verified
 
 - Everything in this record about the other installation rests on what its repository
   publishes. The rebuilt telegrams (N) carry their numbers, not their bytes.
-- The repository publishes no telegram `05 07` and no memory block; one of each came from its
-  author afterwards (section 7) and was decoded by hand, not through ebusd.
+- The repository publishes no telegram `05 07` and no memory block; one telegram and four
+  blocks came from its author afterwards (section 7) and were decoded by hand, not through ebusd.
+  The status byte of the three blocks given on 2026-12-18 is not known.
 - Whether the WTC-GB automats answer `50 03`, and with the same slot numbers.
 - Whether the automat of the WTC 25-A checks the check byte of a `50 00` read: one unanswered
   request, cause not isolated (section 7).
