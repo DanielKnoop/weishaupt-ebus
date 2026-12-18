@@ -1452,20 +1452,20 @@ circulation", "Zirkulationspumpe", "circulatiepomp" (the circulation pump). The 
 was read in its 2005 edition (83053005); its German and Dutch terms for the two valve checks
 were not looked up: "Prüfung" / "controle" are provisional. `Pump` is the field name, left as is.
 
-## Reduced operation and building construction (proposed 2026-12-18)
+## Reduced operation and building construction (accepted 2026-12-18)
 
 Labels of two read-only room-unit messages, fork branch `fs-296-306`; evidence
-[room-unit-reduced-operation-construction.md](room-unit-reduced-operation-construction.md). Status: proposed, not yet accepted
-by the owner. The French terms of the room-unit manual's installer menu (83277504 p. 38,
+[room-unit-reduced-operation-construction.md](room-unit-reduced-operation-construction.md). Status: accepted by the owner
+2026-12-18 as proposed. The French terms of the room-unit manual's installer menu (83277504 p. 38,
 parameters 501 and 504) were not looked up: the French labels follow the service tool's
 English captions and the accepted `Antifreeze` / `Setback` labels. German and Dutch stay
 provisional, as all German and Dutch strings.
 
 | | Item | English | French | German (provisional) | Dutch (provisional) |
 |---|---|---|---|---|---|
-| ☐ | `ReducedOperation` (P501, register 306) | Reduced operation | Fonctionnement en réduit | Absenkart | Verlaagde werking |
-| ☐ | `BuildingConstruction` (P504, register 296) | Building construction | Type de construction | Bauweise | Bouwwijze |
-| ☐ | value `Heavy` | Heavy | Lourde | Schwer | Zwaar |
-| ☐ | value `Light` | Light | Légère | Leicht | Licht |
+| ☑ | `ReducedOperation` (P501, register 306) | Reduced operation | Fonctionnement en réduit | Absenkart | Verlaagde werking |
+| ☑ | `BuildingConstruction` (P504, register 296) | Building construction | Type de construction | Bauweise | Bouwwijze |
+| ☑ | value `Heavy` | Heavy | Lourde | Schwer | Zwaar |
+| ☑ | value `Light` | Light | Légère | Leicht | Licht |
 
 `ReducedOperation` uses the accepted labels of `Antifreeze` (Hors-gel) and `Setback` (Réduit).

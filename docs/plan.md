@@ -1349,11 +1349,11 @@ Fork branch `fs-296-306` (from `weishaupt` `8945928`): read-only `ReducedOperati
 Antifreeze / Setback) and `BuildingConstruction` (296, P504, Heavy / Light) on `fs1` and `fs3`.
 The split of the pair comes from the service tool's code. Evidence:
 [room-unit-reduced-operation-construction.md](../evidence/room-unit-reduced-operation-construction.md).
-Labels proposed in [terms.md](../evidence/terms.md), waiting for the owner. Two readings wait in
+Labels accepted by the owner on 2026-12-18 ([terms.md](../evidence/terms.md); German and
+Dutch provisional). Two readings wait in
 `evidence/fixtures-pending.toml` until the branch lands on `weishaupt`.
 
 Next:
-- the owner accepts the labels;
 - a read of P504 on the room-unit display beside `65 28 01` settles the Heavy / Light labels;
 - the heating modules (`51` answers both with 1) are a separate step, as are the vendor codes
   P501 / P504.

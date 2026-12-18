@@ -82,7 +82,7 @@ The first two rows are transcribed into `fixtures-pending.toml` (see "Fixtures" 
   - `fs3` (`f5.w.fs3.tsp`).
 - Both are read only. No write was looked at.
 - `ReducedOperation` uses the existing value list `Antifreeze` / `Setback` (scalar `reducedOperation`, same enum as `holidayLevel`). Its labels are already accepted.
-- `BuildingConstruction` has a new list, `Heavy` / `Light`. Its labels are proposed (see [terms.md](terms.md), "Reduced operation and building construction").
+- `BuildingConstruction` has a new list, `Heavy` / `Light`. Its labels were accepted by the owner on 2026-12-18 (see [terms.md](terms.md), "Reduced operation and building construction").
 - Not defined:
   - **`fs2` (`75`):** the tool reads neither register there, and no read of them at `75` is recorded.
   - **The heating modules:** `51` answers both registers with 1. The 2026-12-16 record finds that the module carries these settings for circuit 2. A definition for `em2` / `em3` is a separate step.
