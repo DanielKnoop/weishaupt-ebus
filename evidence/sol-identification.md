@@ -291,6 +291,15 @@ several bytes (`0xf52b`, `0xf52e`, `0xf553`, `0xf556`, `0xf594`, …): neither v
 an address. A read with the pump running (power above 0, speed above 1 %) would. Candidates for
 the speed, as 16-bit words: `01 00` at `0xf594`, `01 01` at `0xf52e` and `0xf556`.
 
+**Second day, through release 3.4.0** ([#8](https://github.com/john30/ebusd-configuration/issues/8),
+2026-12-18, 06:58 UTC; third-party data). ebusd loaded `tem/15..sol.SW2522` from the released
+archive and read the seven messages. The three counters equal the panel (7724 kWh, 107.7 MWh,
+22017 h). Temperatures 52.7 / 25.6 / 9.9 °C were read, with no panel value given this time.
+`CollectorMaxTemp` was 10.1 °C at 07:49 local time, which fits a reset at midnight. The raw
+`09 00` answer at `0xf45e` is `ca 4a` = 19146, the ID of the scan answer. `0xf594`, `0xf52e` and
+`0xf556` gave the same bytes as the day before while the panel's pump speed went from 1 % to
+0 %: none of the three is the pump speed.
+
 **Patterns in the 16:11 scan, not verified** (no message; little-endian words, tenths where a
 temperature fits; read from the blocks above):
 
@@ -336,9 +345,8 @@ service, grab and panel comparison 2026-12-17 (15:30 to 16:11 UTC), file 2026-12
 - The registers with the solar pump running: the seven values were compared with the panel at
   rest, in December (collector power 0.0 kW, pump speed 1 %). The collector power and the pump
   speed have no address yet (section "Registers").
-- `0xf45e` as the device ID (19146 in his file's decoding, 16:26 UTC, matching the scan answer
-  `TEM;19146;…`): needs the raw `09 00` answer (`ebusctl hex 150900035ef402`), and a second
-  unit to show that it follows the unit's ID.
+- `0xf45e` as the device ID: the raw answer `ca 4a` (19146) matches the scan answer
+  `TEM;19146;…` on one unit; a second unit would show that it follows the unit's ID.
 - The other variables a variant shows (hot-water tank TSO / TSU, second collector field, …):
   not read.
 - Whether the vendor tool's `SOL` form addresses the WRSol.
