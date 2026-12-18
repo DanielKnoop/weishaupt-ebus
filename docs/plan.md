@@ -1343,6 +1343,21 @@ site with the owner: `DHWLoadingPriority` of `fs1` / `fs2`, `fs3/HeatingCircuitT
 
 ## Open
 
+### Room-unit registers 296 and 306 (2026-12-18, local, not pushed)
+
+Fork branch `fs-296-306` (from `weishaupt` `8945928`): read-only `ReducedOperation` (306, P501,
+Antifreeze / Setback) and `BuildingConstruction` (296, P504, Heavy / Light) on `fs1` and `fs3`.
+The split of the pair comes from the service tool's code. Evidence:
+[room-unit-reduced-operation-construction.md](../evidence/room-unit-reduced-operation-construction.md).
+Labels proposed in [terms.md](../evidence/terms.md), waiting for the owner. Two readings wait in
+`evidence/fixtures-pending.toml` until the branch lands on `weishaupt`.
+
+Next:
+- the owner accepts the labels;
+- a read of P504 on the room-unit display beside `65 28 01` settles the Heavy / Light labels;
+- the heating modules (`51` answers both with 1) are a separate step, as are the vendor codes
+  P501 / P504.
+
 ### Second WTC-OB installation report (2026-12-18, local, not pushed)
 
 EOSSCHFRE's installation report on `aghulas/weishaupt-ebus#9` turned into evidence, nothing
