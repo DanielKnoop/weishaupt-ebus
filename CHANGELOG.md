@@ -5,9 +5,12 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## Unreleased (draft; 3.7.0)
 
-3.7.0: a file is added, and every WRSol message moves to a new circuit, two of them under new
-names. **Not compatible with 3.6.0 for clients of the WRSol 2.0** (below). Nothing else is
-renamed or removed; an installation without a WRSol loads exactly what it loaded before.
+3.7.0: a WRSol file is added, and every WRSol message moves to a new circuit, two of them under
+new names. **Not compatible with 3.6.0 for clients of the WRSol 2.0** (below). Elsewhere nothing
+is renamed, removed or moved: the WTC-A automats 12.00 and 03.15 gain read-only messages of their
+own, the room units and modules gain value 20 of their operating mode and 13 vendor codes, and
+some messages gain comments. Builds with the library `v0.31.0-weishaupt.3` of the `ebus-typespec`
+fork (bit ranges `BI0:4`, `BI4:2`).
 
 - **WRSol owners: every `sol/...` message is now `wrsol/...`, and the two tank values have new
   names.** The file `tem/15..sol.SW2522` becomes `tem/15..wrsol.SW2522`, circuit `wrsol`:
