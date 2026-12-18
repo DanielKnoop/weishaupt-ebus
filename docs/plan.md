@@ -1075,6 +1075,21 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ## Open
 
+### Promised for the next definitions release (2026-12-18)
+
+- **ga315, a second memory read (read only).** Committed to turbolooser on
+  [`aghulas/weishaupt-ebus#1`](https://github.com/aghulas/weishaupt-ebus/issues/1#issuecomment-7833664479)
+  on the owner's word. The next release touching `08.w.ga315.SW0315` adds P20 at EEPROM `0x2e`
+  and P30 at `0x37`, both read only. His blocks `e3 b2 27` / `f7 b2 33` / `fb b2 3f` of a WTC 25-A
+  (W 0315/0301) give `0x2e` = `ff` (P20 −1 K) and `0x37` = `29` (P30 41 °C), equal to his display
+  and to the predictions of table `0003362`. Check byte `e3` at `0x43` over `0x3d`–`0x42`
+  follows the WTC-GB rule. The blocks go into
+  [the 03.15 record](../evidence/wtc25a-sw0315-third-party-reads.md), with his installation as
+  the source. Tell his contact session when it ships.
+- **HcMode (`50 14`) layout**, fork branch `hcmode-layout` (`5f91c28`), under check by its
+  session. Tell Acemach1ne's contact session the version when it ships. The Contributors credit
+  for Acemach1ne is the owner's call.
+
 ### Larger installations (2026-12-17, fork branch `larger-cascades`, not released)
 
 Owner's request: cascades with more boilers and more mixing circuits. From the manuals
