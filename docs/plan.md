@@ -1078,7 +1078,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 ### ga315: P31 and P41 from memory (2026-12-18, not pushed or released)
 
 Owner's request through turbolooser's contact session, aimed at an announcement as 3.5.1. Fork
-branch `ga315-p31-p41` (from `weishaupt` `90ab70c`), workbench branch `ga315-p31-p41` (from
+branch `ga315-more` (from `weishaupt` `90ab70c`), workbench branch `ga315-more` (from
 `main` `ede8d36`). His EEPROM dump `0x00`–`0xdf` and four display values (P31, P36, P37, P41) went
 into [second-installation-ebus2mqtt.md](../evidence/second-installation-ebus2mqtt.md) section 7.
 `InstallerParameters0` (P31, request `23 32 17`, never seen answered) and P41 in
