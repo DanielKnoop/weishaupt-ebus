@@ -608,6 +608,20 @@ The history of every release is in
   seven values of the WRSol 2.0 file, read only, with `09 00`. From the vendor document and the
   2522 display comparison, not yet read on a unit with software 2422 (see "Known limits"). An
   installation without a WRSol at `fc` loads exactly what it loaded before.
+- **Since 3.7.0, the gas boilers of the WTC-A series read their ratings from memory:**
+  `ga12/InstallerParameters3` (P36 `LoadMin`, P37 `LoadMaxHeating`, P38 `LoadMaxDHW`) and
+  `ga315/InstallerParameters5` (P36, P37), read only, with a value list that names each raw value
+  by its percentage as the display shows it (ebusd has no factor for the automat's scale). The
+  12.00 automat also reads P34 (`BurnerBlockingTime`), P11 (`GasType`) and P43 (`PumpLoadMax`)
+  in `ga12/InstallerParameters2`. None of these requests has been seen answered yet; no existing
+  message changes.
+- **Since 3.7.0, on the room units and heating modules:** `OperatingMode` names value 20
+  `BoilerStandby` ("Boiler standby (WTC)"), and the metadata gains 13 vendor codes from the
+  service tool's room-unit form. Comments only on `HcMode` (room temperature truncated; byte 6
+  the hot-water setpoint in force where no system manager answers) and on bits `02` / `20` of
+  the WTC-A status. No field changes.
+- **Since 3.6.0, on the gas boilers with automat software 03.15 (`ga315`):** P31 and P41 are
+  also read from memory (`InstallerParameters0`, `InstallerParameters4`), read only.
 - **Since 3.5.0, `HcMode` (`50 14`) of the heating modules:** the room unit's flow setpoint is
   read in whole degrees and 1/256 (bytes 2–3) and its room temperature in signed whole degrees
   (byte 4), one byte later than up to 3.4.0, which truncated the setpoint and gave the room
