@@ -1227,6 +1227,15 @@ Owed in passing (from earlier items): announce 3.6.0 on `#1`; francisdb's repair
 write) wait for a capture; the bridge / integration installation reports aim WRSol reads at `15`
 only and should follow the scanned address (`fc`, `06`, `16`).
 
+### WRSol tank names (decided 2026-12-18, for 3.7.0)
+
+Owner's decision: `sol/BufferTopTemp` / `sol/BufferBottomTemp` become `sol/StorageTopTemp` /
+`sol/StorageBottomTemp` (metadata `renamed_from`). Labels accepted on 2026-12-18: en "Storage tank
+top / bottom temperature", fr « Température haut ballon » / « Température bas ballon », de
+"Speichertemperatur oben / unten", nl "Temperatuur opslagvat boven / onder". Basis: the vendor RAM
+map, manual 83258305 (variant 54: TSO/TSU, no buffer sensor) and the panel of the 2522 unit (TSU).
+Done on the branch of the WRSol 2.40 file.
+
 ## Open
 
 ### ga315: P31 and P41 from memory (2026-12-18) — to be released as 3.6.0
