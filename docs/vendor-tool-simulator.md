@@ -137,8 +137,11 @@ project. The owner installs from his own copy.
 3. When no more sessions are planned, delete the `cocopc` line from the PC's hosts file (Notepad
    as administrator).
 
-If "Mobile" is missing from the `b` build, nothing more can be done with this simulator. The
-passive COM route would need a virtual serial port driver on the PC, and a separate decision.
+"Mobile" (and "PC-CXe-Adapter") are offered only at an access level above 3, set in the tool's
+access level window by the owner's password or safety key. At a lower level the dialog lists only
+the direct and modem types, and nothing more can be done with this simulator. The simulator does
+not work around that access control. The passive COM route would also need that level, a virtual
+serial port driver on the PC, and a separate decision.
 
 ## Running a session
 
@@ -197,9 +200,12 @@ manager. It writes register 37 (`BlockingTime`) and reads it back, by `50 22` an
 reads an unknown register, and asks an absent slave for its identification. All are answered as
 above (`tests/test_toolsim.py`, which runs in `python3 -m unittest discover -s tests`).
 
-*With the tool:* not run yet. The first session settles three things the code does not:
+*With the tool, 2026-12-18, second Windows PC:* the network path works (the PC's port check
+reached the simulator, connected and closed). The tool, at its default access level, offered only
+the direct and modem types: "Mobile" needs an access level above 3 (see above). Nothing was sent to
+the simulator. The session that has that level settles what the code does not:
 
-1. whether the `b` build offers "Mobile", and whether its handshake goes through on the TCP route;
+1. whether the handshake goes through on the TCP route;
 2. what the tool sends on each route, and whether the simulator's reply as the adapter (the bus
    traffic, its acknowledgement and SYN) is what the tool reads (`--trace`);
 3. whether the tool's timing tolerates the simulated bus (one byte every 4.2 ms, SYN every 40 ms)

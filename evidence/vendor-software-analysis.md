@@ -192,6 +192,12 @@ build was not disassembled), for the simulator of `docs/vendor-tool-simulator.md
   hosts file can point it anywhere). The open routine connects a socket and then runs the
   adapter handshake over it. Sending and receiving go through the socket while it is connected.
   The option flag above is forced clear for this type.
+- **Both extra types need an access level above 3.** The dialog's form lists the four types in
+  every language. A routine of the dialog then sets the third and fourth buttons visible only when
+  the access level passed to it is above 3; below 3 it also disables the PC address `$00`. The
+  level comes from the tool's access level window (a password or the PC safety key). Seen on
+  2026-12-18 on a second Windows PC: the `b` build, titled as the user version in offline mode,
+  offers only the direct and modem types, with `$00` greyed out.
 - **On "Mobile" the tool does not put telegrams on the bus itself.** As with the other adapter
   types (all but the passive one), each telegram goes to the adapter as a frame: `0d 00 00 40
   00 00`, then the telegram from the source address to the last data byte, unescaped and without
