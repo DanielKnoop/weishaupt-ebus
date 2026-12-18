@@ -2,7 +2,8 @@
 
 ## What
 
-`tem/15..sol.SW2522` (fork, `src/tem/15..sol.SW2522.tsp`; from 3.4.0) defines seven values of
+`tem/15..wrsol.SW2522` (fork, `src/tem/15..wrsol.SW2522.tsp`; from 3.4.0, named `15..sol.SW2522`
+with circuit `sol` up to 3.6.x: section "Circuit wrsol") defines seven values of
 the Weishaupt WRSol 2.0 solar controller, software 2522 (display version 2.51), read with
 service `09 00` at slave `15`: section "Registers". It is selected for software 2522 whatever
 the device ID (section "Selection by ebusd") and holds no identification read: releases 3.1.0 to
@@ -13,6 +14,12 @@ shipped none.
 The archives carry the file under `tem/` (the folder ebusd searches for manufacturer TEM), the
 fork's own TEM files only; upstream's `tem/` files are not shipped (its `tem/15.tsp`, a heat
 pump, is not compiled upstream either).
+
+From 3.7.0, `tem/fc..wrsol.SW2422` (fork, `src/tem/fc..wrsol.SW2422.tsp`) defines the same
+seven values for the WRSol at internal version 2.40 (software 2422, slave `fc`, master `f7`), at
+the addresses of the vendor's RAM map for that version. **That file rests on the vendor document
+and the 2522 display comparison; no unit with software 2422 has been read next to its display**
+(section "Software 2422 file").
 
 ## How it was established
 
@@ -171,8 +178,10 @@ master `f7`: index 20 of the same order, outside 2 … 16, and the address 83272
 unit #7's master. Either another generation with another numbering, or another use of the bus:
 not settled ([discoveries](../docs/discoveries.md), 2026-12-17).
 
-**Clients.** The file is selected at `15` only (its name): a WRSol at another address is
-identified by the scan and gets no file. The metadata names the device `solar` (circuit `sol`).
+**Clients.** The 2522 file is selected at `15` only and, from 3.7.0, the 2422 file at `fc` only
+(their names): a WRSol at another address is identified by the scan and gets no file. The
+metadata names the device `solar` (circuit `wrsol`, `sol` up to 3.6.x, at `15` and, from 3.7.0,
+at `fc`).
  The installation reports of the integration and the bridge
 (`report_core.py`, target `wrsol`) send their WRSol reads to slave `15` only, filtered by
 manufacturer TEM: a WRSol at another address gets none.
@@ -257,12 +266,12 @@ comment reads his `sol_product_code` (`0xf45e` in his file) as 19146, the device
 controller's scan answer: no raw bytes and no service given, so not defined (section "Not
 verified").
 
-**The registers** (messages of `sol`; request `09 00` with the ID, answer two bytes):
+**The registers** (messages of `wrsol`, `sol` up to 3.6.x; request `09 00` with the ID, answer two bytes):
 
 | Register | Message | ID | Grab 15:30 (answer) | Decoded | Panel 16:06 | Scan 16:11 | Codec |
 |---|---|---|---|---|---|---|---|
-| `0xf48a` | BufferTopTemp | `8a f4 02` | `17 02` | 53.5 | 53.3 (read 53.3) | 53.2 | SIN ÷ 10, °C |
-| `0xf48e` | BufferBottomTemp | `8e f4 02` | `23 01` | 29.1 | 29.1 (read 29.1) | 29.0 | SIN ÷ 10, °C |
+| `0xf48a` | StorageTopTemp (BufferTopTemp up to 3.6.x) | `8a f4 02` | `17 02` | 53.5 | 53.3 (read 53.3) | 53.2 | SIN ÷ 10, °C |
+| `0xf48e` | StorageBottomTemp (BufferBottomTemp up to 3.6.x) | `8e f4 02` | `23 01` | 29.1 | 29.1 (read 29.1) | 29.0 | SIN ÷ 10, °C |
 | `0xf528` | CollectorTemp | `28 f5 02` | `21 01` | 28.9 | 17.8 (read 17.8) | 15.6 | SIN ÷ 10, °C |
 | `0xf546` | YieldPartial | `46 f5 02` | `2c 1e` | 7724 | 7724 kWh | 7724 | UIN, kWh |
 | `0xf54a` | YieldTotal | `4a f5 02` | `35 04` | 107.7 | 107.7 MWh | 107.7 | UIN ÷ 10, MWh |
@@ -352,8 +361,8 @@ vendor partner portal. It is the document DanielKnoop cites for his `fc.wrsol.cs
 | `0xf53e` | GewinnTot1, total (MWh ×10) | `0xf54a` | +0x0c | YieldTotal |
 | `0xf540` | Bstd_Kol1, collector pump hours | `0xf54c` | +0x0c | CollectorPumpHours |
 | `0xf58a` | TKOL_hoechst, collector maximum | `0xf596` | +0x0c | CollectorMaxTemp |
-| `0xf484` | **TSO, tank (Speicher) top** | `0xf48a` | +6 | BufferTopTemp |
-| `0xf488` | **TSU, tank (Speicher) bottom** | `0xf48e` | +6 | BufferBottomTemp |
+| `0xf484` | **TSO, tank (Speicher) top** | `0xf48a` | +6 | StorageTopTemp (BufferTopTemp up to 3.6.x) |
+| `0xf488` | **TSU, tank (Speicher) bottom** | `0xf48e` | +6 | StorageBottomTemp (BufferBottomTemp up to 3.6.x) |
 
 - All seven registers checked against the display are in the vendor map, with the vendor's meaning:
   five with a constant +0x0c in the `0xf5xx` range, and two with +6 in the `0xf48x` range.
@@ -394,8 +403,8 @@ posted for software 2422. The +6 shift outside `0xf48a`/`0xf48e`.
 
 **Naming.** The vendor calls the pair at `0xf484` / `0xf488` (SW2522 `0xf48a` / `0xf48e`) TSO / TSU,
 the hot-water tank, and gives the buffer separate addresses. The 3.4.0 names `BufferTopTemp` /
-`BufferBottomTemp` stay until the owner's panel labels and hydraulic variant are known: a rename is
-a client-visible change.
+`BufferBottomTemp` stayed until the owner's panel labels and hydraulic variant were known: a rename
+is a client-visible change. Settled below (variant 54, rename in 3.7.0).
 
 **Hydraulic variant 54 in the WRSol 2.0 manual** (83258305, 10/2008, read online 2026-12-18).
 The table "Entrées et sorties des différentes variantes hydrauliques" (page 10) gives variant 54
@@ -405,6 +414,92 @@ reports variant 54 and a main screen showing TSU, "lower tank temperature". The 
 the manual and the panel all say the two values at `0xf48a` / `0xf48e` are the tank's TSO / TSU.
 Here the tank is the multifunction WES. The 3.4.0 names `BufferTopTemp` / `BufferBottomTemp` are
 therefore the vendor's tank sensors. A rename is the owner's call, since clients see it.
+
+**Rename (3.7.0).** The owner decided on 2026-12-18: `sol/BufferTopTemp` → `StorageTopTemp`
+and `sol/BufferBottomTemp` → `StorageBottomTemp` (metadata `renamed_from` the old names; with the
+circuit rename below, `wrsol/StorageTopTemp` and `wrsol/StorageBottomTemp`), the
+2422 file taking the new names, comments "storage tank temperature, top (sensor TSO; on hydraulic
+variant 54 the WES energy store)" and the same with bottom / TSU. Short labels accepted the same
+day: "Storage tank top / bottom temperature", "Température haut / bas ballon",
+"Speichertemperatur oben / unten", "Temperatuur opslagvat boven / onder".
+
+### Software 2422 file (from 3.7.0)
+
+**Decision.** The owner of the project decided on 2026-12-18 to publish a file for software 2422
+on the strength of the vendor RAM map above, without waiting for a read of a 2422 unit next to
+its display. Precedent: 3.3.0 shipped `bc3`, `bc4` and `em4` to `em8` from the manuals, unread
+on a bus.
+
+**What the file rests on.**
+1. The vendor document's RAM map for internal version 2.40 (above): the seven addresses, their
+   meaning, signed tenths for temperatures, unsigned counters, service `09 00`, slave `fc`,
+   identification `WRSol` / `24 22` / `11 12`.
+2. The 2522 registers (section "Registers"): each of the seven, read next to the display of a
+   WRSol 2.0, is a value of that map with the same meaning, at a constant shift (`0x0c` for the
+   five in the `0xf5xx` range, 6 for the tank pair). So the vendor map's meanings and codecs hold
+   on a neighbouring version; the shift between versions is not a reason to doubt the v2.40
+   addresses themselves.
+3. Two scan results at `fc` with that identification (DanielKnoop, kneschi2) and their two posted
+   files, which use the same seven addresses (probably from the same vendor document, so not
+   independent of 1).
+
+**The file.** Circuit `wrsol`, the seven messages of the 2522 file under the same names, request `09 00`
+with the address low byte first and length 2:
+
+| Message | v2.40 address | ID | Vendor name | Codec | 2522 address (panel-checked) |
+|---|---|---|---|---|---|
+| StorageTopTemp | `0xf484` | `84 f4 02` | TSO, tank (Speicher) top | SIN ÷ 10, °C | `0xf48a` |
+| StorageBottomTemp | `0xf488` | `88 f4 02` | TSU, tank (Speicher) bottom | SIN ÷ 10, °C | `0xf48e` |
+| CollectorTemp | `0xf51c` | `1c f5 02` | TKO, collector 1 | SIN ÷ 10, °C | `0xf528` |
+| YieldPartial | `0xf53a` | `3a f5 02` | Gewinn1, kWh | UIN, kWh | `0xf546` |
+| YieldTotal | `0xf53e` | `3e f5 02` | GewinnTot1, MWh ×10 | UIN ÷ 10, MWh | `0xf54a` |
+| CollectorPumpHours | `0xf540` | `40 f5 02` | Bstd_Kol1, h | UIN, h | `0xf54c` |
+| CollectorMaxTemp | `0xf58a` | `8a f5 02` | TKOL_hoechst | SIN ÷ 10, °C | `0xf596` |
+
+- **Names.** The message names are those of the 2522 file, so that both files share the metadata
+  entries and labels: from 3.7.0 `StorageTopTemp` / `StorageBottomTemp` in both (section
+  "Naming", rename). The vendor calls the tank pair TSO / TSU (the storage tank) and gives the
+  buffer other addresses (TPO `0xf4f2`, TPU `0xf4f4`); the two comments are those of the 2522
+  file, "storage tank temperature, top / bottom (sensor TSO / TSU; on hydraulic variant 54 the
+  WES energy store)". Which tank the pair measures on another variant is not established.
+- **Signed temperatures.** kneschi2's file reads the tank pair and the collector maximum as
+  unsigned; the vendor map and the 2522 file read every temperature as signed tenths. The file
+  follows the vendor.
+- **Not included.** The other 36 entries of the map (pump speed, power, flow, second collector,
+  …): none of them is equal to a display value on any unit (table "The other `0xf5xx` entries").
+- **Circuit name.** The circuit of the 2522 file (owner's decision of 2026-12-18; `wrsol` from
+  3.7.0, section "Circuit wrsol"): a client sees one solar controller with the same message
+  names whichever file the scan loads (`15` with 2522, `fc` with 2422). The TypeSpec namespace
+  is `wrsol_SW2422`, since TypeSpec merges namespaces of one name; the circuit comes from the
+  file name. In the metadata a message key (`wrsol/<message>`) keeps the address and file of
+  `15..wrsol.SW2522`, and the device `solar` lists `wrsol` twice, `{wrsol, 15, 15..wrsol.SW2522}`
+  and `{wrsol, fc, fc..wrsol.SW2422}`; `scripts/metadata.py` checks that both files define each
+  message alike but for its request ID.
+
+**Selection by ebusd.** The name `fc..wrsol.SW2422` makes ebusd 26.1 select it for a scan answer
+at `fc` with software 2422, whatever the ID (section "Selection by ebusd" above), and for no other
+address or software. Checked on the fork branch `wrsol-240` (2026-12-18):
+- `scripts/check.sh`: `--checkconfig` on both fork builds (1393 messages with circuit `wrsol`), the scan
+  selection with the file's own composed answer, no file cut;
+- the bench profile `wtc25a-0315-wrsol240-fc` (a copy of `wtc25a-0315-wrsol` with this WRSol at
+  `fc` in place of the 2522 one, its identification composed from the scan result and the vendor
+  document: `0a 10 57 52 53 6f 6c 24 22 11 12`), with stock ebusd 26.1 and the fork build:
+  `scan fc: ;TEM;WRSol;2422;1112`, then
+  `read scan config file tem/fc..wrsol.SW2422.csv for ID "wrsol", SW2422, HW1112`, no error
+  (rerun after the circuit rename, same day).
+
+  The profile has no answer to the file's reads: no `09 00` answer of a 2422 unit is on record.
+
+**Fixtures.** None: no raw answer of a 2422 unit is published.
+
+**Not verified.** Any of the seven values on a unit with software 2422; which tank the pair
+measures on a given hydraulic variant; whether a WRSol 2.40 sends anything as master `f7` (the
+bench assumes it is found by another master's identification requests).
+
+**What would make it a read.** One unit with software 2422: the raw answer of each of the seven
+addresses (`ebusctl hex fc09000384f402` for `0xf484`, and so on) next to the display, and the
+hydraulic variant number (asked on `aghulas/weishaupt-ebus#13`; a comment on
+john30/ebusd-configuration#635 is approved for 2026-12-19).
 
 ### Other versions: what published sources hold (third party, read 2026-12-18)
 
@@ -458,14 +553,16 @@ stock and fork builds in Docker.
 
 Scan answers as posted (2024-10-01, 2026-12-16); file and checks 2026-12-16; refusal reported and
 reproduced, file dropped, 2026-12-17. Address setting read in the manuals 2026-12-17. Registers:
-service, grab and panel comparison 2026-12-17 (15:30 to 16:11 UTC), file 2026-12-17.
+service, grab and panel comparison 2026-12-17 (15:30 to 16:11 UTC), file 2026-12-17; software 2422
+file from the vendor map 2026-12-18.
 
 ## Not verified
 
 - No telegram of a WRSol was seen on a bus of this project; the scan answers are as posted.
 - That every WRSol 2.0 / 2.51 reports software 2522 (two units agree).
 - The registers on another unit of software 2522, and on any other software (the 2.1, software
-  0201; the 2.40, software 2422, with DanielKnoop's addresses).
+  0201; the 2.40, software 2422, with the vendor map's addresses, which `tem/fc..wrsol.SW2422`
+  uses from 3.7.0 without a read: section "Software 2422 file").
 - The registers with the solar pump running: the seven values were compared with the panel at
   rest, in December (collector power 0.0 kW, pump speed 1 %). The collector power and the pump
   speed have no address yet (section "Registers").

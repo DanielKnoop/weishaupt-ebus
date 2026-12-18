@@ -84,7 +84,7 @@ LOT_BROADCAST = set(os.environ.get("LOT_BROADCAST", "KaStatus Datetime").split()
 # The fork's own files outside the lot folder (a device that scans as another manufacturer, the
 # WRSol under tem/), as stems relative to the tree, as OWN_FILES of scripts/check.sh: their
 # messages count as the lot's. OWN_FILES= for none.
-OWN = os.environ.get("OWN_FILES", "tem/15..sol.*").split()
+OWN = os.environ.get("OWN_FILES", "tem/15..wrsol.* tem/fc..wrsol.*").split()
 EVIDENCE = os.environ.get("EVIDENCE_DIR", os.path.join(ROOT, "evidence"))
 MARKER = "[WCRC] "
 SCHEMA = 1
@@ -224,6 +224,25 @@ def read_tree(tree):
                 fields.append(fld)
             key = f"{circuit_here}/{row[3]}"
             kind = row[0][0]
+            # A circuit in two files at two addresses (the WRSol's wrsol: tem/15..wrsol.SW2522 and,
+            # from 3.7.0, tem/fc..wrsol.SW2422; a scan loads one): the message keeps the first
+            # file's address, file and IDs, the other file is listed in `also`, and its line must
+            # define the same message but for the request ID.
+            if key in out and out[key]["file"] != base[:-4]:
+                first = out[key]
+                alt = next((a for a in first.setdefault("also", []) if a["file"] == base[:-4]), None)
+                if alt is None:
+                    alt = {"address": address_here, "file": base[:-4], "ids": {},
+                           "zz": (row[6] or address).lower()}
+                    first["also"].append(alt)
+                alt["ids"][kind] = row[7] + row[8]
+                same = lambda fs: [(f["name"], f["type"], f.get("divisor"), f.get("values"), f.get("unit"),
+                                    f["comment"]) for f in fs]
+                if same(fields) != same(first["fields"]) or comment != first["comment"]:
+                    problems.append(f"{key}: {base} defines it otherwise than {first['file']}.csv")
+                if kind not in first["ids"]:
+                    problems.append(f"{key}: {base} has a {kind} line that {first['file']}.csv has not")
+                continue
             msg = out.setdefault(key, {
                 "circuit": circuit_here, "address": address_here, "file": base[:-4], "name": row[3],
                 "comment": comment, "fields": fields, "read": False, "write": False,
@@ -1069,6 +1088,7 @@ def assemble(side, msgs, resolved, langs):
         for c in d["circuits"]:
             a = next(m for m in msgs.values() if m["circuit"] == c)
             cs.append({"circuit": c, "address": a["address"], "file": a["file"]})
+            cs += [{"circuit": c, "address": x["address"], "file": x["file"]} for x in a.get("also", [])]
         devices[dev] = {"type": d["type"], "label": d["label"], "circuits": cs}
     menus = {typ: [{"id": mid, "parent": m.get("parent", ""), "label": m["label"], "source": m["source"]}
                    for mid, m in tree.items()] for typ, tree in side["menus"].items()}

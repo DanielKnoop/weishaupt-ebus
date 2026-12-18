@@ -16,7 +16,7 @@ slave = "f6"                                  # the automat's second participant
 ident = "0a 50 57 57 53 54 31 03 15 03 01"
 [[device]]
 slave = "15"                                  # the WRSol (sol-identification: TEM;19146;2522;1112)
-circuits = ["sol"]                            # reads: its 09 00 grab of the same installation (sol-identification)
+circuits = ["wrsol"]                          # reads: its 09 00 grab of the same installation (sol-identification)
 ident = "0a 10 31 39 31 34 36 25 22 11 12"
 [[device]]
 slave = "35"
@@ -46,7 +46,7 @@ allowed_errors = [
   'scan config f6: ERR: element not found',
 ]
 [run.files]
-"15" = "tem/15..sol.SW2522.csv"               # the WRSol file, selected by software 2522 (from 3.4.0)
+"15" = "tem/15..wrsol.SW2522.csv"             # the WRSol file, selected by software 2522 (from 3.4.0; 15..sol.SW2522 up to 3.6.x)
 "08" = "kromschroeder/08.w.ga315.SW0315.csv"
 "35" = "kromschroeder/35.w.fs1.csv"
 "75" = "kromschroeder/75.w.fs2.csv"

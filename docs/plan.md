@@ -1088,7 +1088,7 @@ registers called "not defined" below has an `@ext` on either.
 | # | Finding | Source | Def | Bench | Missing |
 |---|---|---|---|---|---|
 | 1 | WRSol 2.0 (SW 2522) at `15`: seven `09 00` registers, panel-checked; released in 3.4.0 | ThomasPietrzak, `aghulas/weishaupt-ebus#8` ([record](../evidence/sol-identification.md)) | done | done (`wtc25a-0315-wrsol`) | pump speed and collector power (pump at rest every time); panel labels of the two tank values |
-| 2 | Vendor WRSol RAM map v2.40 (43 addresses, chapter 11 of "Implementierte eBUS-Befehle", 2007): all seven 2522 registers are in it, +0x0c in `0xf5xx`, +6 for the tank pair | Project-Helianthus transcription ([record](../evidence/sol-identification.md), "Vendor RAM map") | yes for software 2422 at `fc` (vendor document, cross-checked by the 2522 panel reads) — owner's call; no for the other 2522 addresses (shift +6 not established past `0xf48e`) | identification only (`TEM;WRSol;2422;1112`, two scan results); no answer bytes | one 2422 read beside its panel would make it a read, not a document; the map names the tank pair TSO/TSU (hot-water tank), our 3.4.0 names say buffer |
+| 2 | Vendor WRSol RAM map v2.40 (43 addresses, chapter 11 of "Implementierte eBUS-Befehle", 2007): all seven 2522 registers are in it, +0x0c in `0xf5xx`, +6 for the tank pair | Project-Helianthus transcription ([record](../evidence/sol-identification.md), "Vendor RAM map") | built for 3.7.0 (`tem/fc..sol.SW2422`, owner's decision of 2026-12-18); no for the other 2522 addresses (shift +6 not established past `0xf48e`) | identification only (`TEM;WRSol;2422;1112`, two scan results); no answer bytes | one 2422 read beside its panel would make it a read, not a document; the map names the tank pair TSO/TSU (hot-water tank), our 3.4.0 names say buffer |
 | 3 | WRSol 2422 at `fc` (master `f7`): two scan results and two posted files with the map's addresses | DanielKnoop, kneschi2 (`fc.wrsol.csv`, john30/ebusd-configuration#635); a third unit read at `0xf484` (john30/ebusd#1597) | as row 2 | identification composed from the scan result | answer bytes beside a panel (asked on `aghulas/weishaupt-ebus#13`; #635 comment approved for 2026-12-19) |
 | 4 | WRSol 2.1, software 0201 / 0213 at `15`, and 0201 at `06`: reads go through service `10 06` with three-byte IDs (`10 04`, `10 05` too), not `09 00`; `09 00` answers echo the address | john30/ebusd#1713 (own file, no answer bytes); #9 (0213, a third-party file runs on it); nokia001's log on #9 (`06`) | no: no answer byte with a display value | identification only (scan results at `15` and `06`) | one `10 06` read with its answer and the panel value; the 04-020 setting of the unit at `06` (asked of nokia001) |
 | 5 | WRSol 1.x, software 0100 and 0120 at `15`: addresses `0x0exx`–`0x19xx`, different between the two; one raw answer (`02 97 32` = 12951 pump hours, equal to the owner's figure) | simon42 thread t/60014 ([record](../evidence/sol-identification.md), "Other versions") | one register on 0100 (pump hours) — too little for a file | identification only | one raw read beside the panel per value, per software; contact only through the owner's own forum post |
@@ -1112,16 +1112,17 @@ registers called "not defined" below has an `@ext` on either.
 
 1. **3.6.0** (ga315 P31, P41): built; goes out after the clients on 3.5.0 (clients-350 session).
    Then announce on `aghulas/weishaupt-ebus#1` (owed).
-2. **WRSol software 2422 at `fc`** (`tem/fc..sol.SW2422`, read only): the seven registers of the
-   2522 file at the vendor map's v2.40 addresses (`0xf484`, `0xf488`, `0xf51c`, `0xf53a`,
-   `0xf53e`, `0xf540`, `0xf58a`), condition `TEM` / `WRSol` / 2422. Evidence: the vendor document,
-   cross-checked by the 2522 panel reads at the constant shifts, and two independent scans at
-   `fc`. Precedent: 3.3.0 shipped `bc3` / `bc4` / `em4`–`em8` from manuals, unread on a bus.
-   **Owner decision:** ship from the document, or wait for one 2422 read beside its panel
-   (asked, rows 2–3). Names: the map's TSO / TSU (tank) for the pair, so 2422 does not inherit the
-   open naming question. Bench: a WRSol at `fc` in a copy of `wtc25a-0315-wrsol` (composed
-   identification, answers by `sol=` the 2522 readings only if the owner accepts borrowed readings,
-   as `four-wtc-gb-manager-seven-em` does).
+2. **WRSol software 2422 at `fc`** (`tem/fc..wrsol.SW2422`, circuit `wrsol`, read only):
+   **built for 3.7.0** on fork branch `wrsol-240` (rebased on the final `ga315-more`, `251b01d`)
+   and workbench branch `wrsol-240`, 2026-12-18, not pushed. The seven registers of the 2522
+   file at the vendor map's v2.40 addresses, unshifted; the owner decided on 2026-12-18 to ship
+   from the document without waiting for a 2422 read. Names: those of the 2522 file, which 3.7.0
+   renames to `StorageTopTemp` / `StorageBottomTemp` and moves to circuit `wrsol` (section
+   "WRSol tank names"). Bench:
+   `wtc25a-0315-wrsol240-fc` (composed identification, no read answered). **Open:** acceptance of
+   the two tank comment strings (fr/de/nl); the clients' installation reports aim WRSol reads at
+   `15` only (a `fc` unit sends none); a 2422 read beside its panel would make it a read
+   ([record](../evidence/sol-identification.md), "Software 2422 file").
 3. **Mode 255** "as control station" in `_operatingMode` (read value only, never written): two
    vendor-UI sources, never seen on a bus, and absent from the vendor tool's mode list. Low value
    (ebusd prints the number). **Owner decision**; label to accept. *Mode 20* (standby of the
@@ -1235,7 +1236,7 @@ bytes (2422, 2.1, 1.x).
 | **3.7.0** | whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
 | **3.8.0** | WRSol 2522 pump speed / average speed / collector power / flow; ga315 P36 / P37 as slot reads; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
 | **3.9.0 or later** | WRSol 2.1 (`10 06`); WRSol 1.x per software; WTC-OB 5101; room unit 8002 file; WCM-SOL; `1c.w.fs4` | each its contact's bytes (b) |
-| **Separate, version the owner's** | Rename `BufferTopTemp` / `BufferBottomTemp` → tank names if ThomasPietrzak's panel shows TSO / TSU | his panel labels; client-visible, so with the clients (3.1.0 / 4.0.0 question again) |
+| **3.7.0 (decided 2026-12-18)** | Rename `BufferTopTemp` / `BufferBottomTemp` → `StorageTopTemp` / `StorageBottomTemp` (variant 54, TSU on his panel), with `renamed_from`; on fork branch `wrsol-240` | clients follow `renamed_from` |
 
 Owed in passing (from earlier items): announce 3.6.0 on `#1`; francisdb's repair note naming
 `--scanconfig=08`; the WCM-COM client proposals (foreign-master detection, refresh after a foreign
@@ -1249,7 +1250,39 @@ Owner's decision: `sol/BufferTopTemp` / `sol/BufferBottomTemp` become `sol/Stora
 top / bottom temperature", fr « Température haut ballon » / « Température bas ballon », de
 "Speichertemperatur oben / unten", nl "Temperatuur opslagvat boven / onder". Basis: the vendor RAM
 map, manual 83258305 (variant 54: TSO/TSU, no buffer sensor) and the panel of the 2522 unit (TSU).
-Done on the branch of the WRSol 2.40 file.
+Done on the branch of the WRSol 2.40 file. Second decision the same day: circuit `sol` becomes
+`wrsol` in both files (`tem/15..wrsol.SW2522`, `tem/fc..wrsol.SW2422`), every entry with
+`renamed_from` its `sol/` key, because a Kromschröder WCM-SOL module also answers at `15`. Done on
+the same branch.
+
+### WCM-KA file at `15` and a WCM-SOL (2026-12-18, decided: option B)
+
+`kromschroeder/15.w.ka` loads for any Kromschröder device at `15`, a WCM-SOL module included
+(vendor tool: second ID byte 4, [record](../evidence/vendor-tool-against-new-data.md) §3).
+**The ID part of the file name cannot tell them apart:** ebusd 26.1 (`src/ebusd/scan.cpp`)
+decodes the five ID bytes as a string that ends at the first `00` and shows a byte below `0x20`
+as a space (`StringDataType::readSymbols`), then lowercases it, drops every character that is not
+a letter, digit or `_`, and takes a file whose ID equals the result or the result less trailing
+digits (no prefix match). The KA's ID bytes `57 01 00 41 20` give `W ` and then `w` (bench log:
+`read scan config file kromschroeder/15.w.ka.csv for ID "w", SW6618`): the second byte is lost,
+so the KA file cannot be narrowed by its ID. Whether `15.w.ka` really loads on a WCM-SOL
+depends on the WCM-SOL's bytes 3 to 5: if a `00` follows its second byte (`04`), as on the KA,
+room units and modules here, its ID is `w` and the KA file loads; if letters follow, it is not
+`w` and the KA file does not load. Tiff1112's raw `07 04` answer at `15` / `f6` (roadmap (b),
+FHEM 61017) settles it. Options if it is `w`:
+- (A) `15.w.ka.SW6618`: a WCM-SOL with other software gets no file, but so does a KA with other
+  software (the only KA scanned is 6618; the WCM-COM reports a KA with "software 266");
+- (B) keep `15.w.ka`, and give the future WCM-SOL file a software suffix
+  (`15.w.wcmsol.SW<its software>`): at an equal ID match ebusd takes the longer file name, so it
+  wins for that software; until then a WCM-SOL loads the KA file (reads only harm the values;
+  writes are the client's to guard);
+- (C) both: (B) now, (A) once more KA software versions are known.
+Bench check either way: no profile loses its KA file (all KAs on record are `6618`).
+
+**Decision (owner, 2026-12-18): option B.** `15.w.ka` stays as it is, no file change now. A
+future WCM-SOL file is named `15.w.wcmsol.SW<its software>` (circuit `wcmsol`), so it wins over
+the KA file for that software when both match. Still open: Tiff1112's raw `07 04` answer at `15`
+/ `f6` tells whether a WCM-SOL reads as `w` at all, i.e. whether the KA file loads on it today.
 
 ## Open
 
@@ -1859,6 +1892,8 @@ The vendor's network gateway, studied for replacing it and for running beside it
   after editing workbench scripts or schemas.
 - **File names.** `ZZ.w.<circuit>.tsp`: slave address, scan identification (`W`), circuit. Imports
   in `src/main.tsp` are kept sorted by hand (`npm run maintsp` rewrites unrelated lines).
+- **Circuit names.** A circuit name says the device, never only its function (`wrsol`, future
+  `wcmsol`).
 - **Translations.** Every English comment added or changed needs its key in `src/fr.yaml`,
   `src/de.yaml` and `src/nl.yaml` (patterned entries regenerated via `scripts/i18n-patterns.py ...
   fr|de|nl`; terms recorded in `evidence/terms.md`, German and Dutch with their own source and
