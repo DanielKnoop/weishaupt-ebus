@@ -216,6 +216,49 @@ class EepromCheck(unittest.TestCase):
             self.assertEqual(devices[0x15].mem_byte(2, 0x18), (None, "unknown"))
 
 
+class ProfileRuns(unittest.TestCase):
+    """Any bench profile runs in the simulator; with --unknown-mem silent, only recorded bytes
+    reach the tool."""
+
+    def test_every_profile_builds(self):
+        for name in sorted(os.listdir(os.path.join(ROOT, "bench", "profiles"))):
+            if not name.endswith(".toml"):
+                continue
+            with self.subTest(name):
+                _, devices = toolsim.build(os.path.join(ROOT, "bench", "profiles", name), FIXTURES)
+                self.assertTrue(devices)
+                self.assertTrue(all(d.dev.ident for d in devices.values()))
+
+    def test_unrecorded_memory_not_answered(self):
+        _, devices = toolsim.build(PROFILE, FIXTURES)
+        bus = toolsim.ToolBus(devices, io.StringIO(), unknown_mem="silent")
+        dev = devices[0x08]
+        (area, addr), value = next(iter(sorted(dev.mem.items())))
+        items = ([0x06, addr >> 8] if addr >> 8 else []) + [area, addr & 0xFF]
+        self.assertEqual(bus._answer(dev, 0x50, 0x00, with_wcrc(items))[0], [0x00, value])
+        free = next(a for a in range(0x100, 0x200) if (2, a) not in dev.mem)
+        answer, text = bus._answer(dev, 0x50, 0x00, with_wcrc([0x06, free >> 8, 0x02, free & 0xFF]))
+        self.assertIsNone(answer)
+        self.assertIn("unknown bytes, not answered", text)
+        # no check byte over a block the records do not hold whole (0x02..0x17 is not on record)
+        self.assertEqual(dev.mem_byte(2, 0x18, recorded_only=True), (None, "unknown"))
+        self.assertEqual(dev.mem_byte(2, 0x51, recorded_only=True)[1], "state")
+        # the default keeps answering 00, as the sessions so far ran
+        zero = toolsim.ToolBus(devices, io.StringIO())
+        self.assertEqual(zero._answer(dev, 0x50, 0x00, with_wcrc([0x06, free >> 8, 0x02, free & 0xFF]))[0],
+                         [0x00, 0x00])
+
+    @unittest.skipUnless(os.path.isdir(TREE or ""), "no release tree")
+    def test_profile_passive_telegrams_join_the_cyclic_ones(self):
+        path = os.path.join(ROOT, "bench", "profiles", "wtc45a-1200-fs.toml")
+        labels = [t[3] for t in toolsim.cyclic_traffic(path, TREE, FIXTURES)]
+        self.assertTrue(any("30 scans 08" in x for x in labels))
+        self.assertTrue(any(x.startswith("ga12/Status") for x in labels))
+        # the installation of the sessions so far: nothing added, no ebusd scan cycle
+        same = [t[3] for t in toolsim.cyclic_traffic(PROFILE, TREE, FIXTURES)]
+        self.assertEqual(len(same), len(toolsim.CYCLIC))
+
+
 class Cyclic(unittest.TestCase):
     def test_cyclic_telegram_reaches_the_tool(self):
         profile, devices = toolsim.build(PROFILE, FIXTURES)

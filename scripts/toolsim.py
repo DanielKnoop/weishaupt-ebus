@@ -4,7 +4,8 @@ to as if to its own adapter.
 
     scripts/toolsim.py <profile.toml> --bind <address> --allow <address of the tool's PC>
                        [--port 63154] [--log FILE] [--state FILE] [--unknown nan|zero|silent]
-                       [--no-echo] [--trace] [--tree <release CSV tree>] [--no-cyclic]
+                       [--unknown-mem zero|silent] [--no-echo] [--trace]
+                       [--tree <release CSV tree>] [--no-cyclic]
                        [--step-port 63155]
 
 The tool (docs/vendor-tool-simulator.md) reaches the simulator by TCP, its connection type
@@ -37,7 +38,10 @@ after a SYN only when the tool is quiet (`ToolBus.tool_quiet`). `--no-cyclic` le
 The state is seeded from evidence/fixtures.toml, the readings of the circuits the profile gives
 each device, then from bench/toolsim-readings.toml (recorded answers to what the tool asks that
 no message defines), and can be changed from the console (`set`). What the tool asks and the state
-does not hold is answered as `--unknown` says and logged: that is what the simulator is for.
+does not hold is answered as `--unknown` (registers) and `--unknown-mem` (memory) say, and logged:
+that is what the simulator is for. Any profile of bench/profiles/ can be run: with
+`--unknown nan --unknown-mem silent` the tool is shown only bytes on record, and the log lists
+everything it asked that no record holds.
 
 Console commands (stdin): `mark <screen>` names the tool screen the next telegrams come from;
 `set <slave> reg <number> <value>`; `set <slave> mem <area> <address> <hex bytes>`;
@@ -174,13 +178,16 @@ class SimDevice:
         ident = dev.ident or []
         self.blocks = EEPROM_BLOCKS.get(ident[6], []) if len(ident) > 7 and ident[2] == 0xFA else []
 
-    def mem_byte(self, area, addr):
-        """(byte, how): the state's byte, a computed check byte, or None when unknown."""
+    def mem_byte(self, area, addr, recorded_only=False):
+        """(byte, how): the state's byte, a computed check byte, or None when unknown. With
+        recorded_only, a check byte is computed only over a block the state holds whole."""
         if (area, addr) in self.mem:
             return self.mem[(area, addr)], "state"
         if area == 2:
             for first, at in self.blocks:
                 if addr == at:
+                    if recorded_only and any((2, a) not in self.mem for a in range(first, at)):
+                        return None, "unknown"
                     return eeprom_check([self.mem.get((2, a), 0) for a in range(first, at)]), "check"
         return None, "unknown"
 
@@ -241,10 +248,11 @@ class SimDevice:
 class ToolBus:
     """The bus behind the tool's link. `write(bytes)` sends towards the tool."""
 
-    def __init__(self, devices, log, unknown="nan", echo=True):
+    def __init__(self, devices, log, unknown="nan", echo=True, unknown_mem="zero"):
         self.devices = devices
         self.log = log
         self.unknown = unknown
+        self.unknown_mem = unknown_mem  # zero: unrecorded memory bytes answered 00; silent: no answer
         self.echo = echo
         self.lock = threading.Lock()  # the log
         self.turn = threading.Lock()  # one sender at a time: the SYN generator never cuts a telegram
@@ -450,12 +458,15 @@ class ToolBus:
                 notes.append(f"{AREAS.get(area, f'area {area}')} 0x{addr:04x}+{n}")
                 for k in range(n):
                     a = (addr + k) & 0xFFFF
-                    b, how = dev.mem_byte(area, a)
+                    b, how = dev.mem_byte(area, a, self.unknown_mem == "silent")
                     if how == "unknown":
                         missing.append(f"{area}:{a:04x}")
                     elif how == "check":
                         checks.append(f"{area}:{a:04x}={b:02x}")
                     out.append(b or 0)
+            if missing and self.unknown_mem == "silent":
+                notes.append(f"unknown bytes, not answered: {' '.join(missing)}")
+                return None, "; ".join(x for x in notes if x)
             if missing:
                 notes.append(f"unknown bytes answered 00: {' '.join(missing)}")
             if checks:
@@ -738,8 +749,13 @@ def cyclic_traffic(profile_path, tree, fixtures_path):
     the devices' state stays the only source of the answers to the tool."""
     p = busim.Profile(profile_path)
     have = {src for d in p.devices.values() for _, src in d.circuits}
-    p.traffic_spec = [{"fixture": f, "every": every, "first": first}
-                      for f, need, every, first in CYCLIC if need in have]
+    spec = [{"fixture": f, "every": every, "first": first} for f, need, every, first in CYCLIC if need in have]
+    # the profile's own passive telegrams, recorded on its installation (a status broadcast,
+    # a room unit's demand, another master's scan), unless CYCLIC already sends the same message;
+    # its scan cycles are ebusd's, not the installation's, and stay out
+    known = {t["fixture"] for t in spec}
+    spec += [t for t in p.traffic_spec if "telegram" in t or t.get("fixture") not in known | {None}]
+    p.traffic_spec = spec
     p.bind(tree, fixtures_path)
     return p.traffic
 
@@ -803,6 +819,9 @@ def main():
     ap.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"default {DEFAULT_PORT}, fixed in the tool")
     ap.add_argument("--unknown", choices=("nan", "zero", "silent"), default="nan",
                     help="a register the state does not hold: 0x8000, 0, or no answer")
+    ap.add_argument("--unknown-mem", choices=("zero", "silent"), default="zero",
+                    help="memory bytes no record holds: answered 00 (default), or the request not answered "
+                         "(a profile run: nothing shown that is not on record)")
     ap.add_argument("--no-echo", action="store_true", help="do not echo the tool's bytes")
     ap.add_argument("--trace", action="store_true", help="log every chunk received from the tool, before parsing")
     ap.add_argument("--log", help="append the log to this file too")
@@ -834,7 +853,7 @@ def main():
             if self.f:
                 self.f.flush()
 
-    bus = ToolBus(devices, Tee(a.log), a.unknown, not a.no_echo)
+    bus = ToolBus(devices, Tee(a.log), a.unknown, not a.no_echo, a.unknown_mem)
     bus.trace = a.trace
     bus.note(f"profile {profile.name}: " + ", ".join(
         f"{s:02x} ({d.seeded['reg']} reg, {d.seeded['mem']} mem)" for s, d in sorted(devices.items())))

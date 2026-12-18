@@ -3,12 +3,15 @@
 (scripts/toolsim.py --step-port), the writes the tool sent and the reads the state could not
 answer, with the message of a release that defines the same register.
 
-    scripts/toolsim_report.py <toolsim.log> [--tree <release CSV tree>] [--steps 1-20]
+    scripts/toolsim_report.py <toolsim.log> [--tree <release CSV tree>] [--steps 1-20] [--coverage]
 
 Prints markdown: one section per step, one table row per write (target, register, bytes,
 decoded value, value before and after in the simulated state, the definition and the service
 ebusd uses for it), then the registers answered "not available" and anything the simulator
-could not parse. Reads the log only; never connects to anything.
+could not parse. With --coverage, for a read-only run on a bench profile: per step, what the tool
+asked of each device and how much of it a record answered, then per device the registers and
+memory bytes the tool asked for that no record holds (the candidates for a contributor's reads).
+Reads the log only; never connects to anything.
 """
 import argparse
 import csv
@@ -25,6 +28,10 @@ WRITE = re.compile(
     r"WRITE (?P<reg>\d+) \(0x[0-9a-f]+\) = (?P<val>\d+) \(0x[0-9a-f]+\)(?: \(09 03\))?, was (?P<was>\S+)")
 UNKNOWN = re.compile(r"(?P<src>[0-9a-f]{2}) (?P<dst>[0-9a-f]{2}) (?P<svc>[0-9a-f]{4}) .*?"
                      r"unknown register (?P<reg>\d+) \(0x[0-9a-f]+\)(?: answered (?P<ans>[0-9a-f]+))?")
+REQUEST = re.compile(r"^ff (?P<dst>[0-9a-f]{2}) (?P<svc>[0-9a-f]{4}) ")
+READS = re.compile(r"read (?P<regs>\d+(?:,\d+)*)")
+MEMORY = re.compile(r"unknown bytes(?: answered 00|, not answered): (?P<bytes>(?:\d+:[0-9a-f]{4} ?)+)")
+NO_DEVICE = re.compile(r"no device at (?P<dst>[0-9a-f]{2})")
 TROUBLE = re.compile(r"not understood|stalled|NAK|does not parse|not simulated|dropped|REFUSED")
 NUMERIC = {"UCH": (1, False), "SCH": (1, True), "UIN": (2, False), "SIN": (2, True)}
 
@@ -177,6 +184,69 @@ def report(steps, defs, wanted=None):
     return "\n".join(out)
 
 
+def coverage(steps, defs, wanted=None):
+    """Per step and device: requests, registers asked, registers and memory bytes not on record;
+    then per device every register and memory byte asked that no record holds."""
+    out = ["| Step | What | Device | Requests | Registers asked | Not on record | Memory bytes not on record |",
+           "|---|---|---|---|---|---|---|"]
+    missing_regs, missing_mem, absent = {}, {}, set()
+    for st in steps:
+        if wanted and st["n"] not in wanted:
+            continue
+        per = {}
+        for text in st["lines"]:
+            m = REQUEST.match(text)
+            if not m:
+                continue
+            d = per.setdefault(m["dst"], {"req": 0, "regs": set(), "unknown": set(), "mem": set()})
+            d["req"] += 1
+            r = READS.search(text)
+            if r:
+                d["regs"] |= {int(x) for x in r["regs"].split(",")}
+            for u in UNKNOWN.finditer(text):
+                d["unknown"].add(int(u["reg"]))
+            mm = MEMORY.search(text)
+            if mm:
+                d["mem"] |= set(mm["bytes"].split())
+            if NO_DEVICE.search(text):
+                absent.add(m["dst"])
+        if not per:
+            out.append(f"| {st['n']} | {st['text']} | — | 0 | | | |")
+        for dst, d in sorted(per.items()):
+            missing_regs.setdefault(dst, set()).update(d["unknown"])
+            missing_mem.setdefault(dst, set()).update(d["mem"])
+            out.append(f"| {st['n']} | {st['text']} | {dst} | {d['req']} | {len(d['regs'])} | "
+                       f"{', '.join(str(x) for x in sorted(d['unknown'])) or '—'} | "
+                       f"{len(d['mem']) or '—'} |")
+    out.append("")
+    out.append("**Asked by the tool, on no record:**\n")
+    for dst in sorted(set(missing_regs) | set(missing_mem)):
+        regs, mem = sorted(missing_regs.get(dst, ())), sorted(missing_mem.get(dst, ()))
+        if not regs and not mem:
+            continue
+        named = [f"{r} ({defs[(int(dst, 16), r)]['name']})" if (int(dst, 16), r) in defs else str(r) for r in regs]
+        out.append(f"- `{dst}`: " + "; ".join(x for x in (
+            f"{len(regs)} registers: {', '.join(named)}" if regs else "",
+            f"{len(mem)} memory bytes: {spans(mem)}" if mem else "") if x))
+    if absent:
+        out.append(f"- no device in the profile at: {', '.join(sorted(absent))}")
+    return "\n".join(out) + "\n"
+
+
+def spans(addresses):
+    """'2:0010 2:0011 2:0012 2:0020' -> '2:0010-0012, 2:0020'."""
+    keyed = sorted((int(a.split(":")[0]), int(a.split(":")[1], 16)) for a in addresses)
+    out, start, prev = [], None, None
+    for k in keyed + [(None, None)]:
+        if prev and k[0] == prev[0] and k[1] == prev[1] + 1:
+            prev = k
+            continue
+        if start:
+            out.append(f"{start[0]}:{start[1]:04x}" + (f"-{prev[1]:04x}" if prev != start else ""))
+        start = prev = k
+    return ", ".join(out)
+
+
 def step_range(text):
     a, _, b = text.partition("-")
     return set(range(int(a), int(b or a) + 1))
@@ -187,9 +257,13 @@ def main():
     ap.add_argument("log")
     ap.add_argument("--tree", help="CSV tree of a release (an unpacked archive)")
     ap.add_argument("--steps", type=step_range, help="first-last, default every step in the log")
+    ap.add_argument("--coverage", action="store_true", help="what a record answered, per step and device")
     a = ap.parse_args()
     with open(a.log, errors="replace") as f:
         steps = parse_steps(f)
+    if a.coverage:
+        sys.stdout.write(coverage(steps, load_definitions(a.tree), a.steps))
+        return
     sys.stdout.write(summary(steps, a.steps) + "\n" + report(steps, load_definitions(a.tree), a.steps) + "\n")
 
 
