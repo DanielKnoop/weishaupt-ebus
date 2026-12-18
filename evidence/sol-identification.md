@@ -324,6 +324,79 @@ Other sources checked, none of which gives a WRSol register address:
   (buffer top 118, collector T1 2601, …), two of them read "at address 0xf1"; whether that form
   serves the WRSol or only the WCM-SOL is not known, and its numbers match neither list above.
 
+### Vendor RAM map (chapter 11 of "Implementierte eBUS-Befehle der Weishaupt-Geräte")
+
+**Source.** A transcription of chapter 11 (WRSol, pp. 84–88 of 92) of the vendor document
+"Implementierte eBUS-Befehle der Weishaupt-Geräte", version 8_16, dated 2007-09-24, in
+Project-Helianthus/helianthus-docs-ebus, `protocols/weishaupt/weishaupt-wrsol.md` (read
+2026-12-18; licence not stated, so facts and addresses only are cited). The original is not on the
+vendor partner portal. It is the document DanielKnoop cites for his `fc.wrsol.csv`.
+
+**What it states.**
+- Address `0xF7` (slave `0xfc`). Services: `07 04` (identification), `09 00` (RAM read: `LL HH 02`,
+  answer two bytes low first), and the `07 00` date/time broadcast, which the 2.0 alone processes.
+- Identification for internal version 2.40: ID `WRSol`, software `24 22`, hardware `11 12`; for
+  2.30, ID `PS551`. That is the scan answer `TEM;WRSol;2422;1112` of the two units at `fc` with
+  master `f7` (DanielKnoop, kneschi2). The manufacturer byte `0x10` is what ebusd shows as TEM.
+- A RAM map of 43 addresses "for WRSol 1.0 and 2.0 with internal version 2.40", present
+  "depending on the configuration / hydraulic variant". Temperatures are signed ×10, counters
+  unsigned.
+
+**Against the SW2522 registers** (ThomasPietrzak's 12-byte dump of 2026-12-17 16:11 UTC, `0xf480`–`0xf5ab`,
+[#8](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7812238551)):
+
+| Vendor (v2.40) | Vendor name | SW2522 address | Shift | SW2522 register (panel-checked) |
+|---|---|---|---|---|
+| `0xf51c` | TKO, collector 1 | `0xf528` | +0x0c | CollectorTemp |
+| `0xf53a` | Gewinn1, solar gain (kWh) | `0xf546` | +0x0c | YieldPartial |
+| `0xf53e` | GewinnTot1, total (MWh ×10) | `0xf54a` | +0x0c | YieldTotal |
+| `0xf540` | Bstd_Kol1, collector pump hours | `0xf54c` | +0x0c | CollectorPumpHours |
+| `0xf58a` | TKOL_hoechst, collector maximum | `0xf596` | +0x0c | CollectorMaxTemp |
+| `0xf484` | **TSO, tank (Speicher) top** | `0xf48a` | +6 | BufferTopTemp |
+| `0xf488` | **TSU, tank (Speicher) bottom** | `0xf48e` | +6 | BufferBottomTemp |
+
+- All seven registers checked against the display are in the vendor map, with the vendor's meaning:
+  five with a constant +0x0c in the `0xf5xx` range, and two with +6 in the `0xf48x` range.
+- The vendor gives the buffer (Puffer) separate addresses: TPO `0xf4f2`, TPU `0xf4f4`. Our names
+  (BufferTop/Bottom, sensors TPO/TPU) disagree with the vendor's TSO/TSU (section "Naming").
+- The +6 shift is not established beyond `0xf48e`. With +6, the next vendor entries land on values
+  that fit nothing: `0xf492` = `b0 04`, 120.0, where TZW (circulation return) would be.
+  Unshifted, `0xf4f4`/`0xf4f6` (TPU and the buffer heat-exchanger sensor in v2.40) hold `a8 fd`
+  (−60.0) on SW2522. That may be the same slots without a sensor, or other data. Neither is
+  established.
+- DanielKnoop's seven addresses and kneschi2's file are this map at v2.40. kneschi2 adds `0xf422`
+  (operating mode) and `0xf4d8` (boiler pump), which the vendor map does not list, and gives
+  `0xf5b4` as a burner bit where the vendor has "Wärmeerzeuger Sperre". kneschi2's "Solarleistung
+  mittel" (`0xf532`, %) is the vendor's average collector-pump speed. The two lists also differ on
+  scale: kneschi2 reads `0xf536` (power) as ×10, the vendor as ×1 kW.
+
+**The other `0xf5xx` entries with +0x0c, from the same dump** (pump at rest: panel 0.0 kW, average
+speed 1 % at 16:06):
+
+| Vendor | Name | SW2522 (+0x0c) | Dump 16:11 | Reading |
+|---|---|---|---|---|
+| `0xf530` | Drehzahl_K1, pump speed ×10 % | `0xf53c` | `00 00` | 0, pump off (not discriminating) |
+| `0xf532` | MittlDrehz_1, average pump speed ×10 % | `0xf53e` | `07 00` | 0.7 %; panel "1 %" five minutes before (fits if rounded; one point) |
+| `0xf536` | SolarLeistung1, power | `0xf542` | `00 00` | 0; panel 0.0 kW (not discriminating) |
+| `0xf53c` | GewinnTotLow1, total low part, kWh | `0xf548` | `19 00` | 25; not 107 700 mod 10 000 (7 700). Perhaps the kWh above the last 0.1 MWh; open |
+| `0xf544` | TK2, collector 2 | `0xf550` | `00 00` | one collector field |
+| `0xf56c` / `0xf56e` | TKV / TKR, collector flow/return | `0xf578` / `0xf57a` | `c8 00` / `00 00` | 20.0 / 0; sensors not known to be fitted |
+| `0xf58c` | VolumStrom, flow ×10 l/h | `0xf598` | `00 00` | 0, pump off |
+| `0xf430` | ErrorBits | `0xf43c` (or `0xf436`) | not dumped | — |
+| `0xf5b4` | WE_sperre | `0xf5c0` | not dumped | — |
+| `0xfc00` | time and weekday | `0xfc00` or shifted | not dumped | — |
+
+None of these is defined: zeros fit any address, and `0xf53e` is one point.
+
+**Not verified.** The vendor document itself (a transcription, version 8_16, 2007) and which
+software versions besides v2.40 it covers. The map at v2.40 on a bus: no panel comparison has been
+posted for software 2422. The +6 shift outside `0xf48a`/`0xf48e`.
+
+**Naming.** The vendor calls the pair at `0xf484` / `0xf488` (SW2522 `0xf48a` / `0xf48e`) TSO / TSU,
+the hot-water tank, and gives the buffer separate addresses. The 3.4.0 names `BufferTopTemp` /
+`BufferBottomTemp` stay until the owner's panel labels and hydraulic variant are known: a rename is
+a client-visible change.
+
 ### Other versions: what published sources hold (third party, read 2026-12-18)
 
 The sources were read in full by this project's WRSol contact session:
