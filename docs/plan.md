@@ -1645,7 +1645,11 @@ Batch 1 (19 steps): programs 2 and 3 and the second room unit's window written a
 same format; Standby still refused with 381 loaded. Batches 2–4: Standby passes on both room units once
 the window reads its room temperatures (the refusal was a state of the tool's window); History
 works on the corrected simulator; the "Sim FS" development entries and the Standby check read in
-the code. Simulator work stopped 2026-12-18 on the owner's word; the simulator stays up with its
+the code. Batch 5 (2026-12-18): every window read only, the
+registers the tool asks for and no record holds listed per device. Any bench profile now runs
+in the simulator on recorded bytes only (`--unknown-mem silent`, `toolsim_report.py
+--coverage`); one read-only batch per profile is planned (WTC-OB, WTC 25-A with WRSol, WTC 32,
+WTC 45-A), each a restart. Simulator work otherwise stopped 2026-12-18 on the owner's word; the simulator stays up with its
 state saved. Open: the value 14 ("as the remote station") of the type of operation, seen in the
 tool's list only. Next: compare, in the tool's Terminal, an opening
 boiler window on the simulator and on the real interface (the owner's side, read only).
