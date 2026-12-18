@@ -51,6 +51,14 @@ profile; where a record has only a scan result, the profile says the answer is c
   one the run names and no other (`""`: none).
 - **No ERR line.** Every error line of ebusd fails the run, unless the run lists it in
   `allowed_errors` (regular expressions, each with its reason in the profile).
+- **Scan retries.** A run whose only fault is an expected file that ebusd's scan did not load
+  (`address XX: no file loaded`, with at most its consequences: the status held by another
+  message, ebusd's error lines about the scan of that address) is run again, twice at most.
+  Seen intermittently on 2026-12-18 at `78`, `15` and `18` of three profiles, each loaded on a
+  rerun. Each retry is a new run checked in full, printed with its cause (`retry … (1/2): scan
+  missed the file at 78: …`) and counted (`scan retries` in the run's line, the summary and
+  the JSON with `scan_retry_causes`); a file still missing after the second retry fails the
+  run. A wrong file, a read, a cut file or any other error line is never retried.
 - The requests the bus did not know are counted (`unmatched_requests` in the JSON, each with the
   nearest known request in the bus log of `--logs`).
 

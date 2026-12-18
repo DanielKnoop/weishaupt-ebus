@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -252,6 +253,62 @@ class Parsing(unittest.TestCase):
             'slave #9, scanned "MF=TEM;ID=19146;SW=2522;HW=1112"'), "TEM")
         self.assertIsNone(bench.scanned_manufacturer("master #8, ebusd"))
         self.assertIsNone(bench.scanned_manufacturer(None))
+
+
+class ScanRetry(unittest.TestCase):
+    MISS78 = "address 78: no file loaded, expected kromschroeder/78.w.bc4.csv"
+
+    def test_only_a_missed_file_is_retried(self):
+        self.assertEqual(bench.scan_miss_retryable([self.MISS78]), ["78"])
+        self.assertEqual(bench.scan_miss_retryable([
+            "address 15: no file loaded, expected kromschroeder/15.w.ka.csv",
+            "the status broadcast from f1 is held by broadcast/KaStatus, expected ka/Status",
+            "ebusd: [main error] scan config 15: ERR: read timeout"]), ["15"])
+
+    def test_other_problems_are_not_retried(self):
+        for bad in ([],
+                    ["address 08: file kromschroeder/08..hc.csv loaded, expected kromschroeder/08.w.ga12.SW1200.csv"],
+                    ["address 08: no file loaded, expected none"],
+                    [self.MISS78, "bc4/SupplyTemp (x): value 1 != 2"],
+                    [self.MISS78, "ebusd: [main error] scan config 18: ERR: read timeout"],
+                    [self.MISS78, "kromschroeder/x.csv cut short at x.csv:3: duplicate entry"],
+                    [self.MISS78, "run did not complete: boom"]):
+            with self.subTest(bad):
+                self.assertIsNone(bench.scan_miss_retryable(bad))
+
+    def _run(self, attempts):
+        calls = []
+
+        def attempt(profile, run, n, tree, msgs, which, log_dir, suffix=""):
+            calls.append(suffix)
+            bad = attempts[len(calls) - 1]
+            return {"files": {}}, bad, 0
+
+        class P:
+            name = "p"
+            doc = {"run": [{"scan": ""}]}
+        with mock.patch.object(bench.busim, "Profile", lambda *a: P()), \
+                mock.patch.object(bench.busim, "lot_messages", lambda tree: {}):
+            out, failures = bench.run_profile("p.toml", "tree", "stock", verbose=False, attempt=attempt)
+        return out[0], failures, calls
+
+    def test_a_miss_that_loads_on_a_retry_passes_and_is_counted(self):
+        result, failures, calls = self._run([[self.MISS78], []])
+        self.assertEqual((failures, result["scan_retries"], calls), (0, 1, ["", "-retry1"]))
+        self.assertEqual(result["scan_retry_causes"][0]["missed"], ["78"])
+
+    def test_a_miss_that_persists_fails_after_two_retries(self):
+        result, failures, calls = self._run([[self.MISS78]] * 3)
+        self.assertEqual((failures, result["scan_retries"], len(calls)), (1, 2, 3))
+        self.assertEqual(result["problems"], [self.MISS78])
+
+    def test_a_retry_is_checked_in_full(self):
+        result, failures, calls = self._run([[self.MISS78], ["bc4/SupplyTemp (x): value 1 != 2"]])
+        self.assertEqual((failures, result["scan_retries"], len(calls)), (1, 1, 2))
+
+    def test_another_failure_is_not_retried(self):
+        result, failures, calls = self._run([["bc4/SupplyTemp (x): value 1 != 2"]])
+        self.assertEqual((failures, result["scan_retries"], len(calls)), (1, 0, 1))
 
 
 if __name__ == "__main__":
