@@ -406,7 +406,8 @@ class StepMarkers(unittest.TestCase):
         self.assertEqual(toolsim.parse_step("step 3 start FS#1+2 User: mode -> Standby"),
                          (3, "start", "FS#1+2 User: mode -> Standby"))
         self.assertEqual(toolsim.parse_step("STEP 3 end"), (3, "end", ""))
-        for bad in ("step x start a", "step 3 start", "step 3 go a", "set 35 reg 1 2", "mark a",
+        self.assertEqual(toolsim.parse_step("step 3 start"), (3, "start", "step 3"))
+        for bad in ("step x start a", "step 3 go a", "set 35 reg 1 2", "mark a",
                     "step 3 start a ] b", "step 3 start " + "a" * 300, "step 3 start a\x01"):
             self.assertIsNone(toolsim.parse_step(bad), bad)
 

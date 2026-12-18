@@ -658,7 +658,7 @@ STEP_LINE = 200  # the longest marker line taken
 
 
 def parse_step(line):
-    """`step <n> start <text>` / `step <n> end [<text>]` -> (n, kind, text); anything else None."""
+    """`step <n> start [<text>]` / `step <n> end [<text>]` -> (n, kind, text); anything else None."""
     if len(line) > STEP_LINE or any(ord(c) < 0x20 or c in "[]" for c in line):
         return None
     words = line.split(None, 3)
@@ -666,8 +666,10 @@ def parse_step(line):
         return None
     kind = words[2].lower()
     text = words[3].strip() if len(words) > 3 else ""
-    if kind not in ("start", "end") or (kind == "start" and not text):
+    if kind not in ("start", "end"):
         return None
+    if kind == "start" and not text:
+        text = f"step {words[1]}"  # a start without a name keeps its number as its name
     return int(words[1]), kind, text
 
 
