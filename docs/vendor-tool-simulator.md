@@ -146,7 +146,7 @@ serial port driver on the PC, and a separate decision.
 ## Running a session
 
 ```
-python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--tree <release CSV tree>] [--trace] [--log FILE] [--state FILE]
+python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--tree <release CSV tree>] [--no-cyclic] [--trace] [--log FILE] [--state FILE]
 ```
 
 - **Profile.** Any profile of `bench/profiles/` (format: `bench/profiles/README.md`). Each device
@@ -160,8 +160,11 @@ python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--tr
   the boilers (`05 07`, `10` → `03`/`13`), the room units' demands (`05 07` → `f1`) and their
   `50 14` to the modules, with the module's answer. Bytes: the passive readings of
   `evidence/fixtures.toml`. Periods: 20 s for `05 07` (recorded), 10 s for the boilers' telegrams
-  and 20 s for the others (assumed). Each is logged as `cyclic <message>`. Without `--tree` the
-  bus carries only the tool's own telegrams and the SYN.
+  and 20 s for the others (assumed). Each is logged as `cyclic <message>`. The tool goes first: a cyclic telegram starts only
+  right after a SYN, when the tool holds no transaction, has nothing half sent and has been quiet
+  for 150 ms; one telegram per slot, each followed by a SYN; one that cannot go waits for a later
+  slot. Without `--tree`, or with `--no-cyclic`, the bus carries only the tool's own telegrams
+  and the SYN.
 - **State.** Registers by number (`50 22`, `09 02` reads; `50 23`, `09 03` writes, where a
   `50 23` with several pairs takes the last one, as the devices do). Memory by area and address
   (`50 00`, items `<n><area> <low>` and `06 <high>`). `--state` saves it on `save` and `quit`,
