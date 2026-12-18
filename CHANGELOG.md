@@ -13,7 +13,8 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   ebusd, so the fields take a value list that names each of the 256 raw values: by its whole
   percent where the panel sets it (the panel stores percent × 2.55 rounded down: `252` → `99`),
   by the vendor formula to one decimal elsewhere (`253` → `99.2`). The value is the name, as
-  text; in the metadata each name is labelled by its number (decimal comma in fr, de, nl). On the
+  text; in the metadata each name is labelled by its number (decimal comma in fr, de, nl), under
+an entry "Boiler ratings" (« Puissances de la chaudière »). On the
   WTC 25-A both equalled the display (32 and 60 %); on the WTC 45-A P37 followed a change on the
   panel (100 → 99 %), P36 and P38 rest on the vendor table. None of the three requests has been
   seen answered yet ([record](evidence/vendor-tool-against-new-data.md), section 7;

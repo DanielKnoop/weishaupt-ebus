@@ -1257,7 +1257,9 @@ clients (ebusd's own outputs would show the raw byte; four repositories). `scrip
 labels a value named by a number with that number (decimal comma outside English). P37 rests on a
 changed-parameter dump and the vendor table, P36 and P38 on the table only
 ([vendor-tool-against-new-data](../evidence/vendor-tool-against-new-data.md), section 7). Field
-labels: those accepted for `bc*`; the entry label "Boiler ratings" is proposed. Keep the list out
+labels: those accepted for `bc*`; the entry label "Boiler ratings" / « Puissances de la
+chaudière » / "Kesselleistungen" / "Ketelvermogens", on both automats, accepted by the owner on
+2026-12-18. Keep the list out
 of upstream pull requests. Later, optional: clients show numeric-named lists as numbers in %.
 **ga315 too** (owner, 2026-12-18): `ga315/InstallerParameters5` (`98 22 1c`, P36 `0x1c`, P37
 `0x1e`, read only) on the same branch, the list moved to `wtc_inc.tsp` and shared; his bytes
