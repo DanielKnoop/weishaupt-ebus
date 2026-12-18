@@ -1462,6 +1462,29 @@ hr, es, da, sv; ru, no and sl only on request. Steps:
   contract.
 - Write German and Dutch, then the others in the order above; a contributor reviews each.
 
+### Definition files by device family (2026-12-18, proposal, fork branch `file-layout`, local)
+
+[file-layout-proposal.md](file-layout-proposal.md): what ebusd can separate (address, `w`, exact
+`SW` / `HW`; the tool's type and configuration bytes never reach it), the file each recorded
+identification loads today (observed offline), and a ranked proposal. By the vendor tool's own
+register tables the FS 1.x, the WCM-SOL and the remote-control modules mostly fit the files they
+load; the case with unestablished writes is the remote control WCM-FB (26xx, hardware `00 00`),
+which loads every write of `fs1` / `fs2`. Prototype: `35.w.fs1.HW0000` and `75.w.fs2.HW0000`,
+same circuits, read only, the 120 messages the remote-control form shows with our type and
+factor ([remote-control-registers.md](../evidence/remote-control-registers.md)). Workbench
+scripts, neutral without it (checked on `rel-380`): `scancheck.py` answers `ff ff` for an
+unkeyed file, `fixtures.py` routes a reading to a file of its circuit that has its message,
+`metadata.py` keeps the unkeyed file primary (on `main`). The metadata names such a file in a
+new top-level key `subset_files` (what it holds and writes; companion contract), read by the
+integration branch `file-keyed-subset` (local): no `definitions_mismatch`, the left-out entities
+removed, no write offered. ebusd refuses a write without a write line before sending (simulated
+bus, stock and fork). The bench profile `wtc25a-0216-two-fb-modules` asserts the `HW0000` files
+and lands with the fork commit, not before. Landing order: fork commit, integration release
+(before or with the definitions release that has the files), workbench commits.
+**Owner:** whether it goes into a release, and which number (the files and `subset_files` are
+additions); the integration release that reads `subset_files`; the module at `f5` (rank 2).
+Contributor requests at the end of the proposal (J0EK3R / misc2000, dnai92, a WTC-A 03.06 owner).
+
 ## Open
 
 ### Room-unit registers 296 and 306 (2026-12-18) — landed on `weishaupt` 2026-12-19, in 3.9.0 (prepared)
