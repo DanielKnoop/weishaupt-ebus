@@ -39,6 +39,8 @@ room unit, acknowledged with an empty answer; no `50 23`, no checksum byte.
 | 8 | User, 111 back to "(0) Prog 1" | `12 01 0b 00` only; the holiday dates stay 0 | (0) Prog 1 |
 | 9 | User, 141 holiday 24.12.26 – 02.01.27 (three lists per date: day, month, year in two digits) | `1b 01 18 00`, `1c 01 0c 00`, `1d 01 1a 00`, `1e 01 02 00`, `1f 01 01 00`, `20 01 1b 00` (283–288: day, month, year of start, then of end) | the dates |
 | 10 | User, 111 → "(3) Standby", holiday dates set | none: at Write the tool showed "8.0 - 20.0" and "Disabled parameter out of limits" and sent nothing; the screen kept "Standby" until a Read brought back "(0) Prog 1" | (0) Prog 1 |
+| 11 | User, 141 holiday dates → "--" | `1b 01 00 00` … `20 01 00 00` (283–288 = 0), then the tab read again | -- |
+| 12 | User, 111 → "(3) Standby", holiday dates cleared | none: the same two dialogs as step 10 | (0) Prog 1 |
 
 - **A weekly program is written pair by pair.** One telegram per changed pair, register
   `<day><pair> <program>` as read in [service-tool-ui-exploration.md](service-tool-ui-exploration.md);
@@ -55,7 +57,8 @@ room unit, acknowledged with an empty answer; no `50 23`, no checksum byte.
   Reduce, Normal), which are not the stored values: the fork's list has 1 = Standby,
   3 = heating, 4 = setback, 5 = holiday/summer. The values of the other entries were not seen.
 - **Holiday dates.** Six registers, day, month and two-digit year of the start and of the end;
-  the tool shows "--" for a date whose year is 0, even when day and month are stored.
+  the tool shows "--" for a date whose year is 0, even when day and month are stored. Clearing a
+  date writes 0 into its three registers.
 
 ## Write behaviours of the tool that the assistant and the bridge must never copy
 
@@ -66,11 +69,12 @@ room unit, acknowledged with an empty answer; no `50 23`, no checksum byte.
 2. **It resets a date it shows as "--".** Writing any field of the User tab wrote 0 into the day
    and month of a holiday period whose year was 0 (step 7), and the restore did not bring them
    back (step 8). On a device, a stored date would be lost.
-3. **It refuses a whole tab for one field out of range.** With a holiday period set, the User tab
-   could not be written at all (step 10); the screen then showed a value the device does not
-   hold, until the next Read. Most likely the holiday temperature level (register 317, 0 here as on
-   the installation, [service-tool-ui-exploration.md](service-tool-ui-exploration.md)) is checked
-   against 8.0–20.0 °C once a period is set. *Inferred, not checked.*
+3. **It refuses a whole Write for one value out of range, and still shows the refused value.**
+   Choosing "(3) Standby" was refused with "8.0 - 20.0" and "Disabled parameter out of limits",
+   with the holiday dates set (step 10) and cleared (step 12), while "(1) Prog 2" was written
+   (step 7). Nothing was sent; the screen kept "Standby" until the next Read. Which value the
+   tool checks against 8.0–20.0 °C for Standby is not established: none of the User tab's
+   registers (274, 283–288, 317, 64990–64993) holds such a temperature.
 
 The rule for any writer of ours: write only the register of the field the user changed, with a
 value read from the device (or given by the user), and read it back.
