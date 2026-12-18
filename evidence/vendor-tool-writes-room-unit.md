@@ -149,6 +149,14 @@ was written, so the holiday dates were left alone. Why the same window reads mor
 is not established (it was built again, after the "Sim FS" entries and a new bus scan); Standby
 was not tried in this state.
 
+**Batch 4, the same day (first room unit, same window as batch 3).** The User tab read 113 14.0.
+"(3) Standby" was written without a dialog: `ff 35 09 03 04 12 01 01 00` (274 = 1); then
+"(0) Prog 1": `12 01 0b 00`. No other register was written (the holiday dates were all 0, day and
+month included, so there was nothing for the tool to reset). **The refusal of steps 10 and 12 and
+of batch 1 is a state of the tool's window, not a property of the room unit:** the same unit, with
+a window that reads its room temperatures, takes Standby. What put the first window in that state
+is not established.
+
 For the assistant and the bridge: none of this applies to a mode write of ours, which writes
 register 274 alone, with a value from this list, and reads it back. The tool's check guards its own
 screen against values it never read; it says nothing about what the room unit accepts.

@@ -1410,9 +1410,12 @@ tool that no writer of ours may copy (it writes fields it could not read, resets
 "--", refuses a whole tab for one field out of range). Batches of steps now run without a round
 trip per step: step markers (`--step-port`) and a report per step (`scripts/toolsim_report.py`).
 Batch 1 (19 steps): programs 2 and 3 and the second room unit's window written and set back,
-same format; Standby still refused with 381 loaded. Next: Standby on the second room unit, whose
-User tab holds room temperatures in range, to find what the check reads; then the History tab
-on the corrected simulator. Next: compare, in the tool's Terminal, an opening
+same format; Standby still refused with 381 loaded. Batches 2–4: Standby passes on both room units once
+the window reads its room temperatures (the refusal was a state of the tool's window); History
+works on the corrected simulator; the "Sim FS" development entries and the Standby check read in
+the code. Simulator work stopped 2026-12-18 on the owner's word; the simulator stays up with its
+state saved. Open: the value 14 ("as the remote station") of the type of operation, seen in the
+tool's list only. Next: compare, in the tool's Terminal, an opening
 boiler window on the simulator and on the real interface (the owner's side, read only).
 
 ### WCM-COM gateway (2026-12-17, study, no definition)
