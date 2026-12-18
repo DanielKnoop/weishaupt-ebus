@@ -97,6 +97,21 @@
       "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
       "additionalProperties": { "$ref": "#/$defs/curveFormula" }
     },
+    "subset_files": {
+      "description": "A second file of a circuit at the same address that holds part of its messages (35.w.fs1.HW0000, the remote control WCM-FB): where ebusd loaded it, a message of the circuit it does not hold is left out on purpose",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["circuit", "address", "holds", "writes"],
+        "additionalProperties": false,
+        "properties": {
+          "circuit": { "type": "string", "minLength": 1 },
+          "address": { "type": "string", "pattern": "^[0-9a-f]{2}$" },
+          "holds": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+          "writes": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
     "curves": {
       "description": "From 3.0.1: the heating curve of a circuit, keyed by circuit.",
       "type": "object",
