@@ -3,6 +3,31 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## Unreleased (draft; 3.7.0)
+
+3.7.0: a file and seven messages are added, new content a client sees. Compatible with 3.6.0: no
+message or field renamed or removed; an installation without a WRSol at `fc` loads exactly what
+it loaded before.
+
+- **WRSol solar controller at internal version 2.40: `tem/fc..sol240.SW2422`, from a vendor
+  document, not yet read on such a unit.** The controller answers the scan at `fc` (master `f7`)
+  with `TEM;WRSol;2422;1112` (two units on record, DanielKnoop and kneschi2). The file holds the
+  seven values of `tem/15..sol.SW2522` under the same names, read only, with `09 00`, at the
+  addresses the vendor document "Implementierte eBUS-Befehle der Weishaupt-Geräte" (2007,
+  chapter 11) gives for internal version 2.40: tank top and bottom `0xf484` / `0xf488`,
+  collector `0xf51c`, partial and total yield `0xf53a` / `0xf53e`, solar pump hours `0xf540`,
+  collector maximum `0xf58a`. Each of the seven 2522 values read next to the display sits in
+  that map with the same meaning, at a constant shift (`0x0c` in the `0xf5xx` range, 6 for the
+  tank pair), and the two published files for software 2422 use the same addresses. No unit
+  with software 2422 has been read next to its display yet. The vendor names the tank pair TSO /
+  TSU (storage tank); the names stay `BufferTopTemp` / `BufferBottomTemp` as in the 2522 file,
+  and the two comments give the vendor's sensor names ([record](evidence/sol-identification.md),
+  "Vendor RAM map" and "Software 2422 file").
+- **Metadata:** circuit `sol240` joins the device `solar` (one device for both WRSol files, of
+  which a scan loads one, as `ga12` and `ga315` share `gas_boiler_a`); its seven messages take
+  the entries and labels already accepted for `sol`. Two new comment strings, the tank pair, in
+  fr, de and nl.
+
 ## 3.6.0 (2026-12-18)
 
 3.6.0 rather than 3.5.1: one message and one metadata entry are added, new content a client sees.

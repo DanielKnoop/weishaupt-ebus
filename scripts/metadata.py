@@ -84,7 +84,7 @@ LOT_BROADCAST = set(os.environ.get("LOT_BROADCAST", "KaStatus Datetime").split()
 # The fork's own files outside the lot folder (a device that scans as another manufacturer, the
 # WRSol under tem/), as stems relative to the tree, as OWN_FILES of scripts/check.sh: their
 # messages count as the lot's. OWN_FILES= for none.
-OWN = os.environ.get("OWN_FILES", "tem/15..sol.*").split()
+OWN = os.environ.get("OWN_FILES", "tem/15..sol.* tem/fc..sol240.*").split()
 EVIDENCE = os.environ.get("EVIDENCE_DIR", os.path.join(ROOT, "evidence"))
 MARKER = "[WCRC] "
 SCHEMA = 1

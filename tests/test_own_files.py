@@ -37,6 +37,16 @@ class TestOwnFiles(unittest.TestCase):
         self.assertEqual(m["zz"], "15")
         self.assertIn("ka/BlockingTime", msgs)
 
+    def test_two_wrsol_files_keep_their_own_circuit_and_address(self):
+        with open(os.path.join(self.tree, "tem", "fc..sol240.SW2422.csv"), "w", encoding="utf-8") as f:
+            f.write(SOL_CSV.replace("28f502", "1cf502"))
+        md.OWN = "tem/15..sol.* tem/fc..sol240.*".split()
+        msgs, _, _ = md.read_tree(self.tree)
+        self.assertEqual((msgs["sol/CollectorTemp"]["zz"], msgs["sol/CollectorTemp"]["ids"]["r"]),
+                         ("15", "090028f502"))
+        self.assertEqual((msgs["sol240/CollectorTemp"]["zz"], msgs["sol240/CollectorTemp"]["ids"]["r"]),
+                         ("fc", "09001cf502"))
+
     def test_no_own_files(self):
         md.OWN = []
         msgs, _, _ = md.read_tree(self.tree)

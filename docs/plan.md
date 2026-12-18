@@ -1088,7 +1088,7 @@ registers called "not defined" below has an `@ext` on either.
 | # | Finding | Source | Def | Bench | Missing |
 |---|---|---|---|---|---|
 | 1 | WRSol 2.0 (SW 2522) at `15`: seven `09 00` registers, panel-checked; released in 3.4.0 | ThomasPietrzak, `aghulas/weishaupt-ebus#8` ([record](../evidence/sol-identification.md)) | done | done (`wtc25a-0315-wrsol`) | pump speed and collector power (pump at rest every time); panel labels of the two tank values |
-| 2 | Vendor WRSol RAM map v2.40 (43 addresses, chapter 11 of "Implementierte eBUS-Befehle", 2007): all seven 2522 registers are in it, +0x0c in `0xf5xx`, +6 for the tank pair | Project-Helianthus transcription ([record](../evidence/sol-identification.md), "Vendor RAM map") | yes for software 2422 at `fc` (vendor document, cross-checked by the 2522 panel reads) — owner's call; no for the other 2522 addresses (shift +6 not established past `0xf48e`) | identification only (`TEM;WRSol;2422;1112`, two scan results); no answer bytes | one 2422 read beside its panel would make it a read, not a document; the map names the tank pair TSO/TSU (hot-water tank), our 3.4.0 names say buffer |
+| 2 | Vendor WRSol RAM map v2.40 (43 addresses, chapter 11 of "Implementierte eBUS-Befehle", 2007): all seven 2522 registers are in it, +0x0c in `0xf5xx`, +6 for the tank pair | Project-Helianthus transcription ([record](../evidence/sol-identification.md), "Vendor RAM map") | built for 3.7.0 (`tem/fc..sol240.SW2422`, owner's decision of 2026-12-18); no for the other 2522 addresses (shift +6 not established past `0xf48e`) | identification only (`TEM;WRSol;2422;1112`, two scan results); no answer bytes | one 2422 read beside its panel would make it a read, not a document; the map names the tank pair TSO/TSU (hot-water tank), our 3.4.0 names say buffer |
 | 3 | WRSol 2422 at `fc` (master `f7`): two scan results and two posted files with the map's addresses | DanielKnoop, kneschi2 (`fc.wrsol.csv`, john30/ebusd-configuration#635); a third unit read at `0xf484` (john30/ebusd#1597) | as row 2 | identification composed from the scan result | answer bytes beside a panel (asked on `aghulas/weishaupt-ebus#13`; #635 comment approved for 2026-12-19) |
 | 4 | WRSol 2.1, software 0201 / 0213 at `15`, and 0201 at `06`: reads go through service `10 06` with three-byte IDs (`10 04`, `10 05` too), not `09 00`; `09 00` answers echo the address | john30/ebusd#1713 (own file, no answer bytes); #9 (0213, a third-party file runs on it); nokia001's log on #9 (`06`) | no: no answer byte with a display value | identification only (scan results at `15` and `06`) | one `10 06` read with its answer and the panel value; the 04-020 setting of the unit at `06` (asked of nokia001) |
 | 5 | WRSol 1.x, software 0100 and 0120 at `15`: addresses `0x0exx`–`0x19xx`, different between the two; one raw answer (`02 97 32` = 12951 pump hours, equal to the owner's figure) | simon42 thread t/60014 ([record](../evidence/sol-identification.md), "Other versions") | one register on 0100 (pump hours) — too little for a file | identification only | one raw read beside the panel per value, per software; contact only through the owner's own forum post |
@@ -1112,16 +1112,16 @@ registers called "not defined" below has an `@ext` on either.
 
 1. **3.6.0** (ga315 P31, P41): built; goes out after the clients on 3.5.0 (clients-350 session).
    Then announce on `aghulas/weishaupt-ebus#1` (owed).
-2. **WRSol software 2422 at `fc`** (`tem/fc..sol.SW2422`, read only): the seven registers of the
-   2522 file at the vendor map's v2.40 addresses (`0xf484`, `0xf488`, `0xf51c`, `0xf53a`,
-   `0xf53e`, `0xf540`, `0xf58a`), condition `TEM` / `WRSol` / 2422. Evidence: the vendor document,
-   cross-checked by the 2522 panel reads at the constant shifts, and two independent scans at
-   `fc`. Precedent: 3.3.0 shipped `bc3` / `bc4` / `em4`–`em8` from manuals, unread on a bus.
-   **Owner decision:** ship from the document, or wait for one 2422 read beside its panel
-   (asked, rows 2–3). Names: the map's TSO / TSU (tank) for the pair, so 2422 does not inherit the
-   open naming question. Bench: a WRSol at `fc` in a copy of `wtc25a-0315-wrsol` (composed
-   identification, answers by `sol=` the 2522 readings only if the owner accepts borrowed readings,
-   as `four-wtc-gb-manager-seven-em` does).
+2. **WRSol software 2422 at `fc`** (`tem/fc..sol240.SW2422`, circuit `sol240`, read only):
+   **built for 3.7.0** on fork branch `wrsol-240` (on `ga315-more`) and workbench branch
+   `wrsol-240`, 2026-12-18, not pushed. The seven registers of the 2522 file at the vendor map's
+   v2.40 addresses, unshifted; the owner decided on 2026-12-18 to ship from the document without
+   waiting for a 2422 read. Names: those of the 2522 file (shared metadata entries and labels);
+   the two tank comments give the vendor's TSO / TSU. Bench: `wtc25a-0315-wrsol240-fc` (composed
+   identification, no read answered). `integrate.sh` with the bench clean. **Open:** acceptance
+   of the two new comment strings (fr/de/nl); release after 3.6.0; the clients' installation
+   reports aim WRSol reads at `15` only (a `fc` unit sends none); a 2422 read beside its panel
+   would make it a read ([record](../evidence/sol-identification.md), "Software 2422 file").
 3. **Mode 255** "as control station" in `_operatingMode` (read value only, never written): two
    vendor-UI sources, never seen on a bus. Low value (ebusd prints the number). **Owner
    decision**; label to accept.

@@ -467,6 +467,16 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   interface of the vendor's service tool, left connected (its version registers hold the version
   the tool displays for its interface); it is not a part of the heating system and no file is
   defined for it.
+- **WRSol 2.40 (`tem/fc..sol240.SW2422`, from 3.7.0): from a vendor document, not read.** Its
+  seven addresses are those of the RAM map the vendor document "Implementierte eBUS-Befehle der
+  Weishaupt-Geräte" (2007, chapter 11) gives for internal version 2.40. Each holds the value of
+  the same name in the WRSol 2.0 file (software 2522), compared there with the display, at a
+  constant shift between the two maps, and two published files for software 2422 use the same
+  addresses; but no unit with software 2422 has been read next to its display. The vendor names
+  the two tank values TSO / TSU, the storage tank, where the 2522 file says buffer tank (names
+  `BufferTopTemp` / `BufferBottomTemp` in both files): which tank they measure may depend on
+  the hydraulic variant. Compare each value with the controller's display before relying on it,
+  and report the result (see "Report a problem").
 - **`storagetemp` of the boiler status:** a storage tank temperature in half degrees, compared
   with a display once (third-party data). Which sensor it is (buffer top B10 or bottom B11 on a
   WTC 15-A … 32-A) is not established; without such a sensor it is not available.
@@ -493,8 +503,12 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   answers the scan at `15` as manufacturer TEM with software 2522 (display version 2.51),
   whatever its device ID: buffer tank top and bottom, collector and collector maximum
   temperatures, partial and total yield, solar pump hours; read only, with `09 00`, third-party
-  data. Only the upstream TEM files are left out of the folder. A WRSol with other software (the
-  2.1, software 0201) or at another address than `15` is identified by the scan and gets no file:
+  data. `tem/fc..sol240.SW2422` (from 3.7.0) — the WRSol at internal version 2.40 (circuit
+  `sol240`), which answers the scan at `fc` (master `f7`) as `TEM;WRSol;2422;1112`: the same
+  seven values, at the addresses of the vendor's RAM map for that version, **not yet read on a
+  unit with software 2422** (see "Known limits"). Only the upstream TEM files are left out of the
+  folder. A WRSol with other software (the 2.1, software 0201) or at another address than `15`
+  and `fc` is identified by the scan and gets no file:
   ebusd logs `no file from tem with prefix … found` or `unable to load scan config …` for it, as
   for any device without a file. 3.1.0 to 3.2.1 shipped a file of that name holding only the
   identification read, which ebusd refused after a scan; 3.2.2 to 3.3.x had no `tem/` folder.
@@ -575,6 +589,11 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.7.0, the WRSol at internal version 2.40:** `tem/fc..sol240.SW2422` (circuit
+  `sol240`, at `fc`; the same device type `solar` and labels as `sol` in the metadata) with the
+  seven values of the WRSol 2.0 file, read only, with `09 00`. From the vendor document and the
+  2522 display comparison, not yet read on a unit with software 2422 (see "Known limits"). An
+  installation without a WRSol at `fc` loads exactly what it loaded before.
 - **Since 3.5.0, `HcMode` (`50 14`) of the heating modules:** the room unit's flow setpoint is
   read in whole degrees and 1/256 (bytes 2–3) and its room temperature in signed whole degrees
   (byte 4), one byte later than up to 3.4.0, which truncated the setpoint and gave the room

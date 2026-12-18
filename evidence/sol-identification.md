@@ -14,6 +14,12 @@ The archives carry the file under `tem/` (the folder ebusd searches for manufact
 fork's own TEM files only; upstream's `tem/` files are not shipped (its `tem/15.tsp`, a heat
 pump, is not compiled upstream either).
 
+From 3.7.0, `tem/fc..sol240.SW2422` (fork, `src/tem/fc..sol240.SW2422.tsp`) defines the same
+seven values for the WRSol at internal version 2.40 (software 2422, slave `fc`, master `f7`), at
+the addresses of the vendor's RAM map for that version. **That file rests on the vendor document
+and the 2522 display comparison; no unit with software 2422 has been read next to its display**
+(section "Software 2422 file").
+
 ## How it was established
 
 **Scan answers.** Two WRSol with the same software and hardware, two device IDs:
@@ -171,8 +177,9 @@ master `f7`: index 20 of the same order, outside 2 … 16, and the address 83272
 unit #7's master. Either another generation with another numbering, or another use of the bus:
 not settled ([discoveries](../docs/discoveries.md), 2026-12-17).
 
-**Clients.** The file is selected at `15` only (its name): a WRSol at another address is
-identified by the scan and gets no file. The metadata names the device `solar` (circuit `sol`).
+**Clients.** The 2522 file is selected at `15` only and, from 3.7.0, the 2422 file at `fc` only
+(their names): a WRSol at another address is identified by the scan and gets no file. The
+metadata names the device `solar` (circuits `sol` and, from 3.7.0, `sol240`).
  The installation reports of the integration and the bridge
 (`report_core.py`, target `wrsol`) send their WRSol reads to slave `15` only, filtered by
 manufacturer TEM: a WRSol at another address gets none.
@@ -397,6 +404,77 @@ the hot-water tank, and gives the buffer separate addresses. The 3.4.0 names `Bu
 `BufferBottomTemp` stay until the owner's panel labels and hydraulic variant are known: a rename is
 a client-visible change.
 
+### Software 2422 file (from 3.7.0)
+
+**Decision.** The owner of the project decided on 2026-12-18 to publish a file for software 2422
+on the strength of the vendor RAM map above, without waiting for a read of a 2422 unit next to
+its display. Precedent: 3.3.0 shipped `bc3`, `bc4` and `em4` to `em8` from the manuals, unread
+on a bus.
+
+**What the file rests on.**
+1. The vendor document's RAM map for internal version 2.40 (above): the seven addresses, their
+   meaning, signed tenths for temperatures, unsigned counters, service `09 00`, slave `fc`,
+   identification `WRSol` / `24 22` / `11 12`.
+2. The 2522 registers (section "Registers"): each of the seven, read next to the display of a
+   WRSol 2.0, is a value of that map with the same meaning, at a constant shift (`0x0c` for the
+   five in the `0xf5xx` range, 6 for the tank pair). So the vendor map's meanings and codecs hold
+   on a neighbouring version; the shift between versions is not a reason to doubt the v2.40
+   addresses themselves.
+3. Two scan results at `fc` with that identification (DanielKnoop, kneschi2) and their two posted
+   files, which use the same seven addresses (probably from the same vendor document, so not
+   independent of 1).
+
+**The file.** Circuit `sol240`, the seven messages of `sol` under the same names, request `09 00`
+with the address low byte first and length 2:
+
+| Message | v2.40 address | ID | Vendor name | Codec | 2522 address (panel-checked) |
+|---|---|---|---|---|---|
+| BufferTopTemp | `0xf484` | `84 f4 02` | TSO, tank (Speicher) top | SIN ÷ 10, °C | `0xf48a` |
+| BufferBottomTemp | `0xf488` | `88 f4 02` | TSU, tank (Speicher) bottom | SIN ÷ 10, °C | `0xf48e` |
+| CollectorTemp | `0xf51c` | `1c f5 02` | TKO, collector 1 | SIN ÷ 10, °C | `0xf528` |
+| YieldPartial | `0xf53a` | `3a f5 02` | Gewinn1, kWh | UIN, kWh | `0xf546` |
+| YieldTotal | `0xf53e` | `3e f5 02` | GewinnTot1, MWh ×10 | UIN ÷ 10, MWh | `0xf54a` |
+| CollectorPumpHours | `0xf540` | `40 f5 02` | Bstd_Kol1, h | UIN, h | `0xf54c` |
+| CollectorMaxTemp | `0xf58a` | `8a f5 02` | TKOL_hoechst | SIN ÷ 10, °C | `0xf596` |
+
+- **Names.** The message names are those of the 2522 file, so that both files share the metadata
+  entries and labels. The vendor calls the tank pair TSO / TSU (the storage tank) and gives the
+  buffer other addresses (TPO `0xf4f2`, TPU `0xf4f4`); the two comments of the 2422 file say
+  "storage tank temperature, top / bottom (sensor TSO / TSU in the vendor's RAM map)". The naming
+  question of section "Naming" stays open for both files.
+- **Signed temperatures.** kneschi2's file reads the tank pair and the collector maximum as
+  unsigned; the vendor map and the 2522 file read every temperature as signed tenths. The file
+  follows the vendor.
+- **Not included.** The other 36 entries of the map (pump speed, power, flow, second collector,
+  …): none of them is equal to a display value on any unit (table "The other `0xf5xx` entries").
+- **Circuit name.** `sol240`, not `sol`: a definition key (`<circuit>/<message>`) then names one
+  file and one address, as `ga12` and `ga315` do for the two WTC-A automats. The metadata device
+  `solar` lists both circuits; a scan loads one file or the other (`15` with 2522, `fc` with 2422).
+
+**Selection by ebusd.** The name `fc..sol240.SW2422` makes ebusd 26.1 select it for a scan answer
+at `fc` with software 2422, whatever the ID (section "Selection by ebusd" above), and for no other
+address or software. Checked on the fork branch `wrsol-240` (2026-12-18):
+- `scripts/check.sh`: `--checkconfig` on both fork builds (1392 messages), the scan
+  selection with the file's own composed answer, no file cut;
+- the bench profile `wtc25a-0315-wrsol240-fc` (a copy of `wtc25a-0315-wrsol` with this WRSol at
+  `fc` in place of the 2522 one, its identification composed from the scan result and the vendor
+  document: `0a 10 57 52 53 6f 6c 24 22 11 12`), with stock ebusd 26.1 and the fork build:
+  `scan fc: ;TEM;WRSol;2422;1112`, then
+  `read scan config file tem/fc..sol240.SW2422.csv for ID "wrsol", SW2422, HW1112`, no error.
+
+  The profile has no answer to the file's reads: no `09 00` answer of a 2422 unit is on record.
+
+**Fixtures.** None: no raw answer of a 2422 unit is published.
+
+**Not verified.** Any of the seven values on a unit with software 2422; which tank the pair
+measures on a given hydraulic variant; whether a WRSol 2.40 sends anything as master `f7` (the
+bench assumes it is found by another master's identification requests).
+
+**What would make it a read.** One unit with software 2422: the raw answer of each of the seven
+addresses (`ebusctl hex fc09000384f402` for `0xf484`, and so on) next to the display, and the
+hydraulic variant number (asked on `aghulas/weishaupt-ebus#13`; a comment on
+john30/ebusd-configuration#635 is approved for 2026-12-19).
+
 ### Other versions: what published sources hold (third party, read 2026-12-18)
 
 The sources were read in full by this project's WRSol contact session:
@@ -449,14 +527,16 @@ stock and fork builds in Docker.
 
 Scan answers as posted (2024-10-01, 2026-12-16); file and checks 2026-12-16; refusal reported and
 reproduced, file dropped, 2026-12-17. Address setting read in the manuals 2026-12-17. Registers:
-service, grab and panel comparison 2026-12-17 (15:30 to 16:11 UTC), file 2026-12-17.
+service, grab and panel comparison 2026-12-17 (15:30 to 16:11 UTC), file 2026-12-17; software 2422
+file from the vendor map 2026-12-18.
 
 ## Not verified
 
 - No telegram of a WRSol was seen on a bus of this project; the scan answers are as posted.
 - That every WRSol 2.0 / 2.51 reports software 2522 (two units agree).
 - The registers on another unit of software 2522, and on any other software (the 2.1, software
-  0201; the 2.40, software 2422, with DanielKnoop's addresses).
+  0201; the 2.40, software 2422, with the vendor map's addresses, which `tem/fc..sol240.SW2422`
+  uses from 3.7.0 without a read: section "Software 2422 file").
 - The registers with the solar pump running: the seven values were compared with the panel at
   rest, in December (collector power 0.0 kW, pump speed 1 %). The collector power and the pump
   speed have no address yet (section "Registers").
