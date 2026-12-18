@@ -111,6 +111,39 @@ The History tab of `35` on the corrected simulator: ten `09 03` writes of the se
 (0 … 9), each followed by eight reads `09 02 04 <register> 02 00` of 2971–2979 (no 2974), as on
 the real bus; the tab filled.
 
+## The check behind the refusal, read in the code (2026-12-18, nothing run)
+
+Read in the disassembled room-unit window (FS 2.0) of the "b" build:
+
+- **What is checked.** Before any write of the User tab, the tool runs a range check over every
+  field of that tab's field list, not only the field that changed. Each field of the list holds
+  its register, a minimum, a maximum and a range text; the check passes when the value is within
+  the range or equals 32768 (the "no value" answer). The first failing field ends the Write: the
+  tool shows that field's range text (the first dialog, "8.0 - 20.0"), then, if the field's control
+  is disabled, "Disabled parameter out of limits" (the second dialog); if it is enabled, it moves
+  the focus to it. Nothing is sent.
+- **Which field.** Not established. The range texts are templates filled with other parameters'
+  values (for example "421 - 115": from the value of parameter 421 to that of 115), so "8.0 - 20.0"
+  is not written anywhere in the program. The fields of the User list with a minimum of 8.0 hold
+  registers 297, 298, 299, 40, 19, 650 and 385; 278 (reduced room temperature) has the fixed
+  text "8.0 °C - 30.0 °C" and is ruled out. The failing field is a disabled one on the first room
+  unit's User tab.
+- **Where its value comes from.** From the window's memory, not from the bus: on the first room
+  unit the User tab's Read asks for none of these registers, so the field keeps the value it had
+  when the window was built. On the second room unit the same Read asks for 270, 278, 2580, 297,
+  298, 40 and 129, the values are in range, and the check passes; that is why Standby passed there.
+- **Not explained.** The check does not depend on the type of operation chosen: on the first room
+  unit "(1) Prog 2" and "(0) Prog 1" were written in step 7 and 8 before the first refusal (step
+  10). What changed the window's state in between is not known.
+- **The values of the type of operation.** The window's hidden list, indexed by the stored value:
+  1 Standby, 3 Normal, 4 Reduce, 5 Summer, 11–13 programmes 1–3, 14 "as the remote station". The
+  fork's `OperatingMode` list has the same values except 14. The hot water mode (P131): 1 Standby,
+  3 Normal, 4 Reduce, 11 hot water programme, 12 "as the remote station".
+
+For the assistant and the bridge: none of this applies to a mode write of ours, which writes
+register 274 alone, with a value from this list, and reads it back. The tool's check guards its own
+screen against values it never read; it says nothing about what the room unit accepts.
+
 ## Write behaviours of the tool that the assistant and the bridge must never copy
 
 1. **It writes fields it could not read.** A field whose register answered "not available"
