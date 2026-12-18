@@ -1259,14 +1259,17 @@ Done on the branch of the WRSol 2.40 file.
 EOSSCHFRE's installation report on `aghulas/weishaupt-ebus#9` turned into evidence, nothing
 published. Workbench: [report-issue-9.md](../evidence/report-issue-9.md) (raw table from the
 converter plus the decoded diagnostics: statistics, fault history, room units, heating curve),
-profile `bench/profiles/report-issue-9` (passes on 3.6.0, stock and fork), three reading blocks
+profile `bench/profiles/report-issue-9` (passes on 3.6.0, stock and fork), four reading blocks
 in `fixtures.toml`; `scripts/report_to_profile.py` now expects the release's file where the add-on
 loaded it from `weishaupt2mqtt/`; scan attribution of `75` corrected in
 [third-party-forum-and-repositories.md](../evidence/third-party-forum-and-repositories.md); a
 point at slope 14 noted in [heating-curve.md](../evidence/heating-curve.md), the shared store on
 27.30 in [room-units-shared-store.md](../evidence/room-units-shared-store.md). Fork: branch
-`ob-18b-report` (one commit on `weishaupt` `90ab70c`: comments of `ServiceCounter` and
-`_oilFaultKind`, metadata evidence), to merge into `weishaupt` by the main session. Open: the
+`ob-18b-report` (`ef7af66`, one commit on `weishaupt` `90ab70c`, which does not hold the 3.6.0
+ga315 commits `255804f` / `251b01d` yet: comments of `ServiceCounter` and
+`_oilFaultKind`, metadata evidence; `INTEGRATION=ob-18b-report BENCH=1 scripts/integrate.sh`
+green, bench 9 runs stock and fork), to merge into `weishaupt` by the main session. Contributors:
+EOSSCHFRE added to `README.md` and the notice. Open: the
 panel questions of the record; an oil fault-code list `wtc-ob-faults` from manual 83314005
 (owner's labels); add-on and report proposals in the shared notes (hand-over
 `eosschfre-report-handover.md`).
