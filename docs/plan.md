@@ -1112,12 +1112,13 @@ registers called "not defined" below has an `@ext` on either.
 
 1. **3.6.0** (ga315 P31, P41): built; goes out after the clients on 3.5.0 (clients-350 session).
    Then announce on `aghulas/weishaupt-ebus#1` (owed).
-2. **WRSol software 2422 at `fc`** (`tem/fc..sol.SW2422`, circuit `sol`, read only):
+2. **WRSol software 2422 at `fc`** (`tem/fc..wrsol.SW2422`, circuit `wrsol`, read only):
    **built for 3.7.0** on fork branch `wrsol-240` (rebased on the final `ga315-more`, `251b01d`)
    and workbench branch `wrsol-240`, 2026-12-18, not pushed. The seven registers of the 2522
    file at the vendor map's v2.40 addresses, unshifted; the owner decided on 2026-12-18 to ship
    from the document without waiting for a 2422 read. Names: those of the 2522 file, which 3.7.0
-   renames to `StorageTopTemp` / `StorageBottomTemp` (section "WRSol tank names"). Bench:
+   renames to `StorageTopTemp` / `StorageBottomTemp` and moves to circuit `wrsol` (section
+   "WRSol tank names"). Bench:
    `wtc25a-0315-wrsol240-fc` (composed identification, no read answered). **Open:** acceptance of
    the two tank comment strings (fr/de/nl); the clients' installation reports aim WRSol reads at
    `15` only (a `fc` unit sends none); a 2422 read beside its panel would make it a read
@@ -1249,7 +1250,29 @@ Owner's decision: `sol/BufferTopTemp` / `sol/BufferBottomTemp` become `sol/Stora
 top / bottom temperature", fr « Température haut ballon » / « Température bas ballon », de
 "Speichertemperatur oben / unten", nl "Temperatuur opslagvat boven / onder". Basis: the vendor RAM
 map, manual 83258305 (variant 54: TSO/TSU, no buffer sensor) and the panel of the 2522 unit (TSU).
-Done on the branch of the WRSol 2.40 file.
+Done on the branch of the WRSol 2.40 file. Second decision the same day: circuit `sol` becomes
+`wrsol` in both files (`tem/15..wrsol.SW2522`, `tem/fc..wrsol.SW2422`), every entry with
+`renamed_from` its `sol/` key, because a Kromschröder WCM-SOL module also answers at `15`. Done on
+the same branch.
+
+### WCM-KA file at `15` and a WCM-SOL (2026-12-18, owner decision pending)
+
+`kromschroeder/15.w.ka` loads for any Kromschröder device at `15`, a WCM-SOL module included
+(vendor tool: second ID byte 4, [record](../evidence/vendor-tool-against-new-data.md) §3).
+**The ID part of the file name cannot tell them apart:** ebusd 26.1 (`src/ebusd/scan.cpp`)
+lowercases the scanned ID and drops every character that is not a letter, digit or `_`, then
+takes a file whose ID equals the scanned one or the scanned one less trailing digits. The KA's ID
+bytes are `57 01 00 41 20` and ebusd reads them as `w` (bench log: `read scan config file
+kromschroeder/15.w.ka.csv for ID "w", SW6618`); the second byte, binary, is lost, and every
+Kromschröder device reads as `w` (room units `02`, modules `03` as well). Options:
+- (A) `15.w.ka.SW6618`: a WCM-SOL with other software gets no file, but so does a KA with other
+  software (the only KA scanned is 6618; the WCM-COM reports a KA with "software 266");
+- (B) keep `15.w.ka`, and give the future WCM-SOL file a software suffix
+  (`15.w.wcmsol.SW<its software>`): at an equal ID match ebusd takes the longer file name, so it
+  wins for that software; until then a WCM-SOL loads the KA file (reads only harm the values;
+  writes are the client's to guard);
+- (C) both: (B) now, (A) once more KA software versions are known.
+Bench check either way: no profile loses its KA file (all KAs on record are `6618`).
 
 ## Open
 
@@ -1859,6 +1882,8 @@ The vendor's network gateway, studied for replacing it and for running beside it
   after editing workbench scripts or schemas.
 - **File names.** `ZZ.w.<circuit>.tsp`: slave address, scan identification (`W`), circuit. Imports
   in `src/main.tsp` are kept sorted by hand (`npm run maintsp` rewrites unrelated lines).
+- **Circuit names.** A circuit name says the device, never only its function (`wrsol`, future
+  `wcmsol`).
 - **Translations.** Every English comment added or changed needs its key in `src/fr.yaml`,
   `src/de.yaml` and `src/nl.yaml` (patterned entries regenerated via `scripts/i18n-patterns.py ...
   fr|de|nl`; terms recorded in `evidence/terms.md`, German and Dutch with their own source and
