@@ -17,11 +17,6 @@ PROFILE = os.path.join(ROOT, "bench", "profiles", "two-wtc-gb-manager-two-em.tom
 FIXTURES = os.path.join(ROOT, "evidence", "fixtures.toml")
 
 
-def telegram(qq, zz, pb, sb, data):
-    """Master part as the tool puts it on the wire in passive mode: its own SYN, then the part."""
-    return bytes([busim.SYN] + busim.part([qq, zz, pb, sb, len(data)] + data))
-
-
 def with_wcrc(body):
     return [toolsim.wcrc(body)] + body
 
@@ -46,14 +41,12 @@ class Checksums(unittest.TestCase):
 
 
 class Tool:
-    """The tool's side of the link over TCP. framed: connection type "Mobile" (handshake, then
-    each telegram in a send frame to the adapter); else the passive type (its own SYN, the wire
-    form of the master part, then ACK and SYN)."""
+    """The tool's side of the link, connection type "Mobile": the handshake, then each telegram in
+    a send frame to the adapter."""
 
-    def __init__(self, port, framed):
+    def __init__(self, port):
         self.s = socket.create_connection(("127.0.0.1", port), timeout=2)
         self.buf = b""
-        self.framed = framed
 
     def read_until(self, pred, timeout=2.0):
         end = time.monotonic() + timeout
@@ -77,11 +70,8 @@ class Tool:
         self.read_until(lambda b: b.endswith(b"\xaa"))
         self.buf = b""
         tel = [qq, zz, pb, sb, len(data)] + data
-        if self.framed:
-            frame = [0x0D, 0x00, 0x00, 0x40, 0x00, 0x00] + tel
-            self.s.sendall(bytes(frame + toolsim.sum16(frame)))
-        else:
-            self.s.sendall(telegram(qq, zz, pb, sb, data))
+        frame = [0x0D, 0x00, 0x00, 0x40, 0x00, 0x00] + tel
+        self.s.sendall(bytes(frame + toolsim.sum16(frame)))
         # the master part as on the bus (SYNs may come before it), then ACK, NN, data, CRC
         part = bytes(busim.part(tel))
 
@@ -91,10 +81,7 @@ class Tool:
 
         if not self.read_until(lambda b: after_echo(b) is not None, 1.0):
             return None
-        answer = after_echo(self.buf)
-        if not self.framed:
-            self.s.sendall(bytes([busim.ACK, busim.SYN]))
-        return answer
+        return after_echo(self.buf)
 
     @staticmethod
     def _answer(symbols):
@@ -113,8 +100,6 @@ class Tool:
 
 
 class Session:
-    framed = True
-
     @classmethod
     def setUpClass(cls):
         profile, devices = toolsim.build(PROFILE, FIXTURES)
@@ -125,12 +110,11 @@ class Session:
         cls.port = srv.getsockname()[1]
         srv.close()
         threading.Thread(target=cls.bus.run_syn, daemon=True).start()
-        threading.Thread(target=toolsim.serve_tcp, args=(cls.bus, "127.0.0.1", cls.port, cls.framed),
+        threading.Thread(target=toolsim.serve_tcp, args=(cls.bus, "127.0.0.1", cls.port, {"127.0.0.1"}),
                          daemon=True).start()
         time.sleep(0.2)
-        cls.tool = Tool(cls.port, cls.framed)
-        if cls.framed:
-            assert cls.tool.handshake(), "no transparent mode"
+        cls.tool = Tool(cls.port)
+        assert cls.tool.handshake(), "no transparent mode"
 
     @classmethod
     def tearDownClass(cls):
@@ -172,15 +156,40 @@ class Session:
 
 
 class MobileSession(Session, unittest.TestCase):
-    framed = True
 
     def test_7_adapter_acknowledges(self):
         self.tool.transact(0xFF, 0x15, 0x07, 0x04, [])
         self.assertNotIn("stalled", self.log.getvalue())
 
 
-class PassiveSession(Session, unittest.TestCase):
-    framed = False
+class Listener(unittest.TestCase):
+    def test_wildcard_and_missing_allow_refused(self):
+        bus = toolsim.ToolBus({}, io.StringIO())
+        for host in ("0.0.0.0", "::", ""):
+            with self.assertRaises(SystemExit):
+                toolsim.serve_tcp(bus, host, 0, {"127.0.0.1"})
+        with self.assertRaises(SystemExit):
+            toolsim.serve_tcp(bus, "127.0.0.1", 0, set())
+
+    def test_other_peer_refused_and_logged(self):
+        log = io.StringIO()
+        bus = toolsim.ToolBus({}, log)
+        srv = socket.create_server(("127.0.0.1", 0))
+        port = srv.getsockname()[1]
+        srv.close()
+        # 127.0.0.1 is not the allowed address: the connection is closed at once
+        threading.Thread(target=toolsim.serve_tcp, args=(bus, "127.0.0.1", port, {"192.0.2.1"}),
+                         daemon=True).start()
+        time.sleep(0.2)
+        c = socket.create_connection(("127.0.0.1", port), timeout=2)
+        self.assertEqual(c.recv(16), b"")
+        c.close()
+        self.assertIn("REFUSED a connection from 127.0.0.1", log.getvalue())
+        bus.stopped.set()
+
+    def test_no_serial_port(self):
+        src = open(toolsim.__file__).read()
+        self.assertNotIn("import serial", src)
 
 
 if __name__ == "__main__":

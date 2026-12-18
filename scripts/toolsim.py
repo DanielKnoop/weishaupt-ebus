@@ -2,18 +2,18 @@
 """Simulated installation for the vendor service tool: a closed eBUS loop that the tool connects
 to as if to its own adapter.
 
-    scripts/toolsim.py <profile.toml> [--tcp HOST:PORT | --serial COMx] [--handshake | --passive]
-                       [--log FILE] [--state FILE] [--unknown nan|zero|silent] [--no-echo] [--trace]
+    scripts/toolsim.py <profile.toml> --bind <address> --allow <address of the tool's PC>
+                       [--port 63154] [--log FILE] [--state FILE] [--unknown nan|zero|silent]
+                       [--no-echo] [--trace]
 
-The tool (docs/vendor-tool-simulator.md) reaches the simulator one of two ways:
+The tool (docs/vendor-tool-simulator.md) reaches the simulator by TCP, its connection type
+"Mobile": it connects to the host name `cocopc`, port 63154, and runs its adapter handshake.
+The simulator stays silent until the request that switches the adapter to transparent mode,
+answers it, then starts the bus and plays the adapter for the tool's send frames.
 
-- **TCP**, the tool's connection type "Mobile": the tool connects to the host name `cocopc`,
-  port 63154, and runs its adapter handshake. The simulator stays silent until the request that
-  switches the adapter to transparent mode, answers it, then starts the bus and plays the adapter
-  for the tool's send frames (`--handshake`, the default with --tcp).
-- **A virtual serial port** (com0com), the tool's connection type "PC-CXe-Adapter", which the
-  tool treats as a passive adapter: no handshake, raw eBUS at once (`--passive`, the default with
-  --serial). Only a com0com port is opened, never another one: a real adapter is never driven.
+The simulator is a TCP server and nothing else: it never opens a serial port, so no adapter, and
+no real bus, can be in its loop. It listens on one address (`--bind`, never a wildcard) and
+accepts the tool's PC only (`--allow`); any other peer is refused and logged.
 
 Behind the link the bus is simulated symbol by symbol, with the wire helpers of busim.py: a SYN
 every 40 ms while nobody holds the bus, the echo of every byte the tool sends, and the slaves of
@@ -397,20 +397,6 @@ def sum16(data):
     return [(t >> 8) & 0xFF, t & 0xFF]
 
 
-class PassiveLink:
-    """Connection type "PC-CXe-Adapter": raw eBUS from the first byte."""
-
-    def __init__(self, bus):
-        self.bus = bus
-        bus.adapter_acks = False
-        bus.running.set()
-
-    def received(self, data):
-        if self.bus.trace:
-            self.bus.note(f"rx {hx(data)}")
-        self.bus.received(data)
-
-
 class ActiveLink:
     """Connection type "Mobile": the tool talks to an active adapter.
 
@@ -493,16 +479,28 @@ class ActiveLink:
         return len(self.buf) if nxt < 0 else nxt
 
 
-def serve_tcp(bus, host, port, handshake):
+WILDCARDS = {"", "0.0.0.0", "::", "*"}
+
+
+def serve_tcp(bus, host, port, allow):
+    """Accepts the tool from the addresses in `allow` only; one connection at a time."""
+    if host in WILDCARDS:
+        raise SystemExit("--bind: one address of this machine, never all interfaces")
+    if not allow:
+        raise SystemExit("--allow: the address of the tool's PC is required")
     server = socket.create_server((host, port))
-    bus.note(f"listening on {host}:{port} ({'handshake' if handshake else 'passive'})")
+    bus.note(f"listening on {host}:{port}, accepting {', '.join(sorted(allow))} only")
     while not bus.stopped.is_set():
         conn, peer = server.accept()
+        if peer[0] not in allow:
+            bus.note(f"REFUSED a connection from {peer[0]} (not in --allow)")
+            conn.close()
+            continue
         conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         bus.note(f"tool connected from {peer[0]}")
         bus.write = conn.sendall
         bus._release()
-        link = ActiveLink(bus) if handshake else PassiveLink(bus)
+        link = ActiveLink(bus)
         try:
             while True:
                 data = conn.recv(256)
@@ -515,27 +513,6 @@ def serve_tcp(bus, host, port, handshake):
         bus.write = None
         bus.note("tool disconnected")
         conn.close()
-
-
-def serve_serial(bus, name, handshake):
-    try:
-        import serial
-        from serial.tools import list_ports
-    except ImportError:
-        sys.exit("--serial needs pyserial (pip install pyserial)")
-    ports = {p.device.upper(): p for p in list_ports.comports()}
-    p = ports.get(name.upper())
-    desc = " ".join(str(x) for x in (p.description, p.manufacturer, p.hwid)) if p else ""
-    if "com0com" not in desc.lower() and "cnc" not in desc.lower():
-        sys.exit(f"{name}: not a com0com port ({desc or 'not found'}); the simulator opens a virtual port only")
-    port = serial.Serial(name, 2400, timeout=0.05)
-    bus.write = port.write
-    bus.note(f"serial {name} open ({'handshake' if handshake else 'passive'})")
-    link = ActiveLink(bus) if handshake else PassiveLink(bus)
-    while not bus.stopped.is_set():
-        data = port.read(256)
-        if data:
-            link.received(data)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -604,12 +581,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("profile")
     ap.add_argument("--fixtures", default=os.path.join(ROOT, "evidence", "fixtures.toml"))
-    link = ap.add_mutually_exclusive_group()
-    link.add_argument("--tcp", default=None, help=f"HOST:PORT to listen on (default 127.0.0.1:{DEFAULT_PORT})")
-    link.add_argument("--serial", help="a com0com port (Windows)")
-    mode = ap.add_mutually_exclusive_group()
-    mode.add_argument("--handshake", action="store_true", help="answer the tool's adapter handshake first")
-    mode.add_argument("--passive", action="store_true", help="raw eBUS from the first byte")
+    ap.add_argument("--bind", required=True,
+                    help="the address of this machine the tool's PC reaches (its LAN address); never a wildcard")
+    ap.add_argument("--allow", required=True, action="append",
+                    help="the address of the tool's PC; every other peer is refused (repeat for more)")
+    ap.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"default {DEFAULT_PORT}, fixed in the tool")
     ap.add_argument("--unknown", choices=("nan", "zero", "silent"), default="nan",
                     help="a register the state does not hold: 0x8000, 0, or no answer")
     ap.add_argument("--no-echo", action="store_true", help="do not echo the tool's bytes")
@@ -646,11 +622,7 @@ def main():
     threading.Thread(target=bus.run_syn, daemon=True).start()
     threading.Thread(target=console, args=(bus, devices, a.state), daemon=True).start()
     try:
-        if a.serial:
-            serve_serial(bus, a.serial, a.handshake)
-        else:
-            host, _, port = (a.tcp or f"127.0.0.1:{DEFAULT_PORT}").rpartition(":")
-            serve_tcp(bus, host or "127.0.0.1", int(port), not a.passive)
+        serve_tcp(bus, a.bind, a.port, set(a.allow))
     except KeyboardInterrupt:
         save(devices, a.state, bus)
 

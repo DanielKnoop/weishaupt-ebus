@@ -20,8 +20,11 @@ service, the register or memory address, and the screen it was opened from.
 - **The real adapter is unplugged from the service PC for every simulator session.** Only that
   guarantees rule 7. The tool's port settings alone do not: one wrong click in its interface
   dialog would reach the real bus.
-- No eBUS adapter is in the loop. With `--serial`, the simulator opens a com0com port only and
-  refuses any other.
+- No eBUS adapter is in the loop. The simulator is a TCP server and nothing else: it has no code
+  that opens a serial port.
+- It listens on one address of the Mac (`--bind`, its LAN address, never all interfaces). It
+  accepts connections only from the address of the tool's PC (`--allow`); any other connection is
+  closed at once and logged as `REFUSED`.
 - Writes the tool sends (`50 23`, `09 03`) go to the virtual devices only. They change the
   simulated state, so a later read shows the written value.
 - The tool rewrites its interface settings file (`Cxe.Ini`) when the connection changes. Copy the
@@ -39,8 +42,8 @@ types"). The interface dialog of the tool's "CoCo" protocol offers four connecti
 | Type | What the tool does | Simulator |
 |---|---|---|
 | Adapter direct, adapter by modem | the vendor adapter's handshake on a COM port | not used |
-| **PC-CXe-Adapter** | treats the adapter as passive: no handshake, raw eBUS on the COM port at once | `--serial COMn` (route B) |
-| **Mobile** | ignores the COM port and connects by TCP to the host name `cocopc`, port 63154, then runs the handshake | `--tcp` (route A) |
+| **PC-CXe-Adapter** | treats the adapter as passive: no handshake, raw eBUS on the COM port at once | not used: the simulator opens no serial port |
+| **Mobile** | ignores the COM port and connects by TCP to the host name `cocopc`, port 63154, then runs the handshake | the only route |
 
 The handshake on the TCP route is a few ten-byte requests: two version reads, then a request that
 switches the adapter to "transparent mode". The tool accepts the switch when the answer frame comes
@@ -48,68 +51,72 @@ back, or when any `aa` byte arrives. The simulator does not answer the version r
 retries each one four times, about four seconds in all). It answers the switch with that frame and
 starts the bus. Its answers are its own, not those of a real adapter.
 
-After the switch, on both routes, the tool reads the raw bus. How it sends differs. Read from its
-code:
+After the switch the tool reads the raw bus. Read from its code, it sends each telegram to the
+adapter as a frame: `0d 00 00 40 00 00`, the telegram unescaped without CRC, a 16-bit sum. It
+sends no SYN and no acknowledgement. The simulator plays the adapter, with its own guess of what a
+real one does:
+- it puts the telegram on the simulated bus, so its wire form comes back to the tool;
+- the slave answers;
+- the simulator acknowledges the answer and sends a SYN.
 
-- **Passive type (route B).** The tool does the bus work. Before each telegram it sends a SYN of
-  its own, waits 20 ms, then sends the master part in its wire form (escaped, with the eBUS CRC).
-  It checks the slave's answer, then sends the acknowledgement and a SYN. With one option clear
-  (taken to be *HW-Echo* unticked, not traced to the box), it expects its own bytes back and skips
-  them. The simulator echoes every byte (`--no-echo` turns that off).
-- **"Mobile" (route A).** The tool sends each telegram to the adapter as a frame:
-  `0d 00 00 40 00 00`, the telegram unescaped without CRC, a 16-bit sum. It sends no SYN and no
-  acknowledgement. The simulator plays the adapter, with its own guess of what a real one does: it
-  puts the telegram on the simulated bus, so its wire form comes back to the tool; the slave
-  answers; the simulator acknowledges the answer and sends a SYN. Bytes outside a frame are taken
-  as raw bus symbols.
-
-On both routes the simulator sends a SYN every 40 ms while nobody holds the bus.
+Bytes outside a frame are taken as raw bus symbols and echoed (`--no-echo` turns the echo off).
+The simulator sends a SYN every 40 ms while nobody holds the bus.
 `--trace` logs every chunk the tool sends, as hex, before parsing. With it, a first session shows
 what the tool really sends even where the simulator's guess is wrong.
 
 ## Where it runs
 
-On the **Windows service PC**, where the tool is installed and the owner runs it. A Windows VM on
-the Mac is not used. It would mean running the vendor software on the Mac, which the project does
-not do, and com0com has no ARM64 build.
+The tool runs on the **Windows service PC**, where it is installed; the owner operates it. The
+simulator runs on the **Mac**, which has the workbench and Python, and the PC reaches it over the
+local network. A Windows VM on the Mac is not used: it would mean running the vendor software on
+the Mac, which the project does not do.
 
-### Route A: TCP, connection type "Mobile" (preferred)
+### The owner's checklist
 
-Nothing to install on the PC.
+The two addresses are found at run time. They are never written into this repository (rule 4).
 
-1. Unplug the real eBUS adapter from the PC.
-2. Copy `Cxe.Ini`.
-3. As administrator, add one line to `C:\Windows\System32\drivers\etc\hosts`:
-   `<IP of the machine that runs the simulator>  cocopc`. Use `127.0.0.1` if the simulator runs
-   on the PC itself. The tool looks the name up, so the hosts file decides where it connects.
-4. Start the simulator, with `--trace` for the first session:
-   - on the PC, with Python 3.11 or later: `python scripts\toolsim.py <profile> --log <file>`;
-   - on another machine of the same network, the Mac for instance: add `--tcp 0.0.0.0:63154`, and
-     let port 63154 in.
+1. **Unplug the real eBUS adapter from the PC.**
+2. Copy `Cxe.Ini`, beside the tool's program, to a safe place.
+3. Note the two addresses:
+   - the Mac's, on the network the PC uses. In a Terminal on the Mac, `ipconfig getifaddr en0`
+     gives it for Wi-Fi; try `en1` for Ethernet if that gives nothing;
+   - the PC's. In a command prompt on the PC, `ipconfig` gives it as the "IPv4 Address" of the
+     adapter that is connected.
+4. On the PC, open Notepad as administrator, then open `C:\Windows\System32\drivers\etc\hosts`.
+   Add one line at the end, with the Mac's address, and save:
 
-   The Mac is the simpler choice: it has the workbench and Python already. To run on the PC, the PC
-   needs Python 3.11 or later and a copy of the workbench (`scripts/`, `bench/profiles/`,
-   `evidence/fixtures.toml`).
-5. In the tool (the build whose executable name ends in `b`), open the interface dialog. Choose
+   ```
+   <Mac address>  cocopc
+   ```
+
+   The tool looks the name `cocopc` up, so this line decides where it connects.
+5. On the Mac, start the simulator, with `--trace` for the first sessions:
+
+   ```
+   python3 scripts/toolsim.py bench/profiles/two-wtc-gb-manager-two-em.toml \
+       --bind <Mac address> --allow <PC address> --trace --log toolsim.log --state toolsim-state.json
+   ```
+
+   macOS may ask whether Python may accept incoming connections: allow it.
+6. In the tool (the build whose executable name ends in `b`), open the interface dialog. Choose
    the connection type "Mobile", PC address `$FF`, then connect. The simulator logs
-   `transparent mode: the bus starts`.
+   `tool connected from <PC address>`, then `transparent mode: the bus starts`.
 
-### Route B: virtual COM port, connection type "PC-CXe-Adapter"
+**Afterwards:**
 
-Needed only if "Mobile" is missing from the `b` build. It requires installing com0com, a signed
-virtual null-modem driver; ask the owner before downloading it. Then:
+1. In the tool, disconnect, then quit it.
+2. Type `quit` in the simulator, which saves the state.
+3. On the PC, open the hosts file as administrator again, delete the `cocopc` line, and save.
+4. Put the saved `Cxe.Ini` back.
+5. Plug the real adapter back in only for a real session, after the restored settings are checked.
 
-1. Create a pair. Give the tool's end a free number from COM1 to COM8 (the dialog offers no other),
-   one that is not the real adapter's.
-2. Start `python scripts\toolsim.py <profile> --serial CNCB0 --log <file>` (pyserial installed).
-3. In the tool, choose the connection type "PC-CXe-Adapter", the COM number of the tool's end,
-   PC address `$FF`, and leave *HW-Echo* unticked. The version label should read
-   "Passiv-Adapter".
+If "Mobile" is missing from the `b` build, nothing more can be done with this simulator. The
+passive COM route would need a virtual serial port driver on the PC, and a separate decision.
 
 ## Running a session
 
 ```
-python3 scripts/toolsim.py bench/profiles/two-wtc-gb-manager-two-em.toml --log toolsim.log --state toolsim-state.json
+python3 scripts/toolsim.py <profile> --bind <Mac address> --allow <PC address> [--trace] [--log FILE] [--state FILE]
 ```
 
 - **Profile.** Any profile of `bench/profiles/` (format: `bench/profiles/README.md`). Each device
@@ -156,9 +163,9 @@ say why.
 
 ## First session log
 
-*Scripted, 2026-12-18, on the Mac:* a test client sends what the tool's code sends, on both routes:
-the handshake and send frames of "Mobile"; its own SYN, the master part, ACK and SYN of the
-passive type. The bytes are from the code, not from the tool itself. It reads the boiler's EEPROM at `0x0200` and registers 12 and 13 of the system
+*Scripted, 2026-12-18, on the Mac:* a test client sends what the tool's code sends on "Mobile": the
+handshake, then send frames. The bytes are from the code, not from the tool itself. A connection
+from an address not allowed is refused and logged. It reads the boiler's EEPROM at `0x0200` and registers 12 and 13 of the system
 manager. It writes register 37 (`BlockingTime`) and reads it back, by `50 22` and by `09 02`. It
 reads an unknown register, and asks an absent slave for its identification. All are answered as
 above (`tests/test_toolsim.py`, which runs in `python3 -m unittest discover -s tests`).
@@ -168,8 +175,8 @@ above (`tests/test_toolsim.py`, which runs in `python3 -m unittest discover -s t
 1. whether the `b` build offers "Mobile", and whether its handshake goes through on the TCP route;
 2. what the tool sends on each route, and whether the simulator's reply as the adapter (the bus
    traffic, its acknowledgement and SYN) is what the tool reads (`--trace`);
-3. which echo setting works on the passive route, and whether the tool's timing tolerates the
-   simulated bus (one byte every 4.2 ms, SYN every 40 ms).
+3. whether the tool's timing tolerates the simulated bus (one byte every 4.2 ms, SYN every 40 ms)
+   over the network.
 
 Then: the bus scan, one window per device of the profile (identification, info values,
 parameters), one history tab (selector write `09 03`, then reads), each logged under its marker.
