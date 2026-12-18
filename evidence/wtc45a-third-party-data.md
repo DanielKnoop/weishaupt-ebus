@@ -368,3 +368,11 @@ at a time, with IDs the source does not publish, and the only 12.00 request it s
 `c1 62 3d` (seven bytes from `0x3d`). So the message has no fixture: the dump rows are the bytes,
 not a telegram of this request. Still open from proposal 1: a request and answer of this ID on a
 12.00 automat, the scale of P37, and a second automat 12.00.
+
+## Addition of 2026-12-18 — `50 14` read one byte off
+
+The master part of `50 14` is laid out as in [hcmode-layout.md](hcmode-layout.md): `03 00 1f b3 9c
+00 ff` is a setpoint of 31.70 and a room temperature of -100, `03 00 23 cd 9c 00 ff` 35.80 and -100,
+next to the `05 07` demand of 31.69 and 35.81 of the same capture. The "31.0, 35.0" and the room
+temperatures of about -99 above come from the former layout. The telegram is still refused, as an
+unanswered exchange ("invalid position"), not for its range.

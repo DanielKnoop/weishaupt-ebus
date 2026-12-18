@@ -116,3 +116,10 @@ Left out, read on the three modules the same day:
 | `OutsideTemp` `0c 00` | `18 fc` (-100.0) on `51` and `52` | no sensor; on `50` it is the value of the system manager, already in lot A |
 | `ErrorStatus` `01 00`, `ConfigStatus` `10 00` | 0; 76 on `50`, 1024 on `51` and `52` | zero cannot be told from an unused register; meaning of the configuration value not known |
 | weekly programs, holiday settings, choices with value lists | not read for this record | later lot |
+
+## Addition of 2026-12-18 — the room controllers' setpoint in `50 14`
+
+The "43" of the second and third room controller (point 4, `SupplyHCSetTemp`) was read with the
+layout of that time, whole degrees only; with the layout of [hcmode-layout.md](hcmode-layout.md)
+they send 43.00 and 43.80. The module `52` answers 43.0 to its own register: its copy is not the
+room unit's 43.8 in that snapshot (the answers of the modules are unchanged).

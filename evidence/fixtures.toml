@@ -1088,7 +1088,7 @@ type = "passive"
 qq = "30"
 where = "text"
 readings = [
-  { message = "HcMode", master = "01 00 31 4d 1b 08 ff", slave = "00 00 00 80 00 0b 04 a4 10", expect = { supplyhctemp = "-", outsidetemp = 11.0 }, case = "not-available" },
+  { message = "HcMode", master = "01 00 31 4d 1b 08 ff", slave = "00 00 00 80 00 0b 04 a4 10", expect = { supplyhcsettemp = 49.3, roomtemp = 27, supplyhctemp = "-", outsidetemp = 11.0 }, case = "not-available" },
 ]
 
 # em-hcmode: capture with the source of each exchange
@@ -1100,7 +1100,7 @@ type = "passive"
 qq = "30"
 where = "row"
 readings = [
-  { message = "HcMode", master = "01 00 06 4d 17 08 ff", slave = "00 00 00 80 00 0b 04 a4 10", expect = { roomtemp = 23.3, supplyhctemp = "-", outsidetemp = 11.0, boilermcboosttemp = 2.0, supplyhcmaxtemp = 82.0, supplyhcmintemp = 8.0 }, case = "not-available" },
+  { message = "HcMode", master = "01 00 06 4d 17 08 ff", slave = "00 00 00 80 00 0b 04 a4 10", expect = { supplyhcsettemp = 6.3, roomtemp = 23, supplyhctemp = "-", outsidetemp = 11.0, boilermcboosttemp = 2.0, supplyhcmaxtemp = 82.0, supplyhcmintemp = 8.0 }, case = "not-available" },
 ]
 
 # em-hcmode: a module without outside sensor answers -100.0 there (refused by ebusd up to release 0.4.3)
@@ -1112,7 +1112,7 @@ type = "passive"
 qq = "70"
 where = "row"
 readings = [
-  { message = "HcMode", master = "01 00 05 e6 17 08 ff", slave = "00 00 00 19 00 9c 04 96 10", expect = { roomtemp = 23.9, supplyhctemp = 25.0, outsidetemp = -100.0, boilermcboosttemp = 2.0, supplyhcmaxtemp = 75.0, supplyhcmintemp = 8.0 }, case = "no-sensor", note = "outside temperature 00 9c: -100.0, the module has no outside sensor" },
+  { message = "HcMode", master = "01 00 05 e6 17 08 ff", slave = "00 00 00 19 00 9c 04 96 10", expect = { supplyhcsettemp = 5.9, roomtemp = 23, supplyhctemp = 25.0, outsidetemp = -100.0, boilermcboosttemp = 2.0, supplyhcmaxtemp = 75.0, supplyhcmintemp = 8.0 }, case = "no-sensor", note = "outside temperature 00 9c: -100.0, the module has no outside sensor" },
 ]
 
 # em-hcmode, the same on the third circuit
@@ -1124,7 +1124,7 @@ type = "passive"
 qq = "f0"
 where = "row"
 readings = [
-  { message = "HcMode", master = "03 00 1b b3 17 00 ff", slave = "00 01 cd 19 00 9c 02 96 10", expect = { roomtemp = 23.7, supplyhctemp = 25.8, outsidetemp = -100.0, boilermcboosttemp = 1.0, supplyhcmaxtemp = 75.0, supplyhcmintemp = 8.0 }, case = "no-sensor", note = "outside temperature 00 9c: -100.0, the module has no outside sensor" },
+  { message = "HcMode", master = "03 00 1b b3 17 00 ff", slave = "00 01 cd 19 00 9c 02 96 10", expect = { supplyhcsettemp = 27.7, roomtemp = 23, supplyhctemp = 25.8, outsidetemp = -100.0, boilermcboosttemp = 1.0, supplyhcmaxtemp = 75.0, supplyhcmintemp = 8.0 }, case = "no-sensor", note = "outside temperature 00 9c: -100.0, the module has no outside sensor" },
 ]
 
 # em1-clock-program: the hour, read with the hex command

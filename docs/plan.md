@@ -1161,6 +1161,20 @@ The vendor's network gateway, studied for replacing it and for running beside it
 
 ### Needs the owner
 
+- **`HcMode` (`50 14`) master part read one byte off: corrected on a local fork branch, not
+  released** (2026-12-18, [record](../evidence/hcmode-layout.md)). Fork branch `hcmode-layout`
+  on `weishaupt` `620132f` (3.4.0), one commit `5f91c28`: byte 1 ignored, `SupplyHCSetTemp`
+  bytes 2–3 whole degrees then 1/256 (`SIR` divisor 256), `RoomTemp` byte 4 signed whole degrees
+  (`SCH`), byte 6 ignored. Proof: the setpoints in our own telegrams equal the room units'
+  `SupplyHCSetTemp` registers of the same snapshot (42.3, 43.0, 43.8, 19.4); a room unit without
+  room temperature sends exactly -100; the report of a WTC 15-A in
+  `aghulas/ebusd-configuration#3` and the WTC 45-A capture agree. Field names unchanged, CSV types
+  of the two fields changed: the integration's comparison of field types marks `em*/HcMode` as
+  "differs" when ebusd and the client's metadata are on different sides of the change, so the
+  clients go out with it, as for 3.1.0. Version: 3.5.0 if the owner takes it as a minor (the
+  3.1.0 precedent), 4.0.0 by the strict rule (the integration accepts `<4.0`). Integration and
+  bench green. Open: byte 6 (`5a` = hot-water setpoint 45 on #3, one value, not compared with a
+  register).
 - **WRSol 2.0 registers: released as 3.4.0 on 2026-12-17** (owner's word « Oui, publie 3.4.0 »; labels accepted, fork `620132f`; bench 8 + 8 runs passed on the second full run, the first had one fork run miss the scan of `18` on `two-wtc-gb-manager-two-em`, passed 3 of 3 alone; download: shasum OK, `--checkconfig` 1 382 messages). Prepared as: fork branch
   `wrsol-20` on `weishaupt` `aba714e` (3.3.0), two commits: `tem/15..sol.SW2522` again, without
   `Id`, with seven `09 00` reads (buffer tank top / bottom, collector, collector maximum, partial
