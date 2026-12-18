@@ -1260,11 +1260,16 @@ the same branch.
 `kromschroeder/15.w.ka` loads for any Kromschröder device at `15`, a WCM-SOL module included
 (vendor tool: second ID byte 4, [record](../evidence/vendor-tool-against-new-data.md) §3).
 **The ID part of the file name cannot tell them apart:** ebusd 26.1 (`src/ebusd/scan.cpp`)
-lowercases the scanned ID and drops every character that is not a letter, digit or `_`, then
-takes a file whose ID equals the scanned one or the scanned one less trailing digits. The KA's ID
-bytes are `57 01 00 41 20` and ebusd reads them as `w` (bench log: `read scan config file
-kromschroeder/15.w.ka.csv for ID "w", SW6618`); the second byte, binary, is lost, and every
-Kromschröder device reads as `w` (room units `02`, modules `03` as well). Options:
+decodes the five ID bytes as a string that ends at the first `00` and shows a byte below `0x20`
+as a space (`StringDataType::readSymbols`), then lowercases it, drops every character that is not
+a letter, digit or `_`, and takes a file whose ID equals the result or the result less trailing
+digits (no prefix match). The KA's ID bytes `57 01 00 41 20` give `W ` and then `w` (bench log:
+`read scan config file kromschroeder/15.w.ka.csv for ID "w", SW6618`): the second byte is lost,
+so the KA file cannot be narrowed by its ID. Whether `15.w.ka` really loads on a WCM-SOL
+depends on the WCM-SOL's bytes 3 to 5: if a `00` follows its second byte (`04`), as on the KA,
+room units and modules here, its ID is `w` and the KA file loads; if letters follow, it is not
+`w` and the KA file does not load. Tiff1112's raw `07 04` answer at `15` / `f6` (roadmap (b),
+FHEM 61017) settles it. Options if it is `w`:
 - (A) `15.w.ka.SW6618`: a WCM-SOL with other software gets no file, but so does a KA with other
   software (the only KA scanned is 6618; the WCM-COM reports a KA with "software 266");
 - (B) keep `15.w.ka`, and give the future WCM-SOL file a software suffix

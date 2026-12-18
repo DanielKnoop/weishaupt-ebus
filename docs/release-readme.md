@@ -499,9 +499,10 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   `75.w.fs2`, `f5.w.fs3` (the room-unit addresses of circuits 1, 2 and 3), and `broadcast.csv`.
   The numbers are the vendor's circuit numbers. The folder also holds the upstream Wolf files that
   share it (the official configuration keeps Kromschröder and Wolf definitions in one folder).
-- `tem/15..wrsol.SW2522` (from 3.4.0; `15..sol.SW2522`, circuit `sol`, up to 3.6.x) — the WRSol 2.0 solar controller (circuit `wrsol`), which
-  answers the scan at `15` as manufacturer TEM with software 2522 (display version 2.51),
-  whatever its device ID: storage tank top and bottom (named buffer tank up to 3.6.x), collector and collector maximum
+- `tem/15..wrsol.SW2522` (from 3.4.0; `15..sol.SW2522` up to 3.6.x) — the WRSol 2.0 solar
+  controller (circuit `wrsol`, `sol` up to 3.6.x), which answers the scan at `15` as
+  manufacturer TEM with software 2522 (display version 2.51), whatever its device ID: storage
+  tank top and bottom (named buffer tank up to 3.6.x), collector and collector maximum
   temperatures, partial and total yield, solar pump hours; read only, with `09 00`, third-party
   data. `tem/fc..wrsol.SW2422` (from 3.7.0) — the WRSol at internal version 2.40 (circuit
   `wrsol`, as the 2.0), which answers the scan at `fc` (master `f7`) as `TEM;WRSol;2422;1112`: the same
@@ -611,8 +612,8 @@ The history of every release is in
   temperature the setpoint's fraction. Field names are unchanged. **On the gas boilers with
   automat software 03.15 (`ga315`):** P20 and P30 are also read from memory
   (`InstallerParameters2`, `InstallerParameters3`), read only, next to the display reads.
-- **Since 3.4.0, the WRSol 2.0 solar controller:** `tem/15..sol.SW2522` (circuit `sol`; from 3.7.0 `tem/15..wrsol.SW2522`, circuit `wrsol`), device
-  type `solar` in the metadata) with seven values compared with the controller's display: buffer
+- **Since 3.4.0, the WRSol 2.0 solar controller:** `tem/15..sol.SW2522` (circuit `sol`, device
+  type `solar` in the metadata; from 3.7.0 `tem/15..wrsol.SW2522`, circuit `wrsol`) with seven values compared with the controller's display: buffer
   tank top and bottom, collector, collector maximum (reset at midnight), partial and total yield,
   solar pump hours. Read only, with `09 00`. An installation without a WRSol at `15` loads
   exactly what it loaded before.
