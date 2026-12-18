@@ -85,14 +85,20 @@ the table.
 Telegrams of 2026-11-17 (registers beside them) and 2026-11-16 / 2026-11-18 (fixtures), test site; the layout established 2026-12-18 from them
 and from the third-party telegrams above.
 
+Closed 2026-12-18: the room temperature is **truncated** to whole degrees, not rounded. The test
+site's registers (28.2 to 28.4 for a byte of 28) allowed both; the WTC 15-A's room unit sent
+17.8, 17.6, 15.9 and 16.7 as 17, 17, 15 and 16
+([wtc15a-sw0315-third-party-data.md](wtc15a-sw0315-third-party-data.md), section 3).
+
 ## Not verified
 
-- Byte 6: `ff` on the test site and on the WTC 45-A; the WTC 15-A of
-  [#3](https://github.com/aghulas/ebusd-configuration/issues/3) sends `5a`, which the reporter
-  reads as a hot-water setpoint of 45 (halves). One value, not compared with a register of that
-  room unit: left `IGN` until a read of the unit's hot-water setpoint beside such a telegram.
+- Byte 6: `ff` on the test site and on the WTC 45-A. The WTC 15-A of
+  [#3](https://github.com/aghulas/ebusd-configuration/issues/3) sends `5a` by day and `3c` at
+  night, switching at the edges of the room unit's time program, where its hot-water setpoint is
+  45 and its night setpoint 30: twice the hot-water setpoint in force
+  ([wtc15a-sw0315-third-party-data.md](wtc15a-sw0315-third-party-data.md), section 3). Kept
+  `IGN`, with a comment in the definition: no telegram ebusd decodes shows a value other than
+  `ff` (an unanswered `50 14` is refused), and clients read the fields by position.
 - Byte 1: `00` everywhere; meaning not known.
-- Whether the room temperature is rounded or truncated to whole degrees: the registers read
-  28.2 to 28.4 for a byte of 28, which both allow.
 - No room temperature below 0 or setpoint below 0 was seen: the signed types follow from
   `9c` = -100.

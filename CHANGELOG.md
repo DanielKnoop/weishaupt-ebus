@@ -3,6 +3,15 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## Unreleased (draft; 3.7.0 proposed)
+
+- **Room unit's `50 14` (`HcMode`), comments only:** the room temperature is truncated to whole
+  degrees; byte 6, from a WCM-FS without a system manager, is twice the hot-water setpoint in
+  force (`ff` where `50` answers); byte 0 bit 4 a comfort-period candidate. Fields unchanged
+  ([record](evidence/wtc15a-sw0315-third-party-data.md), section 3).
+- **Fixtures and bench:** seven status broadcasts of a WTC 15-A with automat 03.15, and a bench
+  profile `wtc15a-0315-fs` (WCM-FS, no system manager).
+
 ## 3.6.0 (2026-12-18)
 
 3.6.0 rather than 3.5.1: two messages and two metadata entries are added, new content a client

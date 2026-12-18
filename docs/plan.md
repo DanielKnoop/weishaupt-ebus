@@ -1253,6 +1253,14 @@ Done on the branch of the WRSol 2.40 file.
 
 ## Open
 
+### WTC 15-A findings (2026-12-18, not pushed or released) — for 3.7.0
+
+From [wtc15a-sw0315-third-party-data.md](../evidence/wtc15a-sw0315-third-party-data.md),
+sections 1 to 3. Fork branch `hcmode-notes` (from `251b01d`): `HcMode` comments (RoomTemp
+truncated, byte 6 hot-water setpoint in force, byte 0 bit 4 comfort candidate), no field change.
+Workbench: 7 `ga315/Status` fixtures, bench profile `wtc15a-0315-fs`, the open rounding point of
+[hcmode-layout.md](../evidence/hcmode-layout.md) closed.
+
 ### ga315: P31 and P41 from memory (2026-12-18) — released as 3.6.0
 
 Owner's request through turbolooser's contact session, aimed at an announcement as 3.5.1. Fork
