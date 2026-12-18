@@ -345,6 +345,61 @@ class Listener(unittest.TestCase):
         self.assertIn("REFUSED a connection from 127.0.0.1", log.getvalue())
         bus.stopped.set()
 
+class StepMarkers(unittest.TestCase):
+    def test_parse(self):
+        self.assertEqual(toolsim.parse_step("step 3 start FS#1+2 User: mode -> Standby"),
+                         (3, "start", "FS#1+2 User: mode -> Standby"))
+        self.assertEqual(toolsim.parse_step("STEP 3 end"), (3, "end", ""))
+        for bad in ("step x start a", "step 3 start", "step 3 go a", "set 35 reg 1 2", "mark a",
+                    "step 3 start a ] b", "step 3 start " + "a" * 300, "step 3 start a\x01"):
+            self.assertIsNone(toolsim.parse_step(bad), bad)
+
+    def _server(self, allow):
+        profile, devices = toolsim.build(PROFILE, FIXTURES)
+        log = io.StringIO()
+        bus = toolsim.ToolBus(devices, log)
+        srv = socket.create_server(("127.0.0.1", 0))
+        port = srv.getsockname()[1]
+        srv.close()
+        threading.Thread(target=toolsim.serve_steps, args=(bus, "127.0.0.1", port, allow),
+                         daemon=True).start()
+        time.sleep(0.2)
+        return bus, devices, log, port
+
+    def test_markers_logged_state_unchanged(self):
+        bus, devices, log, port = self._server({"127.0.0.1"})
+        before = {a: d.state() for a, d in devices.items()}
+        c = socket.create_connection(("127.0.0.1", port), timeout=2)
+        f = c.makefile("rb")
+        c.sendall(b"step 1 start FS#1+2 User: holiday start 24.12.26\n")
+        self.assertEqual(f.readline(), b"ok\n")
+        self.assertEqual(bus.marker, "step 1: FS#1+2 User: holiday start 24.12.26")
+        c.sendall(b"set 35 reg 274 14\n")
+        self.assertEqual(f.readline(), b"?\n")
+        c.sendall(b"step 1 end\n")
+        self.assertEqual(f.readline(), b"ok\n")
+        c.close()
+        self.assertEqual(bus.marker, "-")
+        text = log.getvalue()
+        self.assertIn("--- step 1 start: FS#1+2 User: holiday start 24.12.26", text)
+        self.assertIn("--- step 1 end:", text)
+        self.assertIn("step marker ignored: 'set 35 reg 274 14'", text)
+        self.assertEqual({a: d.state() for a, d in devices.items()}, before)
+        bus.stopped.set()
+
+    def test_other_peer_and_wildcard_refused(self):
+        bus, devices, log, port = self._server({"192.0.2.1"})
+        c = socket.create_connection(("127.0.0.1", port), timeout=2)
+        self.assertEqual(c.recv(16), b"")
+        c.close()
+        self.assertIn("REFUSED a step-marker connection from 127.0.0.1", log.getvalue())
+        for host in ("0.0.0.0", "::", ""):
+            with self.assertRaises(SystemExit):
+                toolsim.serve_steps(bus, host, 0, {"127.0.0.1"})
+        bus.stopped.set()
+
+
+class ListenerSerial(unittest.TestCase):
     def test_no_serial_port(self):
         src = open(toolsim.__file__).read()
         self.assertNotIn("import serial", src)

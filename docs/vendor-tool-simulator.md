@@ -146,7 +146,7 @@ serial port driver on the PC, and a separate decision.
 ## Running a session
 
 ```
-python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--tree <release CSV tree>] [--no-cyclic] [--trace] [--log FILE] [--state FILE]
+python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--tree <release CSV tree>] [--no-cyclic] [--step-port 63155] [--trace] [--log FILE] [--state FILE]
 ```
 
 - **Profile.** Any profile of `bench/profiles/` (format: `bench/profiles/README.md`). Each device
@@ -196,6 +196,33 @@ open the screen, wait until every value is shown, and note what it displays. The
 log: each label against its telegram and the value the simulator gave. To see how a value is shown,
 `set` it to a chosen raw value, refresh the screen, and note the display. For example: `0x8000`, a
 negative value, each index of a value list.
+
+## Batches of steps
+
+Each screen as a separate exchange costs minutes of messages for seconds of bus. A batch runs
+10–20 steps in a row instead:
+
+1. **Plan.** One line per step: window, tab, field, value before, value after, register if known.
+   A read (opening a tab, `Read`) is a step too. Writes go to the simulator only.
+2. **Approval.** The owner approves the whole batch once, in the chat of the session that drives
+   the tool.
+3. **Run.** With `--step-port`, the PC that drives the tool sends one line before and after each
+   step to that port (same address and peers as the tool's): `step <n> start <text>`, then
+   `step <n> end`. The simulator writes them into the log and answers `ok`; any other line is
+   logged as ignored and answered `?`, and changes nothing. The run stops at the first dialog of
+   the tool, refusal or unexpected screen, and reports it with the step number.
+4. **Report.** `python3 scripts/toolsim_report.py <log> --tree <release CSV tree> [--steps a-b]`
+   gives, per step: each write (target, register, bytes, decoded value, value before and after in
+   the state, the message of the release that defines the register and the service ebusd writes
+   it with), the registers answered "not available", and what the simulator could not parse. A
+   step without an end marker is flagged as interrupted.
+
+From a Windows PC, one marker line, for example in PowerShell:
+
+```
+$c = [Net.Sockets.TcpClient]::new('<simulator address>', 63155); $w = [IO.StreamWriter]::new($c.GetStream()); $w.AutoFlush = $true
+$w.WriteLine('step 1 start FS#1+2 User: type of operation (0) -> (3)'); ...; $w.WriteLine('step 1 end'); $c.Close()
+```
 
 ## Log
 

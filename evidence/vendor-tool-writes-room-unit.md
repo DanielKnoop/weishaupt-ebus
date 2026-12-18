@@ -1,0 +1,82 @@
+# Vendor service tool: what its Write buttons send to a room unit (simulated bus, 2026-12-18)
+
+## What
+
+The Write buttons of the vendor's service tool (WCM-Diagnose 5.5.19, the build with the
+Development menu) on the window of room unit `35` (`FS#1+2`), pressed against the simulator
+`scripts/toolsim.py` ([doc](../docs/vendor-tool-simulator.md)) and never against a device.
+Purpose: the write formats of the tool, to compare with what ebusd and the bridge write
+([choice-date-program-writes.md](choice-date-program-writes.md),
+[settings-writes.md](settings-writes.md), [register-write-crc.md](register-write-crc.md)).
+
+## How it was established
+
+- **Closed loop.** The tool ran on a second Windows PC without an eBUS adapter or COM port, and
+  reached the simulator by its connection type "Mobile" over TCP; the simulator opens no serial
+  port. Every write went to the simulated state of the profile `two-wtc-gb-manager-two-em`,
+  seeded from `evidence/fixtures.toml` and `bench/toolsim-readings.toml`.
+- **One change at a time.** The owner approved the Write tests directly in the chat of the
+  session that drove the tool. Each write was announced with its screen, field, old and new
+  value; one field was changed, then Write, then Read. The simulator's log was marked per screen
+  and read after each step (each telegram with the value before and after in the state).
+- What the tool showed after Read is the operator's reading of the screen; the bytes are the
+  simulator's log.
+
+## Findings
+
+All writes used `09 03 <register lo> <register hi> <value lo> <value hi>`, master `ff`, to the
+room unit, acknowledged with an empty answer; no `50 23`, no checksum byte.
+
+| Step | Screen, field, change | Telegrams sent (after `ff 35 09 03 04`) | Read back |
+|---|---|---|---|
+| 1 | Heating 1, Monday pair 1, on 06:30 → 12:30 | `10 14 48 32` (register 5136: off 18:00, on 12:30) | 12:30 / 18:00 |
+| 2 | Heating 1, Tuesday pair 2 empty → 08:00–09:15 | none: the tool would not take an on time before the end of pair 1 (06:30–22:30) and set it to 22:30 itself; Write was not pressed | — |
+| 3 | Heating 1, Wednesday pair 1 empty → 08:00–09:15 | `30 14 25 20` (register 5168: off 09:15, on 08:00) | 08:00 / 09:15 |
+| 4 | Heating 1, Wednesday pair 1 → empty | `30 14 80 80` | --:-- / --:-- |
+| 5 | Engineer HC, 341 minimum supply 8.0 → 23.4 °C | `2b 01 ea 00` (register 299 = 234), then `af 06 00 00` (1711 = 0), `3b 01 ff ff` (315 = 0xffff), `71 09 ff 00` (2417 = 0x00ff) | 23.4; fields 381, 385, 388, 390, 508 still empty |
+| 6 | Engineer HC, 341 back to 8.0 | `2b 01 50 00` only | 8.0 |
+| 7 | User, 111 type of operation "(0) Prog 1" → "(1) Prog 2" | `12 01 0c 00` (274 = 12), then `1b 01 00 00`, `1c 01 00 00`, `1e 01 00 00`, `1f 01 00 00` (283, 284, 286, 287 = 0: holiday start and end, day and month, were 30.10 and 01.11, year 0) | (1) Prog 2 |
+| 8 | User, 111 back to "(0) Prog 1" | `12 01 0b 00` only; the holiday dates stay 0 | (0) Prog 1 |
+| 9 | User, 141 holiday 24.12.26 – 02.01.27 (three lists per date: day, month, year in two digits) | `1b 01 18 00`, `1c 01 0c 00`, `1d 01 1a 00`, `1e 01 02 00`, `1f 01 01 00`, `20 01 1b 00` (283–288: day, month, year of start, then of end) | the dates |
+| 10 | User, 111 → "(3) Standby", holiday dates set | none: at Write the tool showed "8.0 - 20.0" and "Disabled parameter out of limits" and sent nothing; the screen kept "Standby" until a Read brought back "(0) Prog 1" | (0) Prog 1 |
+
+- **A weekly program is written pair by pair.** One telegram per changed pair, register
+  `<day><pair> <program>` as read in [service-tool-ui-exploration.md](service-tool-ui-exploration.md);
+  bytes: off time, then on time, in quarter hours; `80` in both = unused. After Write the tool
+  reads the whole tab again (21 registers). It keeps the three pairs of a day in time order.
+- **Same register, same bytes, another service.** For every register written here that the
+  fork defines (`HCProgram1Mon1`, `HCProgram1Wed1`, `SupplyMinTemp`, `HolidayStart*`,
+  `HolidayEnd*`), ebusd writes the same value bytes to the same register with `50 23` and the
+  Weishaupt checksum. The tool's `09 03` is the plain register write of the room units, the one
+  they use towards their heating modules.
+- **The type of operation.** Register 274 (`OperatingMode`, read only in the fork) took 12 for
+  "(1) Prog 2" and 11 for "(0) Prog 1", as the fork's value list says (11, 12, 13 = programs 1, 2,
+  3). The tool's list numbers its seven entries 0–6 (Prog 1, Prog 2, Prog 3, Standby, Summer,
+  Reduce, Normal), which are not the stored values: the fork's list has 1 = Standby,
+  3 = heating, 4 = setback, 5 = holiday/summer. The values of the other entries were not seen.
+- **Holiday dates.** Six registers, day, month and two-digit year of the start and of the end;
+  the tool shows "--" for a date whose year is 0, even when day and month are stored.
+
+## Write behaviours of the tool that the assistant and the bridge must never copy
+
+1. **It writes fields it could not read.** A field whose register answered "not available"
+   (`0x8000`) is shown empty, and the next Write of the tab writes a value of the tool's own into
+   it (step 5: 0, `0xffff`, `0x00ff`). Not every such field is written (registers 271, 277, 296,
+   298, 306, 1710 and 2588 were not). On a device, a register it cannot read would be overwritten.
+2. **It resets a date it shows as "--".** Writing any field of the User tab wrote 0 into the day
+   and month of a holiday period whose year was 0 (step 7), and the restore did not bring them
+   back (step 8). On a device, a stored date would be lost.
+3. **It refuses a whole tab for one field out of range.** With a holiday period set, the User tab
+   could not be written at all (step 10); the screen then showed a value the device does not
+   hold, until the next Read. Most likely the holiday temperature level (register 317, 0 here as on
+   the installation, [service-tool-ui-exploration.md](service-tool-ui-exploration.md)) is checked
+   against 8.0–20.0 °C once a period is set. *Inferred, not checked.*
+
+The rule for any writer of ours: write only the register of the field the user changed, with a
+value read from the device (or given by the user), and read it back.
+
+## What this does not prove
+
+The simulator proves what the tool sends; a real room unit was not written. Whether a real unit
+accepts a `09 03` from master `ff`, and what it does with the values of behaviours 1 and 2, is
+not known.
