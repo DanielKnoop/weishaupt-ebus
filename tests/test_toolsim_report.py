@@ -55,6 +55,24 @@ class Report(unittest.TestCase):
         self.assertIn("| 1 | FS#1+2 Engineer HC: 341 8.0 -> 23.4 | 3 s | 2 | 1 |  |", md)
         self.assertIn("| 2 | FS#1+2 Heating 1: Mon 1 on 06:30 -> 12:30 | interrupted | 1 | 0 |  |", md)
 
+    def test_coverage(self):
+        lines = LOG.splitlines(True) + [
+            "2026-12-18 16:01:00.000 [-] --- step 4 start: boiler 08 Statistic\n",
+            "2026-12-18 16:01:01.000 [step 4: boiler 08 Statistic] ff 08 5022 05 9a 01 01 00  / 04 00 00 10 00"
+            "  read 410,1\n",
+            "2026-12-18 16:01:02.000 [step 4: boiler 08 Statistic] ff 08 5000 05 09 a2 0e 02 2d  EEPROM 0x000e+11;"
+            " unknown bytes, not answered: 2:000e 2:000f 2:0010 2:0018: no answer\n",
+            "2026-12-18 16:01:03.000 [step 4: boiler 08 Statistic] ff 26 0704 00  no device at 26: no answer\n",
+            "2026-12-18 16:01:04.000 [step 4: boiler 08 Statistic] --- step 4 end: \n",
+        ]
+        md = tr.coverage(tr.parse_steps(lines), DEFS)
+        self.assertIn("| 1 | FS#1+2 Engineer HC: 341 8.0 -> 23.4 | 35 | 4 | 1 | 271 | — |", md)
+        self.assertIn("| 4 | boiler 08 Statistic | 08 | 2 | 2 | — | 4 |", md)
+        self.assertIn("- `35`: 1 registers: 271", md)
+        self.assertIn("- `08`: 4 memory bytes: 2:000e-0010, 2:0018", md)
+        self.assertIn("- no device in the profile at: 26", md)
+        self.assertEqual(tr.coverage(tr.parse_steps(lines), DEFS, {4}).count("| 35 |"), 0)
+
     def test_decode(self):
         self.assertEqual(tr.decode(DEFS[(0x35, 299)]["fields"], [0xEA, 0x00]), "23.4")
         self.assertEqual(tr.decode(DEFS[(0x35, 0x1410)]["fields"], [0x48, 0x32]), "to 18:00, from 12:30")

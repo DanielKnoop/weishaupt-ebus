@@ -224,6 +224,33 @@ $c = [Net.Sockets.TcpClient]::new('<simulator address>', 63155); $w = [IO.Stream
 $w.WriteLine('step 1 start FS#1+2 User: type of operation (0) -> (3)'); ...; $w.WriteLine('step 1 end'); $c.Close()
 ```
 
+## Running another installation of the bench
+
+Any profile of `bench/profiles/` is an installation the simulator can play: its devices, their
+identifications, the readings of their circuits in `evidence/fixtures.toml`, and its own passive
+telegrams (added to the cyclic ones with `--tree`). For a read-only sweep of the tool's windows
+on recorded data only:
+
+    scripts/toolsim.py bench/profiles/<profile>.toml --bind <address> --allow <PC> \
+        --unknown nan --unknown-mem silent --tree <release CSV tree> \
+        --state out/toolsim/<profile>.json --log out/toolsim/<profile>.log --step-port 63155
+
+A register no record holds is answered "no value" (`0x8000`); a memory request with a byte no
+record holds is not answered, and no check byte is computed over a block the records do not
+hold whole: the tool shows nothing that is not on record. Each profile gets its own state file,
+never the one of the installation of the earlier sessions. Then
+
+    scripts/toolsim_report.py out/toolsim/<profile>.log --coverage --tree <release CSV tree>
+
+gives, per step and device, the requests and what a record answered, and per device the
+registers and memory bytes the tool asked for that no record holds: the reads to ask a
+contributor for.
+
+The tool finds participants with `07 04` to a fixed list of addresses (`f6 08 18 38 78 f8 84 35
+f5 1c 3c 7c fc 24 15`): a device of a profile at another address (`05`, `16`, `50`–`57`, `70`,
+`75`) gets no window of its own. A switch of profile is a restart of the simulator, so the tool's
+connection has to be reset on the PC (below).
+
 ## Restarting the simulator
 
 Restart it rarely. When the simulator quits, the tool does not notice that its connection is
