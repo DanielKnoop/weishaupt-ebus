@@ -3,6 +3,22 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.7.0 (not yet released)
+
+- **Gas boilers of the WTC-A series: the boiler ratings P36, P37 (and P38 on `ga12`) read from
+  memory, as the display shows them.** `ga12/InstallerParameters3` (`50 00`, `54 82 1c`: P36
+  `LoadMin` at EEPROM `0x1c`, P37 `LoadMaxHeating` at `0x1e`, P38 `LoadMaxDHW` at `0x24`) and
+  `ga315/InstallerParameters5` (`98 22 1c`: P36, P37), read only; no existing message changes.
+  The automat stores a rating as raw × 0.390625 + 0.39 %, a scale with no integer divisor in
+  ebusd, so the fields take a value list that names each of the 256 raw values: by its whole
+  percent where the panel sets it (the panel stores percent × 2.55 rounded down: `252` → `99`),
+  by the vendor formula to one decimal elsewhere (`253` → `99.2`). The value is the name, as
+  text; in the metadata each name is labelled by its number (decimal comma in fr, de, nl). On the
+  WTC 25-A both equalled the display (32 and 60 %); on the WTC 45-A P37 followed a change on the
+  panel (100 → 99 %), P36 and P38 rest on the vendor table. None of the three requests has been
+  seen answered yet ([record](evidence/vendor-tool-against-new-data.md), section 7;
+  [record](evidence/second-installation-ebus2mqtt.md), section 7).
+
 ## 3.6.0 (2026-12-18)
 
 3.6.0 rather than 3.5.1: two messages and two metadata entries are added, new content a client
