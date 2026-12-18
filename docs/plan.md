@@ -1105,6 +1105,7 @@ registers called "not defined" below has an `@ext` on either.
 | 16 | FHEM 61017 page 13: automat 1200 with WCM-EM `2305` (coisarica), WTC-OB `0510/5101` with `15`/`f6` `W 4241/5100`, `35 W 2730`, `75 W 7203` and a WCM-COM (Tiff1112), `0410/5000` with raw `f6` answer (benoti), `50 14` and `09 02` bytes of a WTC 32-A (baba) | [third-party-forum](../evidence/third-party-forum-and-repositories.md) | no new register | yes, composed: scan results plus status telegrams on record | answers to the owner's own post (FHEM, German; the forum's captcha blocks it so far) |
 | 17 | WTC-OB 20-A H-PEA-nano with WCM-FS 2726 alone (fourth WTC-OB size); room-unit bytes `35 50 22 03 70 05 00` → `02 e1 00` | Seb1980lux, `aghulas/ha-weishaupt#1` | no new register | partial: no `08` identification | `scan result`, a raw capture of a hot-water push, i30 / i40–i47 (asked 2026-12-18) |
 | 18 | WTC 25 automat 1200 (`08 W 1200/0302`, `35 W 2724`) in john30/ebusd discussion #1683 | discussion #1683 | — | identification only | `ga12/InstallerParameters` beside P31/P32/P41/P42: never seen answered by a 1200 (draft waits for the 2026-12-21 slot) |
+| 19 | Second WTC-OB (18-B H-O, 05.20 / 51.03) with room-unit addresses `35` / `75` (both 27.30), WCM-EM at `51` (72.03), no manager: the first installation report; 409 decoded readings, none empty; fault history with F21 / F23 / F43 / W22; service counter 903 against burner hours 3 661 | EOSSCHFRE, `aghulas/weishaupt-ebus#9`, comment 7841340530 ([record](../evidence/report-issue-9.md)) | comments only (fork branch `ob-18b-report`: service counter told apart, bit 7 = fault on a second automat); an oil fault-code list needs the manual and the owner's labels | done (`report-issue-9`, 46 reads, `ob/Status`) | panel values (i19, i40–i48, fault memory 1 and 2), one unit or two at `35` / `75`, raw reads (add-on has no `--enablehex`) |
 
 ### 2. Roadmap
 
@@ -1252,6 +1253,23 @@ map, manual 83258305 (variant 54: TSO/TSU, no buffer sensor) and the panel of th
 Done on the branch of the WRSol 2.40 file.
 
 ## Open
+
+### Second WTC-OB installation report (2026-12-18, local, not pushed)
+
+EOSSCHFRE's installation report on `aghulas/weishaupt-ebus#9` turned into evidence, nothing
+published. Workbench: [report-issue-9.md](../evidence/report-issue-9.md) (raw table from the
+converter plus the decoded diagnostics: statistics, fault history, room units, heating curve),
+profile `bench/profiles/report-issue-9` (passes on 3.6.0, stock and fork), three reading blocks
+in `fixtures.toml`; `scripts/report_to_profile.py` now expects the release's file where the add-on
+loaded it from `weishaupt2mqtt/`; scan attribution of `75` corrected in
+[third-party-forum-and-repositories.md](../evidence/third-party-forum-and-repositories.md); a
+point at slope 14 noted in [heating-curve.md](../evidence/heating-curve.md), the shared store on
+27.30 in [room-units-shared-store.md](../evidence/room-units-shared-store.md). Fork: branch
+`ob-18b-report` (one commit on `weishaupt` `90ab70c`: comments of `ServiceCounter` and
+`_oilFaultKind`, metadata evidence), to merge into `weishaupt` by the main session. Open: the
+panel questions of the record; an oil fault-code list `wtc-ob-faults` from manual 83314005
+(owner's labels); add-on and report proposals in the shared notes (hand-over
+`eosschfre-report-handover.md`).
 
 ### ga315: P31 and P41 from memory (2026-12-18) — released as 3.6.0
 
