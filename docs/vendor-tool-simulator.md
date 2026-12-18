@@ -229,8 +229,9 @@ $w.WriteLine('step 1 start FS#1+2 User: type of operation (0) -> (3)'); ...; $w.
 Restart it rarely. When the simulator quits, the tool does not notice that its connection is
 gone: it keeps "Connect" greyed, sends its bus scan into the closed connection and reports no
 device, and Disconnect does not reset it (seen on 2026-12-18). What reset it once was changing
-the tool's interface (Extras → Options → Interface) and back, which raises an access-level dialog
-that only the owner clears; otherwise the tool must be restarted. Save the state (`save` at the
+the tool's interface (Extras → Options → Interface) to "eBUS", which drops the connection, then
+back to "W-EA/Modem" and Connect; once the access level is set, no dialog comes up (the first
+time it did, and only the owner clears it). Otherwise the tool must be restarted. Save the state (`save` at the
 console) before quitting, and check after the restart that the reloaded state is identical.
 
 ## Log
