@@ -456,6 +456,11 @@ prints for it and a label; the field names the lists its value is read in.
   or automat a number of a range (181 … 188, 191 … 199) stands for. The fault counters'
   `group.n` (`Code36`: 36) is a number of `wtc-gb-faults`; a consumer may join them.
 - `wtc-gb-faults` holds for a WTC-GB only: a WTC 15-A … 32-A gives some numbers other meanings.
+- **List of 3.7.0** (proposed, labels not accepted yet). `wtc-ob-faults` (scheme `wtc-ob`, 55
+  numbers 11–89: the oil automat WTC-OB's warnings and faults, manual 83314005) on `number` of
+  `FaultHistoryEntry1`–`16` on `ob`; the letter is the entry's field `kind` (bit 7 set = F, the
+  opposite of the WTC-GB). Several numbers mean other things than in `wtc-gb-faults` (F30, W35,
+  F37, F38, F41, F47, F55): never look an oil code up in the gas list. Not on `ob/ErrorStatus`.
 - In the sidecar: `[vendor_code_lists.<id>]` (`scheme`, `label`, `source`, `evidence`,
   `status`, `entries`) and `[[vendor_code_list_use]]` (`circuits`, `messages`, `field`,
   `lists`, `evidence`); the record is added to the message's `evidence`. The CSV is not
