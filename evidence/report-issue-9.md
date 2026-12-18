@@ -16,7 +16,8 @@ two room-unit addresses and one heating module, no system manager. Two JSON file
 comment 7841340530 of `aghulas/weishaupt-ebus#9` (2026-12-18, 13:10 UTC, by GitHub user
 `EOSSCHFRE`): the installation report (the table above) and the integration's config-entry
 diagnostics (the decoded values below). Made with the add-on Weishaupt2MQTT 0.4.4 (its bundled
-ebusd, which runs without `--enablehex`) and ha-weishaupt 2.4.1, definitions 3.5.0, writes off.
+ebusd, started without `--enablehex`: the add-on's option `report_raw_reads` was off, its
+default) and ha-weishaupt 2.4.1, definitions 3.5.0, writes off.
 Third-party data, read only; nothing was sent to this bus from here.
 
 **Compared with a panel: nothing.** No display value of the boiler or the room unit was given
@@ -72,7 +73,7 @@ are left out: they describe the household and show nothing about the definitions
 | Message | Decoded | Remark |
 |---|---|---|
 | `Status` (broadcast from `f1`) | `1;ControlRelease;…;71;53;-;33;11.0;3.598;60` | decodes; `StorageTemp` `-` (not available), as on the 35-B |
-| `SensorValues` | `0;45;37;33;26;1.7;0.2` | flow 45, flue gas 37, return 33, combustion air 26 °C; water pressure 1.7 bar (i19); chamber 0.2 mbar. The report's own read 33 s earlier: `0;61;39;33;26;1.7;0.2` |
+| `SensorValues` | `0;45;37;33;26;1.7;0.2` | flow 45, flue gas 37, return 33, combustion air 26 °C; water pressure 1.7 bar (i19); chamber 0.2 mbar. The report's own read (13:02:39 UTC, raw in the table above): `0;61;39;33;26;1.7;0.2`; when the diagnostics value was read is not in the file |
 | `OperatingStatistics1` | `0;0;2;903;5109;3661` | failed ignitions 0, flame losses 2, **service counter 903**, oil 5 109 l, **burner hours 3 661** |
 | `OperatingStatistics2` | `0;61586;19706;34` | burner starts 61 586, hours with mains on 19 706, mains switch-ons 34 |
 | `FaultCounters12` | `0;0;0` | F12 0, W12 0 |
@@ -126,8 +127,8 @@ What it supports, from the decoded values alone:
   the one exception, not explained. Used on `weishaupt` (branch `ob-18b-report`) in the comment
   of `_oilFaultKind`.
 - **The pointer and the order.** Pointer 7: by wtc-ob-history-statistics the panel's fault 1 is
-  entry 7 (W22) and fault 2 entry 6 (F43), then 5, 4 … 1, 16 … 8. The temperatures run in that
-  order (warm entries 5 to 8, a cold boiler in 1 to 4 and 9 to 16), which fits but does not prove it.
+  entry 7 (W22) and fault 2 entry 6 (F43), then 5, 4 … 1, 16 … 8. The decoded values do not
+  show the order; it rests on that record (seen on the 35-B for one entry).
 - **What the counters do not match.** `FailedIgnitions` 0 against ten F21 entries;
   `FlameLosses` 2 against one W22. Either the history and the counters were reset at different
   times (a service: the service counter is far below the burner hours), or the counters mean
@@ -166,7 +167,8 @@ diagnostics), setpoint 48.0 against 48.6 at `75` (not read at the same instant);
 
 ### What the report could not send
 
-Nine requests were not sent, the add-on's ebusd taking no raw reads: EEPROM `0x1b`, `0x27`,
+Nine requests were not sent, the add-on's ebusd taking no raw reads (option `report_raw_reads`
+off): EEPROM `0x1b`, `0x27`,
 `0x33`, `0x3f` of `08` (P42, P43 and the parameter block), display slots `14` (P20), `1e`
 (P30) and `9f` (flue gas) of `08`, and `09 02` at `0x0011` of `35` and `75`.
 
