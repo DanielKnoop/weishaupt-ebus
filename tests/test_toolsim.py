@@ -200,6 +200,80 @@ class Cyclic(unittest.TestCase):
         self.assertIn(bytes(tel), stream)
         self.assertEqual(log.getvalue().count("cyclic test status"), 1)
 
+    def _bus(self):
+        _, devices = toolsim.build(PROFILE, FIXTURES)
+        log = io.StringIO()
+        bus = toolsim.ToolBus(devices, log)
+        got = []
+        bus.write = got.append
+        return bus, log, got
+
+    def test_yields_to_the_tool(self):
+        bus, log, got = self._bus()
+        tel = busim.part(busim.hexbytes("03 10 05 04 03 36 17 64"))
+        bus.start_cyclic([(10.0, 0.0, tel, "status")])
+        now = time.monotonic()
+        # the tool holds a transaction: nothing goes
+        bus.owner, bus.phase = True, "master"
+        bus._cyclic_slot()
+        bus.owner, bus.phase = False, "idle"
+        # the tool sent bytes a moment ago: nothing goes
+        bus.rx_at = time.monotonic()
+        bus._cyclic_slot()
+        # part of a frame of the tool is waiting in the link: nothing goes
+        bus.rx_at = now - 1
+        bus.last = now - 1
+        bus.link_busy = lambda: True
+        bus._cyclic_slot()
+        self.assertEqual(got, [])
+        self.assertNotIn("cyclic", log.getvalue())
+        # quiet: the telegram goes, followed by a SYN, and is not due again at once
+        bus.link_busy = lambda: False
+        bus._cyclic_slot()
+        stream = b"".join(got)
+        self.assertEqual(stream, bytes(tel) + b"\xaa")
+        bus._cyclic_slot()
+        self.assertEqual(b"".join(got), stream)
+
+    def test_one_telegram_per_slot(self):
+        bus, log, got = self._bus()
+        a = busim.part(busim.hexbytes("03 10 05 04 03 36 17 64"))
+        b = busim.part(busim.hexbytes("13 10 05 04 03 21 17 64"))
+        bus.start_cyclic([(10.0, 0.0, a, "a"), (10.0, 0.0, b, "b")])
+        bus.last = bus.rx_at = time.monotonic() - 1
+        bus._cyclic_slot()
+        self.assertEqual(b"".join(got), bytes(a) + b"\xaa")
+        bus._cyclic_slot()  # right after the first: not yet a slot
+        self.assertEqual(b"".join(got), bytes(a) + b"\xaa")
+        time.sleep(toolsim.SYN_INTERVAL)
+        bus._cyclic_slot()
+        self.assertEqual(b"".join(got), bytes(a) + b"\xaa" + bytes(b) + b"\xaa")
+
+    def test_tool_read_works_between_cyclic_telegrams(self):
+        _, devices = toolsim.build(PROFILE, FIXTURES)
+        log = io.StringIO()
+        bus = toolsim.ToolBus(devices, log)
+        tel = busim.part(busim.hexbytes("03 10 05 04 03 36 17 64"))
+        bus.start_cyclic([(0.3, 0.0, tel, "status")])
+        srv = socket.create_server(("127.0.0.1", 0))
+        port = srv.getsockname()[1]
+        srv.close()
+        threading.Thread(target=bus.run_syn, daemon=True).start()
+        threading.Thread(target=toolsim.serve_tcp, args=(bus, "127.0.0.1", port, {"127.0.0.1"}),
+                         daemon=True).start()
+        time.sleep(0.2)
+        tool = Tool(port)
+        try:
+            self.assertTrue(tool.handshake())
+            for _ in range(15):
+                self.assertEqual(tool.transact(0xFF, 0x15, 0x50, 0x22, with_wcrc([0x25, 0x00])), [0x01, 0x00])
+            time.sleep(0.5)
+        finally:
+            tool.close()
+            bus.stopped.set()
+        self.assertIn("cyclic status", log.getvalue())
+        self.assertNotIn("stalled", log.getvalue())
+
     @unittest.skipUnless(os.path.isdir(TREE or ""), "no release tree")
     def test_cyclic_list_from_the_fixtures(self):
         traffic = toolsim.cyclic_traffic(PROFILE, TREE, FIXTURES)

@@ -4,7 +4,7 @@ to as if to its own adapter.
 
     scripts/toolsim.py <profile.toml> --bind <address> --allow <address of the tool's PC>
                        [--port 63154] [--log FILE] [--state FILE] [--unknown nan|zero|silent]
-                       [--no-echo] [--trace] [--tree <release CSV tree>]
+                       [--no-echo] [--trace] [--tree <release CSV tree>] [--no-cyclic]
 
 The tool (docs/vendor-tool-simulator.md) reaches the simulator by TCP, its connection type
 "Mobile": it connects to the host name `cocopc`, port 63154, and runs its adapter handshake.
@@ -30,7 +30,8 @@ With `--tree` (the CSV tree of a release), the bus also carries the cyclic teleg
 installation (`CYCLIC`): the boilers' status and load to the system manager, the manager's
 status broadcast and heat demands, the room units' demands and the modules' `50 14`. Their bytes
 are passive readings of evidence/fixtures.toml; the tool shows several windows from these
-telegrams alone, without asking.
+telegrams alone, without asking. The tool always goes first: a cyclic telegram takes a slot
+after a SYN only when the tool is quiet (`ToolBus.tool_quiet`). `--no-cyclic` leaves them out.
 
 The state is seeded from evidence/fixtures.toml, the readings of the circuits the profile gives
 each device, and can be changed from the console (`set`). What the tool asks and the state
@@ -58,6 +59,7 @@ from busim import ACK, BROADCAST, ESC, NAK, SYN, crc, part, unescape  # noqa: E4
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PORT = 63154  # fixed in the tool, connection type "Mobile", with the host name cocopc
 SYN_INTERVAL = 0.04
+TOOL_QUIET = 0.15  # a cyclic telegram starts only when the tool has sent nothing for this long
 OWNER_TIMEOUT = 0.3
 AREAS = {1: "RAM", 2: "EEPROM", 3: "XRAM"}
 
@@ -241,6 +243,8 @@ class ToolBus:
         self.trace = False
         self.answered = False
         self.cyclic = []  # [due (monotonic), period, wire symbols, label]
+        self.rx_at = 0.0  # when the tool's last bytes arrived (monotonic)
+        self.link_busy = lambda: False  # the link holds part of a frame of the tool
 
     # log -------------------------------------------------------------------------------------
 
@@ -449,15 +453,27 @@ class ToolBus:
                     self.note(f"tool stalled in {self.phase}: bus released; held {hx(self.sent) or 'nothing'}")
                 self._release()
                 self._out([SYN])
-                now = time.monotonic()
-                for t in self.cyclic:
-                    if now >= t[0]:
-                        t[0] = now + t[1]
-                        self._put(t[2])
-                        self._out([SYN])
-                        self.last = time.monotonic()
-                        self.note(f"cyclic {t[3]}")
-                        break
+                self._cyclic_slot()
+
+    def tool_quiet(self, now):
+        """True when a cyclic telegram may start: the tool holds no transaction, has sent nothing
+        for TOOL_QUIET and has no frame half received. The tool (master ff) always goes first."""
+        return (not self.owner and self.phase in ("idle", "done") and not self.link_busy()
+                and now - self.rx_at >= TOOL_QUIET and now - self.last >= SYN_INTERVAL)
+
+    def _cyclic_slot(self):
+        """Called right after a SYN, with the bus held: sends at most one due cyclic telegram,
+        then a SYN. A telegram that cannot go now stays due for a later slot."""
+        now = time.monotonic()
+        due = [t for t in self.cyclic if now >= t[0]]
+        if not due or not self.tool_quiet(now):
+            return
+        t = min(due, key=lambda t: t[0])
+        t[0] = now + t[1]
+        self._put(t[2])
+        self._out([SYN])
+        self.last = time.monotonic()
+        self.note(f"cyclic {t[3]}")
 
     def start_cyclic(self, traffic):
         """traffic: (period, first, wire symbols, label) as busim.Profile builds it."""
@@ -496,8 +512,10 @@ class ActiveLink:
         self.buf = b""
         bus.adapter_acks = True
         bus.running.clear()
+        bus.link_busy = lambda: bool(self.buf)
 
     def received(self, data):
+        self.bus.rx_at = time.monotonic()
         if self.bus.trace:
             self.bus.note(f"rx {hx(data)}")
         self.buf += data
@@ -683,6 +701,7 @@ def main():
     ap.add_argument("--log", help="append the log to this file too")
     ap.add_argument("--state", help="JSON file: loaded at start if present, saved at quit and on `save`")
     ap.add_argument("--tree", help="CSV tree of a release (an unpacked archive): adds the cyclic telegrams")
+    ap.add_argument("--no-cyclic", action="store_true", help="no cyclic telegrams, even with --tree")
     a = ap.parse_args()
 
     profile, devices = build(a.profile, a.fixtures)
@@ -710,12 +729,12 @@ def main():
     bus.trace = a.trace
     bus.note(f"profile {profile.name}: " + ", ".join(
         f"{s:02x} ({d.seeded['reg']} reg, {d.seeded['mem']} mem)" for s, d in sorted(devices.items())))
-    if a.tree:
+    if a.tree and not a.no_cyclic:
         traffic = cyclic_traffic(a.profile, a.tree, a.fixtures)
         bus.start_cyclic(traffic)
         bus.note(f"{len(traffic)} cyclic telegrams: " + ", ".join(t[3] for t in traffic))
     else:
-        bus.note("no --tree: no cyclic telegrams")
+        bus.note("no cyclic telegrams" + (" (--no-cyclic)" if a.no_cyclic else " (no --tree)"))
     threading.Thread(target=bus.run_syn, daemon=True).start()
     threading.Thread(target=console, args=(bus, devices, a.state), daemon=True).start()
     try:
