@@ -1264,8 +1264,10 @@ Open:
 - **Library release** (main session, on the owner's word): tag `v0.31.0-weishaupt.3` on the
   `bit-fields` version commit, asset `ebusd-ebus-typespec-0.31.0-weishaupt.3.tgz` (`npm pack`);
   the pin of `ga12-more` points there, so `integrate.sh` needs it (or `LIB_PACKAGE=none`).
-- **P36, P37, P38:** the owner decides whether to add them raw; if so, in a message of their own
-  (`0x1c`–`0x24`), so that `InstallerParameters2` keeps its fields.
+- **P36, P37, P38:** not in `InstallerParameters2` (ebusd has no scale for ×0.390625 + 0.39).
+  On the owner's decision (2026-12-18, option A) they go in their own message,
+  `ga12/InstallerParameters3`, with a text value list, built on a branch from `ga12-more` by the
+  session working on their scale. Offsets kept in the record (`0x1c`, `0x1e`, `0x24`).
 - **Labels:** "Gas type (P11)", its three values and the entry label, proposed.
 
 ### ga315: P31 and P41 from memory (2026-12-18) — to be released as 3.6.0

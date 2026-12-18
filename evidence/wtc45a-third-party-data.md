@@ -391,12 +391,18 @@ byte at `0x3c`. On the owner's request (2026-12-18) a second read-only message o
 | | | `GasType` (P11; list index = raw − 1: liquefied gas, natural gas, natural gas with flue-gas damper) | `0x19` & `30` | `e5` → 2, natural gas | **the vendor table only**: one unchanged value, not compared with the panel |
 | | | `PumpLoadMax` (P43, %) | `0x21` | `5a` → 90 % | **the vendor table only**: one unchanged value, not compared with the panel |
 
-Left out:
+Not in this message:
 
 - **P36 (`0x1c`), P37 (`0x1e`), P38 (`0x24`).** The table's scale is 0.390625 per step plus 0.39
   (P37 moved `ff` → `fc` with 100 → 99 %: 255 → 100.0, 252 → 98.8, shown 99). ebusd takes integer
-  divisors only, so a field would show the raw byte (252) where the panel shows the percentage.
-  The owner decides whether to add them raw.
+  divisors only, so a field would show the raw byte (252) where the panel shows the percentage;
+  a scale attribute in the metadata would be a topic of its own. On the owner's decision
+  (2026-12-18) they are read in a message of their own, `ga12/InstallerParameters3`, with a text
+  value list (whole panel percents where the scale reaches them), so that the fields of
+  `InstallerParameters2` never move (P36 and P37 lie before P43 in this read); that message has
+  its own record. Offsets from the vendor table: P36 at `0x1c` (whole byte; `44` in the dump,
+  about 27 %), P37 at `0x1e` (whole byte; `ff` → `fc` with 100 → 99 %), P38 at `0x24` (whole byte;
+  `ff`).
 - Bits 6 and 7 of `0x19` (`e`, unchanged), which the table does not name for P11 or P34.
 
 P34 and P11 share one byte. The fields use the bit ranges `BI0:4` and `BI4:2`, new in the

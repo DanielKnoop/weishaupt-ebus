@@ -16,8 +16,9 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   %). P34 changed with the panel in the memory dumps of one WTC 45-A; P11 and P43 rest on the
   vendor tool's table for that software (`0012366`), which places every changed byte of those
   dumps right, and one unchanged value each. The request has not been seen answered by a 12.00
-  automat. P36, P37 and P38 are left out: their scale (0.390625 per step plus 0.39) has no integer
-  divisor in ebusd ([record](evidence/wtc45a-third-party-data.md), last section).
+  automat. P36, P37 and P38 are not in this message: their scale (0.390625 per step plus 0.39) has
+  no integer divisor in ebusd; they are read in a message of their own
+  ([record](evidence/wtc45a-third-party-data.md), last section).
 - **Metadata:** one entry, "Burner lock, gas type and pump", with "Burner short-cycle lock (P34)"
   and "Maximum pump speed (P43)" as accepted for the oil and 03.15 files; "Gas type (P11)" and
   its three values proposed.
