@@ -188,6 +188,17 @@ vendor's own tools write for the mode and the presence. It is still not a write 
 does not change "Not verified" below: the room unit's answer to this project's 4-byte write form
 needs the operator's test (rule 7).
 
+The repository it builds on, `lairsdragon/nodered-weishaupt` (README read on 2026-12-18; last
+push 2021-09-08), shows a WTC-15A with a WCM-COM 1.0 Home and adds:
+- **Endpoint:** the telegrams are posted to `parameter.json`.
+- **Reads** of the heating page use first number 6 and op 1 as well: `[6,0,1,274,…]`.
+- **Values returned:**
+  - 274 = 3 (normal);
+  - ID 5, named "Raumtemperatur", = 230, i.e. 23.0 in tenths;
+  - 297 and 298, flow setpoints normal and reduced, = `00 80` (`0x8000`, no value).
+- **The mode list adds 255 "Wie Leitstelle"** (as the control station), beside 5 summer and the
+  others. Our `OperatingMode` list does not have it; on the bus it has not been seen.
+
 ### What ebusd makes of it: offline run
 
 Stock ebusd 26.1 (`john30/ebusd:v26.1`, Docker), no bus (`-d /dev/null`), `--scanconfig=off`,
