@@ -17,19 +17,18 @@ service, the register or memory address, and the screen it was opened from.
 
 ## Safety
 
-- **The real adapter is unplugged from the service PC for every simulator session.** Only that
-  guarantees rule 7. The tool's port settings alone do not: one wrong click in its interface
-  dialog would reach the real bus.
+- **The tool runs on a second Windows PC without an eBUS adapter**, never on the service PC
+  that is wired to the installation. With no adapter on that PC, no click in the tool can reach
+  a real bus: that is what guarantees rule 7. The tool's port settings alone would not.
 - No eBUS adapter is in the loop. The simulator is a TCP server and nothing else: it has no code
   that opens a serial port.
-- It listens on one address of the Mac (`--bind`, its LAN address, never all interfaces). It
-  accepts connections only from the address of the tool's PC (`--allow`); any other connection is
-  closed at once and logged as `REFUSED`.
+- It listens on one address (`--bind`, never all interfaces). It accepts connections only from
+  the address of the tool's PC (`--allow`); any other connection is closed at once and logged as
+  `REFUSED`.
 - Writes the tool sends (`50 23`, `09 03`) go to the virtual devices only. They change the
   simulated state, so a later read shows the written value.
-- The tool rewrites its interface settings file (`Cxe.Ini`) when the connection changes. Copy the
-  file before the first session, and restore it afterwards, so that the next real session starts
-  with the owner's settings.
+- The tool rewrites its interface settings file (`Cxe.Ini`) when the connection changes. That
+  copy belongs to the second PC only; the service PC's settings are not touched.
 - Nothing of the vendor software is copied into this repository: the log holds telegrams, register
   numbers, and the screen names the operator types.
 
@@ -66,49 +65,82 @@ what the tool really sends even where the simulator's guess is wrong.
 
 ## Where it runs
 
-The tool runs on the **Windows service PC**, where it is installed; the owner operates it. The
-simulator runs on the **Mac**, which has the workbench and Python, and the PC reaches it over the
-local network. A Windows VM on the Mac is not used: it would mean running the vendor software on
-the Mac, which the project does not do.
+The tool runs on **a second Windows PC without an eBUS adapter**, installed there by the owner from
+his own copy of the vendor software. The simulator runs either on the Mac, reached over a private
+network (route 1), or on that PC itself (route 2). A Windows VM on the Mac is not used: it would
+mean running the vendor software on the Mac, which the project does not do.
 
-### The owner's checklist
+### Installing the tool on the second PC (the owner)
 
-The two addresses are found at run time. They are never written into this repository (rule 4).
+Nothing of the vendor software passes through this project; the owner installs from his copy.
 
-1. **Unplug the real eBUS adapter from the PC.**
-2. Copy `Cxe.Ini`, beside the tool's program, to a safe place.
-3. Note the two addresses:
-   - the Mac's, on the network the PC uses. In a Terminal on the Mac, `ipconfig getifaddr en0`
-     gives it for Wi-Fi; try `en1` for Ethernet if that gives nothing;
-   - the PC's. In a command prompt on the PC, `ipconfig` gives it as the "IPv4 Address" of the
-     adapter that is connected.
-4. On the PC, open Notepad as administrator, then open `C:\Windows\System32\drivers\etc\hosts`.
-   Add one line at the end, with the Mac's address, and save:
+- **Run the 5.5.19 installer.** It puts in one folder everything the program needs: the
+  program, the key library, the 36 symbol files of the boiler automats (`.SYC`, needed for the
+  boiler windows), and the two settings files (`Cxe.Ini`, which the program requires at start,
+  and `DL.Ini`). Do not use the loose copies of the program and of the key library from the vendor
+  software folder: they are damaged ([record](../evidence/vendor-software-analysis.md)).
+- **Add the `b` build.** It is not in the installer. Copy the owner's `b` executable from the
+  service PC into the installed folder, beside the other program.
+- **Not needed:** the USB-to-serial driver, the eBUS driver package, the bus monitor, the
+  remote-control software, the modem tool. "Mobile" uses neither a COM port nor a driver.
+- **The hardware key** is needed only for the manufacturer level. Without it, the user and
+  installer levels open. Its library loads the key maker's runtime. If the program does not start
+  without that runtime, or without the key, note it: that is a finding, not a fault of the setup.
+
+### Route 1: the simulator on the Mac, over Tailscale (preferred)
+
+The Mac runs the simulator, and the session can be followed live from the Mac (console and log).
+This needs both machines on the same tailnet, with port 63154 from the PC to the Mac allowed by
+the tailnet's access rules.
+
+1. On the Mac, `tailscale ip -4` gives the Mac's tailnet address. On the PC, the Tailscale window
+   or `tailscale ip -4` gives the PC's.
+2. Check the path from the PC, in PowerShell, once the simulator is started (step 4):
+   `Test-NetConnection <Mac tailnet address> -Port 63154` must say `TcpTestSucceeded : True`.
+3. On the PC, open Notepad as administrator, then open
+   `C:\Windows\System32\drivers\etc\hosts`. Add one line at the end and save:
 
    ```
-   <Mac address>  cocopc
+   <Mac tailnet address>  cocopc
    ```
 
    The tool looks the name `cocopc` up, so this line decides where it connects.
-5. On the Mac, start the simulator, with `--trace` for the first sessions:
+4. On the Mac:
 
    ```
    python3 scripts/toolsim.py bench/profiles/two-wtc-gb-manager-two-em.toml \
-       --bind <Mac address> --allow <PC address> --trace --log toolsim.log --state toolsim-state.json
+       --bind <Mac tailnet address> --allow <PC tailnet address> --trace --log toolsim.log --state toolsim-state.json
    ```
 
    macOS may ask whether Python may accept incoming connections: allow it.
-6. In the tool (the build whose executable name ends in `b`), open the interface dialog. Choose
-   the connection type "Mobile", PC address `$FF`, then connect. The simulator logs
-   `tool connected from <PC address>`, then `transparent mode: the bus starts`.
 
-**Afterwards:**
+### Route 2: the simulator on the second PC
 
-1. In the tool, disconnect, then quit it.
-2. Type `quit` in the simulator, which saves the state.
-3. On the PC, open the hosts file as administrator again, delete the `cocopc` line, and save.
-4. Put the saved `Cxe.Ini` back.
-5. Plug the real adapter back in only for a real session, after the restored settings are checked.
+If the PC cannot reach the Mac. Everything then stays on the PC, on the loopback address.
+
+- **Python 3.11 or later** for Windows (python.org). No package beyond the standard library.
+- **The minimal set of workbench files**, about 600 KB, in the same layout:
+  `scripts/toolsim.py`, `scripts/busim.py`, `scripts/fixtures.py`, `scripts/metadata.py`,
+  `evidence/fixtures.toml`, and the profiles wanted from `bench/profiles/`. A clone of the
+  workbench works too.
+- Hosts line: `127.0.0.1  cocopc`.
+- Start, in a command prompt in that folder:
+
+  ```
+  python scripts\toolsim.py bench\profiles\two-wtc-gb-manager-two-em.toml --bind 127.0.0.1 --allow 127.0.0.1 --trace --log toolsim.log --state toolsim-state.json
+  ```
+
+- The owner types the `mark` commands himself and sends back `toolsim.log`.
+
+### The session (both routes)
+
+1. In the tool (the `b` build), open the interface dialog. Choose the connection type "Mobile",
+   PC address `$FF`, then connect. The simulator logs `tool connected from <address>`, then
+   `transparent mode: the bus starts`.
+2. Before each screen, type `mark <screen>` in the simulator.
+
+**Afterwards:** disconnect and quit the tool; type `quit` in the simulator (it saves the state).
+Delete the `cocopc` line from the hosts file of the second PC, unless more sessions follow.
 
 If "Mobile" is missing from the `b` build, nothing more can be done with this simulator. The
 passive COM route would need a virtual serial port driver on the PC, and a separate decision.
@@ -116,7 +148,7 @@ passive COM route would need a virtual serial port driver on the PC, and a separ
 ## Running a session
 
 ```
-python3 scripts/toolsim.py <profile> --bind <Mac address> --allow <PC address> [--trace] [--log FILE] [--state FILE]
+python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--trace] [--log FILE] [--state FILE]
 ```
 
 - **Profile.** Any profile of `bench/profiles/` (format: `bench/profiles/README.md`). Each device
@@ -176,7 +208,8 @@ above (`tests/test_toolsim.py`, which runs in `python3 -m unittest discover -s t
 2. what the tool sends on each route, and whether the simulator's reply as the adapter (the bus
    traffic, its acknowledgement and SYN) is what the tool reads (`--trace`);
 3. whether the tool's timing tolerates the simulated bus (one byte every 4.2 ms, SYN every 40 ms)
-   over the network.
+   over the network;
+4. whether the program starts on the second PC without the hardware key and its runtime.
 
 Then: the bus scan, one window per device of the profile (identification, info values,
 parameters), one history tab (selector write `09 03`, then reads), each logged under its marker.
