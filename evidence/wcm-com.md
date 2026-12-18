@@ -238,6 +238,64 @@ byte by byte. None has eBUS data:
 - **ioBroker 62112** is not about the WCM-COM. It has a WRSol 2.1 read over eBUS (user
   Freeride79), handed to the WRSol contact session.
 
+### Two more HTTP integrations (third party, read 2026-12-18)
+
+Sources:
+- [`sebastianrak/ha-weishaupt-wcm-com`](https://github.com/sebastianrak/ha-weishaupt-wcm-com),
+  which includes the gateway's own `webApp.js`;
+- [`ThomasKeller/HomeAssistant-Weishaupt`](https://github.com/ThomasKeller/HomeAssistant-Weishaupt).
+
+Both are Home Assistant integrations from 2026-11/12, for a WCM-COM 1.0 home with a WTC-G and a
+WCM-FS 327. Neither has eBUS bytes. Read by this project's WCM-COM contact session and not
+re-verified byte by byte.
+
+- **Module types** (`webApp.js`):
+  - 0 the gateway itself and its bus scan;
+  - 3 boiler / WCM-SOL;
+  - 6 WCM-FS (control unit);
+  - 7 I/O module;
+  - 9 WCM-KA;
+  - 10 WTC-G / WTC-O;
+  - 12 mixer.
+
+  The second field is the index of the device among those of its type; the web page counts
+  circuits from 1, so index 1 = "Heizkreis 2".
+- **Bus scan (module 0):**
+  - 4983 WCM-SOL present (software 342);
+  - 4984 WCM-KA (software 266);
+  - 4985 heat generators (count, index, software…);
+  - 4986 circuits.
+
+  Software numbers 61488, 61489, 61491 and 61492 are WTC-G; 61490 and 61493 are WTC-O.
+- **The IDs are our registers.** Module 6 IDs 17, 2586, 4, 702, 321, 2580, 278, 19, 650 and 270
+  are exactly registers of our `35.w.fs1` files. Module 12 IDs 15 and 14 are the mixer's
+  `SupplyHCTemp`.
+- **Circuit registers not in our files:**
+  - 297 / 298, normal / setback flow setpoint;
+  - 2418, DHW advance (5–270 min);
+  - 2419, circuit type: 0 floor warming, 1 floor heating, 2 radiator 60, 3 radiator 75,
+    4 convector, 5 universal;
+  - 306, reduced mode: 0 frost protection, 1 setback;
+  - 2588, room thermostat: 0 off, 1 day on, 2 / 3 / 4 = 1 / 2 / 3 K;
+  - 104, bit `0x40` marks a DHW circuit; 274 is then the DHW mode (1, 3, 4, 11, 255);
+  - 2585, enables the DHW setpoints;
+  - 1257, circulation temperature (mixer).
+
+  Boiler: 3103 P20 (K), 319 P37 (tenths of %), 118 buffer B10.
+- **No-sensor values:** `0x8000`, and −1000 from a WCM-FS 327.
+- **Operating phase 373 of a WTC-G:**
+  - 12, 13, 14 and 27, each seen once (software 61491);
+  - 18 for about a minute at a burner start, on the other installation.
+
+  Our phase list stops at 9.
+- **The gateway's data logger:** `GET /x.csv?a=&b=`, 8 channels at one value per minute, kept for
+  years.
+- **Server quirks:**
+  - a busy page served with HTTP 200;
+  - NUL bytes and truncated JSON;
+  - rows from other clients' requests in an answer;
+  - an empty answer when many absent IDs are asked.
+
 ### What ebusd makes of it: offline run
 
 Stock ebusd 26.1 (`john30/ebusd:v26.1`, Docker), no bus (`-d /dev/null`), `--scanconfig=off`,
