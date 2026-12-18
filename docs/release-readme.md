@@ -325,7 +325,10 @@ Wolf folder of upstream (the release archives hold the copy already).
 `npm install` must fetch the library build named in `package.json` (`0.31.0-weishaupt.x`, with the
 decorators `crc`, `wcrc` and `fills`): an error "Unknown decorator" on one of them means a
 `node_modules` holding the stock library, for example copied from a clone of john30's repository;
-delete `node_modules` and run `npm install` again. The branch is rebased on the upstream
+delete `node_modules` and run `npm install` again. The same applies to an existing clone when a
+release pins a newer library build (3.7.0 pins `0.31.0-weishaupt.3`): an error such as "Unknown
+type" on `BI0_4` or `BI4_2` means `node_modules` still holds the previous build; delete
+`node_modules` (and `package-lock.json` if one was created) and run `npm install` again. The branch is rebased on the upstream
 repository from time to time: update a clone with `git fetch` and `git reset --hard origin/weishaupt`,
 not `git pull`. Between releases it may hold changes that passed our checks but no real bus yet.
 
