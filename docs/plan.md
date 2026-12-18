@@ -1381,6 +1381,20 @@ identification answer of a boiler, so no further profile; it found a WTC-60 with
 pair `17` / `1c` and modules `51`–`53`, which no file covers (for the cascade work). Outreach list
 for the owner in `out/outreach/` (not versioned).
 
+### Simulator for the vendor service tool (2026-12-18, local branch, not run with the tool yet)
+
+`scripts/toolsim.py` ([doc](vendor-tool-simulator.md)): a closed eBUS loop the vendor tool
+connects to, with the devices of a bench profile. Each device has a register and memory state,
+seeded from `evidence/fixtures.toml`; writes change it. The log gives every telegram with the
+screen marker the operator types. No serial capture was needed: the tool's code has a passive
+adapter type (raw eBUS on a COM port) and a TCP type, "Mobile", that connects to `cocopc:63154`
+([record](../evidence/vendor-software-analysis.md), "The connection types"). Tested with a scripted
+client only (`tests/test_toolsim.py`). Next, with the owner at the service PC (real adapter
+unplugged, `Cxe.Ini` copied, a `cocopc` line in the hosts file): first session on route A. It
+should check the handshake, the timing and the echo, then run the bus scan, one window per
+device, and one history tab. Its log becomes a record under `evidence/`. Route B (com0com) only if
+the `b` build lacks "Mobile"; it needs a download, asked first.
+
 ### WCM-COM gateway (2026-12-17, study, no definition)
 
 The vendor's network gateway, studied for replacing it and for running beside it ([record](../evidence/wcm-com.md), [design](design-wcm-com.md)). Replacement gaps: the operating-mode write (`12 01` read only; the WCM-COM's path is observed on a third-party WTC-60, ours needs the operator's write test of the 4-byte form), room units #4–#8, WCM-SOL. Coexistence: a WCM-COM at master `ff` collides with our `ff` writes; its writes are invisible to ebusd and HA stays stale up to the hourly settings poll. Next, for the client sessions on the owner's word: bridge detection of foreign masters and refresh after a foreign write, an integration repair; captures from an owner with a WCM-COM for a bench profile.

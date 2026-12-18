@@ -1,0 +1,659 @@
+#!/usr/bin/env python3
+"""Simulated installation for the vendor service tool: a closed eBUS loop that the tool connects
+to as if to its own adapter.
+
+    scripts/toolsim.py <profile.toml> [--tcp HOST:PORT | --serial COMx] [--handshake | --passive]
+                       [--log FILE] [--state FILE] [--unknown nan|zero|silent] [--no-echo] [--trace]
+
+The tool (docs/vendor-tool-simulator.md) reaches the simulator one of two ways:
+
+- **TCP**, the tool's connection type "Mobile": the tool connects to the host name `cocopc`,
+  port 63154, and runs its adapter handshake. The simulator stays silent until the request that
+  switches the adapter to transparent mode, answers it, then starts the bus and plays the adapter
+  for the tool's send frames (`--handshake`, the default with --tcp).
+- **A virtual serial port** (com0com), the tool's connection type "PC-CXe-Adapter", which the
+  tool treats as a passive adapter: no handshake, raw eBUS at once (`--passive`, the default with
+  --serial). Only a com0com port is opened, never another one: a real adapter is never driven.
+
+Behind the link the bus is simulated symbol by symbol, with the wire helpers of busim.py: a SYN
+every 40 ms while nobody holds the bus, the echo of every byte the tool sends, and the slaves of
+the bench profile. Each slave keeps a **state**, not a list of recorded answers:
+
+- registers (16-bit, by number): `50 22` reads (single or grouped) and `09 02` reads answer
+  from it; `50 23` and `09 03` writes change it, so a later read shows the written value;
+- memory, by area and address: `50 00` reads (items `<n><area> <low>`, `06 <high>`) answer
+  from it.
+
+The state is seeded from evidence/fixtures.toml, the readings of the circuits the profile gives
+each device, and can be changed from the console (`set`). What the tool asks and the state
+does not hold is answered as `--unknown` says and logged: that is what the simulator is for.
+
+Console commands (stdin): `mark <screen>` names the tool screen the next telegrams come from;
+`set <slave> reg <number> <value>`; `set <slave> mem <area> <address> <hex bytes>`;
+`show <slave> reg <number>`; `save`; `quit`. Numbers are decimal or 0x-prefixed.
+
+The simulator proves what the tool sends and how it shows the bytes it is given, never that a
+real device has a register. It never opens a real bus: no eBUS adapter is in the loop.
+"""
+import argparse
+import json
+import os
+import socket
+import sys
+import threading
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import busim  # noqa: E402
+from busim import ACK, BROADCAST, ESC, NAK, SYN, crc, part, unescape  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_PORT = 63154  # fixed in the tool, connection type "Mobile", with the host name cocopc
+SYN_INTERVAL = 0.04
+OWNER_TIMEOUT = 0.3
+AREAS = {1: "RAM", 2: "EEPROM", 3: "XRAM"}
+
+
+def wcrc(data):
+    """Weishaupt checksum (docs/ebus-protocol.md, section 3) of the bytes that follow it."""
+    if not data:
+        return 0
+    c = data[0]
+    for b in data[1:]:
+        for _ in range(8):
+            c = ((c << 1) ^ 0x5C) & 0xFF if c & 0x80 else (c << 1) & 0xFF
+        c ^= b
+    return c
+
+
+def hx(data):
+    return bytes(data).hex(" ")
+
+
+def num(text):
+    return int(text, 0)
+
+
+# ---------------------------------------------------------------------------------------------
+# memory requests
+
+
+def memory_items(items):
+    """[(area, address, count)] of the items of a 50 00 request (after its checksum); None when
+    the items do not parse."""
+    out, high = [], 0
+    if len(items) % 2:
+        return None
+    for code, low in zip(items[0::2], items[1::2]):
+        if code == 0x06:
+            high = low
+            continue
+        out.append((code & 0x0F, (high << 8) | low, (code >> 4) + 1))
+    return out
+
+
+def classify_read(master, slave):
+    """Which service a recorded read was, 50 22 or 50 00 (the fixtures keep the data bytes only,
+    and their reads are of these two services): ('reg', [regs]), ('mem', items) or None."""
+    if len(master) >= 3 and master[0] == wcrc(master[1:]):
+        body = master[1:]
+        if len(body) % 2 == 0 and len(slave) == len(body):
+            return "reg", [body[i] | body[i + 1] << 8 for i in range(0, len(body), 2)]
+        items = memory_items(body)
+        if items and len(slave) == 1 + sum(n for _, _, n in items):
+            return "mem", items
+    return None
+
+
+# ---------------------------------------------------------------------------------------------
+# devices
+
+
+class SimDevice:
+    def __init__(self, dev):
+        self.dev = dev  # busim.Device: address, identification, explicit answers
+        self.slave = dev.slave
+        self.regs = {}
+        self.mem = {}  # (area, address) -> byte
+        self.seeded = {"reg": 0, "mem": 0}
+
+    def seed(self, readings):
+        circuits = {src for _, src in self.dev.circuits}
+        for r in sorted(readings, key=lambda r: str(r.get("date", ""))):
+            if r.get("circuit") not in circuits or r.get("type", "read") != "read" or "error" in r:
+                continue
+            if self.dev.evidence and r.get("evidence") not in self.dev.evidence:
+                continue
+            if not r.get("slave"):
+                continue
+            master, slave = busim.hexbytes(r["master"]), busim.hexbytes(r["slave"])
+            kind = classify_read(master, slave)
+            if kind is None:
+                continue
+            if kind[0] == "reg":
+                for i, reg in enumerate(kind[1]):
+                    self.regs[reg] = slave[2 * i] | slave[2 * i + 1] << 8
+                    self.seeded["reg"] += 1
+            elif slave[0] == 0:  # a first byte other than 0 is an answer to discard
+                pos = 1
+                for area, addr, n in kind[1]:
+                    for k in range(n):
+                        self.mem[(area, (addr + k) & 0xFFFF)] = slave[pos + k]
+                    pos += n
+                    self.seeded["mem"] += n
+
+    def state(self):
+        return {"regs": {str(k): v for k, v in sorted(self.regs.items())},
+                "mem": {f"{a}:{addr:04x}": v for (a, addr), v in sorted(self.mem.items())}}
+
+    def load_state(self, d):
+        self.regs.update({int(k): v for k, v in d.get("regs", {}).items()})
+        for k, v in d.get("mem", {}).items():
+            a, _, addr = k.partition(":")
+            self.mem[(int(a), int(addr, 16))] = v
+
+
+# ---------------------------------------------------------------------------------------------
+# the bus
+
+
+class ToolBus:
+    """The bus behind the tool's link. `write(bytes)` sends towards the tool."""
+
+    def __init__(self, devices, log, unknown="nan", echo=True):
+        self.devices = devices
+        self.log = log
+        self.unknown = unknown
+        self.echo = echo
+        self.lock = threading.Lock()  # the log
+        self.turn = threading.Lock()  # one sender at a time: the SYN generator never cuts a telegram
+        self.stopped = threading.Event()
+        self.write = None
+        self.marker = "-"
+        self.owner = False
+        self.last = 0.0
+        self.sent = []
+        self.phase = "idle"
+        self.answer = None  # symbols of the last slave answer, for a repeat after a NAK
+        self.repeated = False
+        self.running = threading.Event()  # the bus runs (after the handshake, if any)
+        # behind the handshake the tool talks to an active adapter, which may acknowledge the
+        # slave's answer itself: then the tool's own ACK is optional
+        self.adapter_acks = False
+        self.trace = False
+        self.answered = False
+
+    # log -------------------------------------------------------------------------------------
+
+    def note(self, text):
+        line = f"{time.strftime('%Y-%m-%d %H:%M:%S')}.{int(time.time() * 1000) % 1000:03d} [{self.marker}] {text}"
+        with self.lock:
+            self.log.write(line + "\n")
+            self.log.flush()
+
+    def mark(self, screen):
+        self.marker = screen or "-"
+        self.note(f"--- screen: {self.marker}")
+
+    # output ----------------------------------------------------------------------------------
+
+    def _out(self, symbols):
+        try:
+            self.write(bytes(symbols))
+        except (OSError, TypeError):
+            pass
+
+    def _put(self, symbols):
+        """A slave sends: symbols at the bus speed."""
+        for s in symbols:
+            self._out([s])
+            time.sleep(busim.BYTE_TIME)
+
+    # from the tool ---------------------------------------------------------------------------
+
+    def received(self, data):
+        with self.turn:
+            for s in data:
+                self._symbol(s)
+
+    def _release(self):
+        self.owner = False
+        self.sent = []
+        self.phase = "idle"
+
+    def _symbol(self, s):
+        if self.echo:
+            self._out([s])
+        self.last = time.monotonic()
+        if s == SYN:
+            if self.phase == "master" and self.sent:
+                self.note(f"tool: incomplete telegram {hx(self.sent)}")
+            self._release()
+            return
+        self.owner = True
+        if self.phase == "await_ack":
+            if s == ACK:
+                self.phase = "done"
+            elif s == NAK and not self.repeated and self.answer:
+                self.note("tool: NAK, answer repeated")
+                self.repeated = True
+                self._put(self.answer)
+            else:
+                self.phase = "done"
+            return
+        if self.phase == "done":
+            if s not in (ACK, NAK):
+                self.note(f"tool: byte {s:02x} after the end of a telegram")
+            return
+        self.phase = "master"
+        self.sent.append(s)
+        data = unescape(self.sent)
+        if data is None:
+            return
+        if len(data) >= 5 and len(data) == 6 + data[4] and self.sent[-1] != ESC:
+            self._telegram(data)
+
+    def adapter_send(self, tel):
+        """The adapter puts the tool's telegram (unescaped, without CRC) on the bus, then
+        acknowledges the slave's answer and ends with a SYN."""
+        with self.turn:
+            self.owner = True
+            self.last = time.monotonic()
+            self.answered = False
+            self._put(part(tel))
+            self._telegram(list(tel) + [crc(tel)])
+            if self.answered:
+                self._out([ACK])
+            self._out([SYN])
+            self._release()
+
+    def _telegram(self, data):
+        self.answered = False
+        qq, zz, pb, sb, nn = data[:5]
+        payload, got = data[5:5 + nn], data[5 + nn]
+        head = f"{qq:02x} {zz:02x} {pb:02x}{sb:02x} {nn:02x} {hx(payload)}".rstrip()
+        if got != crc(data[:5 + nn]):
+            self.note(f"{head}  bad eBUS CRC {got:02x}")
+            if zz != BROADCAST and zz in self.devices:
+                self._out([NAK])
+                self.sent = []
+                self.phase = "idle"
+            else:
+                self.phase = "done"
+            return
+        self.phase = "done"
+        if zz == BROADCAST:
+            self.note(f"{head}  broadcast")
+            return
+        dev = self.devices.get(zz)
+        if dev is None:
+            self.note(f"{head}  no device at {zz:02x}: no answer")
+            return
+        answer, text = self._answer(dev, pb, sb, payload)
+        if answer is None:
+            self.note(f"{head}  {text}: no answer")
+            return
+        self._out([ACK])
+        self.answer = part([len(answer)] + answer)
+        self.repeated = False
+        self.note(f"{head}  / {len(answer):02x} {hx(answer)}  {text}".rstrip())
+        self._put(self.answer)
+        self.answered = True
+        self.phase = "done" if self.adapter_acks else "await_ack"
+
+    # the services ----------------------------------------------------------------------------
+
+    def _reg(self, dev, reg):
+        if reg in dev.regs:
+            return dev.regs[reg], ""
+        if self.unknown == "silent":
+            return None, f"unknown register {reg} (0x{reg:04x})"
+        value = 0x8000 if self.unknown == "nan" else 0
+        return value, f"unknown register {reg} (0x{reg:04x}) answered {value:04x}"
+
+    def _answer(self, dev, pb, sb, payload):
+        """(answer data, log text); answer None for no answer."""
+        key = tuple([pb, sb, len(payload)] + payload)
+        if key in dev.dev.answers:
+            return list(dev.dev.answers[key]), "profile answer"
+        svc = (pb, sb)
+        if svc == (0x50, 0x22) and len(payload) >= 3 and len(payload) % 2:
+            regs = [payload[i] | payload[i + 1] << 8 for i in range(1, len(payload), 2)]
+            notes = [f"read {','.join(str(r) for r in regs)}", self._check(payload)]
+            out = []
+            for reg in regs:
+                v, n = self._reg(dev, reg)
+                if v is None:
+                    return None, "; ".join(x for x in notes + [n] if x)
+                notes.append(n)
+                out += [v & 0xFF, v >> 8]
+            return out, "; ".join(x for x in notes if x)
+        if svc == (0x09, 0x02) and len(payload) == 3:
+            reg = payload[0] | payload[1] << 8
+            v, n = self._reg(dev, reg)
+            text = "; ".join(x for x in (f"read {reg} (09 02)", n) if x)
+            return (None if v is None else [v & 0xFF, v >> 8]), text
+        if svc == (0x50, 0x23) and len(payload) >= 5 and (len(payload) - 1) % 4 == 0:
+            reg, val = payload[-4] | payload[-3] << 8, payload[-2] | payload[-1] << 8
+            old = dev.regs.get(reg)
+            dev.regs[reg] = val
+            text = f"WRITE {reg} (0x{reg:04x}) = {val} (0x{val:04x}), was {'-' if old is None else f'{old:04x}'}"
+            if len(payload) > 5:
+                text += f"; {len(payload) // 4} pairs, the last taken"
+            return [], "; ".join(x for x in (text, self._check(payload)) if x)
+        if svc == (0x09, 0x03) and len(payload) == 4:
+            reg, val = payload[0] | payload[1] << 8, payload[2] | payload[3] << 8
+            old = dev.regs.get(reg)
+            dev.regs[reg] = val
+            return [], f"WRITE {reg} (0x{reg:04x}) = {val} (0x{val:04x}) (09 03), was {'-' if old is None else f'{old:04x}'}"
+        if svc == (0x50, 0x00) and len(payload) >= 3:
+            items = memory_items(payload[1:])
+            if items is None:
+                return None, f"memory request does not parse; {self._check(payload)}"
+            out, notes, missing = [0], [self._check(payload)], []
+            for area, addr, n in items:
+                notes.append(f"{AREAS.get(area, f'area {area}')} 0x{addr:04x}+{n}")
+                for k in range(n):
+                    a = (area, (addr + k) & 0xFFFF)
+                    if a not in dev.mem:
+                        missing.append(f"{area}:{a[1]:04x}")
+                    out.append(dev.mem.get(a, 0))
+            if missing:
+                notes.append(f"unknown bytes answered 00: {' '.join(missing)}")
+            return out, "; ".join(x for x in notes if x)
+        if svc == (0x07, 0x04) and dev.dev.ident:
+            return list(dev.dev.ident), "identification"
+        return None, f"service {pb:02x} {sb:02x} not simulated"
+
+    @staticmethod
+    def _check(payload):
+        want = wcrc(payload[1:])
+        return "" if payload[0] == want else f"Weishaupt checksum {payload[0]:02x}, expected {want:02x}"
+
+    # SYN generator ---------------------------------------------------------------------------
+
+    def run_syn(self):
+        while not self.stopped.is_set():
+            time.sleep(SYN_INTERVAL)
+            if not self.running.is_set():
+                continue
+            with self.turn:
+                idle = time.monotonic() - self.last
+                if self.owner and idle < (SYN_INTERVAL if self.phase == "done" else OWNER_TIMEOUT):
+                    continue
+                if self.owner and self.phase not in ("done", "idle"):
+                    self.note(f"tool stalled in {self.phase}: bus released; held {hx(self.sent) or 'nothing'}")
+                self._release()
+                self._out([SYN])
+
+
+# ---------------------------------------------------------------------------------------------
+# the link
+
+
+def sum16(data):
+    """The 16-bit sum the tool appends to its adapter frames, high byte first."""
+    t = sum(data)
+    return [(t >> 8) & 0xFF, t & 0xFF]
+
+
+class PassiveLink:
+    """Connection type "PC-CXe-Adapter": raw eBUS from the first byte."""
+
+    def __init__(self, bus):
+        self.bus = bus
+        bus.adapter_acks = False
+        bus.running.set()
+
+    def received(self, data):
+        if self.bus.trace:
+            self.bus.note(f"rx {hx(data)}")
+        self.bus.received(data)
+
+
+class ActiveLink:
+    """Connection type "Mobile": the tool talks to an active adapter.
+
+    Before transparent mode it sends ten-byte requests `0d 00 00 <command> ...` with a 16-bit sum
+    or a CRC-32 appended; the simulator stays silent until the switch (command 20), answers it
+    with the frame the tool waits for, and starts the bus. In transparent mode the tool sends
+    each telegram as a frame too, read from its code: `0d 00 00 40 00 00`, the telegram without
+    escaping and without CRC, the 16-bit sum. The simulator plays the adapter: it puts the
+    telegram on the simulated bus (its wire form comes back to the tool), lets the slave answer,
+    and acknowledges the answer and sends the SYN itself. Bytes outside a frame are taken as raw
+    bus symbols. Every answer here is the simulator's own, not a real adapter's."""
+
+    SWITCH, SEND = 0x20, 0x40
+    REPLY = bytes.fromhex("55000d0300fa00000000")
+    HEAD = b"\x0d\x00\x00"
+
+    def __init__(self, bus):
+        self.bus = bus
+        self.buf = b""
+        bus.adapter_acks = True
+        bus.running.clear()
+
+    def received(self, data):
+        if self.bus.trace:
+            self.bus.note(f"rx {hx(data)}")
+        self.buf += data
+        while self.buf:
+            if not self.buf.startswith(self.HEAD[:len(self.buf)]):
+                i = self.buf.find(self.HEAD)
+                raw, self.buf = (self.buf, b"") if i < 0 else (self.buf[:i], self.buf[i:])
+                if self.bus.running.is_set():
+                    self.bus.received(raw)
+                else:
+                    self.bus.note(f"before transparent mode, ignored: {hx(raw)}")
+                continue
+            if len(self.buf) < 10:
+                return
+            cmd = self.buf[3]
+            if cmd == self.SEND and self.bus.running.is_set():
+                used = self._send()
+                if used is None:
+                    return
+                self.buf = self.buf[used:]
+                continue
+            self.bus.note(f"adapter request {hx(self.buf[:16])}")
+            if cmd == self.SWITCH:
+                self.bus.write(self.REPLY)
+                if not self.bus.running.is_set():
+                    self.bus.note("transparent mode: the bus starts")
+                    self.bus.running.set()
+                self.buf = b""
+                return
+            nxt = self.buf.find(self.HEAD, 10)
+            self.buf = b"" if nxt < 0 else self.buf[nxt:]
+
+    def _send(self):
+        """Bytes used by a send frame at the start of the buffer; None to wait for more."""
+        b = self.buf
+        for with_qq in (True, False):
+            body = 6 + (5 if with_qq else 4)
+            if len(b) < body:
+                return None
+            total = body + b[body - 1] + 2
+            if len(b) < total:
+                if with_qq:
+                    continue
+                return None if len(b) < 64 else self._drop()
+            frame = list(b[:total])
+            if sum16(frame[:-2]) == frame[-2:]:
+                tel = frame[6:-2] if with_qq else [0xFF] + frame[6:-2]
+                if not with_qq:
+                    self.bus.note("send frame without a source address: ff assumed")
+                self.bus.adapter_send(tel)
+                return total
+        return self._drop() if len(b) >= 64 else None
+
+    def _drop(self):
+        self.bus.note(f"send frame not understood: {hx(self.buf[:32])}")
+        nxt = self.buf.find(self.HEAD, 1)
+        return len(self.buf) if nxt < 0 else nxt
+
+
+def serve_tcp(bus, host, port, handshake):
+    server = socket.create_server((host, port))
+    bus.note(f"listening on {host}:{port} ({'handshake' if handshake else 'passive'})")
+    while not bus.stopped.is_set():
+        conn, peer = server.accept()
+        conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        bus.note(f"tool connected from {peer[0]}")
+        bus.write = conn.sendall
+        bus._release()
+        link = ActiveLink(bus) if handshake else PassiveLink(bus)
+        try:
+            while True:
+                data = conn.recv(256)
+                if not data:
+                    break
+                link.received(data)
+        except OSError:
+            pass
+        bus.running.clear()
+        bus.write = None
+        bus.note("tool disconnected")
+        conn.close()
+
+
+def serve_serial(bus, name, handshake):
+    try:
+        import serial
+        from serial.tools import list_ports
+    except ImportError:
+        sys.exit("--serial needs pyserial (pip install pyserial)")
+    ports = {p.device.upper(): p for p in list_ports.comports()}
+    p = ports.get(name.upper())
+    desc = " ".join(str(x) for x in (p.description, p.manufacturer, p.hwid)) if p else ""
+    if "com0com" not in desc.lower() and "cnc" not in desc.lower():
+        sys.exit(f"{name}: not a com0com port ({desc or 'not found'}); the simulator opens a virtual port only")
+    port = serial.Serial(name, 2400, timeout=0.05)
+    bus.write = port.write
+    bus.note(f"serial {name} open ({'handshake' if handshake else 'passive'})")
+    link = ActiveLink(bus) if handshake else PassiveLink(bus)
+    while not bus.stopped.is_set():
+        data = port.read(256)
+        if data:
+            link.received(data)
+
+
+# ---------------------------------------------------------------------------------------------
+
+
+def build(profile_path, fixtures_path):
+    profile = busim.Profile(profile_path)
+    readings = busim.fixture_readings(fixtures_path)
+    devices = {}
+    for d in profile.devices.values():
+        sd = SimDevice(d)
+        sd.seed(readings)
+        devices[d.slave] = sd
+    return profile, devices
+
+
+def console(bus, devices, state_path):
+    for line in sys.stdin:
+        words = line.split()
+        if not words:
+            continue
+        cmd = words[0].lower()
+        try:
+            if cmd == "mark":
+                bus.mark(" ".join(words[1:]))
+            elif cmd == "set" and words[2] == "reg":
+                dev = devices[int(words[1], 16)]
+                reg, val = num(words[3]), num(words[4]) & 0xFFFF
+                dev.regs[reg] = val
+                bus.note(f"console: {dev.slave:02x} register {reg} = {val:04x}")
+            elif cmd == "set" and words[2] == "mem":
+                dev = devices[int(words[1], 16)]
+                area, addr = num(words[3]), num(words[4])
+                data = bytes.fromhex("".join(words[5:]))
+                for k, b in enumerate(data):
+                    dev.mem[(area, (addr + k) & 0xFFFF)] = b
+                bus.note(f"console: {dev.slave:02x} {AREAS.get(area, area)} 0x{addr:04x} = {data.hex(' ')}")
+            elif cmd == "show":
+                dev = devices[int(words[1], 16)]
+                reg = num(words[3])
+                v = dev.regs.get(reg)
+                print(f"{dev.slave:02x} register {reg}: {'-' if v is None else f'{v} (0x{v:04x})'}", flush=True)
+            elif cmd == "save":
+                save(devices, state_path, bus)
+            elif cmd in ("quit", "exit"):
+                break
+            else:
+                print("mark <screen> | set <slave> reg <n> <value> | set <slave> mem <area> <addr> <hex> | "
+                      "show <slave> reg <n> | save | quit", flush=True)
+        except (IndexError, KeyError, ValueError) as e:
+            print(f"? {e}", flush=True)
+    save(devices, state_path, bus)
+    bus.stopped.set()
+    os._exit(0)
+
+
+def save(devices, path, bus):
+    if not path:
+        return
+    with open(path, "w") as f:
+        json.dump({f"{a:02x}": d.state() for a, d in sorted(devices.items())}, f, indent=1)
+    bus.note(f"state saved to {path}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("profile")
+    ap.add_argument("--fixtures", default=os.path.join(ROOT, "evidence", "fixtures.toml"))
+    link = ap.add_mutually_exclusive_group()
+    link.add_argument("--tcp", default=None, help=f"HOST:PORT to listen on (default 127.0.0.1:{DEFAULT_PORT})")
+    link.add_argument("--serial", help="a com0com port (Windows)")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--handshake", action="store_true", help="answer the tool's adapter handshake first")
+    mode.add_argument("--passive", action="store_true", help="raw eBUS from the first byte")
+    ap.add_argument("--unknown", choices=("nan", "zero", "silent"), default="nan",
+                    help="a register the state does not hold: 0x8000, 0, or no answer")
+    ap.add_argument("--no-echo", action="store_true", help="do not echo the tool's bytes")
+    ap.add_argument("--trace", action="store_true", help="log every chunk received from the tool, before parsing")
+    ap.add_argument("--log", help="append the log to this file too")
+    ap.add_argument("--state", help="JSON file: loaded at start if present, saved at quit and on `save`")
+    a = ap.parse_args()
+
+    profile, devices = build(a.profile, a.fixtures)
+    if a.state and os.path.exists(a.state):
+        with open(a.state) as f:
+            for k, d in json.load(f).items():
+                if int(k, 16) in devices:
+                    devices[int(k, 16)].load_state(d)
+
+    class Tee:
+        def __init__(self, path):
+            self.f = open(path, "a") if path else None
+
+        def write(self, text):
+            sys.stdout.write(text)
+            if self.f:
+                self.f.write(text)
+
+        def flush(self):
+            sys.stdout.flush()
+            if self.f:
+                self.f.flush()
+
+    bus = ToolBus(devices, Tee(a.log), a.unknown, not a.no_echo)
+    bus.trace = a.trace
+    bus.note(f"profile {profile.name}: " + ", ".join(
+        f"{s:02x} ({d.seeded['reg']} reg, {d.seeded['mem']} mem)" for s, d in sorted(devices.items())))
+    threading.Thread(target=bus.run_syn, daemon=True).start()
+    threading.Thread(target=console, args=(bus, devices, a.state), daemon=True).start()
+    try:
+        if a.serial:
+            serve_serial(bus, a.serial, a.handshake)
+        else:
+            host, _, port = (a.tcp or f"127.0.0.1:{DEFAULT_PORT}").rpartition(":")
+            serve_tcp(bus, host or "127.0.0.1", int(port), not a.passive)
+    except KeyboardInterrupt:
+        save(devices, a.state, bus)
+
+
+if __name__ == "__main__":
+    main()

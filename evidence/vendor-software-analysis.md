@@ -168,6 +168,51 @@ until it has won the bus on its own; the delay it adds in each direction; whethe
 transparent mode survives a closed port or a power cycle; the meaning of each byte of the ten-byte
 requests.
 
+### The connection types (2026-12-18)
+
+Read from the protocol unit of the diagnosis program (the build inside the installer; the `b`
+build was not disassembled), for the simulator of `docs/vendor-tool-simulator.md`:
+
+- **Port access** is through the plain Windows serial calls (open by name `COMn`, port state,
+  timeouts, wait for events, modem lines). The program does not use the USB chip maker's own
+  library: any COM port, virtual ones included, is opened the same way.
+- **Four connection types** in the interface dialog of the vendor protocol: adapter direct,
+  adapter through a modem, a third type named after a PC adapter, and "Mobile".
+- **The third type is a passive adapter.** The open routine sets a flag for it (type number 2),
+  skips the handshake, sets the version label to "Passiv-Adapter", and switches straight to its
+  raw-bus mode. In that mode the sending routine puts a SYN on the line, waits 20 ms, and sends
+  the master part in its wire form: `aa` and `a9` escaped, the eBUS CRC appended. After a slave
+  answer, it checks the CRC and sends an acknowledgement (`00`, or `ff` when the CRC is wrong)
+  followed by a SYN. With one option flag clear, it keeps a copy of what it sent and skips it in
+  what comes back. *Inferred:* the flag is the dialog's hardware-echo box, so that box unticked
+  means "the bus echoes my bytes". The control that fills the flag for this type was not traced.
+- **"Mobile" is a TCP client.** For this type the dialog fills the connection settings with the
+  host name `cocopc` and the port 63154 (0xf6b2), both fixed in the code. The name goes into the
+  socket's host-name field, not its address field, so it is looked up by name (and the Windows
+  hosts file can point it anywhere). The open routine connects a socket and then runs the
+  adapter handshake over it. Sending and receiving go through the socket while it is connected.
+  The option flag above is forced clear for this type.
+- **On "Mobile" the tool does not put telegrams on the bus itself.** As with the other adapter
+  types (all but the passive one), each telegram goes to the adapter as a frame: `0d 00 00 40
+  00 00`, then the telegram from the source address to the last data byte, unescaped and without
+  CRC, then the 16-bit sum of the frame. It sends neither a SYN nor an acknowledgement of the
+  answer. *Inferred:* the adapter arbitrates, sends, acknowledges, and passes the bus traffic
+  back to the tool, whose receive routine in transparent mode reads the raw bus. What a real
+  adapter returns was not observed.
+- **The handshake**, as the code sends it: ten-byte requests that start `0d 00 00` followed by
+  a command byte (`01` read, `21` the SYN-time read, `20` the switch to transparent mode), with
+  a 16-bit sum or a 32-bit CRC appended. The answers it waits for start `00 00 0d 02` (a read)
+  or `55 00 0d 03` (the switch). A read gives two bytes at offsets 8 and 9. Two version reads
+  (registers 409 and 410) make the version label. The SYN-time read is sent only when the second
+  version is from 1 to 4. **At every wait the program also accepts any `aa` byte as the sign
+  that the adapter is already transparent.** Without an answer to the version reads, it still
+  sends the switch, and a `55 00 0d 03` frame or an `aa` completes the connection.
+
+So a simulated bus need not imitate the vendor adapter's own protocol. On the passive type it
+is raw eBUS from the first byte. On "Mobile" it is enough to wait for the switch request and
+answer it. Not established: whether the `b` build offers the same types, and how a real adapter
+in transparent mode handles arbitration and acknowledgements on the TCP route.
+
 ### Could ebusd use this adapter?
 
 Assessment, not a test:
