@@ -1,0 +1,55 @@
+# A gas WTC 15-A (automat software 03.15, hardware 03.01) with one WCM-FS room unit (master 30,
+# slave 35), no system manager, no heating module (wtc15a-sw0315-third-party-data, third-party
+# data). Every byte below is copied from that record, except the answer of 08 (see there).
+#
+# What the record does not give, and how the profile handles it:
+# - The raw answer of 08 to 07 04: only ebusd's decoding was kept (Kromschroeder, W, 0315, 0301).
+#   The answer of another WTC 03.15/03.01 stands in for it, as in wtc25a-0315-wrsol.
+# - The room unit (30, 35): no telegram of it to a slave that answers is on record (its 05 07 and
+#   07 04 are not in the files). Not modelled.
+# - 30 50 50 14 to the absent address 50: never answered on that bus. Not modelled: a profile
+#   telegram to a slave always carries an answer.
+# - What addresses 08: the owner's ebusd decoded 08 on 22 Nov, so something did, but the record
+#   does not say what. Without traffic to 08, --scanconfig alone never scans it (as in
+#   wtc-ob-alone): run 1 is that case, run 2 starts with --scanconfig=08.
+
+name = "wtc15a-0315-fs"
+equipment = "WTC 15-A (automat 03.15, HW 03.01), WCM-FS room unit (master 30), no system manager"
+
+[[device]]
+slave = "08"
+ident = "0a 50 57 0f 00 0f b1 03 15 03 01"   # raw answer of a WTC 03.15/03.01 (third-party-forum-and-repositories)
+[[device]]
+slave = "f6"                                  # the automat's second participant (master f1)
+ident = "0a 50 57 57 53 54 b1 03 15 03 01"   # wtc15a-sw0315-third-party-data, answer of f6 to 07 04
+
+[[traffic]]                                   # the automat's status broadcast from f1
+fixture = "ga315/Status"
+evidence = "wtc15a-sw0315-third-party-data"
+every = 20
+first = 2
+
+[[run]]
+scan = ""                                     # --scanconfig: nothing on record addresses 08
+known_limit = "08 is not scanned without --scanconfig=08 where no participant addresses it (assumed bus)"
+allowed_errors = [
+  'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
+  'scan config f6: ERR: element not found',
+]
+[run.files]
+"08" = ""
+"f6" = ""
+[run.status]
+message = ""
+
+[[run]]
+scan = "08"                                   # --scanconfig=08, as the release notice advises for this case
+allowed_errors = [
+  'scan config f6: no file from kromschroeder with prefix f6 found',
+  'scan config f6: ERR: element not found',
+]
+[run.files]
+"08" = "kromschroeder/08.w.ga315.SW0315.csv"
+"f6" = ""
+[run.status]
+message = "ga315/Status"

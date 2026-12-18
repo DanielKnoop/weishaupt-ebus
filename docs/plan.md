@@ -1309,6 +1309,14 @@ the KA file for that software when both match. Still open: Tiff1112's raw `07 04
 
 ## Open
 
+### WTC 15-A findings (2026-12-18, not pushed or released) — for 3.7.0
+
+From [wtc15a-sw0315-third-party-data.md](../evidence/wtc15a-sw0315-third-party-data.md),
+sections 1 to 3. Fork branch `hcmode-notes` (from `251b01d`): `HcMode` comments (RoomTemp
+truncated, byte 6 hot-water setpoint in force, byte 0 bit 4 comfort candidate), no field change.
+Workbench: 7 `ga315/Status` fixtures, bench profile `wtc15a-0315-fs`, the open rounding point of
+[hcmode-layout.md](../evidence/hcmode-layout.md) closed.
+
 ### ga12: P34, P11 and P43 from memory (2026-12-18, not pushed or released) — for 3.7.0
 
 Owner's decision: P34 and P37, and also P11, P36, P38 and P43, in the WTC 45-A file. Fork branch
