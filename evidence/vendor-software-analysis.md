@@ -268,6 +268,9 @@ section 2; [vendor-tool-simulator-2026-12-18.md](vendor-tool-simulator-2026-12-1
   empty. The cause lies in the matching of answered bytes to the list's items, inside the
   program, and no answer of the bus changes it: the real bus gives the same result. Not found:
   which of the three conditions fails. *Inferred, not checked.*
+- **Decision (owner, 2026-12-18).** The empty counters are classified as a behaviour of this build
+  of the tool, like its boiler "Process values WTC" tab; work on the tab stops. The counters stay
+  readable through ebusd and the developer window.
 - **The other R5 symbol tables** (software 00, 01, 02, 10, 90, 91) were compared with `WH11928`:
   10 has the same EEPROM layout; the others move ten EEPROM symbols, the fault counters 49 to 57
   among them. None has `EEAEPIANF`/`EEAEPICRC`.

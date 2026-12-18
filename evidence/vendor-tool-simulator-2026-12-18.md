@@ -78,7 +78,8 @@ simulator with the fixes, in two stages.
 - **Statistic counters.** Read in the tool's code
   ([vendor-software-analysis.md](vendor-software-analysis.md), "The boiler window's Statistic
   tab"): no access level, version, check or flag decides it, and every read it needs is sent and
-  answered. The fields are lost inside the program.
+  answered. The fields are lost inside the program. Owner's decision: a behaviour of this build of the
+  tool, like the boiler process values; no further work on the tab.
 
 ## Conclusion
 
