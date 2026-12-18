@@ -1253,7 +1253,7 @@ Done on the branch of the WRSol 2.40 file.
 
 ## Open
 
-### ga315: P31 and P41 from memory (2026-12-18) — to be released as 3.6.0
+### ga315: P31 and P41 from memory (2026-12-18) — released as 3.6.0
 
 Owner's request through turbolooser's contact session, aimed at an announcement as 3.5.1. Fork
 branch `ga315-more` (from `weishaupt` `90ab70c`), workbench branch `ga315-more` (from
