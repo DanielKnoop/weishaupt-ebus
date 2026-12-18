@@ -1075,7 +1075,14 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ## Open
 
-### Promised for the next definitions release (2026-12-18)
+### Promised for the next definitions release (2026-12-18) — released as 3.5.0
+
+**Released as 3.5.0 on 2026-12-18** (owner's word « oui on crédite Acemach1ne », the yes to
+publish with the labels accepted and Acemach1ne credited): fork `weishaupt` `90ab70c` (merges of
+`hcmode-layout` and `ga315-memory`, labels accepted), release Latest; bench 8 runs per ebusd, all
+green; `--checkconfig` on the download: 1 384 messages. Contact sessions of Acemach1ne and
+turbolooser told. Clients not yet rebuilt on 3.5.0.
+
 
 - **ga315, a second memory read (read only).** Committed to turbolooser on
   [`aghulas/weishaupt-ebus#1`](https://github.com/aghulas/weishaupt-ebus/issues/1#issuecomment-7833664479)
