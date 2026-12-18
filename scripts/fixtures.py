@@ -362,7 +362,16 @@ def run_ebusd(binary, tree, args, exclude=()):
                 present.add(name[:2])
     apply_conditions(os.path.join(cfg, md.LOT), present)
     # The fork's own files outside the lot folder (md.OWN, the WRSol's tem/15..sol.* and tem/fc..sol.*), same layout.
+    # One file per circuit, the first: a circuit in two files at two addresses (sol, one file per
+    # software) has the same message names in both, which ebusd refuses with --scanconfig=off
+    # ("duplicate name") and then loads no file at all; a scan loads one of them. The readings are
+    # those of the first file (md.read_tree keeps its IDs).
+    own_circuits = set()
     for path in md.own_files(tree):
+        circuit = os.path.basename(path).split(".")[2]
+        if circuit in own_circuits:
+            continue
+        own_circuits.add(circuit)
         rel = os.path.relpath(path, tree)
         os.makedirs(os.path.join(cfg, os.path.dirname(rel)), exist_ok=True)
         shutil.copy(path, os.path.join(cfg, rel))
