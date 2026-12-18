@@ -181,20 +181,33 @@ them; meaning from the vendor tool's form (`register-candidates.csv`); value by 
 Pending: the owner reads the settings of the plan's "panel" column on the displays the same
 day; added here when relayed.
 
-## Proposals (read only, after the panel readings)
+## Proposals (read only)
 
-- `ka` (system manager): DHW maximum (385), maximum load for DHW (5106), the functions of
-  outputs MFA 1 / MFA 2 / VA (65011, 64932, 65009) and inputs H1 / N1 (65007, 64962), sequence
-  change mode (65005), with the forms' value lists; the output and input states (65010, 2702,
-  65008, 2600) and the N1 voltage and current (425, 426) as read-only values. Operating mode (274)
-  only once the form's list of 21 is matched to a display reading of 11.
-- `em2` / `em3`: normal and setback flow setpoints (297, 298), reduced operation (306), pump
-  (857), solar yield (1710); room thermostat function (2588) only once a display shows what 10
-  is (the form's factor 0.1 and its list 0–4 give "day off").
-- `fs1`–`fs3`: sensor configuration (16), building construction (296), reduced operation (306)
-  where the unit holds it; switch-on advance (2418) once its scale is read on a display.
-- Not proposed: the boiler RAM bytes, the constant block's fields, 2585 (no form text), the
-  "no value" registers.
+Proposed on a local branch of the fork (`tool-reads`), read only, labels proposed, not
+released; the panel readings above can still change a name or a list:
+
+| Circuit | Message | Register | Read here |
+|---|---|---|---|
+| `ka` | `DHWMaxTemp` | 385 | 60.0 °C (also by `50 22`: fixture) |
+| `ka` | `DHWMaxLoad` | 5106 | 100 % |
+| `ka` | `OutputMFA1Function`, `OutputMFA2Function`, `OutputVAFunction` | 65011, 64932, 65009 | FeedPump, CirculationPump, DHWPump |
+| `ka` | `InputH1Function`, `InputN1Signal` | 65007, 64962 | SpecialLevel, 2–10 V |
+| `ka` | `SequenceChange` | 65005 | ByTime |
+| `em2`, `em3` | `NormalSupplyTemp`, `SetbackSupplyTemp` | 297, 298 | 75.0 °C, 45.0 °C |
+| `em2`, `em3`, `fs1`–`fs3` | `ReducedOperation` | 306 | Setback |
+| `em3` | `PumpControl`, `SolarYieldHC` | 857, 1710 | Stepped, Off |
+| `fs1`, `fs3` | `RoomSensorConfig` | 16 | internal room sensor |
+| `fs1`, `fs3` | `BuildingConstruction` | 296 | Light (`fs3` also by `50 22`: fixture; `fs1` read 1 on 2026-12-16) |
+
+Fixtures only for the two readings taken with the definition's own request (`50 22`); the
+others were read by `09 02`, which answers the same (reading 1) but is not the definitions'
+request.
+
+Not proposed: the manager's operating mode 274 (11 in a list of 21 not yet matched to a
+display), the output and input states (2600, 2702, 65008, 65010: one moment, no display), the
+N1 voltage and current (425, 426: an unused input, only 0 seen), the thermostat function 2588
+(10 against a list 0–4), the switch-on advance 2418 (scale), 2585 (no form text), the boiler
+RAM bytes and the constant block's fields, and the "no value" registers.
 
 ## Not verified
 
