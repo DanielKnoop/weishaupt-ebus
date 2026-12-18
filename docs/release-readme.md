@@ -364,10 +364,10 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   WTC 15-A to 32-A. The 1200 file reads P31, P32, P41 and P42 from memory: established from
   memory dumps of one WTC 45-A taken around changes on its panel; the request itself was never
   seen answered by a 1200 automat. The 0315 file reads P42 and P43 from memory, compared with
-  the display of one WTC 25-A, P30 and P20 through the display, compared with the displays of
-  two WTC 25-A, and (after 3.4.0) P20 and P30 from memory too, compared with the display of one
-  WTC 25-A (from 3.2.3; before, the two reads sent a wrong request and showed a wrong value). The flue gas byte of the
-  broadcast is not established on these boilers.
+  the display of one WTC 25-A; P30 and P20 through the display, compared with the displays of
+  two WTC 25-A (from 3.2.3; before, the two reads sent a wrong request and showed a wrong value);
+  and, from 3.5.0, P20 and P30 from memory too, compared with the display of one WTC 25-A. The
+  flue gas byte of the broadcast is not established on these boilers.
 - **Oil boiler WTC-OB (`08.w.ob.HW5103`), read only, third-party data.** This project has no
   oil boiler. The file rests on the reads that the owner of one WTC-OB 35-B (automat software
   05.20, hardware 5103, single boiler without system manager) reported on
@@ -574,6 +574,12 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.5.0, `HcMode` (`50 14`) of the heating modules:** the room unit's flow setpoint is
+  read in whole degrees and 1/256 (bytes 2–3) and its room temperature in signed whole degrees
+  (byte 4), one byte later than up to 3.4.0, which truncated the setpoint and gave the room
+  temperature the setpoint's fraction. Field names are unchanged. **On the gas boilers with
+  automat software 03.15 (`ga315`):** P20 and P30 are also read from memory
+  (`InstallerParameters2`, `InstallerParameters3`), read only, next to the display reads.
 - **Since 3.4.0, the WRSol 2.0 solar controller:** `tem/15..sol.SW2522` (circuit `sol`, device
   type `solar` in the metadata) with seven values compared with the controller's display: buffer
   tank top and bottom, collector, collector maximum (reset at midnight), partial and total yield,
@@ -790,6 +796,10 @@ reviews from their own installations; what they provided is marked as third-part
   byte 6 of the status to be a temperature in half degrees, and the reads of a WRSol 2.0 solar
   controller compared with its display, which the WRSol file rests on
   ([issue 8](https://github.com/aghulas/weishaupt-ebus/issues/8)).
+- [Acemach1ne](https://github.com/Acemach1ne): the captures of a WTC 15-A (automat software
+  03.15) with a WCM-FS, and the reading of the room unit's `HcMode` telegram that showed its
+  setpoint and room temperature to sit one byte later than defined
+  ([issue 3](https://github.com/aghulas/ebusd-configuration/issues/3)).
 
 ## Checked with
 

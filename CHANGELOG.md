@@ -3,11 +3,22 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## Unreleased (draft; 3.5.0 proposed)
+## 3.5.0 (2026-12-18)
 
 3.5.0 rather than 3.4.1: two messages and two metadata entries are added, new content a client
-sees. Compatible with 3.4.0: no message renamed or removed, and an installation without a gas
-boiler with automat software 03.15 loads exactly what it loaded before.
+sees. Compatible with 3.4.0: no message or field renamed or removed.
+
+- **`HcMode` (`50 14`) of the heating modules: the room unit's setpoint and room temperature
+  are read one byte later.** The master part is a flag byte, a byte not interpreted, the flow
+  setpoint in whole degrees then 1/256, the room temperature in signed whole degrees, a flag
+  byte and a byte not interpreted. Up to 3.4.0 bytes 1–2 and 3–4 were read as two `D2B`: the
+  setpoint came out truncated to whole degrees and the room temperature carried the setpoint's
+  fraction (a room unit without room temperature gave −99.2 to −99.9 in place of −100). On the
+  test site's three room units the fraction byte equals the tenth of each unit's own
+  `SupplyHCSetTemp` register read in the same snapshot. Field names are unchanged, and
+  `absent_below` of `roomtemp` stays, so clients keep working. Spotted by `Acemach1ne` on
+  `aghulas/ebusd-configuration#3` and checked against this project's own reads
+  ([record](evidence/hcmode-layout.md)).
 
 - **Gas boilers with automat software 03.15 (`ga315`): P20 and P30 read from memory too.**
   `InstallerParameters2` (`50 00`, `e3 b2 27`, field `OutsideTempCorrection`, P20 at EEPROM
@@ -19,7 +30,7 @@ boiler with automat software 03.15 loads exactly what it loaded before.
   ([record](evidence/second-installation-ebus2mqtt.md), section 7).
 - **Metadata:** two entries under the WTC-A device, menu "specialist", labels "Outside sensor
   correction (P20, EEPROM)" and "Minimum flow temperature (P30, EEPROM)" in four languages,
-  proposed. Clients show them once they bundle the new metadata.
+  accepted by the owner on 2026-12-18. Clients show them once they bundle the new metadata.
 
 ## 3.4.0 (2026-12-17)
 

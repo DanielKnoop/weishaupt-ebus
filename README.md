@@ -111,6 +111,10 @@ reviews from their own installations; what they provided is marked as third-part
   byte 6 of the status to be a temperature in half degrees, and the reads of a WRSol 2.0 solar
   controller compared with its display, which the WRSol file rests on
   ([issue 8](https://github.com/aghulas/weishaupt-ebus/issues/8)).
+- [@Acemach1ne](https://github.com/Acemach1ne): the captures of a WTC 15-A (automat software
+  03.15) with a WCM-FS, and the reading of the room unit's `HcMode` telegram that showed its
+  setpoint and room temperature to sit one byte later than defined
+  ([issue 3](https://github.com/aghulas/ebusd-configuration/issues/3)).
 
 ## License
 
