@@ -363,7 +363,9 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   `08..hc`. Both read the status broadcast, with the phase names of the vendor manual of the
   WTC 15-A to 32-A. The 1200 file reads P31, P32, P41 and P42 from memory: established from
   memory dumps of one WTC 45-A taken around changes on its panel; the request itself was never
-  seen answered by a 1200 automat. The 0315 file reads P42 and P43 from memory, compared with
+  seen answered by a 1200 automat. After 3.6.0 it also reads P34 (changed with the panel in the
+  same dumps), P11 and P43 (placed by the vendor tool's table, one unchanged value each), with a
+  request never seen answered by a 1200 automat either. The 0315 file reads P42 and P43 from memory, compared with
   the display of one WTC 25-A; P30 and P20 through the display, compared with the displays of
   two WTC 25-A (from 3.2.3; before, the two reads sent a wrong request and showed a wrong value);
   and, from 3.5.0, P20 and P30 from memory too, compared with the display of one WTC 25-A; from

@@ -376,3 +376,35 @@ The master part of `50 14` is laid out as in [hcmode-layout.md](hcmode-layout.md
 next to the `05 07` demand of 31.69 and 35.81 of the same capture. The "31.0, 35.0" and the room
 temperatures of about -99 above come from the former layout. The telegram is still refused, as an
 unanswered exchange ("invalid position"), not for its range.
+
+## What the release after 3.6.0 takes from the vendor table (2026-12-18, prepared, not released)
+
+The vendor tool's table for software 1200, `0012366`
+([vendor-tool-against-new-data.md](vendor-tool-against-new-data.md), section 7), places each
+parameter that moved in the dumps above at the byte that moved, under its mask, and its check
+byte at `0x3c`. On the owner's request (2026-12-18) a second read-only message of
+`08.w.ga12.SW1200` takes three more parameters from it, read from the "vorher" dump:
+
+| Message | Request | Field | EEPROM | Dump | Backed by |
+|---|---|---|---|---|---|
+| `InstallerParameters2` | `50 00`, `dd b2 19` (twelve bytes `0x19`–`0x24`; check byte by `docs/ebus-protocol.md`, section 3) | `BurnerBlockingTime` (P34, minutes) | `0x19` & `0f` | `e5` → 5; `ef` → 15 after the change | the panel change 5 → 15 (section "Memory dumps"), and the table |
+| | | `GasType` (P11; list index = raw − 1: liquefied gas, natural gas, natural gas with flue-gas damper) | `0x19` & `30` | `e5` → 2, natural gas | **the vendor table only**: one unchanged value, not compared with the panel |
+| | | `PumpLoadMax` (P43, %) | `0x21` | `5a` → 90 % | **the vendor table only**: one unchanged value, not compared with the panel |
+
+Left out:
+
+- **P36 (`0x1c`), P37 (`0x1e`), P38 (`0x24`).** The table's scale is 0.390625 per step plus 0.39
+  (P37 moved `ff` → `fc` with 100 → 99 %: 255 → 100.0, 252 → 98.8, shown 99). ebusd takes integer
+  divisors only, so a field would show the raw byte (252) where the panel shows the percentage.
+  The owner decides whether to add them raw.
+- Bits 6 and 7 of `0x19` (`e`, unchanged), which the table does not name for P11 or P34.
+
+P34 and P11 share one byte. The fields use the bit ranges `BI0:4` and `BI4:2`, new in the
+library build `v0.31.0-weishaupt.3` of the `ebus-typespec` fork (the earlier builds offered only
+`BI0:6`, `BI0:7` and single bits, which is why 3.1 left `0x19` out). `InstallerParameters` keeps
+its fields: clients read its values by position.
+
+No fixture: the dumps are rows of eight-byte reads, not a telegram of `dd b2 19`, and no request
+of this shape to a 12.00 automat has been seen (as for `ef 92 17` above; the shape `b2` is
+answered by automats 03.06 and 03.15).
+

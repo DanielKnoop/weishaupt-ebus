@@ -3,6 +3,25 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## Unreleased (draft; 3.7.0 proposed)
+
+3.7.0: one message and one metadata entry are added, new content a client sees. Compatible with
+3.6.0: no existing message or field is renamed, removed or changed. Builds with the library
+`v0.31.0-weishaupt.3` of the `ebus-typespec` fork (bit ranges `BI0:4`, `BI4:2`).
+
+- **Gas boilers with automat software 12.00 (`ga12`): P34, P11 and P43 read from memory.**
+  `InstallerParameters2` (`50 00`, `dd b2 19`, twelve bytes from EEPROM `0x19`), read only:
+  `BurnerBlockingTime` (P34, low nibble of `0x19`, minutes), `GasType` (P11, bits 4–5 of `0x19`:
+  liquefied gas, natural gas, natural gas with flue-gas damper) and `PumpLoadMax` (P43, `0x21`,
+  %). P34 changed with the panel in the memory dumps of one WTC 45-A; P11 and P43 rest on the
+  vendor tool's table for that software (`0012366`), which places every changed byte of those
+  dumps right, and one unchanged value each. The request has not been seen answered by a 12.00
+  automat. P36, P37 and P38 are left out: their scale (0.390625 per step plus 0.39) has no integer
+  divisor in ebusd ([record](evidence/wtc45a-third-party-data.md), last section).
+- **Metadata:** one entry, "Burner lock, gas type and pump", with "Burner short-cycle lock (P34)"
+  and "Maximum pump speed (P43)" as accepted for the oil and 03.15 files; "Gas type (P11)" and
+  its three values proposed.
+
 ## 3.6.0 (2026-12-18)
 
 3.6.0 rather than 3.5.1: two messages and two metadata entries are added, new content a client

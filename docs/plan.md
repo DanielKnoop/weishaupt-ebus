@@ -1253,6 +1253,21 @@ Done on the branch of the WRSol 2.40 file.
 
 ## Open
 
+### ga12: P34, P11 and P43 from memory (2026-12-18, not pushed or released) — for 3.7.0
+
+Owner's decision: P34 and P37, and also P11, P36, P38 and P43, in the WTC 45-A file. Fork branch
+`ga12-more` (from `251b01d`): library pin `v0.31.0-weishaupt.3`, `ga12/InstallerParameters2`
+(`dd b2 19`: P34, P11, P43), metadata. Library: `ebus-typespec` fork branch `bit-fields` (from
+`v0.31.0-weishaupt.2`), `BI0_4` and `BI4_2` with a test, version commit `0.31.0-weishaupt.3`.
+Record: [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md), last section.
+Open:
+- **Library release** (main session, on the owner's word): tag `v0.31.0-weishaupt.3` on the
+  `bit-fields` version commit, asset `ebusd-ebus-typespec-0.31.0-weishaupt.3.tgz` (`npm pack`);
+  the pin of `ga12-more` points there, so `integrate.sh` needs it (or `LIB_PACKAGE=none`).
+- **P36, P37, P38:** the owner decides whether to add them raw; if so, in a message of their own
+  (`0x1c`–`0x24`), so that `InstallerParameters2` keeps its fields.
+- **Labels:** "Gas type (P11)", its three values and the entry label, proposed.
+
 ### ga315: P31 and P41 from memory (2026-12-18) — to be released as 3.6.0
 
 Owner's request through turbolooser's contact session, aimed at an announcement as 3.5.1. Fork
