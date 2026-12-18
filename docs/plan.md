@@ -1258,7 +1258,7 @@ Owed in passing (from earlier items): announce 3.6.0 on `#1`; francisdb's repair
 write) wait for a capture; the bridge / integration installation reports aim WRSol reads at `15`
 only and should follow the scanned address (`fc`, `06`, `16`).
 
-### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18, for 3.7.0)
+### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18) — released as 3.7.0
 
 Owner's decision (option A of three): `ga12/InstallerParameters3` reads EEPROM `0x1c`–`0x24`
 (request `54 82 1c`, read only) on fork branch `ga12-loads`, from `ga12-more`. The scale raw ×
@@ -1280,7 +1280,7 @@ of upstream pull requests. Later, optional: clients show numeric-named lists as 
 `0x1e`, read only) on the same branch, the list moved to `wtc_inc.tsp` and shared; his bytes
 `0x51` / `0x99` give 32 / 60 %, the display. Slot reads of P36 / P37 are no longer needed.
 
-### WRSol tank names (decided 2026-12-18, for 3.7.0)
+### WRSol tank names (decided 2026-12-18) — released as 3.7.0
 
 Owner's decision: `sol/BufferTopTemp` / `sol/BufferBottomTemp` become `sol/StorageTopTemp` /
 `sol/StorageBottomTemp` (metadata `renamed_from`). Labels accepted on 2026-12-18: en "Storage tank
@@ -1321,7 +1321,7 @@ future WCM-SOL file is named `15.w.wcmsol.SW<its software>` (circuit `wcmsol`), 
 the KA file for that software when both match. Still open: Tiff1112's raw `07 04` answer at `15`
 / `f6` tells whether a WCM-SOL reads as `w` at all, i.e. whether the KA file loads on it today.
 
-### Room-unit vendor codes from the service tool form (decided 2026-12-18, for 3.7.0)
+### Room-unit vendor codes from the service tool form (decided 2026-12-18) — released as 3.7.0
 
 Owner's decision ("Oui, dans la 3.7.0", relayed 2026-12-18; asked in `aghulas/weishaupt2mqtt#16`):
 publish the vendor codes of room-unit settings that the service tool's form `TfrmWCMFS20` gives,
@@ -1335,7 +1335,7 @@ site with the owner: `DHWLoadingPriority` of `fs1` / `fs2`, `fs3/HeatingCircuitT
 
 ## Open
 
-### WTC 15-A findings (2026-12-18, not pushed or released) — for 3.7.0
+### WTC 15-A findings (2026-12-18) — released as 3.7.0
 
 From [wtc15a-sw0315-third-party-data.md](../evidence/wtc15a-sw0315-third-party-data.md),
 sections 1 to 3. Fork branch `hcmode-notes` (from `251b01d`): `HcMode` comments (RoomTemp
@@ -1343,7 +1343,7 @@ truncated, byte 6 hot-water setpoint in force, byte 0 bit 4 comfort candidate), 
 Workbench: 7 `ga315/Status` fixtures, bench profile `wtc15a-0315-fs`, the open rounding point of
 [hcmode-layout.md](../evidence/hcmode-layout.md) closed.
 
-### ga12: P34, P11 and P43 from memory (2026-12-18, not pushed or released) — for 3.7.0
+### ga12: P34, P11 and P43 from memory (2026-12-18) — released as 3.7.0
 
 Owner's decision: P34 and P37, and also P11, P36, P38 and P43, in the WTC 45-A file. Fork branch
 `ga12-more` (from `251b01d`): library pin `v0.31.0-weishaupt.3`, `ga12/InstallerParameters2`

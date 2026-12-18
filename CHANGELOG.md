@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## Unreleased (draft; 3.7.0)
+## 3.7.0 (2026-12-18)
 
 3.7.0: a WRSol file is added, and every WRSol message moves to a new circuit, two of them under
 new names. **Not compatible with 3.6.0 for clients of the WRSol 2.0** (below). Elsewhere nothing
