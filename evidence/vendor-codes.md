@@ -57,6 +57,7 @@ is copied from.
 | `wcm-fs-2` | room unit WCM-FS 2.0 and heating module WCM-EM 2.1 | 83277504, 3/2012-10 (French) | `P` and three digits: `P112` | `P[0-9]{3}` |
 | `wtc-gb` | boiler automat of the WTC-GB 120 … 300-A | 83251704, 1/2020-08 (French); fault codes 1/2025-01 | `P` and two digits (parameters), `i` and two digits (info values), printed with a space: `P 31`, `i 35`; `W` or `F` and two digits (warning and fault codes, from lot 3): `W12`, `F36` | `[PiWF][0-9]{2}` |
 | `wcm` | fault codes of the WCM controllers: system manager, room unit, heating module (lot 3) | 83277504, 3/2012-10, and 83258404, 1/2013-04 (French) | three digits: `181` | `[0-9]{3}` |
+| `wtc-ob` | oil boiler automat of the WTC-OB 20 … 35-B (code list `wtc-ob-faults`, record [wtc-ob-fault-codes.md](wtc-ob-fault-codes.md)) | 83314005, 1/2024-06 (French) | `W` or `F` and two digits: `W22`, `F43` | `[PiWF][0-9]{2}` |
 
 Spelling: as the manual prints it, without the space (`P31`, `i35`); consumers compare without
 case and spaces (owner's decision 4). A module has no display: its values are set and numbered

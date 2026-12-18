@@ -1392,7 +1392,9 @@ branch `ob-fault-codes`; `INTEGRATION=ob-fault-codes BENCH=1 scripts/integrate.s
 by the main session. Open: **the owner's acceptance** of the 55 labels and the scheme label
 (status `proposed` until then; hand-over `wtc-ob-fault-codes-handover.md` in the shared notes);
 bit 7 set = F still inferred from the phases, a fault seen on a panel and in the bytes at once
-would settle it; the WTC-OB 45 (manual 83313905) not compared.
+would settle it; the WTC-OB 45 (manual 83313905) not compared; on an oil installation the WCM fault logs
+(`em1`, `fs*`, `ka`) still read boiler numbers in `wtc-gb-faults`, so a relayed oil code would be
+mislabelled (needs a relayed oil fault on the bus, or a list chosen per installation).
 
 ### ga315: P31 and P41 from memory (2026-12-18) — released as 3.6.0
 

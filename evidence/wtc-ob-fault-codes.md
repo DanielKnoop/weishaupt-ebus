@@ -166,3 +166,8 @@ the four labels of `wtc-gb-faults` are reused word for word (15, 16, 21, 22, 23,
 - Bit 7 set = F rests on the phases of the 18-B's history, not on a panel. A fault read on a
   panel and in the bytes at once would settle it.
 - The WTC-OB 45 has its own manual (83313905); not compared, so the list is not claimed for it.
+- On an oil installation the gas list stays attached to the WCM fault logs (`ErrorCode` of
+  `em1`, `fs1`, `fs2`, `fs3`, `ErrorStatus` of `ka`): a boiler code relayed there would be read
+  in `wtc-gb-faults` (F41 as a leaking gas valve). Not changed here: whether a WCM log carries
+  the oil automat's number unchanged is not known; it needs a relayed oil fault seen on the bus,
+  or a choice of list per installation.
