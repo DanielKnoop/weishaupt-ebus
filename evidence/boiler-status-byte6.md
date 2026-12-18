@@ -127,6 +127,13 @@ Against the name:
   would settle both questions at once.
 - Whether the four installations of section 3 have a B10 / B11 sensor: two have a solar tank by
   their owner's word, the others are not known.
+- **A value above the flow temperature (FHEM topic 61017, post #191, 2025-02-16).** One
+  installation's decoded status line, from the older third-party files, shows byte 6 at 44.0 °C
+  (raw `0x58`) with the burner off and the flow at 37.0 °C. The installation is a WTC 32-A with a
+  WCM-EM 2.1 and a WCM-FS 2.0, and has no hot-water sensor at the boiler. That goes against the
+  argument above that the value always stays at or below the flow. A tank or buffer warmer than a
+  cooling boiler fits a storage sensor; a flue gas value would be odd with the burner off. It is
+  one line with no display comparison.
 - On the WTC-GB of this site, whether the byte would carry the decoupler sensor if one were
   wired to the boiler: here the decoupler is read by the manager.
 
