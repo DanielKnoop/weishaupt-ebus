@@ -1234,6 +1234,9 @@ bytes (2422, 2.1, 1.x).
 | Release | Content | Waits for |
 |---|---|---|
 | **3.6.0** | ga315 P31, P41 | clients on 3.5.0 (in progress); then announce on `#1` |
+| **3.7.0** | 13 room-unit vendor codes from the service tool form (decided, section below); whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
+| **3.8.0** | WRSol 2522 pump speed / average speed / collector power / flow; ga315 P36 / P37 as slot reads; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
+
 | **3.7.0** | whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
 | **3.8.0** | WRSol 2522 pump speed / average speed / collector power / flow; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
 | **3.9.0 or later** | WRSol 2.1 (`10 06`); WRSol 1.x per software; WTC-OB 5101; room unit 8002 file; WCM-SOL; `1c.w.fs4` | each its contact's bytes (b) |
@@ -1306,6 +1309,18 @@ Bench check either way: no profile loses its KA file (all KAs on record are `661
 future WCM-SOL file is named `15.w.wcmsol.SW<its software>` (circuit `wcmsol`), so it wins over
 the KA file for that software when both match. Still open: Tiff1112's raw `07 04` answer at `15`
 / `f6` tells whether a WCM-SOL reads as `w` at all, i.e. whether the KA file loads on it today.
+
+### Room-unit vendor codes from the service tool form (decided 2026-12-18, for 3.7.0)
+
+Owner's decision ("Oui, dans la 3.7.0", relayed 2026-12-18; asked in `aghulas/weishaupt2mqtt#16`):
+publish the vendor codes of room-unit settings that the service tool's form `TfrmWCMFS20` gives,
+without a screen reading, where the form and manual 83277504 agree. 13 codes, all checked against
+the manual (meaning, factory value, range where printed): `fs1` P422, P424, P111; `fs2` / `em2`
+P462, P461; `fs3` / `em3` P117, P119; `fs3`, `em3` P111. Built on fork branch `fs-vendor-codes`
+(from `251b01d`) and workbench branch `fs-vendor-codes`, not pushed
+([record](../evidence/vendor-codes.md), "Codes of the service tool form"). Still for a screen on
+site with the owner: `DHWLoadingPriority` of `fs1` / `fs2`, `fs3/HeatingCircuitType`,
+`OperatingMode` of `fs2` / `em2`; `ka/DHWLoadingPriority` stays a mismatch.
 
 ## Open
 

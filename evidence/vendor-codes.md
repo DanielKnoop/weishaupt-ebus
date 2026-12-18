@@ -34,6 +34,10 @@ Display pass (2026-11-29): **24 more messages**, a second code on `ka/HeatDemand
 on each boiler, **27 codes**, read on the displays of the installation, in section "Codes of the
 display pass"; 24 messages stay open.
 
+Service tool form (2026-12-18, for 3.7.0): **13 more codes on 13 messages** of the room units
+and modules, from the vendor tool's form where the manual agrees, without a screen reading, in
+section "Codes of the service tool form"; 11 messages stay open.
+
 Lot 3 (fault codes, prepared 2026-11-28): two code lists, `wtc-gb-faults` (44 numbers) and
 `wcm-faults` (36), on 17 fields of 17 messages, in section "Codes of lot 3 (fault codes)".
 
@@ -549,7 +553,8 @@ Numbers read by the operator in the title line of the screens of the two room un
 the screen shows a value: [on-site-displays-2026-11-29.md](on-site-displays-2026-11-29.md),
 sections 1 to 4. The first codes of this record that come from a display and not from a
 document. A number is given only where a screen showed it; a number that follows from the rule
-below without having been seen stays open.
+below without having been seen stays open. (For 3.7.0 the owner relaxed this rule for the 13
+codes of the next section, on which the service tool's form and the manual agree.)
 
 **Rule read from the screens.** A room unit numbers the installer settings of its own circuit
 P421–P430 and those of the second circuit of a unit for two circuits P461–P470 (seen: 421 on
@@ -610,30 +615,79 @@ Notes on these codes:
    the screens show the room unit's copy of a setting (`fs2`, `fs3`), which may hold another
    value than the module's (`docs/discoveries.md`, 2026-11-17).
 
+## Codes of the service tool form (2026-12-18)
+
+**Decision.** The owner decided on 2026-12-18 (relayed from his main session: "Oui, dans la
+3.7.0") to publish in 3.7.0 the vendor codes of room-unit settings that the vendor service tool's
+form gives, without a screen reading, where the form's number and the manual 83277504 agree. It
+changes the rule of the display pass above ("a number is given only where a screen showed it")
+for these 13 codes, and only for them. Asked for by an installer who sets these units by their
+numbers (`aghulas/weishaupt2mqtt#16`).
+
+**The new source.** The number the tool's room-unit form prints beside a register:
+`register-candidates.csv`, column `vendor_param`, rows of the device "room unit FS 2.0 with its
+modules", the form `TfrmWCMFS20`. The tool gives that form to room-unit software of the families
+27, 72 and 23 ([vendor-tool-against-new-data.md](vendor-tool-against-new-data.md), §3); the units
+here report software 2726. The other room-unit form (`TfrmWCMFS1`, "room unit FS, earlier form" in
+the CSV) numbers the same registers as the 1.x manual 83251205 (116 the slope, 118 the
+changeover, 341–344 the flow limits) and is not used. The form has two rows for a register that
+exists per circuit: the unit's own circuit, then the second circuit of a unit for circuits 1 and 2
+(read at address `0x70`). A module takes the number of its circuit (conflict 5). No vendor
+software was run for this section: the CSV is that of [vendor-software-analysis.md](vendor-software-analysis.md).
+
+**Checks.** For each code: the form row is the `TfrmWCMFS20` one; the manual prints the same
+number beside the same setting; its meaning, factory value and, where it prints one, range fit
+the definition (as for lot 1). Where the display pass of 2026-11-29 saw a number of the same
+kind, the form agrees with it (117, 119, 421, 422, 423, 424 on an own circuit; 464, 465 on the
+second). Manual 83277504 read again on 2026-12-18, pp. 32, 37, 38, 55–60 and 97–98.
+
+| Circuits | Message | Code | Form (register: own / second) | Manual 83277504 | Definition |
+|---|---|---|---|---|---|
+| `fs1` | SupplyMaxTemp | P422 | 40: 422 / 462 | p. 37 *Réglage#X*, *Max départ*, factory 75 °C; p. 58 range 8.0–82.0 °C | maximum flow temperature, 8–82 °C |
+| `fs2`, `em2` | SupplyMaxTemp | P462 | 40: 422 / 462 | p. 38 *Réglage #2 (pour WCM-FS#1+2)*, *Max départ*, factory 75 °C; p. 58 the setting's screen shows 462, range 8.0–82.0 °C | the same, second circuit |
+| `fs2`, `em2` | SupplyMinTemp | P461 | 299: 421 / 461 | p. 38 *min départ*, factory 8 °C; p. 57 the setting's screen shows 461, from 8.0 °C up to the maximum flow temperature (75.0 there) | minimum flow temperature, 8–82 °C |
+| `fs1` | BoilerMCBoostTemp | P424 | 273: 424 / 464 | p. 37 *Elév. Circ mélan*, factory 2 K; p. 60 range 0.0–20.0 K | boiler boost above the mixer circuit, 0–20 K |
+| `fs3`, `em3` | GradientCurve | P117 | 270: 117 / 123 | p. 32 *Réglage#1*, *Pente*, factory 10.0; p. 56 range 2.5–40 | slope of the heating curve, 2.5–40 |
+| `fs3`, `em3` | SummerWinterChangeOverTemp | P119 | 278: 119 / 124 | p. 32 *Réglage#1*, *Commut. Eté/hiver*, factory 20.0 °C; no range printed | changeover outside temperature, 8–30 °C (the form's range) |
+| `fs1`, `fs3`, `em3` | OperatingMode | P111 | 274: 111 (131 is the hot-water mode; no second-circuit row) | p. 32 *Réglage#1*, *Mode Fct Chauf*; p. 98 a module's *Fct Chauffage#2* shows 111 | operating mode, register 274 (`12 01`) |
+
+The form ties register 274 to 111: the tie that [operating-mode.md](operating-mode.md) inferred from
+the value 11 now has the tool beside it; the meaning of each value still rests on that record.
+
+Notes:
+
+1. The form's second-circuit numbers at user level are those of the manual (123 the slope, 124
+   the changeover), not those of the display (124, 125: note 1 of the display pass). The form is
+   therefore not a screen: the user-level codes of the second circuit keep the display's
+   numbers, and none of the 13 codes is a second-circuit user-level one. At installer level the
+   form, the manual and the screens agree (464 and 465 seen; 461 and 462 here).
+2. 13 codes: 3 + 2 + 1 + 2 + 2 + 3 circuit messages (the request counted 12). All 13 passed the
+   checks; none was dropped.
+
+**Left open by the decision** (a screen reading on site with the owner): `fs1` and `fs2`
+`DHWLoadingPriority` (register 35: the form gives 423 / 463, and 423 was seen on the unit for
+circuit 3; 343 / 363 are numbers of the earlier form), `fs3/HeatingCircuitType`, `OperatingMode`
+of `fs2` and `em2` (no second-circuit number for register 274 in the form, no mode in
+*Réglage#2* on p. 32), and `ka/DHWLoadingPriority` (mismatch, conflict 1 of lot 2).
+`fs3/SupplyHCSetTemp` and the flow values of `em2` and `em3` are unchanged.
+
 ## Left open
 
 `open.vendor_codes` of the metadata lists the messages a manual menu covers but whose code is
 not established. No code may sit on them (the check fails). After the display pass of
-2026-11-29: **24 messages** (53 before it).
+2026-11-29: **24 messages** (53 before it); after the service tool form (3.7.0): **11**.
 
-- **Settings of a circuit whose screen was not opened (14 messages, reason `display`).** The
-  rule of the display pass gives the expected number; none is published until a screen shows
-  it.
-  - `fs1/DHWLoadingPriority`, `fs1/SupplyMaxTemp`, `fs1/BoilerMCBoostTemp`: P423, P422, P424
-    expected; not opened on the unit for circuits 1 and 2.
-  - `fs2/DHWLoadingPriority`, `fs2/SupplyMaxTemp`, `fs2/SupplyMinTemp`, `em2/SupplyMaxTemp`,
-    `em2/SupplyMinTemp`: P463, P462, P461 expected, inferred from 464, 465 and 470.
-  - `fs3/HeatingCircuitType`, `fs3/GradientCurve`, `fs3/SummerWinterChangeOverTemp`,
-    `fs3/SupplyHCSetTemp`, `em3/GradientCurve`, `em3/SummerWinterChangeOverTemp`: P313, P117,
-    P119, P526 expected; the user level, *Mise en service* and 526 were not opened on the unit
-    for circuit 3.
-- **Other display candidates (9 messages, reason `display`).** `em2/SupplyHCSetTemp`,
+- **Settings of a circuit whose screen was not opened (4 messages, reason `display`).**
+  `fs1/DHWLoadingPriority`, `fs2/DHWLoadingPriority` (P423, P463 expected; the form agrees, kept
+  for a screen by the owner's decision of 2026-12-18), `fs3/HeatingCircuitType`,
+  `fs3/SupplyHCSetTemp` (P313, P526 expected; *Mise en service* and 526 were not opened on the
+  unit for circuit 3).
+- **Other display candidates (6 messages, reason `display`).** `em2/SupplyHCSetTemp`,
   `em3/SupplyHCSetTemp` (the module's copy of the flow setpoint was not compared with 526 /
   527), `em2/SupplyHCTemp`, `em3/SupplyHCTemp` (523 *Départ#2* read 26.3 between two bus reads
   of `em2`, 26.7 and 26.2, five minutes apart: bracketed, not matched; not read for circuit 3),
-  and `OperatingMode` of `fs1`, `fs2`, `fs3`, `em2`, `em3` (candidate P111: the operating mode
-  screen of the unit has no number in its title line, and the register was not read during the
-  pass).
+  and `OperatingMode` of `fs2` and `em2` (candidate P111; the form gives no second-circuit
+  number for register 274).
 - **Mismatch (1).** `ka/DHWLoadingPriority`, conflict 1 of lot 2.
 - Not open, no vendor code (27): status broadcasts, the standard heat demand `05 07`, the
   boiler status telegrams of the manager, the mode bit fields, the fault-log pointers and the
@@ -659,9 +713,14 @@ bus read; the bus reads that established each message are in the records of the 
 Manual pages read 2026-11-27; for lot 3, 83251704 pp. 83–87, 83258404 pp. 31, 33, 110, 119,
 83277504 pp. 53, 106–108 and the addenda 83172004 (1/2006 and 1/2012, pp. 3–4), read
 2026-11-28. Display pass: 2026-11-29, equipment and versions in
-`on-site-displays-2026-11-29.md`; 83277504 pp. 32 and 36–39 read again the same day.
+`on-site-displays-2026-11-29.md`; 83277504 pp. 32 and 36–39 read again the same day. Service tool
+form: the CSV of the vendor software analysis, 83277504 pp. 32, 37, 38, 55–60, 97–98 read again 2026-12-18.
 
 ## Not verified
+
+- Service tool form (3.7.0): the 13 codes were not seen on a screen. They rest on the form and
+  the manual agreeing; the display showed that a form number can differ from the screen for the
+  second circuit at user level (note 1 of that section), which none of the 13 is.
 
 - Lot 3: no coded fault value was read through ebusd; the codes 80, 181, 191 and 192 were seen
   only through the vendor tool. Which `ErrorDevice` value means which device is not known.
