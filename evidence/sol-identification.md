@@ -324,6 +324,41 @@ Other sources checked, none of which gives a WRSol register address:
   (buffer top 118, collector T1 2601, …), two of them read "at address 0xf1"; whether that form
   serves the WRSol or only the WCM-SOL is not known, and its numbers match neither list above.
 
+### Other versions: what published sources hold (third party, read 2026-12-18)
+
+The sources were read in full by this project's WRSol contact session:
+- `john30/ebusd-configuration` issues #9 and #635;
+- the simon42 community thread `t/60014`.
+
+The bytes are listed here as the contact session reported them. They were not re-read for this
+record.
+
+- **Only one other comparison with the owner's figures.** Outside software 2522, it is on
+  software 0100 (1.x, `TEM;21931;0100;0110` at `15`): `15 09 00 03 29 10 02` → `02 97 32`,
+  12951 h, which is the solar pump hours the owner reports. No other version has a raw read set
+  beside its display.
+- **The 1.x family uses addresses `0x0exx`–`0x19xx`.** Software 0100 and 0120 have different
+  maps. One owner reports that the 2.x `0xf5xx` addresses read nonsense on 0120.
+- **Software 2422** (`fc`, "2.41, variant 57"):
+  - The posted `fc.wrsol.csv` has the same seven addresses as the 2.40 file already known from
+    another owner. The two are probably one source, not independent, and neither gives display
+    values.
+  - On that variant, `0xf484` / `0xf488` are named hot-water tank top / bottom (TSO / TSU), and
+    the buffer bottom is a separate address (`0xf4f4`). The meaning of the 2522 file's
+    `BufferTopTemp` / `BufferBottomTemp` may depend on the hydraulic variant. That is a reason
+    to record the variant with any new read.
+- **Software 0213** (`TEM;WRSOL;0213;6521` at `15`):
+  - The two posted answers echo the address bytes (`84 85`, `88 89`), so they are not values.
+  - The owner reports that a file written for software 0201 works on his unit.
+- **Addresses:**
+  - Every unit at `15` also sends as master `10`, a broadcast `fe 01` ("ES65  E OK") every
+    5 minutes.
+  - A 2016 owner reports a password-protected setting "ebus adresse 2..16" that changed the bus
+    pace and the LED rate.
+- **Candidates on 2522, not findings.** If the layout shift between versions (+`0x0c`) holds,
+  the pump speed would sit at `0xf53c` and the collector power at `0xf542`. Both need a read with
+  the pump running.
+
 ## Equipment
 
 Third-party installations only (above). Not on the test installation, which has no solar
