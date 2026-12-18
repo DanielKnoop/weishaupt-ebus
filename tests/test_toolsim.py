@@ -191,6 +191,7 @@ class ToolReadings(unittest.TestCase):
             self.assertIn(r["date"], whole, r)
             self.assertTrue(any(fixtures.holds(p, r["request"]) and fixtures.holds(p, r["answer"])
                                 for p in paras), r)
+            self.assertEqual(len(busim.hexbytes(r["ident"])), 11, r)  # the device read, by its 07 04 answer
             data = r["set"].get("reg", r["set"].get("mem"))[-1]
             self.assertTrue(fixtures.holds(r["answer"], data), r)
 
@@ -228,6 +229,16 @@ class ProfileRuns(unittest.TestCase):
                 _, devices = toolsim.build(os.path.join(ROOT, "bench", "profiles", name), FIXTURES)
                 self.assertTrue(devices)
                 self.assertTrue(all(d.dev.ident for d in devices.values()))
+
+    def test_tool_readings_stay_with_the_device_read(self):
+        # the boilers' register 1 is on record for the installation it was read on, not for a
+        # WTC 45-A at the same address
+        _, ours = toolsim.build(PROFILE, FIXTURES)
+        self.assertIn(1, ours[0x08].regs)
+        _, other = toolsim.build(os.path.join(ROOT, "bench", "profiles", "wtc45a-1200-fs.toml"), FIXTURES)
+        self.assertNotIn(1, other[0x08].regs)
+        self.assertNotIn(3, other[0xF6].regs)
+        self.assertEqual(other[0x08].mem, {})
 
     def test_unrecorded_memory_not_answered(self):
         _, devices = toolsim.build(PROFILE, FIXTURES)
