@@ -479,13 +479,14 @@ with the address low byte first and length 2:
 **Selection by ebusd.** The name `fc..wrsol.SW2422` makes ebusd 26.1 select it for a scan answer
 at `fc` with software 2422, whatever the ID (section "Selection by ebusd" above), and for no other
 address or software. Checked on the fork branch `wrsol-240` (2026-12-18):
-- `scripts/check.sh`: `--checkconfig` on both fork builds (1392 messages), the scan
+- `scripts/check.sh`: `--checkconfig` on both fork builds (1393 messages with circuit `wrsol`), the scan
   selection with the file's own composed answer, no file cut;
 - the bench profile `wtc25a-0315-wrsol240-fc` (a copy of `wtc25a-0315-wrsol` with this WRSol at
   `fc` in place of the 2522 one, its identification composed from the scan result and the vendor
   document: `0a 10 57 52 53 6f 6c 24 22 11 12`), with stock ebusd 26.1 and the fork build:
   `scan fc: ;TEM;WRSol;2422;1112`, then
-  `read scan config file tem/fc..sol.SW2422.csv for ID "wrsol", SW2422, HW1112`, no error.
+  `read scan config file tem/fc..wrsol.SW2422.csv for ID "wrsol", SW2422, HW1112`, no error
+  (rerun after the circuit rename, same day).
 
   The profile has no answer to the file's reads: no `09 00` answer of a 2422 unit is on record.
 
