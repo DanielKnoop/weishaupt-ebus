@@ -268,8 +268,8 @@ verified").
 
 | Register | Message | ID | Grab 15:30 (answer) | Decoded | Panel 16:06 | Scan 16:11 | Codec |
 |---|---|---|---|---|---|---|---|
-| `0xf48a` | BufferTopTemp | `8a f4 02` | `17 02` | 53.5 | 53.3 (read 53.3) | 53.2 | SIN ÷ 10, °C |
-| `0xf48e` | BufferBottomTemp | `8e f4 02` | `23 01` | 29.1 | 29.1 (read 29.1) | 29.0 | SIN ÷ 10, °C |
+| `0xf48a` | StorageTopTemp (BufferTopTemp up to 3.6.x) | `8a f4 02` | `17 02` | 53.5 | 53.3 (read 53.3) | 53.2 | SIN ÷ 10, °C |
+| `0xf48e` | StorageBottomTemp (BufferBottomTemp up to 3.6.x) | `8e f4 02` | `23 01` | 29.1 | 29.1 (read 29.1) | 29.0 | SIN ÷ 10, °C |
 | `0xf528` | CollectorTemp | `28 f5 02` | `21 01` | 28.9 | 17.8 (read 17.8) | 15.6 | SIN ÷ 10, °C |
 | `0xf546` | YieldPartial | `46 f5 02` | `2c 1e` | 7724 | 7724 kWh | 7724 | UIN, kWh |
 | `0xf54a` | YieldTotal | `4a f5 02` | `35 04` | 107.7 | 107.7 MWh | 107.7 | UIN ÷ 10, MWh |
@@ -359,8 +359,8 @@ vendor partner portal. It is the document DanielKnoop cites for his `fc.wrsol.cs
 | `0xf53e` | GewinnTot1, total (MWh ×10) | `0xf54a` | +0x0c | YieldTotal |
 | `0xf540` | Bstd_Kol1, collector pump hours | `0xf54c` | +0x0c | CollectorPumpHours |
 | `0xf58a` | TKOL_hoechst, collector maximum | `0xf596` | +0x0c | CollectorMaxTemp |
-| `0xf484` | **TSO, tank (Speicher) top** | `0xf48a` | +6 | BufferTopTemp |
-| `0xf488` | **TSU, tank (Speicher) bottom** | `0xf48e` | +6 | BufferBottomTemp |
+| `0xf484` | **TSO, tank (Speicher) top** | `0xf48a` | +6 | StorageTopTemp (BufferTopTemp up to 3.6.x) |
+| `0xf488` | **TSU, tank (Speicher) bottom** | `0xf48e` | +6 | StorageBottomTemp (BufferBottomTemp up to 3.6.x) |
 
 - All seven registers checked against the display are in the vendor map, with the vendor's meaning:
   five with a constant +0x0c in the `0xf5xx` range, and two with +6 in the `0xf48x` range.
@@ -401,8 +401,24 @@ posted for software 2422. The +6 shift outside `0xf48a`/`0xf48e`.
 
 **Naming.** The vendor calls the pair at `0xf484` / `0xf488` (SW2522 `0xf48a` / `0xf48e`) TSO / TSU,
 the hot-water tank, and gives the buffer separate addresses. The 3.4.0 names `BufferTopTemp` /
-`BufferBottomTemp` stay until the owner's panel labels and hydraulic variant are known: a rename is
-a client-visible change.
+`BufferBottomTemp` stayed until the owner's panel labels and hydraulic variant were known: a rename
+is a client-visible change. Settled below (variant 54, rename in 3.7.0).
+
+**Hydraulic variant 54 in the WRSol 2.0 manual** (83258305, 10/2008, read online 2026-12-18).
+The table "Entrées et sorties des différentes variantes hydrauliques" (page 10) gives variant 54
+the sensors TKO, TKV, TSU, TSO and TZW, and no buffer sensor (TPO / TPU): "–" in that column. Page
+37 names variant 54 "Accumulateur d'énergie multifonctions WES". On #8 the owner of the 2522 unit
+reports variant 54 and a main screen showing TSU, "lower tank temperature". The vendor map,
+the manual and the panel all say the two values at `0xf48a` / `0xf48e` are the tank's TSO / TSU.
+Here the tank is the multifunction WES. The 3.4.0 names `BufferTopTemp` / `BufferBottomTemp` are
+therefore the vendor's tank sensors. A rename is the owner's call, since clients see it.
+
+**Rename (3.7.0).** The owner decided on 2026-12-18: `sol/BufferTopTemp` → `sol/StorageTopTemp`
+and `sol/BufferBottomTemp` → `sol/StorageBottomTemp` (metadata `renamed_from` the old names), the
+2422 file taking the new names, comments "storage tank temperature, top (sensor TSO; on hydraulic
+variant 54 the WES energy store)" and the same with bottom / TSU. Short labels accepted the same
+day: "Storage tank top / bottom temperature", "Température haut / bas ballon",
+"Speichertemperatur oben / unten", "Temperatuur opslagvat boven / onder".
 
 ### Software 2422 file (from 3.7.0)
 
@@ -429,8 +445,8 @@ with the address low byte first and length 2:
 
 | Message | v2.40 address | ID | Vendor name | Codec | 2522 address (panel-checked) |
 |---|---|---|---|---|---|
-| BufferTopTemp | `0xf484` | `84 f4 02` | TSO, tank (Speicher) top | SIN ÷ 10, °C | `0xf48a` |
-| BufferBottomTemp | `0xf488` | `88 f4 02` | TSU, tank (Speicher) bottom | SIN ÷ 10, °C | `0xf48e` |
+| StorageTopTemp | `0xf484` | `84 f4 02` | TSO, tank (Speicher) top | SIN ÷ 10, °C | `0xf48a` |
+| StorageBottomTemp | `0xf488` | `88 f4 02` | TSU, tank (Speicher) bottom | SIN ÷ 10, °C | `0xf48e` |
 | CollectorTemp | `0xf51c` | `1c f5 02` | TKO, collector 1 | SIN ÷ 10, °C | `0xf528` |
 | YieldPartial | `0xf53a` | `3a f5 02` | Gewinn1, kWh | UIN, kWh | `0xf546` |
 | YieldTotal | `0xf53e` | `3e f5 02` | GewinnTot1, MWh ×10 | UIN ÷ 10, MWh | `0xf54a` |
@@ -438,10 +454,11 @@ with the address low byte first and length 2:
 | CollectorMaxTemp | `0xf58a` | `8a f5 02` | TKOL_hoechst | SIN ÷ 10, °C | `0xf596` |
 
 - **Names.** The message names are those of the 2522 file, so that both files share the metadata
-  entries and labels. The vendor calls the tank pair TSO / TSU (the storage tank) and gives the
-  buffer other addresses (TPO `0xf4f2`, TPU `0xf4f4`); the two comments of the 2422 file say
-  "storage tank temperature, top / bottom (sensor TSO / TSU in the vendor's RAM map)". The naming
-  question of section "Naming" stays open for both files.
+  entries and labels: from 3.7.0 `StorageTopTemp` / `StorageBottomTemp` in both (section
+  "Naming", rename). The vendor calls the tank pair TSO / TSU (the storage tank) and gives the
+  buffer other addresses (TPO `0xf4f2`, TPU `0xf4f4`); the two comments are those of the 2522
+  file, "storage tank temperature, top / bottom (sensor TSO / TSU; on hydraulic variant 54 the
+  WES energy store)". Which tank the pair measures on another variant is not established.
 - **Signed temperatures.** kneschi2's file reads the tank pair and the collector maximum as
   unsigned; the vendor map and the 2522 file read every temperature as signed tenths. The file
   follows the vendor.
