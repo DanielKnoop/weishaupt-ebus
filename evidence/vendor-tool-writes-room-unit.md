@@ -21,6 +21,10 @@ Purpose: the write formats of the tool, to compare with what ebusd and the bridg
   and read after each step (each telegram with the value before and after in the state).
 - What the tool showed after Read is the operator's reading of the screen; the bytes are the
   simulator's log.
+- At step 5 the simulator answered registers 296 and 306 "not available", where the real unit
+  reads 1 in both ([raw-probe-2026-12-01.md](raw-probe-2026-12-01.md)); field 381 was empty
+  for that reason. Both are in `bench/toolsim-readings.toml` since, and the tool's values in 1711
+  and 2417 were set back to the real answer `0x8000`.
 
 ## Findings
 
@@ -65,7 +69,11 @@ room unit, acknowledged with an empty answer; no `50 23`, no checksum byte.
 1. **It writes fields it could not read.** A field whose register answered "not available"
    (`0x8000`) is shown empty, and the next Write of the tab writes a value of the tool's own into
    it (step 5: 0, `0xffff`, `0x00ff`). Not every such field is written (registers 271, 277, 296,
-   298, 306, 1710 and 2588 were not). On a device, a register it cannot read would be overwritten.
+   298, 306, 1710 and 2588 were not). The real room unit answers these registers the same way:
+   on 2026-11-19 registers 271, 277, 298, 1710, 1711, 2417 and 2588 read `00 80` there and 315
+   `ff ff` ([service-tool-ui-exploration.md](service-tool-ui-exploration.md), Engineer HC), so a
+   Write of this tab on the real unit would most likely write 0 into 1711 and `0x00ff` into 2417.
+   *Inferred from the simulator and the real reads, not checked on the unit.*
 2. **It resets a date it shows as "--".** Writing any field of the User tab wrote 0 into the day
    and month of a holiday period whose year was 0 (step 7), and the restore did not bring them
    back (step 8). On a device, a stored date would be lost.

@@ -55,3 +55,21 @@ date = "2026-11-29"
 request = "ff f6 09 02 03 03 00 02"
 answer = "02 50 00"
 set = { reg = [3, "50 00"] }
+
+# Room unit, window "FS#1+2", tab "Engineer HC": registers 296 and 306, one of which is P381
+# reducing operation ("reduce" on the service tool's screen of 2026-11-19); both read 1.
+[[reading]]
+device = "35"
+evidence = "raw-probe-2026-12-01"
+date = "2026-12-01"
+request = "65 28 01"
+answer = "02 01 00"
+set = { reg = [296, "01 00"] }
+
+[[reading]]
+device = "35"
+evidence = "raw-probe-2026-12-01"
+date = "2026-12-01"
+request = "35 32 01"
+answer = "02 01 00"
+set = { reg = [306, "01 00"] }
