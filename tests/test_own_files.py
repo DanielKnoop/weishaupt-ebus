@@ -37,15 +37,23 @@ class TestOwnFiles(unittest.TestCase):
         self.assertEqual(m["zz"], "15")
         self.assertIn("ka/BlockingTime", msgs)
 
-    def test_two_wrsol_files_keep_their_own_circuit_and_address(self):
-        with open(os.path.join(self.tree, "tem", "fc..sol240.SW2422.csv"), "w", encoding="utf-8") as f:
+    def test_one_circuit_in_two_files_keeps_the_first_and_lists_the_other(self):
+        with open(os.path.join(self.tree, "tem", "fc..sol.SW2422.csv"), "w", encoding="utf-8") as f:
             f.write(SOL_CSV.replace("28f502", "1cf502"))
-        md.OWN = "tem/15..sol.* tem/fc..sol240.*".split()
-        msgs, _, _ = md.read_tree(self.tree)
-        self.assertEqual((msgs["sol/CollectorTemp"]["zz"], msgs["sol/CollectorTemp"]["ids"]["r"]),
-                         ("15", "090028f502"))
-        self.assertEqual((msgs["sol240/CollectorTemp"]["zz"], msgs["sol240/CollectorTemp"]["ids"]["r"]),
-                         ("fc", "09001cf502"))
+        md.OWN = "tem/15..sol.* tem/fc..sol.*".split()
+        msgs, _, problems = md.read_tree(self.tree)
+        m = msgs["sol/CollectorTemp"]
+        self.assertEqual((m["zz"], m["file"], m["ids"]["r"]), ("15", "15..sol.SW2522", "090028f502"))
+        self.assertEqual(m["also"], [{"address": "fc", "file": "fc..sol.SW2422", "ids": {"r": "09001cf502"},
+                                      "zz": "fc"}])
+        self.assertEqual(problems, [])
+
+    def test_one_circuit_in_two_files_must_define_the_same_message(self):
+        with open(os.path.join(self.tree, "tem", "fc..sol.SW2422.csv"), "w", encoding="utf-8") as f:
+            f.write(SOL_CSV.replace("SIN,10", "UIN,10"))
+        md.OWN = "tem/15..sol.* tem/fc..sol.*".split()
+        _, _, problems = md.read_tree(self.tree)
+        self.assertEqual(problems, ["sol/CollectorTemp: fc..sol.SW2422.csv defines it otherwise than 15..sol.SW2522.csv"])
 
     def test_no_own_files(self):
         md.OWN = []

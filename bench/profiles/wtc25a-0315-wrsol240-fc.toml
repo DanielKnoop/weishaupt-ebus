@@ -12,7 +12,7 @@
 #
 # No answer to the file's reads: no 09 00 answer of a unit with software 2422 is on record, and
 # the 2522 readings are other requests. The run checks that ebusd scans fc, selects
-# tem/fc..sol240.SW2422 for it and reads the file whole, beside the other files of the installation.
+# tem/fc..sol.SW2422 for it and reads the file whole, beside the other files of the installation.
 
 name = "wtc25a-0315-wrsol240-fc"
 equipment = "WTC 25-A (automat 03.15, HW 03.01), WRSol 2.40 (TEM, 24.22) at fc (composed), WCM-EM 2.0 (23.05), WCM-FS (96.33), no system manager"
@@ -56,7 +56,7 @@ allowed_errors = [
 ]
 scanned = { "fc" = "TEM" }
 [run.files]
-"fc" = "tem/fc..sol240.SW2422.csv"            # the WRSol 2.40 file, selected by software 2422 (from 3.7.0)
+"fc" = "tem/fc..sol.SW2422.csv"            # the WRSol 2.40 file, selected by software 2422 (from 3.7.0)
 "08" = "kromschroeder/08.w.ga315.SW0315.csv"
 "35" = "kromschroeder/35.w.fs1.csv"
 "75" = "kromschroeder/75.w.fs2.csv"

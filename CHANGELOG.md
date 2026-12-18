@@ -27,7 +27,7 @@ installation without a WRSol loads exactly what it loaded before.
   2026-12-18: "Storage tank top / bottom temperature", "Température haut / bas ballon",
   "Speichertemperatur oben / unten", "Temperatuur opslagvat boven / onder".
 
-- **WRSol solar controller at internal version 2.40: `tem/fc..sol240.SW2422`, from a vendor
+- **WRSol solar controller at internal version 2.40: `tem/fc..sol.SW2422`, from a vendor
   document, not yet read on such a unit.** The controller answers the scan at `fc` (master `f7`)
   with `TEM;WRSol;2422;1112` (two units on record, DanielKnoop and kneschi2). The file holds the
   seven values of `tem/15..sol.SW2522` under the same names, read only, with `09 00`, at the
@@ -41,10 +41,12 @@ installation without a WRSol loads exactly what it loaded before.
   TSU (storage tank); the file uses the new names `StorageTopTemp` / `StorageBottomTemp` and
   the comments of the 2522 file ([record](evidence/sol-identification.md), "Vendor RAM map",
   "Naming" and "Software 2422 file").
-- **Metadata:** circuit `sol240` joins the device `solar` (one device for both WRSol files, of
-  which a scan loads one, as `ga12` and `ga315` share `gas_boiler_a`); its seven messages take
-  the entries and labels of `sol` (the two tank entries without `renamed_from`: `sol240` never
-  had the old names). The two tank comment strings replace the buffer ones in fr, de and nl.
+- **Metadata:** the 2422 file has circuit `sol` too, the same message names and comments, so
+  the existing entries and labels cover it; the device `solar` lists `sol` at `15`
+  (`15..sol.SW2522`) and at `fc` (`fc..sol.SW2422`). A message keeps the `address` of the 2522
+  file (`15`): a consumer that needs the address of a WRSol message takes it from the device's
+  circuit whose address answered on the bus (WRSol messages are read only; clients read them by
+  circuit and name). The two tank comment strings replace the buffer ones in fr, de and nl.
 
 ## 3.6.0 (2026-12-18)
 

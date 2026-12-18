@@ -361,7 +361,7 @@ def run_ebusd(binary, tree, args, exclude=()):
             if name != "broadcast.csv":
                 present.add(name[:2])
     apply_conditions(os.path.join(cfg, md.LOT), present)
-    # The fork's own files outside the lot folder (md.OWN, the WRSol's tem/15..sol.* and tem/fc..sol240.*), same layout.
+    # The fork's own files outside the lot folder (md.OWN, the WRSol's tem/15..sol.* and tem/fc..sol.*), same layout.
     for path in md.own_files(tree):
         rel = os.path.relpath(path, tree)
         os.makedirs(os.path.join(cfg, os.path.dirname(rel)), exist_ok=True)

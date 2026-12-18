@@ -467,7 +467,7 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   interface of the vendor's service tool, left connected (its version registers hold the version
   the tool displays for its interface); it is not a part of the heating system and no file is
   defined for it.
-- **WRSol 2.40 (`tem/fc..sol240.SW2422`, from 3.7.0): from a vendor document, not read.** Its
+- **WRSol 2.40 (`tem/fc..sol.SW2422`, from 3.7.0): from a vendor document, not read.** Its
   seven addresses are those of the RAM map the vendor document "Implementierte eBUS-Befehle der
   Weishaupt-Geräte" (2007, chapter 11) gives for internal version 2.40. Each holds the value of
   the same name in the WRSol 2.0 file (software 2522), compared there with the display, at a
@@ -503,8 +503,8 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   answers the scan at `15` as manufacturer TEM with software 2522 (display version 2.51),
   whatever its device ID: storage tank top and bottom (named buffer tank up to 3.6.x), collector and collector maximum
   temperatures, partial and total yield, solar pump hours; read only, with `09 00`, third-party
-  data. `tem/fc..sol240.SW2422` (from 3.7.0) — the WRSol at internal version 2.40 (circuit
-  `sol240`), which answers the scan at `fc` (master `f7`) as `TEM;WRSol;2422;1112`: the same
+  data. `tem/fc..sol.SW2422` (from 3.7.0) — the WRSol at internal version 2.40 (circuit
+  `sol`, as the 2.0), which answers the scan at `fc` (master `f7`) as `TEM;WRSol;2422;1112`: the same
   seven values, at the addresses of the vendor's RAM map for that version, **not yet read on a
   unit with software 2422** (see "Known limits"). Only the upstream TEM files are left out of the
   folder. A WRSol with other software (the 2.1, software 0201) or at another address than `15`
@@ -597,8 +597,8 @@ The history of every release is in
   a client that reads the old names gets nothing from 3.7.0 on. The metadata file names the old
   message in `renamed_from`, so an integration that follows it can move the entity and keep its
   history.
-- **Since 3.7.0, the WRSol at internal version 2.40:** `tem/fc..sol240.SW2422` (circuit
-  `sol240`, at `fc`; the same device type `solar` and labels as `sol` in the metadata) with the
+- **Since 3.7.0, the WRSol at internal version 2.40:** `tem/fc..sol.SW2422` (circuit
+  `sol`, at `fc`; the same messages, device and labels as the 2.0 in the metadata) with the
   seven values of the WRSol 2.0 file, read only, with `09 00`. From the vendor document and the
   2522 display comparison, not yet read on a unit with software 2422 (see "Known limits"). An
   installation without a WRSol at `fc` loads exactly what it loaded before.

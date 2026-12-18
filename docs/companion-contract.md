@@ -102,9 +102,9 @@ One per controller, not per bus address: `manager` has the circuits `ka` (addres
 `oil_boiler` (from 2.4.0, the oil automat WTC-OB, circuit `ob`), `gas_boiler_a` (from 3.1.0, the
 gas automats of the WTC-A series, circuits `ga12` and `ga315`, of which a scan loads one),
 `manager`, `module`, `room`, `solar` (from 3.4.0, the WRSol 2.0 solar controller, circuit `sol`,
-file `tem/15..sol.SW2522`; from 3.7.0 also the WRSol 2.40, circuit `sol240` at `fc`, file
-`tem/fc..sol240.SW2422`, of which a scan loads one, with the same message names: its `file`
-names the CSV without its folder, `tem/` here and `kromschroeder/` for every other device), `system`. A device whose address is absent from the scan of ebusd gets no device in the
+file `tem/15..sol.SW2522`; from 3.7.0 also the WRSol 2.40, the same circuit `sol` at `fc`, file
+`tem/fc..sol.SW2422`, of which a scan loads one: `circuits` then lists `sol` twice, once per
+address and file; its `file` names the CSV without its folder, `tem/` here and `kromschroeder/` for every other device), `system`. A device whose address is absent from the scan of ebusd gets no device in the
 interface. A consumer should show the device of a type it does not know with no type-specific
 handling rather than refuse the file; the oil boiler has no write line.
 
@@ -159,7 +159,7 @@ menu of the vendor manual or the tab of the vendor service tool the grouping fol
 
 | Key | Meaning |
 |---|---|
-| `circuit`, `name`, `address` | as in the CSV |
+| `circuit`, `name`, `address` | as in the CSV. A circuit in two files at two addresses (from 3.7.0, `sol` at `15` and `fc`, one per software, of which a scan loads one) has one message per name, with the address of its first file; the device's `circuits` lists every address |
 | `device`, `menu` | where it belongs |
 | `kind` | `live`, `state`, `counter`, `diagnostic`, `setting`, `program_slot` |
 | `label` | short label, a name for an entity or a table row |

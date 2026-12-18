@@ -14,7 +14,7 @@ The archives carry the file under `tem/` (the folder ebusd searches for manufact
 fork's own TEM files only; upstream's `tem/` files are not shipped (its `tem/15.tsp`, a heat
 pump, is not compiled upstream either).
 
-From 3.7.0, `tem/fc..sol240.SW2422` (fork, `src/tem/fc..sol240.SW2422.tsp`) defines the same
+From 3.7.0, `tem/fc..sol.SW2422` (fork, `src/tem/fc..sol.SW2422.tsp`) defines the same
 seven values for the WRSol at internal version 2.40 (software 2422, slave `fc`, master `f7`), at
 the addresses of the vendor's RAM map for that version. **That file rests on the vendor document
 and the 2522 display comparison; no unit with software 2422 has been read next to its display**
@@ -179,7 +179,7 @@ not settled ([discoveries](../docs/discoveries.md), 2026-12-17).
 
 **Clients.** The 2522 file is selected at `15` only and, from 3.7.0, the 2422 file at `fc` only
 (their names): a WRSol at another address is identified by the scan and gets no file. The
-metadata names the device `solar` (circuits `sol` and, from 3.7.0, `sol240`).
+metadata names the device `solar` (circuit `sol`, at `15` and, from 3.7.0, at `fc`).
  The installation reports of the integration and the bridge
 (`report_core.py`, target `wrsol`) send their WRSol reads to slave `15` only, filtered by
 manufacturer TEM: a WRSol at another address gets none.
@@ -440,7 +440,7 @@ on a bus.
    files, which use the same seven addresses (probably from the same vendor document, so not
    independent of 1).
 
-**The file.** Circuit `sol240`, the seven messages of `sol` under the same names, request `09 00`
+**The file.** Circuit `sol`, the seven messages of the 2522 file under the same names, request `09 00`
 with the address low byte first and length 2:
 
 | Message | v2.40 address | ID | Vendor name | Codec | 2522 address (panel-checked) |
@@ -464,11 +464,15 @@ with the address low byte first and length 2:
   follows the vendor.
 - **Not included.** The other 36 entries of the map (pump speed, power, flow, second collector,
   …): none of them is equal to a display value on any unit (table "The other `0xf5xx` entries").
-- **Circuit name.** `sol240`, not `sol`: a definition key (`<circuit>/<message>`) then names one
-  file and one address, as `ga12` and `ga315` do for the two WTC-A automats. The metadata device
-  `solar` lists both circuits; a scan loads one file or the other (`15` with 2522, `fc` with 2422).
+- **Circuit name.** `sol`, as the 2522 file (owner's decision of 2026-12-18): a client sees one
+  solar controller with the same message names whichever file the scan loads (`15` with 2522,
+  `fc` with 2422). The TypeSpec namespace is `sol_SW2422`, since TypeSpec merges namespaces of
+  one name; the circuit comes from the file name. In the metadata a message key
+  (`sol/<message>`) keeps the address and file of `15..sol.SW2522`, and the device `solar` lists
+  `sol` twice, `{sol, 15, 15..sol.SW2522}` and `{sol, fc, fc..sol.SW2422}`; `scripts/metadata.py`
+  checks that both files define each message alike but for its request ID.
 
-**Selection by ebusd.** The name `fc..sol240.SW2422` makes ebusd 26.1 select it for a scan answer
+**Selection by ebusd.** The name `fc..sol.SW2422` makes ebusd 26.1 select it for a scan answer
 at `fc` with software 2422, whatever the ID (section "Selection by ebusd" above), and for no other
 address or software. Checked on the fork branch `wrsol-240` (2026-12-18):
 - `scripts/check.sh`: `--checkconfig` on both fork builds (1392 messages), the scan
@@ -477,7 +481,7 @@ address or software. Checked on the fork branch `wrsol-240` (2026-12-18):
   `fc` in place of the 2522 one, its identification composed from the scan result and the vendor
   document: `0a 10 57 52 53 6f 6c 24 22 11 12`), with stock ebusd 26.1 and the fork build:
   `scan fc: ;TEM;WRSol;2422;1112`, then
-  `read scan config file tem/fc..sol240.SW2422.csv for ID "wrsol", SW2422, HW1112`, no error.
+  `read scan config file tem/fc..sol.SW2422.csv for ID "wrsol", SW2422, HW1112`, no error.
 
   The profile has no answer to the file's reads: no `09 00` answer of a 2422 unit is on record.
 
@@ -552,7 +556,7 @@ file from the vendor map 2026-12-18.
 - No telegram of a WRSol was seen on a bus of this project; the scan answers are as posted.
 - That every WRSol 2.0 / 2.51 reports software 2522 (two units agree).
 - The registers on another unit of software 2522, and on any other software (the 2.1, software
-  0201; the 2.40, software 2422, with the vendor map's addresses, which `tem/fc..sol240.SW2422`
+  0201; the 2.40, software 2422, with the vendor map's addresses, which `tem/fc..sol.SW2422`
   uses from 3.7.0 without a read: section "Software 2422 file").
 - The registers with the solar pump running: the seven values were compared with the panel at
   rest, in December (collector power 0.0 kW, pump speed 1 %). The collector power and the pump
