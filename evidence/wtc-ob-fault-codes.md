@@ -65,6 +65,11 @@ The **phase** is byte 1 (`operatingphase`, info value i10) and has nothing to do
 "PostPurge" next to F43 in a decode is the burner phase in which the fan fault was found, not a
 "post-purge fault". F43 means "fan speed not reached".
 
+**The letters themselves** (owner of the project, 2026-12-18): on the WTC-OB the faults
+("erreurs") are the Fxx codes and the warnings the Wxx codes, as the manual's two chapters
+divide them. This confirms what the letters mean in the list; it does not confirm the byte: that
+bit 7 set stores an F remains inferred from the phases of the 18-B's history, as above.
+
 A number may be a W, an F, or both: most warnings lock the boiler out as the fault of the same
 number after a count the manual gives (W12 → F12 after 12, W15 → F15 after 30, W16 → F16 after 10,
 W19 → F19 after 3, W22 → F22 after 10, W17 → F17 after "several"). So the list is keyed by the
