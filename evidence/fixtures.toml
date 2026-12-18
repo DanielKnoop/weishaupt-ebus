@@ -2986,3 +2986,24 @@ readings = [
   { message = "DHWTemp", master = "cc 0e 00", slave = "4a 01", expect = { value = 33.0 } },
   { message = "SensorValues", master = "4e 06 e3 63 16", slave = "00 3d 27 21 1a d8 11 02", expect = { firstbyte = 0, supplytemp = 61, fluegastemp = 39, returntemp = 33, combustionairtemp = 26, waterpressure = 1.7, combustionchamberpressure = 0.2 } },
 ]
+
+# ebusd-test-session-2026-12-18: the two read-only settings of the vendor tool's screens read with
+# the request of their definition (50 22) in the same window as by 09 02 (equal answers); the
+# other new messages were read by 09 02 only, so they have no fixture.
+[[block]]
+evidence = "ebusd-test-session-2026-12-18"
+date = "2026-12-18"
+circuit = "ka"
+where = "row"
+readings = [
+  { message = "DHWMaxTemp", master = "ad 81 01", slave = "58 02", expect = { value = 60.0 } },
+]
+
+[[block]]
+evidence = "ebusd-test-session-2026-12-18"
+date = "2026-12-18"
+circuit = "fs3"
+where = "row"
+readings = [
+  { message = "BuildingConstruction", master = "65 28 01", slave = "01 00", expect = { value = "Light" } },
+]
