@@ -367,6 +367,61 @@ display value backs, as `InstallerParameters2` and `InstallerParameters3` of
 stay unnamed: the table places them, no value backs them. No fixture: a fixture decodes the
 whole answer through ebusd, and its first byte is not in the post.
 
+### The EEPROM dump `0x00`–`0xdf` and four more display values (given 2026-12-18)
+
+On the same issue (comment of 2026-12-18 08:17 UTC) `turbolooser` gave the dump of the same
+automat (`W` `0315`), read on 2026-11-23 14:42–14:43 from ebusd (source `31`); `0xe0`–`0xff` are
+not in his record. The requests that read it and the status bytes of their answers were not
+given. Third-party data, as posted:
+
+```
+0x00: 00 31 53 b0 d3 f8 a0 93 5f 0f 90 00 97 06 05 81
+0x10: 97 37 5e 51 06 00 ff 2c 03 e5 6e 82 51 51 99 83
+0x20: 3c 46 60 14 ff 04 00 1e 37 04 44 0f 1c 19 ff 96
+0x30: 20 29 61 3c 1e 78 d1 29 2d f0 21 11 dd 29 29 14
+0x40: 32 16 0f e3 31 4d 4d b2 d4 44 69 0d 60 b4 b4 b4
+0x50: cf e5 f0 fc ff ff ff 94 40 c4 44 69 8c 30 d2 d2
+0x60: d2 e6 f1 f9 ee e8 e3 e3 94 d9 d4 44 69 0d 60 82
+0x70: 82 b4 cf e5 f0 fc ff ff ff 7e 0a 00 03 00 00 00
+0x80: 00 00 00 19 00 00 00 9a 00 00 00 00 00 00 00 00
+0x90: 00 00 00 00 00 00 00 00 00 00 00 00 f5 06 01 00
+0xa0: 00 00 00 00 04 00 00 00 00 00 00 00 00 00 00 00
+0xb0: 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 00
+0xc0: 00 00 01 00 09 00 00 00 00 00 00 00 00 00 4e 00
+0xd0: 0b 00 00 00 00 00 00 00 01 00 00 00 01 00 02 00
+```
+
+The four 12-byte blocks of this section (`0x1b`, `0x27`, `0x33`, `0x3f`) are the same bytes. Both
+check bytes of the table hold, by `check_byte` of `scripts/fixtures.py` (he computed the same):
+`0x17`–`0x3b` give `dd`, the byte at `0x3c` (`EEAEPKCRC`), and `0x3d`–`0x42` give `e3`, the byte
+at `0x43`.
+
+He also read four parameters through the `50 03` slots the same day (14:47–14:52, before any
+write; the vendor's network gateway showed the same where it shows them). He gave the values,
+not the slot answers. Against the bytes, with the table's symbol, mask and scale
+([automat-firmware-tables.md](automat-firmware-tables.md), section 4):
+
+| Parameter | Slot | Display | EEPROM | Byte | Decoded by the table |
+|---|---|---|---|---|---|
+| P31 maximum flow temperature | `1f` | 44 °C | `0x17` | `2c` | 44 °C |
+| P36 minimum boiler rating | `24` | 32 % | `0x1c` | `51` | 81 × 0.390625 + 0.39 = 32.0 % |
+| P37 maximum rating, heating | `25` | 60 % (gateway: 60) | `0x1e` | `99` | 153 × 0.390625 + 0.39 = 60.2 % |
+| P41 pump run-on, heating | `29` | 3 min | `0x1f` | `83` | `83` & `3f` = 3 min |
+
+P38 and P50 were not read. His caveat: on his installation a room-led control moves P31 several
+times a day, so a later read of `0x17` may show another value.
+
+`0x1c`–`0x1f` are bytes of the answer of 2026-11-27 above (`00 82 51 51 99 83 3c 46 60 14 ff 04
+00`), unchanged between the two days; that answer decodes P41 = 3 min, P42 = 60 %, P43 = 70 %.
+
+Definitions from these values (after 3.5.0): P41 joins `InstallerParameters` (`BI0_6` at `0x1f`,
+bits 6 and 7, P40 and P21, unnamed); P31 gets `InstallerParameters0`, request `23 32 17` (four
+bytes from `0x17`; check byte by `docs/ebus-protocol.md`, section 3, which gives `df`, `e3`,
+`f7`, `fb` for the four requests above). That request was not among his, so it has not been seen
+answered. P36 and P37 are left out: their scale (0.390625 per step, plus 0.39) cannot be written
+with ebusd's integer divisors. No fixture for `InstallerParameters0`: no answer to its request
+exists.
+
 ## What this changes
 
 **Confirmed on a second installation** (another boiler series, a room unit of the same family,

@@ -194,6 +194,14 @@ check-byte rule of the WTC-GB ([bc-parameter-block-check-byte.md](bc-parameter-b
 the byte read at `EEAEPMCRC` `0x43` (`e3`). `EEAEPKCRC` at `0x3c` cannot be tested without
 `0x17`–`0x1a`. The other bytes of `0x27`–`0x4a` are still placed by the table only.
 
+**Dump and four more display values (2026-12-18).** The third party then gave the EEPROM
+`0x00`–`0xdf` of the same automat and the display values of P31, P36, P37 and P41 the same day
+([second-installation-ebus2mqtt.md](second-installation-ebus2mqtt.md), section 7). `EEAEPKCRC` at
+`0x3c` now tests too: `0x17`–`0x3b` give `dd`, the byte read there. P31 at `0x17` (`2c` = 44 °C),
+P36 at `0x1c` (32 %), P37 at `0x1e` (60 %) and P41 in the low six bits of `0x1f` (3 min) equal the
+display with the table's symbol, mask and scale. Eight parameters and both check bytes of the
+block now agree with an independent reading.
+
 ### 5. Parameter ranges of the WTC 15-A … 32-A manual
 
 Installation manual of the WTC 15-A … 32-A, 83053005, edition 07/2005, pp. 42–44 (automat

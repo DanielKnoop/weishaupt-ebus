@@ -1075,6 +1075,22 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 ## Open
 
+### ga315: P31 and P41 from memory (2026-12-18, not pushed or released)
+
+Owner's request through turbolooser's contact session, aimed at an announcement as 3.5.1. Fork
+branch `ga315-more` (from `weishaupt` `90ab70c`), workbench branch `ga315-more` (from
+`main` `ede8d36`). His EEPROM dump `0x00`–`0xdf` and four display values (P31, P36, P37, P41) went
+into [second-installation-ebus2mqtt.md](../evidence/second-installation-ebus2mqtt.md) section 7.
+`InstallerParameters0` (P31, request `23 32 17`, never seen answered) and P41 in
+`InstallerParameters`. Open:
+- **Version:** a new message makes it 3.6.0 by the convention; 3.5.1 was asked. Owner's call.
+- **P36, P37:** equal the display, but ×0.390625 + 0.39 has no integer divisor in ebusd. Asked
+  for his raw `50 03` answers of slots `24` / `25`: if the value byte is the display value, slot
+  reads with `percent0` take them.
+- **Fixtures:** no answer with its status byte exists for `23 32 17`, `e3 b2 27`, `f7 b2 33`;
+  asked for the raw answers of the requests behind his dump. P41 is in the fixture of
+  2026-11-27 (`df b2 1b`, complete answer).
+
 ### Promised for the next definitions release (2026-12-18) — released as 3.5.0
 
 **Released as 3.5.0 on 2026-12-18** (owner's word « oui on crédite Acemach1ne », the yes to

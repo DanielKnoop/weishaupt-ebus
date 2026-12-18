@@ -193,6 +193,7 @@ its fixtures.
 | `SupplyMinTemp` (P30) | `50 03`, `1e` (3.1.0 to 3.2.2: `01 1e`, section 8) | the telegram of the other 25-A: 41, equal to its display; from 3.2.3 also this boiler: 8, equal to its display (section 8) | – |
 | `OutsideTempCorrection` (P20) | `50 03`, `14` (3.1.0 to 3.2.2: `01 14`, section 8) | the telegram of the other 25-A: −1 K, equal to its display; from 3.2.3 also this boiler: 0 K, equal to its display (section 8) | – |
 | `InstallerParameters2` (P20), `InstallerParameters3` (P30), after 3.4.0 | `50 00`, `e3 b2 27` and `f7 b2 33` | the other 25-A's answers to these requests (its section 7, given 2026-12-18): `0x2e` = −1 K and `0x37` = 41 °C, equal to its display and to its slot reads | the other 22 bytes of the two blocks: placed by the vendor table, compared with nothing |
+| `InstallerParameters0` (P31), P41 in `InstallerParameters`, after 3.5.0 | `50 00`, `23 32 17`; `df b2 1b` | the other 25-A's EEPROM dump and display values (its section 7, given 2026-12-18): `0x17` = 44 °C and `0x1f` & `3f` = 3 min, equal to its display | P36 and P37 (equal to the display, scale not expressible in ebusd); the request `23 32 17` was never seen answered |
 
 `Status` uses one model, `GasAStatus`, with the file `08.w.ga12.SW1200` of the WTC 45-A. Byte 6
 is `StorageTemp` in half degrees there too, as in `KaStatus` (section 5): this telegram decodes
