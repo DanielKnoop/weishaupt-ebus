@@ -3,6 +3,19 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## Unreleased (draft; 3.7.0)
+
+- **Room units and modules: 13 vendor codes from the vendor service tool's form, metadata
+  only.** `fs1` `SupplyMaxTemp` P422 and `BoilerMCBoostTemp` P424; `fs2`, `em2` `SupplyMaxTemp`
+  P462 and `SupplyMinTemp` P461; `fs3`, `em3` `GradientCurve` P117 and
+  `SummerWinterChangeOverTemp` P119; `fs1`, `fs3`, `em3` `OperatingMode` P111. Each is the number
+  the tool's room-unit form (`TfrmWCMFS20`, room-unit software 27xx) prints beside the register,
+  where the manual 83277504 prints the same number for the same setting; none was read on a
+  screen (owner's decision of 2026-12-18, a change of the display-pass rule for these codes).
+  The open list drops from 24 to 11 messages; `DHWLoadingPriority` of `fs1` / `fs2`,
+  `fs3/HeatingCircuitType` and `OperatingMode` of `fs2` / `em2` wait for a screen. No message or
+  field changes ([record](evidence/vendor-codes.md), "Codes of the service tool form").
+
 ## 3.6.0 (2026-12-18)
 
 3.6.0 rather than 3.5.1: two messages and two metadata entries are added, new content a client

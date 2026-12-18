@@ -69,11 +69,13 @@ the evidence of this definition. **One read on site confirms the tie**: a unit s
 or reduced by its operator should read 1 or 4 (item 12 of
 [owner-checklist-room-units.md](../docs/owner-checklist-room-units.md)).
 
-**Vendor code, candidate only.** The room unit's user level has P111 "Mode Fct Chauf" in menu
-"Réglage#1" (83277504, edition 3/2012-10, p. 32); the screen of the second circuit's heating
-function also shows 111 (p. 98). Because the tie of `12 01` to that setting is inferred, the
-code is not published: the metadata lists the five messages in `open.vendor_codes` with reason
-`display` and the candidate in the note, to be checked with item 12 of the checklist.
+**Vendor code.** The room unit's user level has P111 "Mode Fct Chauf" in menu "Réglage#1"
+(83277504, edition 3/2012-10, p. 32); the screen of the second circuit's heating function also
+shows 111 (p. 98). Up to 3.6.x the code was not published, the tie of `12 01` to that setting
+being inferred. From 3.7.0 `fs1`, `fs3` and `em3` carry P111: the vendor service tool's room-unit
+form numbers register 274 (`0x0112`) 111, and the owner decided on 2026-12-18 to publish such
+codes without a screen reading ([vendor-codes.md](vendor-codes.md), "Codes of the service tool
+form"). `fs2` and `em2` stay open (no second-circuit number in the form).
 
 **Modules.** `51` and `52` read 12 (heating program 2) while their own heating programs are
 shown not to be applied with a room unit fitted ([modules-programs.md](modules-programs.md)).
@@ -98,6 +100,6 @@ Bus reads 2026-11-17 and 2026-11-19; manual pages read 2026-11-27.
   effect.
 - Whether a value outside the list occurs (the third-party bridge names 255, "control centre",
   which no vendor page lists).
-- The vendor code P111 (display).
+- The vendor code P111 on a screen (published from the service tool's form, 3.7.0).
 - Writing: the gateway writes this mode, but this project does not (rule 7); the definition is
   read only.
