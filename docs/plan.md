@@ -1444,7 +1444,7 @@ for the records it cites by name. Next:
 - Simulator batches 2–4: use the `expected` lists so each window needs one tab opened.
 
 *2026-12-19:* the tool's "asked, on no record" lists of the simulator record crossed with the
-catalogue and the code: [hypotheses](../evidence/vendor-tool-hypotheses-2026-12-19.toml) (262
+catalogue and the code: [hypotheses](../evidence/vendor-tool-hypotheses-2026-12-19.toml) (267
 records for the test channel) and [report](../evidence/vendor-tool-hypotheses-2026-12-19.md).
 177 items from the catalogue, 46 filled by code reading (older automats' boiler RAM, `f6` XRAM,
 R5 `F_CODE` and its constants block); five open questions. The format of the records waits for

@@ -8,7 +8,7 @@ are used here: batch 5 (registers at `15`, `35`, `52`, `75`, `f5`; boiler memory
 and the bench-profile table (older WTC automats, `f6`, WCM-FS 96.31/96.33). Each item is crossed
 with the window catalogue ([vendor-tool-window-catalogue.toml](vendor-tool-window-catalogue.toml)).
 Where the catalogue had no address or no field, the code of the installer build 5.5.19 and its
-symbol files were read. The result is 262 hypothesis records in
+symbol files were read. The result is 267 hypothesis records in
 [vendor-tool-hypotheses-2026-12-19.toml](vendor-tool-hypotheses-2026-12-19.toml). Each record gives:
 
 - the item and the field it feeds in the tool, with type, scale, unit and value list;
@@ -28,7 +28,21 @@ Nothing here is a definition, and no record asks for a write.
 | Older WTC automats, boiler RAM (13 addresses) | fields only, no address | 13 | 0 (one open question, below) |
 | `f6`, XRAM (10 addresses) | symbols only, no address | 10 | 0 |
 | WCM-FS 96.31/96.33, registers (48 and the programmes) | 48 and the programmes | – | 0 |
-| **Total** | **177** | **46** | **0 fields; 5 open questions** |
+| **Total** | **177** | **46** | **0 without a field; 5 open questions on a meaning** |
+
+The table counts items of the two lists. The record file counts records: 267 in all. 141 come
+from the catalogue, 58 from code reading and 68 from symbol-file addresses. A bit or a masked
+field of one byte is a record of its own, and the three older automat files each have their own
+records.
+
+The FS 96.31/96.33 records use the FS 1.x form, established from the simulator logs. All 147
+(96.33) and 105 (96.31) registers the tool asked at `35` are items of that form. Register 2414 is
+not an item of the FS 2.0 form. The circulation programme registers 6736–6770 were asked but are
+not items of the FS 1.x form.
+
+Eight batch-5 registers at `35` (82, 86, 87, 645, 857, 1710, 2601, 65019) are catalogue fields
+whose target is the heating module. The tool asked them at the unit itself, as the catalogue's
+rule says for a unit without a module of its own. Their records say so.
 
 Status of the batch-5 items on our own bus:
 
@@ -68,7 +82,8 @@ What each tab would read, all EEPROM, with the addresses identical in the three 
 
 **System heat control window** (`f6`, form TfrmWST).
 
-- The window loads the boiler's symbol file and reads boiler memory. Without a symbol file it
+- The window loads the boiler's symbol file and sends its memory reads to `f6`: on the
+  simulator, `50 00` area 3 from `0xb4` (8 bytes) and from `0xa5` (2 bytes). Without a symbol file it
   builds no items, so on the R5 WTC-GB (`WH11928` has none of these symbols) it shows only
   register 3.
 - Per heating circuit 1–8 (symbols for masters 3, 4, 5, 17, 18, 19, 20, 22) it shows:
@@ -82,6 +97,10 @@ What each tab would read, all EEPROM, with the addresses identical in the three 
 **R5 boiler memory** (`WH11928`).
 
 - RAM `0x65` is `F_CODE`, the current fault code. It is not an item of any tab.
+- Observed in the 2026-12-18 window on both boilers, given in the records as checks:
+  - `0x65` = 0 (no fault);
+  - `0x6a` = −40, below the field's minimum, consistent with no DHW sensor fitted;
+  - the DHW demand bit and the heating release bit = 0.
 - EEPROM `0x02`–`0x17` is the constants block (`EEA_CONST_ANF` to `EEA_CONST_CRC` at `0x18`). It is
   22 bytes long, the same length as the manufacturer fields at RAM `0x2f`–`0x44`.
 - Hypothesis: EEPROM address = RAM address − `0x2d` for this block, as the installer parameters
