@@ -259,9 +259,15 @@ here) alone. Confirms the comparison's row for the holiday dates at `35`; our wr
 registers at `75` still have no vendor counterpart. Not covered: what the real unit accepts, and
 in which order (the simulator takes any value).
 
-On 153 and 154: this window neither showed nor read the summer-time fields, so its Write cannot
-fill them. The real unit's window showed both fields, empty: the window version differs there,
-and a Write of the real User tab with those two fields shown stays untested.
+On 153 and 154: this window neither showed nor read the summer-time fields (64990–64993), nor
+field 161 (2418). This is not the tool's version: on the same profile, W1's room-unit window read
+299, 64990–64993 and 2418 on its User Read. Read in the code, the room-unit window picks a variant
+when it opens (a switch on a byte the tool sets from an identification answer: the type byte, the
+byte after it and the unit's name); four of the variants hide the labels and combos of 153, 154
+and 161, and the items of those fields are built only while their label is visible. Which
+identification the byte came from when W7's window opened is not established (*likely the last one
+the tool read, not necessarily `35`'s; inferred, one source*). A Write with 153 and 154 shown
+stays untested (W8).
 
 ## The boiler's End user block on the real bus (1a), read with ebusd
 
@@ -273,3 +279,41 @@ check byte computed over `0x300`–`0x303` (`eeprom_check`) is `0x73`, the store
 block is valid. Read in the tool's End user fields (vendor code only, not a definition yet):
 `0x300` 61 (normal flow setpoint), `0x301` 64 (setback flow setpoint), `0x302` 50 (DHW setpoint),
 `0x303` 0 (summer/winter byte); each inside the tool's field range. Boiler `18` not read.
+
+## Reads R1 and R3: the manager's mode list and DHW charging time, on the simulator
+
+Read only, on the simulator (no write in the log, state restored and compared `identical`). Each
+value was set on the simulator at the start of its step; the tool's text noted from the screen.
+
+**R1, register 274 at `15`, window of the system manager, Process values, operating mode.** The
+window polls 274 by itself (`09 02`, about every 7 s); no button.
+
+| 274 | Tool shows |
+|---|---|
+| 11 | Automatic |
+| 1 | Standby |
+| 5 | Summer |
+| 0 | Service |
+| 20 | Standby WTC |
+| 12 | the bare number 12 |
+| 255 | an empty field |
+
+This is the list read in the code for the manager's form (entries 0, 1, 5, 11, 20 named, other
+indexes bare numbers, no entry for 255), now seen on screen. The real manager shows "Automatic"
+and reads 11 ([register-survey-findings.md](register-survey-findings.md)).
+
+**R3, register 384 at `15`, Engineer DHW, field 577 (DHW charging time), Read in the tab.**
+
+| 384 | Tool shows |
+|---|---|
+| 10 | 10 min |
+| 5 | Off |
+| 180 | 180 min |
+| 0 | Off |
+
+0 shows "Off", as ours. A value off the 10-minute grid (5) also shows "Off": the list is indexed
+by the value divided by ten, so 5 falls on the "Off" entry.
+
+**R2 not run.** The boiler End user tab of our automats never builds its fields (W6 above); a
+byte-by-byte read of `0x300`–`0x303` cannot be shown by it. The field order stays the one read in
+the code.
