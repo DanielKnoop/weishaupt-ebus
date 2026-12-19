@@ -19,6 +19,11 @@ Docker; the bridge stage needs `mosquitto` and a checkout of the bridge with its
 Nothing is sent to a real bus or broker (rule 7): the adapter is a TCP server on the loopback
 interface, ebusd runs in a container, Mosquitto on a loopback port.
 
+Each run removes its container when it ends, also when the bench is stopped (SIGTERM, SIGHUP).
+A run killed outright (SIGKILL) cannot clean up: its container carries the label
+`weishaupt-bench.started` (the start time), and the next bench removes the labelled containers
+older than 6 hours. Younger ones may belong to a run of another session and are left alone.
+
 ## Pieces
 
 | Piece | What it does |

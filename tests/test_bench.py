@@ -311,5 +311,36 @@ class ScanRetry(unittest.TestCase):
         self.assertEqual((failures, result["scan_retries"], len(calls)), (1, 0, 1))
 
 
+class Cleanup(unittest.TestCase):
+    """Containers left by a killed run: removed when older than STALE_AFTER, never younger."""
+
+    def fake_docker(self, lines):
+        calls = []
+
+        def run(cmd, **_):
+            calls.append(cmd)
+            return mock.Mock(stdout="\n".join(lines) + "\n")
+        return run, calls
+
+    def test_removes_only_old_labelled_containers(self):
+        now = 1_000_000
+        run, calls = self.fake_docker([f"old {now - bench.STALE_AFTER - 60}", f"young {now - 60}",
+                                       "odd not-a-date"])
+        with mock.patch("builtins.print"):
+            self.assertEqual(bench.sweep_stale(now=now, run=run), ["old"])
+        self.assertIn(f"label={bench.LABEL}", calls[0])
+        self.assertEqual(calls[1], ["docker", "rm", "-f", "old"])
+
+    def test_nothing_to_remove(self):
+        run, calls = self.fake_docker([])
+        self.assertEqual(bench.sweep_stale(now=1_000_000, run=run), [])
+        self.assertEqual(len(calls), 1)
+
+    def test_stop_request_becomes_an_exit(self):
+        with self.assertRaises(SystemExit) as e:
+            bench._exit_on_signal(15, None)
+        self.assertEqual(e.exception.code, 143)
+
+
 if __name__ == "__main__":
     unittest.main()

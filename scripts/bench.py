@@ -35,6 +35,7 @@ import os
 import platform
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -86,6 +87,43 @@ def fork_binary():
     return os.path.join(ROOT, "out", name)
 
 
+LABEL = "weishaupt-bench.started"  # on every container of the bench: when it was started (epoch)
+STALE_AFTER = 6 * 3600  # a bench container older than this was left by a killed run
+
+
+def _exit_on_signal(signum, _frame):
+    """A stop request (SIGTERM, SIGHUP) becomes an exit, so that the finally blocks of the runs
+    remove their containers and stop their processes, as at the end of a normal run."""
+    raise SystemExit(128 + signum)
+
+
+def install_signal_handlers():
+    for s in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(s, _exit_on_signal)
+
+
+def sweep_stale(max_age=STALE_AFTER, now=None, run=subprocess.run):
+    """Remove the bench containers that a killed run left behind (SIGKILL cannot be caught):
+    those carrying LABEL and older than max_age. Younger ones may belong to a run still going in
+    another session, and are left alone. Returns the ids removed."""
+    fmt = "{{.ID}} {{.Label \"%s\"}}" % LABEL
+    p = run(["docker", "ps", "-a", "--filter", f"label={LABEL}", "--format", fmt],
+            capture_output=True, text=True)
+    now = time.time() if now is None else now
+    stale = []
+    for line in (p.stdout or "").splitlines():
+        cid, _, started = line.strip().partition(" ")
+        try:
+            if now - float(started) > max_age:
+                stale.append(cid)
+        except ValueError:
+            continue
+    if stale:
+        run(["docker", "rm", "-f", *stale], capture_output=True, text=True)
+        print(f"bench: removed {len(stale)} container(s) left by an interrupted run", flush=True)
+    return stale
+
+
 class Ebusd:
     """ebusd in a container, its command port on a loopback port of the host."""
 
@@ -100,13 +138,15 @@ class Ebusd:
         if linux:
             opts[opts.index("--port=8888")] = f"--port={self.port}"
         if which == "stock":
-            cmd = ["docker", "run", "-d", "--name", self.name, *net, "-v", f"{cfg}:/cfg:ro", STOCK_IMAGE, *opts]
+            cmd = ["docker", "run", "-d", "--name", self.name,
+                   "--label", f"{LABEL}={int(time.time())}", *net, "-v", f"{cfg}:/cfg:ro", STOCK_IMAGE, *opts]
             self.label = STOCK_IMAGE
         else:
             binary = fork_binary() if which == "fork" else os.path.abspath(which)
             if not os.path.exists(binary):
                 raise SystemExit(f"ebusd binary not found: {binary}")
-            cmd = ["docker", "run", "-d", "--name", self.name, *net, "-v", f"{binary}:/ebusd:ro",
+            cmd = ["docker", "run", "-d", "--name", self.name,
+                   "--label", f"{LABEL}={int(time.time())}", *net, "-v", f"{binary}:/ebusd:ro",
                    "-v", f"{cfg}:/cfg:ro", "debian:trixie-slim", "/ebusd", *opts]
             self.label = os.path.basename(binary)
         subprocess.run(cmd, check=True, capture_output=True, text=True)
@@ -443,6 +483,8 @@ def main():
     if shutil.which("docker") is None:
         print("bench: docker not found")
         return 2
+    install_signal_handlers()
+    sweep_stale()
     paths = []
     for p in a.profile or sorted(glob.glob(os.path.join(PROFILES, "*.toml"))):
         paths.append(p if os.path.exists(p) else os.path.join(PROFILES, p if p.endswith(".toml") else p + ".toml"))
