@@ -80,6 +80,8 @@ then the read and its answer.
 
 *Settled on 2026-11-29: it is the year on two digits, 0 = no period (read 26 and 27 for a period over two years, and shown as the year by the vendor service tool; `on-site-displays-2026-11-29.md`, section 8). What follows is the state of 2026-11-19.*
 
+*Range 0 to 99 from definitions 3.9.0 (owner's decision of 2026-12-19): the two digits of the year, 0 for no period. The writes of this record (24 and 0, on the three units) are the proof of the codec; the range adds no value that was not already one of two digits.*
+
 *Renamed for definitions 3.0.0 (prepared 2026-12-15, owner's decision): `HolidayStartThird` and
 `HolidayEndThird` become `HolidayStartYear` and `HolidayEndYear`, and the field `third` of the
 two grouped reads `HolidayStart` and `HolidayEnd` becomes `year`. Register, bytes and type do not
@@ -109,7 +111,8 @@ system manager, two WCM-EM heating modules and two WTC-GB boilers.
 
 ## Not verified
 
-- The meaning of the third register of each date, and its range.
+- The meaning of the third register of each date, and its range (settled since: the year on
+  two digits, range 0 to 99 from 3.9.0, see above).
 - The effect of a period that covers the day (not written: the batch kept every period in the
   past). The holiday level decides what the circuit does during a period (`HolidayTempLevel`).
 - A day the month does not have.

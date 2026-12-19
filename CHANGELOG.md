@@ -7,7 +7,19 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 3.9.0: compatible with 3.8.0. Nothing is renamed, removed or moved; 25 read-only messages are
 added (15 names) on the system manager, the room units and the heating modules, each read on the
-bus through ebusd. Same library as 3.8.0 (`v0.31.0-weishaupt.3`). No message writes.
+bus through ebusd, and two write ranges change. Same library as 3.8.0 (`v0.31.0-weishaupt.3`).
+
+- **Room units: the holiday years can be written.** `HolidayStartYear` and `HolidayEndYear`
+  (registers 285 and 288 of `fs1`, `fs2`, `fs3`) get the range 0 to 99: the year on two digits,
+  0 = no period. They had write conditions but no range, so no client offered them. Writes of
+  24 and 0 read back on the three units (`holiday-dates`, 2026-11-19); the meaning from a
+  period entered on the unit and the vendor service tool (`on-site-displays-2026-11-29`,
+  section 8).
+- **System manager: the calorifier switching differential stops at 7 K.** `ka/CalorifierSwitchDiff`
+  was 1 to 20 K; it is 1 to 7 K, the vendor service tool's own range: on the simulator it refused
+  8.0 K with a dialog reading "1-7K" and sent nothing, and its writes of 2.5 and 2.0 K carried the
+  definition's value bytes (`vendor-tool-write-tests-2026-12-19`, W3). A client that wrote above
+  7 K is refused from 3.9.0 on; the bytes and the lower bound do not change.
 
 - **Room units: reduced operation and building construction.** `ReducedOperation` (register
   306, parameter 501: `Antifreeze` / `Setback`) and `BuildingConstruction` (register 296,

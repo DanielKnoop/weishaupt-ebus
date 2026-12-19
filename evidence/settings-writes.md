@@ -17,7 +17,7 @@ each emitted as an `r` message (`50 22`) and a `w` message (`50 23`) with the ru
 | ka (`15`) | BlockingTime | `25 00` | UIN, min | 0–30 | `ff` |
 | ka | ChangeOverTime | `ec fd` | UIN, h | 0–250 | `ff` |
 | ka | DeCoupleMinTemp | `e7 fd` | UIN/10, °C | 0–50, step 0.5; 8–78 from 3.2.1 ([decouple-min-range.md](decouple-min-range.md)) | `ff` |
-| ka | CalorifierSwitchDiff | `e2 fd` | SIN/10, K | 1–20, step 0.5 | `ff` |
+| ka | CalorifierSwitchDiff | `e2 fd` | SIN/10, K | 1–20, step 0.5; 1–7 from 3.9.0 ([vendor-tool-write-tests-2026-12-19.md](vendor-tool-write-tests-2026-12-19.md), W3) | `ff` |
 | ka | DHWSwitchDiff | `40 01` | SIN/10, K | -10 – -1, step 0.5 | `ff` |
 | ka | DHWLoadTime | `80 01` | UIN, min | 0–180, step 10 | `ff` |
 | ka | LegionellaSetpoint | `87 05` | UIN/10, °C | 40–80, step 0.5 | `ff` |
