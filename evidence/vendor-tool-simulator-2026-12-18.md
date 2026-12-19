@@ -152,15 +152,32 @@ byte of its identification (`3c` = 60, `0f` = 15), not by the model on its plate
 ("HAP 4.2e") asked the same 12 RAM bytes as the WTC 25-A, with the same dialogs; the room unit
 (seven tabs) 105 registers; `f6` the same 10 XRAM bytes.
 
+**WTC 45-A 12.00 with a room unit at master 30** (`wtc45a-1200-fs`). Scan: `08` as
+"WCM-CPU-R4#1 WTC 45" and `f6`; the room unit has no slave address and does not show. The
+boiler window ("HAP 12.0a", seven tabs) gave the same fills and the same three "Error during data
+transfer" dialogs as the WTC 32; it polled 12 RAM bytes, the same as the older automats except
+`0x68` in place of `0x64`. `f6`: the same 10 XRAM bytes.
+
+The boiler windows of the three Weishaupt-identified automats filled the same fields (Process
+values 14, End user 3, Heating engineer 15, Manufacturer 2–3) from identification and cyclic
+status alone; Statistic, Error history and Io-Parameter stayed empty, and no tab sent `50 22`,
+`50 23` or `09 02` to the boiler.
+
 What the tool asked for and no record holds, by device type (the reads to ask contributors for):
 
 | Device type | Asked, on no record |
 |---|---|
-| WTC automat 03.15 / 04.24 (boiler window) | RAM `0x20`–`0x22`, `0x27`–`0x28`, `0x2b`–`0x2c`, `0x5b`, `0x5f`–`0x60`, `0x64`, `0x66` (`50 00`, area 1) |
+| WTC automat 03.15 / 04.24 / 12.00 (boiler window) | RAM `0x20`–`0x22`, `0x27`–`0x28`, `0x2b`–`0x2c`, `0x5b`, `0x5f`–`0x60`, `0x66`, and `0x64` (03.15, 04.24) or `0x68` (12.00) (`50 00`, area 1) |
 | Automat's second participant `f6` (System heat control) | XRAM `0xa5`–`0xa6`, `0xb4`–`0xbb` (`50 00`, area 3) |
 | WCM-FS 96.31 / 96.33 (room unit window) | registers 1–5, 8, 13, 17–19, 40, 257, 270–272, 274, 277, 278, 282–288, 296–299, 306, 317, 321, 385, 650, 702, 2414, 2417, 2419, 2481, 2578, 2580, 2586, 2588, 64990–64993, 65012, and the programmes 5136–6770 (`09 02`) |
 | WTC-OB 05.20 | nothing: the tool sends no request |
 | WRSol 2.0 (TEM) | nothing: the tool does not open it |
+
+Batch 5 left two steps out: the system manager's Error history (step 45) and the first room
+unit's History (step 46) were not run before the simulator was restarted for the profiles. In
+batch 5 the boiler windows of the two WTC-GB opened after an access violation, and End user
+showed "CRC-Error!" (and on `08` "'' ist kein gültiger Integerwert."): those are the tabs whose
+EEPROM bytes no record holds (`2:0002`–`0017`).
 
 ## Conclusion
 
