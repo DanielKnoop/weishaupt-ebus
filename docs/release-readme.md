@@ -253,8 +253,8 @@ address, read-back, a confirmation for the settings that act on the regulation).
 The 93 settings by circuit and message name. *Values*: the range ebusd refuses to leave (`ERR:
 argument value out of valid range`, nothing sent), or the value list (an unknown entry: `ERR:
 element not found`). `*`: the range is in the metadata only (the CSV cannot carry it); ebusd does
-not refuse a value outside it. `none`: no range in the definitions (see "Settings to treat with
-care"); the Home Assistant integration did not offer these six in its 2.x versions. *Step*: the step of
+not refuse a value outside it. Until 3.8.0 the holiday years had no range (`none`); the Home
+Assistant integration did not offer these six in its 2.x versions. *Step*: the step of
 the setting; ebusd does not refuse a value off the step. *Source*: `ff` = `-s ff`, `31` = ebusd's
 own address. Generated from `weishaupt-metadata-@VERSION@.json` by `scripts/settings-table.py` of
 the workbench.
@@ -263,7 +263,7 @@ the workbench.
 | Circuits | Message | Values | Step | Unit | Source |
 |---|---|---|---|---|---|
 | ka | `BlockingTime` | 0 to 30 | 1 | min | `ff` |
-| ka | `CalorifierSwitchDiff` | 1 to 20 | 0.5 | K | `ff` |
+| ka | `CalorifierSwitchDiff` | 1 to 7 | 0.5 | K | `ff` |
 | ka | `ChangeOverTime` | 0 to 250 | 1 | h | `ff` |
 | ka | `CircWithLegionella` | off, on |  |  | `ff` |
 | ka | `DHWLegionellaDay` | off, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday |  |  | `ff` |
@@ -292,10 +292,10 @@ the workbench.
 | fs1, fs2, fs3 | `FrostProtectionLimitTemp` | -20 to 0 | 0.5 | °C | `ff` |
 | fs1, fs2, fs3 | `HolidayEndDay` | 1 to 31 | 1 |  | `ff` |
 | fs1, fs2, fs3 | `HolidayEndMonth` | 1 to 12 | 1 |  | `ff` |
-| fs1, fs2, fs3 | `HolidayEndYear` | none |  |  | `ff` |
+| fs1, fs2, fs3 | `HolidayEndYear` | 0 to 99 | 1 |  | `ff` |
 | fs1, fs2, fs3 | `HolidayStartDay` | 1 to 31 | 1 |  | `ff` |
 | fs1, fs2, fs3 | `HolidayStartMonth` | 1 to 12 | 1 |  | `ff` |
-| fs1, fs2, fs3 | `HolidayStartYear` | none |  |  | `ff` |
+| fs1, fs2, fs3 | `HolidayStartYear` | 0 to 99 | 1 |  | `ff` |
 | fs1, fs2, fs3 | `HolidayTempLevel` | Antifreeze, Setback |  |  | `ff` |
 | fs1, fs2, fs3 | `SwitchOnRuntime` | 0 to 240 | 15 | min | `ff` |
 <!-- SETTINGS-TABLE-END -->
