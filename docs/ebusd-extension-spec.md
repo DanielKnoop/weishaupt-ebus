@@ -604,6 +604,14 @@ not compile on macOS). Nothing pushed, no release, no pull request.
 
 The fork's `weishaupt` (`d4ececb3`) and `crc` (`492867d9`) are left as they are.
 
+Branches realigned on 2026-12-19: `weishaupt` of `aghulas/ebusd` is now `6a3fd7ac`, the source of
+release `v26.1-weishaupt.2` (the former head `d4ececb3` stays reachable by tag
+`v26.1-weishaupt.1`); `weishaupt-next` and `build-macos` are deleted. The topic branches
+`checksum`, `wcrc-alias`, `long-id`, `composite` and `weishaupt-tests` stay for the upstream pull
+requests, `crc` for john30/ebusd#1825. In `aghulas/ebus-typespec`, `weishaupt` is now `0989629`,
+the source of `v0.31.0-weishaupt.3` (former head reachable by tag `v0.31.0-weishaupt.1`);
+`bit-fields` and `typespec-ext` are deleted, `wcrc-decorator` stays for john30/ebus-typespec#8.
+
 Review of 2026-11-20 (an independent read of the first `weishaupt-next`), each fix with a test that
 fails before it:
 
