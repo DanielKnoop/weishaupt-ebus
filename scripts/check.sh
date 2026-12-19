@@ -42,10 +42,16 @@
 # stack; a lot branch below it has none and the step says so. METADATA=required (set by
 # scripts/integrate.sh) makes a missing file a failure.
 #
-# Hypotheses (step 7, same condition): DEFS_CHANNEL (stable unless set; scripts/integrate.sh sets
-# test for a branch *-test) decides whether a sidecar entry may be a hypothesis of
-# hypotheses/test-channel.toml (scripts/hypotheses.py, docs/test-channel.md). The records are
-# checked on every channel.
+# Hypotheses (step 7, same condition): a sidecar entry may be a hypothesis of
+# hypotheses/test-channel.toml only when every line of its message carries the ebusd level
+# NOT_YET_CONFIRMED, and a line with that level only on such an entry; the level install only on
+# a write line of a setting of risk class regulation (scripts/hypotheses.py, docs/test-channel.md).
+# DEFS_CHANNEL=test (scripts/integrate.sh sets it for a branch *-test, the test channel kept for
+# one transition release) also takes a hypothesis without the level. The records are checked on
+# every channel.
+#
+# Plain load (step 5, local only): every set of lot files a scan loads together is loaded without
+# --checkconfig, which skips ebusd's duplicate check (scripts/fixtures.py load).
 #
 # Fixtures (step 7, same condition): every reading of evidence/fixtures.toml, a telegram an
 # evidence record holds, is checked against its record and decoded by the ebusd of step 5 loaded
@@ -275,7 +281,12 @@ else echo "FAIL: see out/checkconfig.log"; tail -5 "$OUT/checkconfig.log" 2>/dev
 if [ "$mode" = local ]; then
   case "$(uname -m)" in arm64|aarch64) sarch=aarch64 ;; *) sarch=amd64 ;; esac
   python3 "$ROOT/scripts/scancheck.py" "$OUT/cfg" --ebusd "$OUT/ebusd-$RELEASE-$sarch" --lot "$LOT" || fail=1
-else echo "scan selection: not checked (local mode only)"; fi
+  # Plain load: --checkconfig skips ebusd's duplicate check, so a second message on the ID of
+  # another (a twin at another level, AGENTS.md rule 3) passes above and stops every real ebusd
+  # from loading its files. Every set of lot files a scan loads together, with the root and own
+  # files, loaded as an installation does, every level granted (scripts/fixtures.py load).
+  python3 "$ROOT/scripts/fixtures.py" load "$csv" --ebusd "$OUT/ebusd-$RELEASE-$sarch" || fail=1
+else echo "scan selection and plain load: not checked (local mode only)"; fi
 # Stock Home Assistant discovery of ebusd (mqtt-hassio.cfg): no field may get a device class its
 # unit does not fit, as a name containing "temp" with a unit in bar did (scripts/hassio-classes.py).
 hrep=$(python3 "$ROOT/scripts/hassio-classes.py" "$csv") || fail=1
