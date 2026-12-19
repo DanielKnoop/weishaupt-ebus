@@ -105,15 +105,16 @@ If the Write is refused with a range dialog, note it: that is the window state o
 
 ## W2: room unit, one installer setting with a list (3 writes)
 
-FS#1+2, Engineer HC tab, field 502 frost protection limit (register 702, now 0). Checks the one
+FS#1+2, Engineer HC tab, field 382 frost protection limit (register 702, now 0; numbered 502 in
+the other version of the room unit window, 382 in ours: the first run of W2 stopped on this). Checks the one
 signed list of the comparison: the tool stores −5 as −50 and "off" as +10.
 
 | Step | Change | Tool frame expected | Ours (fs1/FrostProtectionLimitTemp) | The tool shows after Read |
 |---|---|---|---|---|
-| 1 | Read | none | — | 502 = 0 |
-| 2 | 502: 0 → −5, Write | `ff 35 09 03 04 be 02 ce ff`; expected as well, as in batch 1 step 5: `af 06 00 00` (1711 = 0), `3b 01 ff ff` (315), `71 09 ff 00` (2417 = `0x00ff`) | `ff 35 50 23 05 1f be 02 ce ff` (same value bytes) | −5 |
-| 3 | 502: −5 → off, Write | `ff 35 09 03 04 be 02 0a 00` | none: +1.0 is outside our −20…0 | off |
-| 4 | 502: off → 0, Write | `ff 35 09 03 04 be 02 00 00` | `ff 35 50 23 05 a4 be 02 00 00` | 0 |
+| 1 | Read | none | — | 382 = 0 |
+| 2 | 382: 0 → −5, Write | `ff 35 09 03 04 be 02 ce ff`; expected as well, as in batch 1 step 5: `af 06 00 00` (1711 = 0), `3b 01 ff ff` (315), `71 09 ff 00` (2417 = `0x00ff`) | `ff 35 50 23 05 1f be 02 ce ff` (same value bytes) | −5 |
+| 3 | 382: −5 → off, Write | `ff 35 09 03 04 be 02 0a 00` | none: +1.0 is outside our −20…0 | off |
+| 4 | 382: off → 0, Write | `ff 35 09 03 04 be 02 00 00` | `ff 35 50 23 05 a4 be 02 00 00` | 0 |
 
 The extra writes of step 2 are those of batch 1 (fields that read "no value" in the state: 1711
 and 2417 hold `0x8000`, 315 is not held); if they come again at steps 3 and 4 they are expected
@@ -135,6 +136,12 @@ The system manager's Parameter Write has never been seen: whether it writes the 
 only or the whole tab is the first result of this batch (the diff shows it).
 
 ## W4: heating module, through the room unit (1 write, 1 seed)
+
+**Field numbers.** The tool numbers this field 431 in one version of the room unit window and 351
+("solar yield heating Prog 3", read at the room unit itself) in the other; W2 showed that our
+room units get the second numbering. Before step 3 the driving session names the field by its
+label, and step 2's reads show whether 1710 is read at `52` or at `f5`; the write is checked
+against that address.
 
 The tool has no window for a module (`50`–`57`); the FS#3 window (`f5`) writes some of its fields
 to the module `52`. Field 431 (register 1710 at `52`) is the one of these the tool reads; no
