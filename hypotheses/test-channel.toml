@@ -1,0 +1,111 @@
+# Hypotheses of the test channel (docs/test-channel.md).
+#
+# One record per hypothesis: a read-only message published only on the branch weishaupt-test of
+# the configuration fork (GitHub pre-releases weishaupt-<version>-test.<n>), whose meaning comes
+# from the vendor's software and not from a display comparison or an established reading.
+# Checked by scripts/hypotheses.py (on every channel) and scripts/metadata.py (the sidecar entry
+# of the test branch names the record by `hypothesis = "<id>"`).
+#
+#   id        h and three digits, never reused
+#   status    open (published on the test channel), confirmed (promoted to weishaupt, with
+#             outcome), refuted (dropped, with outcome)
+#   batch     the batch that introduced it
+#   circuits, message
+#             the ebusd message of the test branch
+#   register  the register it reads (50 22, single register)
+#   claim     what is assumed, in a sentence
+#   sources   [{kind, ref, note}]: kind vendor-tool (the service tool's code or forms), simulator
+#             (the tool on the simulated bus), vendor-memory-map, and as support only bus-read,
+#             manual, report; ref a file of this repository; at least one of the first three
+#   expect    range = [min, max] (with unit) or values = {raw = meaning}; read_here: what this
+#             project's installation answered, if anything
+#   compare   what: the panel value a contributor compares with; menu, level, code where known
+#   targets   devices (list), software (list; ["any"] when not known), note
+#   outcome   (confirmed or refuted) date, evidence (record under evidence/), by (owner or the
+#             contributor's public GitHub account), summary
+#
+# Nothing site-specific (AGENTS.md rule 4): equipment only.
+
+# --- batch 1 (2026-12-19): registers the vendor tool asks for on the system manager, the
+# modules and the room units, read through ebusd on 2026-12-18 without a meaning established
+
+[[hypothesis]]
+id = "h001"
+status = "open"
+batch = 1
+circuits = ["ka"]
+message = "OperatingMode"
+register = 274
+claim = "Register 274 of the system manager holds the operating mode in the value list of the heating circuits' register 274 (gateway manual), where 11 is heating program 1, the tool's 'automatic'."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "system manager form: register 274, operating mode, a list of 21 items indexed by value from Service (0) to Standby WTC (20); the tool's list names 1 Standby, 5 summer, 11 automatic, 20 Standby WTC and shows the other values as numbers" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "15 answered 0b 00 (11) to 09 02 and to 50 22, three and two rounds" },
+  { kind = "bus-read", ref = "evidence/operating-mode.md", note = "the heating circuits' list of register 274 (gateway manual 83272304) and its tie to the room unit for the value 11" },
+]
+expect = { values = { 0 = "Service", 1 = "Standby", 5 = "Summer", 11 = "Automatic (heating program 1)", 20 = "Standby of the boiler (WTC)" }, read_here = "11" }
+compare = { what = "operating mode the system manager's display shows (automatic, summer, standby)", level = "display", menu = "operating mode switch of the system manager" }
+targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "one reading of another value (summer or standby) settles the list" }
+
+[[hypothesis]]
+id = "h002"
+status = "open"
+batch = 1
+circuits = ["em2", "em3"]
+message = "RoomThermostatFunction"
+register = 2588
+claim = "Register 2588 of a WCM-EM module holds the room thermostat function of its circuit, signed tenths whose value indexes the form's list off, day off, 1 K, 2 K, 3 K; whether 1.0 means off or day off depends on an offset of the tool that only the panel can settle."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit form with its modules: register 2588, room thermostat function, SIN factor 0.1, list 0 off, 1 day off, 2 1K, 3 2K, 4 3K (parameters 505 and 506 of the room unit's installer level)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "modules 51 and 52 answered 0a 00 (1.0); room units 75 and f5 answered no value (00 80)" },
+]
+expect = { range = [0.0, 4.0], unit = "", read_here = "1.0 on both modules" }
+compare = { what = "room thermostat function of the heating circuit (off, day off, 1 K, 2 K, 3 K)", level = "installer", menu = "room unit, installer level, heating circuit", code = "P505 (circuit 1), P506 (circuit 2)" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a room unit without a module may hold the setting itself; on this project's installation the room units answer no value" }
+
+[[hypothesis]]
+id = "h003"
+status = "open"
+batch = 1
+circuits = ["fs1", "fs2", "fs3"]
+message = "InputH1Function"
+register = 2651
+claim = "Register 2651 of a WCM-FS room unit holds the function of its input H1: 0 standby with frost protection, 1 setback level, 2 normal level."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit form with its modules: register 2651, function of input H1, list 0 standby with frost protection, 1 setback level, 2 normal level (parameter 401 of the installer level)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "room unit 75 answered 00 00 (0)" },
+]
+expect = { values = { 0 = "Standby with frost protection", 1 = "Setback level", 2 = "Normal level" }, read_here = "0 on 75" }
+compare = { what = "function of input H1 of the room unit", level = "installer", menu = "room unit, installer level", code = "P401" }
+targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "a unit whose H1 is set to setback or normal level settles the list" }
+
+[[hypothesis]]
+id = "h004"
+status = "open"
+batch = 1
+circuits = ["fs1", "fs2", "fs3"]
+message = "WTCDelay"
+register = 1556
+claim = "Register 1556 of a WCM-FS room unit holds the form's delay WTC in seconds, 0 to 240 in steps of 10."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit form with its modules: register 1556, delay WTC, factor 0.1, 25 items indexed by value from 0 s to 240 s, so that the raw value is the delay in seconds (parameters 430 and 470 of the installer level)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "room unit 75 answered 00 00 (0)" },
+]
+expect = { range = [0, 240], unit = "s", read_here = "0 on 75" }
+compare = { what = "delay WTC of the heating circuit, in seconds", level = "installer", menu = "room unit, installer level, heating circuit", code = "P430 (circuit 1), P470 (circuit 2)" }
+targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "any value other than 0 settles the scale" }
+
+[[hypothesis]]
+id = "h005"
+status = "open"
+batch = 1
+circuits = ["fs1", "fs2", "fs3"]
+message = "ScreedDryingFunction"
+register = 282
+claim = "Register 282 of a WCM-FS room unit holds the screed drying function: 0 off, 1 functional heating, 2 curing heating, 3 functional then curing heating."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit form with its modules: register 282, screed drying function, list 0 off, 1 functional heating, 2 curing heating, 3 functional then curing heating (parameters 441 and 481 of the installer level)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "room unit 75 answered 00 00 (0)" },
+]
+expect = { values = { 0 = "Off", 1 = "Functional heating", 2 = "Curing heating", 3 = "Functional then curing heating" }, read_here = "0 on 75" }
+compare = { what = "screed drying function of the heating circuit", level = "installer", menu = "room unit, installer level, screed drying", code = "P441 (circuit 1), P481 (circuit 2)" }
+targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "only an installation drying a screed shows a value other than off; reading off on the panel with 0 here is a weak confirmation" }

@@ -64,7 +64,11 @@ check fails (exit 1) when
     a status (with the day when accepted) or an evidence record that names it; a curve
     ([curves.<circuit>]) names an unknown circuit or formula, lacks one of its inputs slope,
     outside, room and computed, has a key that is not an input, or an input that is not a
-    published message of one field.
+    published message of one field;
+  - an entry carries status "hypothesis" on the stable channel (DEFS_CHANNEL unset or stable),
+    or, on the test channel, names no open record of hypotheses/test-channel.toml, or the
+    message is written, passive, or a register the vendor tool reads only after a write
+    (scripts/hypotheses.py, docs/test-channel.md). Only such an entry may have no evidence.
 
 The polling class of a message is the one a record establishes (`poll` on its entry); failing
 that, the default the owner decided for its kind (`[poll_default]`); failing that, none.
@@ -79,6 +83,9 @@ import os
 import re
 import sys
 import tomllib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hypotheses as hy  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOT = os.environ.get("LOT_DIR", "wolf")
@@ -760,7 +767,7 @@ def resolve(side, msgs):
         if "poll" in e and e["poll"] not in POLLS:
             bad.append(f"{where}: poll must be one of {', '.join(POLLS)}, or absent")
         ev = e.get("evidence", [])
-        if not ev:
+        if not ev and e.get("status") != "hypothesis":
             bad.append(f"{where}: no evidence record")
         texts = []
         for rec in ev:
@@ -955,6 +962,8 @@ def resolve(side, msgs):
     bad += vendor_codes(side, msgs)[4]
     bad += code_lists(side, msgs)[3]
     bad += curves(side, msgs)[2]
+    # hypotheses: only on the test channel, read only, each with its record (scripts/hypotheses.py)
+    bad += hy.check_entries(side, msgs, resolved)
     return resolved, bad
 
 
@@ -977,7 +986,7 @@ def assemble(side, msgs, resolved, langs):
     vlabels, vprovisional, _ = value_labels(side, msgs)
     vmsg, vfield, vopen, vrecords, _ = vendor_codes(side, msgs)
     clists, clfield, clrecords, _ = code_lists(side, msgs)
-    out_msgs, groups, open_poll, open_range, open_step = {}, {}, [], [], []
+    out_msgs, groups, open_poll, open_range, open_step, open_hyp = {}, {}, [], [], [], []
     for key, m in msgs.items():
         r = resolved[key]
         e = r["e"]
@@ -1044,6 +1053,10 @@ def assemble(side, msgs, resolved, langs):
         }
         if e.get("fields"):
             o["compose"] = bool(e.get("compose", False))
+        if e.get("status") == "hypothesis":
+            o["status"] = "hypothesis"
+            o["hypothesis"] = hy.published(hypothesis_records()[e["hypothesis"]])
+            open_hyp.append(key)
         if "same_as" in e:
             o["same_as"] = e["same_as"].format(circuit=m["circuit"], name=m["name"])
         if "shared_with" in e:
@@ -1121,7 +1134,14 @@ def assemble(side, msgs, resolved, langs):
     })
     if side.get("vendor_schemes"):
         out["open"]["vendor_codes"] = vopen
+    if open_hyp:  # test channel only: the messages whose meaning is a hypothesis
+        out["open"]["hypotheses"] = open_hyp
     return out
+
+
+def hypothesis_records():
+    """The records of the test channel's hypotheses, {id: record} (scripts/hypotheses.py)."""
+    return hy.load()[0]
 
 
 def shared_names(data):
@@ -1238,6 +1258,7 @@ def main():
              f"({sum(1 for m in data['messages'].values() for f in m['fields'] if 'vendor_codes' in f)} fields), "
              f"{len(data['open']['vendor_codes'])} open" if "vendor_codes" in data["open"] else "")
           + cl_summary
+          + (f"; {len(data['open']['hypotheses'])} hypothesis messages (test channel)" if data["open"].get("hypotheses") else "")
           + (f"; curves {', '.join(data['curves'])} ({', '.join(data['curve_formulas'])})" if data.get("curves") else ""))
     if pos[0] == "check":
         return
@@ -1262,6 +1283,8 @@ def main():
         "languages": list(langs),
         "status": side["status"],
     }
+    if hy.channel() == "test":  # absent on the stable channel, whose files stay as they were
+        doc["definitions"]["channel"] = "test"
     doc.update(data)
     with open(pos[3], "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)

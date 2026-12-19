@@ -590,6 +590,27 @@ Where no record establishes a value, the metadata has none; `open` lists the key
   `ChangeOverTime`, `RegulationP`, `RegulationI`, `SwitchOnRuntime`): one unit of the
   register.
 
+## Hypotheses (test channel)
+
+A pre-release `weishaupt-<x.y.z>-test.<n>` of the branch `weishaupt-test` ([test-channel.md](test-channel.md))
+carries, beside the messages of the stable release it builds on, messages whose meaning is a
+**hypothesis**: read only, taken from the vendor's software, not established. Its file has:
+
+- `definitions.channel`: `"test"`. Absent on a stable release, which never has the keys below.
+- on each such message `status: "hypothesis"` and `hypothesis`: `id` (`h001` …), `claim` (one
+  sentence, English), `register`, `expect` (`range` with `unit`, or `values` raw → meaning;
+  `read_here`: what the test installation answered), `compare` (`what` to compare on the panel,
+  with `level`, `menu`, `code` where known), `targets` (`devices`, `software`, `note`), and
+  `sources` (`kind`: `vendor-tool`, `simulator`, `vendor-memory-map`, `bus-read`, `manual`,
+  `report`; `note`). `evidence` may be empty on such a message, and it never has `write`.
+- `open.hypotheses`: the keys of those messages.
+
+A consumer that knows the key shows such a message as unverified ("à vérifier"), disabled by
+default, never as a setting it can write, and asks for the panel value of `compare`. One that does
+not know the key reads the message like any other: install a test release only where that is
+acceptable. The schema accepts the keys from the release that introduced the channel; an older
+copy of the schema rejects a test file.
+
 ## Compatibility
 
 The rule is in `docs/plan.md`, "Conventions", "Versions". In short: the second number of a

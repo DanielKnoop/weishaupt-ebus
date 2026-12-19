@@ -42,6 +42,11 @@
 # stack; a lot branch below it has none and the step says so. METADATA=required (set by
 # scripts/integrate.sh) makes a missing file a failure.
 #
+# Hypotheses (step 7, same condition): DEFS_CHANNEL (stable unless set; scripts/integrate.sh sets
+# test for a branch *-test) decides whether a sidecar entry may be a hypothesis of
+# hypotheses/test-channel.toml (scripts/hypotheses.py, docs/test-channel.md). The records are
+# checked on every channel.
+#
 # Fixtures (step 7, same condition): every reading of evidence/fixtures.toml, a telegram an
 # evidence record holds, is checked against its record and decoded by the ebusd of step 5 loaded
 # with the lot files just compiled (scripts/fixtures.py check). The step fails when a reading
@@ -311,8 +316,9 @@ for y in src/??.yaml; do
 done
 [ "$found" -eq 1 ] || echo "ok (no translation file)"
 
-echo "== 7/7 metadata and fixtures"
+echo "== 7/7 metadata and fixtures (${DEFS_CHANNEL:-stable} channel)"
 if [ -f metadata/weishaupt.toml ]; then
+  python3 "$ROOT/scripts/hypotheses.py" check || fail=1
   python3 "$ROOT/scripts/metadata.py" check metadata/weishaupt.toml "$csv" || fail=1
   case "$(uname -m)" in arm64|aarch64) farch=aarch64 ;; *) farch=amd64 ;; esac
   # local: the binary step 5 downloaded and verified; a missing one is a failure

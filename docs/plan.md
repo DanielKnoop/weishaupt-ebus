@@ -1457,6 +1457,48 @@ records for the test channel) and [report](../evidence/vendor-tool-hypotheses-20
 R5 `F_CODE` and its constants block); five open questions. The format of the records waits for
 `docs/test-channel.md`.
 
+### Test channel for hypotheses (2026-12-19, local branches, not pushed)
+
+What the vendor's software tells (tool code and forms, simulator, memory maps) is published as
+read-only **hypotheses** on a test channel for contributors to check, before an evidence record
+lets it into `weishaupt`: [test-channel.md](test-channel.md).
+
+- **Workbench** (this repository): `hypotheses/test-channel.toml` (records h001–h005, batch 1),
+  `scripts/hypotheses.py`; `DEFS_CHANNEL` (`stable` | `test`) in `metadata.py`, `fixtures.py`,
+  `check.sh`, `integrate.sh` (derived from a branch `*-test`), `release.sh` (`x.y.z-test.n`
+  from `*-test` only); metadata schema: `definitions.channel`, message `status` and
+  `hypothesis`, `open.hypotheses`; contract section "Hypotheses"; `tests/test_hypotheses.py`.
+  The stable build of `weishaupt` is unchanged (same metadata, same checks).
+- **Fork**: branch `weishaupt-test` on `weishaupt` (3.8.0), one commit with batch 1: `ka`
+  `OperatingMode` (274), `em2`/`em3` `RoomThermostatFunction` (2588), `fs1`–`fs3`
+  `InputH1Function` (2651), `WTCDelay` (1556), `ScreedDryingFunction` (282); 12 messages, all
+  read only. Integrated with `BENCH=1`: all checks passed.
+- **Add-on and bridge**: option `definitions_channel` (`stable` default, `test` opt-in); the
+  installation report adds a section `hypotheses` with the raw answer of each hypothesis message
+  (read only, labelled test); the bridge neither polls nor publishes them. Branches
+  `test-channel` (weishaupt2mqtt) and `weishaupt2mqtt-test-channel` (ha-addons); version 0.6.0
+  proposed, not published.
+- **Home Assistant integration** (not changed): when it reads a metadata file with
+  `definitions.channel = "test"`, it should create the entities of messages with
+  `status: "hypothesis"` disabled by default, labelled "à vérifier" (with the `compare` text as
+  a hint), never as a writable setting, and keep them out of the entity fingerprint so that a
+  switch of channel does not rename anything. Until then, the add-on's default (report only)
+  keeps them out of MQTT.
+
+Open decisions (owner):
+
+1. Publish: push `weishaupt-test`, pre-release `weishaupt-3.9.0-test.1` (never Latest), and an
+   add-on 0.6.0 that bakes it in.
+2. Bridge: report only (default now) or also publish hypothesis messages over MQTT on the test
+   channel, for the integration to show as "à vérifier".
+3. h002 (2588): the read 1.0 is either "off" or "day off" depending on the offset of the list;
+   a room unit set to a known value settles it.
+4. Rebase order: `tool-reads` and `fs-296-306` (local) add messages to the same circuit files;
+   land them on `weishaupt` first, then rebase `weishaupt-test`.
+5. The simulator and window-catalogue records (branches `claude/great-gauss-f317f0`,
+   `claude/quizzical-nightingale-939c70`) are not on `main`; batch 1 cites
+   `register-candidates.csv` and the bus read of 2026-12-18 instead. Land them to cite them.
+
 ### Second WTC-OB installation report (2026-12-18, local, not pushed)
 
 EOSSCHFRE's installation report on `aghulas/weishaupt-ebus#9` turned into evidence, nothing

@@ -26,6 +26,15 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="${1:?usage: scripts/release.sh <version>}"
 CFG="${CFG_REPO:-$ROOT/repos/ebusd-configuration}"
 BRANCH="${INTEGRATION:-weishaupt}"
+# The test channel (docs/test-channel.md): a version <x.y.z>-test.<n> from a branch *-test, and
+# only such a version from such a branch; it is published as a GitHub pre-release, never Latest.
+case "$VERSION" in
+  *-test.[0-9]*) [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-test\.[0-9]+$ ]] || { echo "test version: <x.y.z>-test.<n>"; exit 1; }
+                 case "$BRANCH" in *-test) ;; *) echo "a test version is built from a *-test branch (INTEGRATION=weishaupt-test)"; exit 1 ;; esac
+                 export DEFS_CHANNEL=test ;;
+  *-*) echo "version $VERSION: <x.y.z>, or <x.y.z>-test.<n> for the test channel"; exit 1 ;;
+  *) case "$BRANCH" in *-test) echo "branch $BRANCH is the test channel: version <x.y.z>-test.<n>"; exit 1 ;; esac ;;
+esac
 EBUSD="${EBUSD_RELEASE:-v26.1-weishaupt.2}"
 NAME="weishaupt-ebusd-config-$VERSION"
 REL="$ROOT/out/release"
@@ -140,3 +149,6 @@ if [ "${BENCH:-1}" != 0 ]; then
     || { echo "test bench failed: do not publish these archives"; exit 1; }
 fi
 echo "reminder: when publishing, tag both ebusd-configuration and weishaupt-ebus with weishaupt-$VERSION"
+case "$VERSION" in *-test.*)
+  echo "reminder: test channel: publish as a GitHub pre-release (--prerelease --latest=false), never Latest" ;;
+esac

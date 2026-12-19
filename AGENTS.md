@@ -1,7 +1,9 @@
 # Agent instructions — weishaupt-ebus
 
 Read this file first, then `docs/plan.md` (what to do next) and `docs/upstream-checklist.md` (what a
-change must satisfy before it enters the fork, and before it is proposed upstream).
+change must satisfy before it enters the fork, and before it is proposed upstream). A message whose
+meaning comes from the vendor's software alone goes to the test channel, not to `weishaupt`:
+`docs/test-channel.md`.
 
 ## Goal
 
@@ -45,7 +47,10 @@ as to a definition.
    commit; a change is not ready while it reports a failure.
 3. **Evidence for every definition.** A register, codec or value list enters `weishaupt` only with
    a record under `evidence/` showing how it was established (bus read, manual page, comparison
-   with the vendor service tool). No evidence, no definition.
+   with the vendor service tool). No evidence, no definition. A read-only hypothesis from the
+   vendor's software may be published before that on the test channel only (branch
+   `weishaupt-test`, pre-releases `weishaupt-<x.y.z>-test.<n>`, records in `hypotheses/`;
+   `docs/test-channel.md`); the checks refuse it on `weishaupt`.
 4. **Nothing site-specific.** No building, organisation or person names, no IP addresses, host names,
    credentials or serial numbers, in files, commit messages or pull request texts. Describe the test
    site only by its equipment. One exception: an outside contributor is credited by their public

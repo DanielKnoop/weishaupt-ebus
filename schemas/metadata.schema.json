@@ -30,7 +30,11 @@
         "messages": { "type": "integer", "minimum": 1 },
         "csv_lines": { "type": "integer", "minimum": 1 },
         "loaded_by_ebusd": { "type": ["integer", "null"], "minimum": 1 },
-        "sidecar_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        "sidecar_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "channel": {
+          "description": "Test channel only: \"test\" on a pre-release of the branch weishaupt-test, whose messages may carry hypotheses (docs/test-channel.md). Absent on a stable release.",
+          "const": "test"
+        }
       }
     },
     "languages": {
@@ -119,6 +123,12 @@
         "step": { "type": "array", "items": { "type": "string" } },
         "value_labels": { "type": "array", "items": { "type": "string" } },
         "vendor_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" }
+        },
+        "hypotheses": {
+          "description": "Test channel only: keys of the messages whose meaning is a hypothesis.",
           "type": "array",
           "uniqueItems": true,
           "items": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" }
@@ -378,8 +388,8 @@
         "poll": { "enum": ["passive", "cyclic", "on_demand", null] },
         "poll_basis": { "enum": ["passive", "record", "default", null] },
         "evidence": {
+          "description": "At least one record, except on a hypothesis (test channel), which may have none.",
           "type": "array",
-          "minItems": 1,
           "items": { "type": "string", "minLength": 1 }
         },
         "write": { "$ref": "#/$defs/writeConditions" },
@@ -395,10 +405,78 @@
         "part_of": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
         "compose": { "type": "boolean" },
         "vendor_codes": { "$ref": "#/$defs/vendorCodes" },
+        "status": {
+          "description": "Test channel only: the meaning comes from the vendor's software, not from a display comparison; read only.",
+          "const": "hypothesis"
+        },
+        "hypothesis": { "$ref": "#/$defs/hypothesis" },
         "fields": {
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/field" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "not": { "required": ["status"] } },
+          "then": { "properties": { "evidence": { "minItems": 1 } }, "not": { "required": ["hypothesis"] } }
+        },
+        {
+          "if": { "required": ["status"] },
+          "then": { "required": ["hypothesis"], "not": { "required": ["write"] } }
+        }
+      ]
+    },
+    "hypothesis": {
+      "description": "Test channel only: the record of hypotheses/test-channel.toml of the workbench, as a release publishes it (docs/test-channel.md).",
+      "type": "object",
+      "required": ["id", "claim", "register", "expect", "compare", "targets", "sources"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^h[0-9]{3}$" },
+        "claim": { "type": "string", "minLength": 1 },
+        "register": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "expect": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "range": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+            "values": { "type": "object", "additionalProperties": { "type": "string" } },
+            "unit": { "type": "string" },
+            "read_here": { "type": "string" }
+          }
+        },
+        "compare": {
+          "type": "object",
+          "required": ["what"],
+          "properties": {
+            "what": { "type": "string", "minLength": 1 },
+            "level": { "type": "string" },
+            "menu": { "type": "string" },
+            "code": { "type": "string" }
+          }
+        },
+        "targets": {
+          "type": "object",
+          "required": ["devices", "software"],
+          "properties": {
+            "devices": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            "software": { "type": "array", "items": { "type": "string" } },
+            "note": { "type": "string" }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["kind", "note"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["vendor-tool", "simulator", "vendor-memory-map", "bus-read", "manual", "report"] },
+              "note": { "type": "string", "minLength": 1 }
+            }
+          }
         }
       }
     },
