@@ -228,6 +228,17 @@ users of stock ebusd MQTT or TCP read them by name).
   threshold itself from the metadata until a bridge maps it. The schema number stays 1; a
   validator with a copy of `schemas/metadata.schema.json` older than 3.0.2 rejects the key
   (fields allow no other key), the two clients above do not validate against it.
+- `off` (from 3.9.0): the decoded value that means the function is off, not a setting: an
+  interface shows "off" for a reading equal to it, and not the number. First case: `value` of
+  the room units' `FrostProtectionLimitTemp` (`fs1` to `fs3`), 1.0: the vendor service tool lists
+  "off" below 0 and stores it as +1.0 °C (`0a 00`). The CSV's read line takes the field's range
+  widened to `off` (-20 to 1), so that ebusd decodes it; the write line, and the field's `min` /
+  `max` here, keep the range of the settings (-20 to 0): `off` is not written through these
+  definitions, and a client must not offer it for writing unless a later release says so. Only
+  on a message of one field, set in the sidecar entry; `scripts/metadata.py` refuses a read line
+  wider than the write line except by `off`, at one end of the read range. A client that does not
+  know the key shows 1.0 (before 3.9.0 ebusd refused that reading as out of range); it keeps the
+  write range, so it does not write it either. The schema number stays 1.
 - A field matched by a pattern carries `group`, the numbers of its name (`code57` gives
   `{ "n": 57 }`).
 - `vendor_codes` (from 1.4.0) on a field: the numbers a vendor manual prints for this field,

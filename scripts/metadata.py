@@ -32,6 +32,8 @@ check fails (exit 1) when
     (an entry named by a number needs none: the number is its label, with a decimal comma
     outside English);
   - the sidecar repeats a range the CSV already has;
+  - a read line takes another range than its write line, except by an `off` (3.9.0: the decoded
+    value that means off, read but not written) at one end of the read range;
   - absent (one value, from 0.5.12) or absent_below (a threshold, from 3.0.2) is not a number,
     sits on an entry of a message of several fields, or absent_below sits on a field with a
     value list or with a lower bound of the CSV at or above it;
@@ -262,6 +264,7 @@ def read_tree(tree):
                 "qq": row[5].lower(), "zz": (row[6] or address).lower(),
             })
             msg["ids"][kind] = row[7] + row[8]
+            msg.setdefault("ranges", {})[kind] = [(f.get("min"), f.get("max"), f.get("step")) for f in fields]
             shape = [(f["name"], f["type"]) for f in fields]
             if shape != [(f["name"], f["type"]) for f in msg["fields"]]:
                 problems.append(f"{key}: read and write lines have different fields")
@@ -272,6 +275,19 @@ def read_tree(tree):
             else:
                 msg["read"] = True
             msg["wcrc"] = msg["wcrc"] or wcrc or (kind == "w" and has_crc)
+    # A read line may take a wider range than the write line (from 3.9.0: the frost limit's
+    # "off", +1.0, read but not written). The field carries the range of the write line, what can
+    # be set; the read line's range is kept in read_ranges for the check of `off`.
+    for msg in out.values():
+        ranges = msg.pop("ranges", {})
+        if "r" in ranges and "w" in ranges and ranges["r"] != ranges["w"]:
+            msg["read_ranges"] = ranges["r"]
+            for fld, (lo, hi, st) in zip(msg["fields"], ranges["w"]):
+                for k, v in (("min", lo), ("max", hi), ("step", st)):
+                    if v is None:
+                        fld.pop(k, None)
+                    else:
+                        fld[k] = v
     return out, lines, problems
 
 
@@ -883,7 +899,8 @@ def resolve(side, msgs):
                 if w is not None and any(k in w for k in WRITE_RANGE) and any(
                         k in f for f in m["fields"] for k in WRITE_RANGE if k in w):
                     bad.append(f"{key}: write range repeats a bound the CSV already has")
-                for ak in ("absent", "absent_below"):
+                bad += off_fits(key, m, e if fs is None else {})
+                for ak in ("absent", "absent_below", "off"):
                     if ak in e and (len([f for f in m["fields"] if not f["type"].startswith("IGN")]) != 1 or fs is not None):
                         bad.append(f"{key}: {ak} on the entry needs a message of one field; put it on the field set")
                 if "absent_below" in e and fs is None:
@@ -967,6 +984,31 @@ def resolve(side, msgs):
     return resolved, bad
 
 
+def off_fits(key, m, e):
+    """Problems of the read and write ranges of message m against the off of its entry e (from 3.9.0).
+    A read line wider than the write line is allowed only by one value, the entry's off, at one end
+    of the read range and outside the write range; an off needs a number and a field with a range."""
+    off = e.get("off")
+    if off is not None and (isinstance(off, bool) or not isinstance(off, (int, float))):
+        return [f"{key}: off must be a number, the decoded value that means off"]
+    real = [(i, f) for i, f in enumerate(m["fields"]) if not f["type"].startswith("IGN")]
+    rr = m.get("read_ranges")
+    if rr is None:
+        if off is not None and len(real) == 1 and "min" in real[0][1] and real[0][1]["min"] <= off <= real[0][1]["max"]:
+            return [f"{key}: off {off} lies inside the range of the CSV, a client could not tell it from a setting"]
+        return []
+    if off is None or len(real) != 1:
+        return [f"{key}: read and write lines have different ranges; only an off on a message of one field explains that"]
+    i, f = real[0]
+    lo, hi, st = rr[i]
+    if (lo, st) == (f.get("min"), f.get("step")) and hi == off and off > f.get("max", off):
+        return []
+    if (hi, st) == (f.get("max"), f.get("step")) and lo == off and off < f.get("min", off):
+        return []
+    return [f"{key}: the read line's range {lo} to {hi} is not the write line's {f.get('min')} to {f.get('max')} "
+            f"widened to off {off}"]
+
+
 def absent_below_fits(key, f, threshold):
     """Problems of an absent_below on field f: a value list has no reading below a number, and a
     lower bound of the CSV at or above the threshold leaves no reading below it."""
@@ -1037,6 +1079,8 @@ def assemble(side, msgs, resolved, langs):
                 o["absent"] = float(e["absent"])
             if len(real) == 1 and e.get("absent_below") is not None:
                 o["absent_below"] = float(e["absent_below"])
+            if len(real) == 1 and e.get("off") is not None:
+                o["off"] = float(e["off"])
             if len(real) == 1 and "step" not in f and e.get("step") is not None:
                 o["step"] = e["step"]
             if f["name"] in vfield.get(key, {}):

@@ -636,3 +636,44 @@ class FixturesFileSetTest(unittest.TestCase):
             self.assertEqual(sent, [status])
             self.assertEqual(len(bad), 1)
             self.assertIn("reading 2", bad[0])
+
+
+class TestOff(unittest.TestCase):
+    """`off` (3.9.0): a read line wider than its write line only by the decoded value that means off."""
+
+    @staticmethod
+    def msg(read=(-20, 1, 0.5), write=(-20, 0, 0.5)):
+        f = {"name": "value", "type": "SIN", "min": write[0], "max": write[1], "step": write[2]}
+        m = {"fields": [f]}
+        if read != write:
+            m["read_ranges"] = [read]
+        return m
+
+    def test_off_explains_the_wider_read_line(self):
+        self.assertEqual(md.off_fits("fs1/F", self.msg(), {"off": 1.0}), [])
+        self.assertEqual(md.off_fits("fs1/F", self.msg(read=(-21, 0, 0.5)), {"off": -21}), [])
+
+    def test_wider_read_line_without_off_fails(self):
+        self.assertTrue(md.off_fits("fs1/F", self.msg(), {}))
+
+    def test_off_that_is_not_the_end_of_the_read_line_fails(self):
+        self.assertTrue(md.off_fits("fs1/F", self.msg(), {"off": 0.5}))
+        self.assertTrue(md.off_fits("fs1/F", self.msg(read=(-20, 2, 0.5)), {"off": 1.0}))
+        self.assertTrue(md.off_fits("fs1/F", self.msg(read=(-20, 1, 1)), {"off": 1.0}))
+
+    def test_off_inside_the_range_fails(self):
+        self.assertTrue(md.off_fits("fs1/F", self.msg(read=(-20, 0, 0.5)), {"off": -5}))
+        self.assertTrue(md.off_fits("fs1/F", self.msg(), {"off": "off"}))
+
+    def test_equal_lines_need_no_off(self):
+        self.assertEqual(md.off_fits("fs1/F", self.msg(read=(-20, 0, 0.5)), {}), [])
+
+    def test_read_tree_keeps_the_write_range(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            write_tree(tmp, "type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type,divisor/values,range,unit,comment\n"
+                            "r,,,F,c,,,5022,b2be02,value,,SIN,10,-20-1:0.5,°C,\n"
+                            "w,,,F,c,,,5023,b2be02,value,,SIN,10,-20-0:0.5,°C,\n")
+            msgs, _, problems = md.read_tree(tmp)
+        (m,) = msgs.values()
+        self.assertEqual((m["fields"][0]["min"], m["fields"][0]["max"]), (-20, 0))
+        self.assertEqual(m["read_ranges"], [(-20, 1, 0.5)])

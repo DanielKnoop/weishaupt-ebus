@@ -341,6 +341,7 @@
         "guard": { "type": "boolean" },
         "absent": { "type": "number" },
         "absent_below": { "type": "number" },
+        "off": { "type": "number" },
         "group": {
           "type": "object",
           "additionalProperties": { "type": ["integer", "string"] }
