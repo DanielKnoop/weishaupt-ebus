@@ -396,3 +396,31 @@ checked against the enhanced protocol (what the tool waits for after the target'
 W6b can run to its end. The absence of the RAM reads before the Write also differs from the
 handler read in the code; it may come from this window class (`TFrmWCM364`) or from the order of
 its items. *Open.*
+
+## W9: W1 on `wtc32-0424-two-fs-em` (room unit 96.31): passed on the third attempt
+
+Simulator only; the owner's yes in the driving session's chat. Seeds: register 5 = 210 and the test
+value −34.5 °C (`0xfea7`) on 2586; every other register of the unit answered "no value".
+
+- **Bus scan.** The tree showed the boiler as "WTC 60" (the power byte `3c` of its identification;
+  the profile's "WTC 32" comes from the third-party source), the room unit as "196.31", and no
+  heating module: the tool never addressed `51`.
+- **Step 0–1.** The window "FS#1 196.31" (tabs Process values, User, Engineer HC, Heating 1–3,
+  Configuration) showed −34.5; the User Read showed 112 = 21.0, 111 "(3) Standby" (register 274
+  answered "no value"), 113–118 empty. Reads only.
+- **Step 2, attempts 1 and 2.** 112 set to 21.5, one Write (the second time a real mouse click
+  with the window in front): **nothing was sent**. The tool showed the runtime error that a
+  disabled or invisible control cannot take the focus, and the next Read showed 21.0. Most likely
+  the Write's field check stops on an invalid field and tries to focus a control that cannot take
+  it (inferred from the error and from attempt 3).
+- **Attempt 3**, after seeding the registers the User tab reads with our profile's values (274 =
+  11, 8 = 140, 270 = 190, 2580 = 80, 278 = 150, 40 = 750, 283–288 = 0, 317 = 0): one Write sent
+  `ff 35 09 03 04 05 00 d7 00` alone; the Read showed 21.5. **Step 3** sent `… 05 00 d2 00` alone.
+  The mode (274) was not written although it now showed a value.
+- With these seeds the window showed 111 as "(0) Prog 1" for 11, and the values one field lower
+  than on our profile's window (114 and 115 empty, 19.0 in 116, 8.0 in 117, 15.0 in 118): this unit
+  version maps the User tab differently. *Open*: which register feeds which field on 96.31.
+
+**Result.** The User-tab Write of a 96.31 unit sends the same telegram as on our profile, the
+changed field only. On a unit whose settings all answer "no value", the Write sends nothing and
+the user sees only a generic focus error. State restored, compared `identical`.
