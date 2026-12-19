@@ -5,6 +5,14 @@
                             [--ebusd <binary>] [--require-ebusd]
   scripts/fixtures.py build <fixtures.toml> <english csv tree> <out.json> --version V
                             --sidecar <sidecar.toml> --ebusd <binary> [--release NAME] [--commit C]
+  scripts/fixtures.py load  <english csv tree> --ebusd <binary>
+
+load starts the same ebusd on the same files, one run per set of files a scan loads together,
+injects nothing and fails (exit 1) when ebusd reports an error reading the configuration, such
+as two messages with the same source, target and ID ("duplicate ID"). --checkconfig skips that
+check (ebusd builds its message map with addAll there), so a second message on the bytes of an
+established one, at whatever level, passes step 5 and is refused by every real ebusd, which
+then loads no file at all.
 
 The source (evidence/fixtures.toml) is a transcription: every reading names the evidence record
 it was copied from and the day of the capture, and carries the bytes as the record has them.
@@ -385,7 +393,7 @@ def run_ebusd(binary, tree, args, exclude=()):
         cmd = ["docker", "run", "--rm", "-v", f"{binary}:/ebusd:ro", "-v", f"{cfg}:/cfg:ro",
                "debian:trixie-slim", "/ebusd", "--configpath=/cfg"] + opts
     out = ""
-    for i in range(0, len(args), 200):  # two arguments per reading
+    for i in range(0, max(len(args), 1), 200):  # two arguments per reading; one run with none
         p = subprocess.run(cmd + args[i:i + 200], capture_output=True, text=True, timeout=300)
         out += p.stdout + p.stderr
     return out
@@ -563,9 +571,37 @@ def coverage(items, msgs, resolved):
             "refused_by_ebusd": sorted(covered - decodes)}
 
 
+LOAD_ERROR = re.compile(r"error reading config|ERR: duplicate|\[main error\]")
+
+
+def load_check(tree, binary):
+    """Problems of a plain load (no --checkconfig) of every set of files a scan loads together."""
+    sets, _ = file_sets(tree)
+    bad = []
+    for exclude, chosen in sets:
+        log = run_ebusd(binary, tree, [], exclude)
+        if "ebusd stopped" not in log and "started" not in log:
+            bad.append(f"files of {', '.join(sorted(chosen)) or 'the lot'}: ebusd did not run ({log.strip()[-200:]})")
+        bad += [f"files of {', '.join(sorted(chosen)) or 'the lot'}: {line.strip()}"
+                for line in log.splitlines() if LOAD_ERROR.search(line)]
+    return sorted(set(bad)), len(sets)
+
+
 def main():
     pos, opt = md.args_of([a for a in sys.argv[1:] if a != "--require-ebusd"])
     require = "--require-ebusd" in sys.argv
+    if pos[:1] == ["load"]:
+        binary = opt.get("ebusd", [None])[0]
+        if len(pos) < 2 or not binary or not os.path.exists(binary):
+            sys.exit(__doc__)
+        bad, runs = load_check(pos[1], binary)
+        if bad:
+            print(f"plain load: FAIL, {len(bad)} problems")
+            for b in bad[:40]:
+                print(f"  {b}")
+            sys.exit(1)
+        print(f"plain load: ok, {runs} sets of files loaded without --checkconfig, no duplicate and no load error")
+        return
     if len(pos) < 3 or pos[0] not in ("check", "build") or (pos[0] == "build" and (
             len(pos) < 4 or not all(k in opt for k in ("version", "sidecar", "ebusd")))):
         sys.exit(__doc__)
