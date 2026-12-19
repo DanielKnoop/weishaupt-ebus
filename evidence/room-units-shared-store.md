@@ -120,7 +120,8 @@ read of the other address:
 
 For `RoomNormalTemp`, `SummerWinterChangeOverTemp`, `SupplyMinTemp`, `SwitchOnRuntime`,
 `FrostProtectionLimitTemp`, `DHWSetpoint`, `BoilerMCBoostTemp`, the holiday level, the
-holiday dates and the control variation, no read of the other address falls inside a change:
+holiday dates (settled since, section 7) and the control variation, no read of the other
+address falls inside a change:
 whether a write on one changes the other is **not known** from the records. Each was written
 on both addresses in turn and both read back the written value. A write to `75` of a setting
 is kept (batch 1, eleven settings, each read back), unlike a write to `75` of a program slot.
@@ -158,6 +159,19 @@ Each setpoint has a window of its own: the frost-protection setpoint two, the se
 one. Restores (2026-11-18 21:05:24, 2026-11-19 15:58:02 and 15:59:05) were followed at `75` too
 (section 5), from the filtered export only.
 
+### 7. The holiday dates (2026-12-19)
+
+The six holiday-date registers (`1b 01` to `20 01`: `HolidayStartDay`, `HolidayStartMonth`,
+`HolidayStartYear`, `HolidayEndDay`, `HolidayEndMonth`, `HolidayEndYear`) are shared the same
+way, both ways: two writes `ff 35 50 23 …` (end year 27, start year 26, 22:53:26 and 22:53:36)
+were read at `75` 13 s later with no write to `75` in between (the add-on's ebusd log, raw
+hex of every write it sends), and earlier the same day a write to `75` of both years (0) moved
+`35`, and day and month written only to `35` were read at `75`. Unlike a program slot, a write
+to `75` of a date is kept: it lands in the one store. Room unit 3 (`f5`) kept its own period
+throughout. Detail and tables: [holiday-dates.md](holiday-dates.md), "Correction (2026-12-19)".
+Use in the definitions (after 3.9.0): the six messages of `fs2` carry `shared_with =
+"fs1/<same name>"` in the metadata, with no write conditions; their write lines stay in the CSV.
+
 ## Established
 
 - The weekly programs of `75` are those of `35`: a write on `35` is answered at `75` within
@@ -165,6 +179,8 @@ one. Restores (2026-11-18 21:05:24, 2026-11-19 15:58:02 and 15:59:05) were follo
   not kept. Shown on heating program 1, Sunday slot 3; the 105 slots of the five programs are
   equal on both addresses, and the four writes `75` did not keep were all in heating
   program 1.
+- The six holiday-date registers are one store too, written from either address (section 7):
+  the unit keeps one holiday period.
 - The setback and frost-protection room setpoints are shared the same way: written to `35`,
   read at `75` 0.5 to 2.5 s later with no telegram to `75` in between (three writes, the full
   log of 6).
@@ -224,7 +240,7 @@ addresses is not in the report.
   identities, one per circuit; this is why the programs and the setpoints it keeps once are
   answered at both, while what is per circuit (curve, flow maximum, circuit type) is not.
 - **Which other settings share the store**: the seven numeric settings, the holiday level
-  and dates and the control variation listed in 5. A write on one address and a
+  and the control variation listed in 5 (the holiday dates: settled, section 7). A write on one address and a
   read of the other within the same minute would tell, per setting.
 - **Whether this holds elsewhere.** On an installation where `75` is a room unit of its own
   for circuit 2, its programs are presumably its own. The record is of one installation.
@@ -238,4 +254,4 @@ all with software 2726. `75` drives heating circuit 2 (module `51`), `f5` circui
 
 ## Date
 
-2026-11-19; full log of the setpoint writes and use in the definitions 2026-11-20.
+2026-11-19; full log of the setpoint writes and use in the definitions 2026-11-20; holiday dates 2026-12-19.
