@@ -44,7 +44,7 @@ The same pairs are in [register-candidates.csv](register-candidates.csv):
 - earlier FS: 385 and 381;
 - FB: 371 and 350.
 
-They are also in the per-window catalogue of the tool's reads (`vendor-tool-window-catalogue.toml`, workbench commit `3bce1de`, not yet on `main`):
+They are also in the per-window catalogue of the tool's reads ([vendor-tool-window-catalogue.toml](vendor-tool-window-catalogue.toml)):
 - window `room-unit-fs20`, tab "engineer, heating circuit 1": register 306, param 501, "reduced operation", values frost protection / setback;
 - same tab: register 296, param 504, "building construction", values heavy / light;
 - both read at `unit`.

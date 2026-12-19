@@ -156,9 +156,9 @@ Registers the vendor tool asks for on the system manager, the modules and the ro
 | h004 | `fs1`–`fs3` `WTCDelay` | 1556 | 0 s (on 75) | delay WTC, P430 / P470, seconds |
 | h005 | `fs1`–`fs3` `ScreedDryingFunction` | 282 | 0 (on 75) | screed drying function, P441 / P481 |
 
-Left out of batch 1: the registers of the unmerged local branches `tool-reads` and `fs-296-306`
-(385, 5106, 65011, 64932, 65009, 65007, 64962, 65005, 297, 298, 306, 857, 1710, 16, 296), whose
-names would collide when they land; 2418 (switch-on advance, unit unknown, close to
+Left out of batch 1: the registers of the branches `tool-reads` and `fs-296-306`
+(385, 5106, 65011, 64932, 65009, 65007, 64962, 65005, 297, 298, 306, 857, 1710, 16, 296), stable
+messages since 3.9.0; 2418 (switch-on advance, unit unknown, close to
 `SwitchOnRuntime`), 65019 ("voltage", no panel value to compare), 2585 (no form text), the
 output and input states (one moment, no panel), the "no value" registers of the room units, and
 the boilers' memory bytes.

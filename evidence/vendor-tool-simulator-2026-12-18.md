@@ -54,7 +54,7 @@ summarised here; screens are named as the operator named them.
 
 ## Second session, same day: re-test
 
-The owner's Claude session on the second PC drove the tool, screen by screen, against the
+On the second PC the tool was driven screen by screen, against the
 simulator with the fixes, in two stages.
 
 - **Without cyclic telegrams** (`--no-cyclic`). Bus scan, parameters, Statistic, room units: no
@@ -83,11 +83,11 @@ simulator with the fixes, in two stages.
 
 ## Batch 5, same day: every window, read only
 
-On the owner's request, the owner's Claude session on the second PC opened every window of the
-installation the tool finds (boilers `08` and `18`, system manager `15`, system heat control
+On the owner's request, the tool on the second PC opened every window of the
+installation it finds (boilers `08` and `18`, system manager `15`, system heat control
 `f6`, room units `35` and `f5`), every tab, pressed Read where there is one, and closed each
-window; step markers throughout (18:35–19:07). No Write, no "Sim FS". 34 steps ran; the tabs the
-owner's session did not reach (Io-Parameter, the manager's second Engineer tab, the room units'
+window; step markers throughout (18:35–19:07). No Write, no "Sim FS". 34 steps ran; the tabs
+not reached (Io-Parameter, the manager's second Engineer tab, the room units'
 Engineer DHW, DHW and Circulation tabs, the History tabs of `15` and `35`) are not in it.
 
 - **Writes.** One kind only: the History tab of `f5` wrote the selector, register 2970, ten times

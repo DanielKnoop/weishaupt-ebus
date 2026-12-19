@@ -1441,8 +1441,7 @@ target, service, type, factor, limits and value list, marked against release 3.8
 and the simulator logs of 2026-12-18. Every register the tool asked on the simulator is an item
 of the catalogue, except three routines (History selector and entries, boiler Statistic `50 22`,
 `f6` register 3); 101 of the 228 boiler memory bytes asked are whole-block reads, not items.
-Depends on the tool-simulator branch (not yet on `main`) and the bus-scan commit `51331a2`
-for the records it cites by name. Next:
+The simulator and bus-scan records it cites by name landed on `main` with it (2026-12-19). Next:
 
 - Read-only ebusd reads on our bus: 132 system-manager registers, 145 room-unit targets, 50 R5
   memory fields not defined in 3.8.0 (`settle = ["ebusd-read"]` in the catalogue).
@@ -1457,7 +1456,7 @@ records for the test channel) and [report](../evidence/vendor-tool-hypotheses-20
 R5 `F_CODE` and its constants block); five open questions. The format of the records waits for
 `docs/test-channel.md`.
 
-### Test channel for hypotheses (2026-12-19, local branches, not pushed; on 3.9.0)
+### Test channel for hypotheses (2026-12-19, on `main`; fork, bridge and add-on branches not pushed; on 3.9.0)
 
 What the vendor's software tells (tool code and forms, simulator, memory maps) is published as
 read-only **hypotheses** on a test channel for contributors to check, before an evidence record
@@ -1700,7 +1699,7 @@ identification answer of a boiler, so no further profile; it found a WTC-60 with
 pair `17` / `1c` and modules `51`–`53`, which no file covers (for the cascade work). Outreach list
 for the owner in `out/outreach/` (not versioned).
 
-### Simulator for the vendor service tool (2026-12-18, local branch, first session done)
+### Simulator for the vendor service tool (2026-12-18, first session done; on `main` since 2026-12-19)
 
 `scripts/toolsim.py` ([doc](vendor-tool-simulator.md)): a closed eBUS loop the vendor tool
 connects to, with the devices of a bench profile. Each device has a register and memory state,

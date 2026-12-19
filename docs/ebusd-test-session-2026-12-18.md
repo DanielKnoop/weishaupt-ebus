@@ -37,8 +37,8 @@ owner's word (rule 7: read only; rule 8: anything on the installation goes throu
 ## Inputs
 
 - The simulator record `evidence/vendor-tool-simulator-2026-12-18.md`, section "Batch 5", and
-  the batch-5 part of its log (`out/toolsim/toolsim-6.log`, 18:35 to 19:07). Both are on the
-  simulator's local workbench branch, not on `main` yet.
+  the batch-5 part of its log (`out/toolsim/toolsim-6.log`, 18:35 to 19:07). The record is on
+  `main` since 2026-12-19; the log stays local, under `out/`.
 - `scripts/toolsim_report.py --coverage` on that log. "On no record" there means *the simulator
   had nothing to answer from*, not that no evidence exists: most of those registers were read
   with `50 22` in the register survey of 2026-11-19 (`out/register-survey-pass{1,2}-results.csv`),

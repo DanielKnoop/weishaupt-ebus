@@ -25,8 +25,7 @@ catalogue, a batch only has to confirm a sample (section 5).
   symbol, type, factor, offset, limits, value list, the tab the control sits on;
   [vendor-software-analysis.md](vendor-software-analysis.md)). They are regrouped here per
   window and tab. The window each device opens, and so the symbol files of each boiler window,
-  follow the scan rules read in the code (`vendor-tool-bus-scan.md`, commit `51331a2`, on the
-  branch of the simulator). Firmware symbols are resolved in every symbol file that opens the
+  follow the scan rules read in the code ([vendor-tool-bus-scan.md](vendor-tool-bus-scan.md)). Firmware symbols are resolved in every symbol file that opens the
   window, with the rules of the analysis record.
 - **Target of a register item.** Each item reads at the address of an object of the window,
   not at a fixed address. The role of each object (the unit, its second circuit, its module,

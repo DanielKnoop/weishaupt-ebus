@@ -2,8 +2,8 @@
 
 ## What
 
-The tool simulator record of 2026-12-18 (`vendor-tool-simulator-2026-12-18.md`, branch
-`claude/great-gauss-f317f0`) lists what the vendor tool asked for and no record holds. Two lists
+The tool simulator record of 2026-12-18 ([vendor-tool-simulator-2026-12-18.md](vendor-tool-simulator-2026-12-18.md))
+lists what the vendor tool asked for and no record holds. Two lists
 are used here: batch 5 (registers at `15`, `35`, `52`, `75`, `f5`; boiler memory at `08`, `18`)
 and the bench-profile table (older WTC automats, `f6`, WCM-FS 96.31/96.33). Each item is crossed
 with the window catalogue ([vendor-tool-window-catalogue.toml](vendor-tool-window-catalogue.toml)).
