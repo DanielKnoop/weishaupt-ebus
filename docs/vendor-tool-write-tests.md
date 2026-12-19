@@ -8,9 +8,17 @@ simulator runs: [vendor-tool-simulator.md](vendor-tool-simulator.md).
 ## Rules for every batch
 
 - **Simulator only (rule 7).** Every write goes to `scripts/toolsim.py`, a TCP server that opens
-  no serial port; the PC that runs the tool has no eBUS adapter and no COM route. Batch W0 proves
-  the connection before any write, and any later batch stops at once if the simulator's log does
-  not show its first telegram.
+  no serial port; the PC that runs the tool has no eBUS adapter and no COM route. The vendor tool is
+  also used read only on the real bus, from the boiler room's service laptop, so the tool may move
+  between the simulator and the real bus during the series: **every** write batch begins with its
+  own connection proof (step 0 below), which shows that the simulator is the tool's peer at that
+  moment, and the batch stops at once if any part of it fails or if the simulator's log does not
+  show the telegrams of a step.
+- **Never while the real bus is in use.** No write batch is prepared to run, nor run, while the
+  session that drives the tool is connected to the real bus or has a tool window open on the
+  service laptop. Before a batch, that session states that it is on the PC without adapter, that
+  its tool is connected to the simulator, and that no session on the service laptop is open; the
+  service laptop is never used for a write batch.
 - **Before and after.** At the console: `save`, then the state file is copied to
   `out/toolsim/state-before-W<n>.json`. After the batch: `save`, then
   `scripts/toolsim_statediff.py state-before-W<n>.json toolsim-state.json` lists every register
@@ -36,13 +44,23 @@ simulator runs: [vendor-tool-simulator.md](vendor-tool-simulator.md).
 
 Run once at the start of the series, and again whenever the tool reconnects.
 
+**Step 0 of every write batch (W1–W6), the proof at that moment.** Before the batch's first
+write, on the running simulator: a new sentinel per batch, `set 35 reg 12 <value>` with an outside
+temperature no sensor shows (−33.1 °C for W1 `0xfeb5`, −33.2 for W2 `0xfeb4`, … −33.6 for W6
+`0xfeb0`); then `step 0 start connection proof W<n>`, the tool opens
+FS#1+2 Process values (or reads it again), `step 0 end`. The batch goes on only if the tool shows
+that batch's sentinel and the log holds, between the step 0 markers, the `09 02` read of register
+12 at `35` from the PC's address. Then register 12 is set back (`--restore`) before step 1. A
+sentinel of an earlier batch, a missing read, or a value from a real sensor stops the batch: the
+tool is not on the simulator, or not only.
+
 1. On the Mac: restart the simulator on our installation with `--unknown nan` (the console needs
    `unset`, added with this plan), from the saved state; check the log line
    `listening on <tailnet address>:63154, accepting <the PC> only`, the step port, and that the
    process holds no serial device (`lsof -p <pid>` shows the two listening sockets and no
    `/dev/cu.*` or `/dev/tty.*`). Compare the reloaded state with the saved one
    (`toolsim_statediff.py`, `identical`).
-2. Sentinel: at the console `set 35 reg 12 0xfeb3` (outside temperature −33.3 °C at the first
+2. Sentinel: at the console `set 35 reg 12 0xfeb6` (outside temperature −33.0 °C at the first
    room unit), a value no real sensor of the installation shows.
 3. On the PC: reconnect (Interface → eBUS → Close without Connect; W-EA/Modem → Mobile →
    Connect). Before Busscan: Options shows the interface W-EA/Modem, connection Mobile, the
@@ -50,7 +68,7 @@ Run once at the start of the series, and again whenever the tool reconnects.
 4. `step 0 start connection proof`; Busscan; open FS#1+2, Process values; `step 0 end`.
 5. Pass only if all three hold: the simulator's log shows `tool connected from <the PC>` at the
    time of Connect; the log holds the scan's `07 04` requests and the `09 02` read of register 12
-   at `35` between the step 0 markers; the tool shows −33.3 °C. Otherwise stop: no write batch.
+   at `35` between the step 0 markers; the tool shows −33.0 °C. Otherwise stop: no write batch.
 6. Restore register 12 (`--restore` commands), `save`, `identical`.
 
 ## W1: room unit, one user setting (2 writes)
