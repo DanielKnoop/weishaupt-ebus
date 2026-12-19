@@ -1210,7 +1210,7 @@ date = "2026-11-18"
 circuit = "em1"
 where = "row"
 readings = [
-  { message = "ErrorId", master = "ab 9a 0b", slave = "00 00", expect = { value = 0 } },
+  { message = "HistorySelector", master = "ab 9a 0b", slave = "00 00", expect = { value = 0 } },
   { message = "ErrorCode", master = "f7 9b 0b", slave = "00 00", expect = { value = 0 } },
   { message = "ErrorType", master = "3f 9c 0b", slave = "0a 00", expect = { value = 10 } },
   { message = "ErrorDevice", master = "63 9d 0b", slave = "01 00", expect = { value = 1 } },
@@ -2320,7 +2320,7 @@ readings = [
   { message = "DHWMaxTemp", master = "ad 81 01", slave = "58 02", expect = { value = 60.0 } },
   { message = "DHWLegionellaDay", master = "5d 01 01", slave = "05 00", expect = { value = "Friday" } },
   { message = "LegionellaCirculationTime", master = "29 b1 09", slave = "b4 00", expect = { value = 180 } },
-  { message = "ErrorId", master = "ab 9a 0b", slave = "00 00", expect = { value = 0 } },
+  { message = "HistorySelector", master = "ab 9a 0b", slave = "00 00", expect = { value = 0 } },
   { message = "ErrorCode", master = "f7 9b 0b", slave = "00 00", expect = { value = 0 } },
   { message = "ErrorType", master = "3f 9c 0b", slave = "03 00", expect = { value = 3 } },
   { message = "ErrorDevice", master = "63 9d 0b", slave = "00 00", expect = { value = 0 } },
@@ -2488,7 +2488,7 @@ readings = [
   { message = "SummerTimeStartMonth", master = "55 df fd", slave = "03 00", expect = { value = "March" } },
   { message = "SummerTimeEndDay", master = "49 e0 fd", slave = "19 00", expect = { value = 25 } },
   { message = "SummerTimeEndMonth", master = "15 e1 fd", slave = "0a 00", expect = { value = "October" } },
-  { message = "ErrorId", master = "ab 9a 0b", slave = "00 00", expect = { value = 0 } },
+  { message = "HistorySelector", master = "ab 9a 0b", slave = "00 00", expect = { value = 0 } },
   { message = "ErrorCode", master = "f7 9b 0b", slave = "00 00", expect = { value = 0 } },
   { message = "ErrorType", master = "3f 9c 0b", slave = "03 00", expect = { value = 3 } },
   { message = "ErrorDevice", master = "63 9d 0b", slave = "00 00", expect = { value = 0 } },
@@ -2518,7 +2518,7 @@ readings = [
   { message = "SummerTimeStartMonth", master = "55 df fd", slave = "03 00", expect = { value = "March" } },
   { message = "SummerTimeEndDay", master = "49 e0 fd", slave = "19 00", expect = { value = 25 } },
   { message = "SummerTimeEndMonth", master = "15 e1 fd", slave = "0a 00", expect = { value = "October" } },
-  { message = "ErrorId", master = "ab 9a 0b", slave = "00 00", expect = { value = 0 } },
+  { message = "HistorySelector", master = "ab 9a 0b", slave = "00 00", expect = { value = 0 } },
   { message = "ErrorCode", master = "f7 9b 0b", slave = "00 00", expect = { value = 0 } },
   { message = "ErrorType", master = "3f 9c 0b", slave = "03 00", expect = { value = 3 } },
   { message = "ErrorDevice", master = "63 9d 0b", slave = "00 00", expect = { value = 0 } },

@@ -19,6 +19,13 @@ that entry's code, source and timestamp.
 | ErrorMonth | a2 0b | `7fa20b` | UIN (enum) | November |
 | ErrorYear | a3 0b | `23a30b` | UIN | 26 |
 
+*Renamed for definitions 3.9.0: `ErrorId` (register 2970, `9a 0b`) becomes `HistorySelector`, on
+`em1` and on the room units `fs1` to `fs3` (`renamed_from` in the metadata). The vendor service
+tool's History tab writes it 0 to 9 as soon as the tab is shown, and again on Read, and leaves it at
+9 ([vendor-tool-write-tests-2026-12-19.md](vendor-tool-write-tests-2026-12-19.md), W5): it is the
+selector of the history, and what it reads is the selector's last position, not a fault. Still read
+only. Register, bytes and type do not change; the names below are those of 2026-11-18.*
+
 ## How it was established
 
 Live bus, ebusd `read` of each message. Entry 0 (most recent) read back a coherent record:
