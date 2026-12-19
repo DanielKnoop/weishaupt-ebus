@@ -185,6 +185,12 @@ Also closes the two steps batch 5 left out.
 | 3 | FS#1+2 (`35`), History, Read | as step 1 at `35` | ten rows, as in batch 4 |
 | 4 | close the FS#1+2 window | — | — |
 
+As run on 2026-12-19: test value −34.0 °C (`0xfeac`). The expected writes are exactly ten per
+window, `ff <zz> 09 03 04 9a 0b 0n 00` with n = 0 … 9 in that order (`zz` = `15`, then `35`); any
+other write, or a selector value outside 0 … 9, stops the batch. The simulator does not change the
+history registers with the selector, so every row shows the same state. Never Clear, Reset or
+Delete in these tabs.
+
 Our definitions read 2970 as `ErrorId`: the diff and the reads show whether it is the selector
 only. The solar module's yield Reads (1640, 1620) cannot be run: the only solar controller of the
 bench, the WRSol, is not opened by the tool.
