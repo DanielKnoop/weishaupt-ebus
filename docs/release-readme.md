@@ -385,7 +385,8 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   fault memory 1). The fifteen manufacturer parameters are raw values without an established
   meaning. The phase of a history entry reads the oil automat's list (1 to 9 from its manual, 0
   idle, 12 seen once during a W12 cutoff; the labels of the new names follow the manual); the service
-  counter is in hours, not yet told apart from the burner hours. History entries are numbered
+  counter is in hours and is a counter of its own: a WTC-OB 18-B H-O read 903 against 3661
+  burner hours. History entries are numbered
   in memory order: the most recent is the one `FaultHistoryPointer` names, not entry 1. The
   other history entries share the layout of entry 5 but no F code was read yet. The nine
   registers added in 2.5.0 (i11 load, i12, i13, i31, i33, i34, register 466, register 1, P31)
