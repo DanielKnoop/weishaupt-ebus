@@ -38,3 +38,27 @@ Against ours: the tool writes register 5 of `35` with the value bytes of our wri
 (`ff 35 50 23 05 <check> 05 00 d7 00` for 21.5 °C), unsigned tenths; the User tab writes only the
 changed field (no extra write, unlike the Engineer HC tab of batch 1). Confirms the comparison's
 row for this register.
+
+## W2: room unit `35`, Engineer HC, field 382 (frost protection limit, register 702): stopped
+
+The plan named the field 502, its number in the other version of the room unit window; the tool
+numbers it 382 in ours (same register, same list). The driving session stopped on the mismatch
+before writing, and went on once the target was confirmed.
+
+| Step | Action | Tool shows | Frames in the log | As planned |
+|---|---|---|---|---|
+| 0 | connection proof, −33.2 °C (`0xfeb4`) on 2586 | −33.2 °C (11.2 °C for an instant on opening, before the window's first read) | `09 02` reads of 2586 answered `b4 fe`; no write | yes |
+| 1 | Engineer HC, Read | 382 = 0; 316 Radiator 60 °C, 318 weather compensated, 341 8.0, 342 75.0, 343 parallel, 381 reduce, 383 45 min; the fields below empty or disabled | reads only; 296 answered `01 00` | yes |
+| 2 | 382: 0 → −5, Write (−6 picked by mistake, reported at once) | −6 | `af 06 00 00` (1711 = 0), `be 02 c4 ff` (702 = −60), **`28 01 00 80` (296 = `0x8000`, was 1)**, `71 09 ff 00` (2417 = `0x00ff`) | **no: 296 not planned; batch stopped** |
+
+**New behaviour of the tool: it overwrites a value it read with "no value".** Register 296
+(building construction, field 385, heavy/light) answered 1, the real unit's recorded value, yet the
+field was not shown with it, and the tab's Write put `0x8000` into it. In batch 1 the tool wrote its
+own values into fields that had read "no value"; here it erased a setting that read fine. On the
+real unit an Engineer HC Write would most likely do the same. *Seen on the simulator only.* For
+the assistant and the bridge: never write a whole tab; write one register, from a value read back.
+
+The value bytes agree with the comparison: 702 is signed tenths (−6 → `c4 ff`).
+
+State at the stop (saved), against the state before W2: 296 1 → `0x8000`, 702 0 → `0xffc4`, 1711
+`0x8000` → 0, 2417 `0x8000` → `0x00ff`. No other write.
