@@ -189,7 +189,13 @@ python3 scripts/toolsim.py <profile> --bind <address> --allow <PC address> [--tr
 | `set <slave> reg <number> <value>` | changes a register (decimal or `0x…`), e.g. `set 15 reg 0x25 3` |
 | `set <slave> mem <area> <address> <hex bytes>` | changes memory, e.g. `set 08 mem 2 0x200 31 02` |
 | `show <slave> reg <number>` | prints a register |
+| `unset <slave> reg <number>`, `unset <slave> mem <area> <address>` | removes a value the state holds (a register the tool wrote that the state did not hold) |
 | `save`, `quit` | saves the state; saves and stops |
+
+What a batch changed, and whether a restore is exact: `scripts/toolsim_statediff.py <before>
+<after>` lists the registers and bytes that differ (`identical`, exit 0, when none);
+`--restore` prints the console commands that undo them, so a write batch is set back without a
+restart. The write batches and their checks: [vendor-tool-write-tests.md](vendor-tool-write-tests.md).
 
 **Method for one screen** (as in `docs/service-tool-protocol.md`, phase 2): type `mark <screen>`,
 open the screen, wait until every value is shown, and note what it displays. Then compare with the

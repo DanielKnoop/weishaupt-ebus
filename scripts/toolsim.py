@@ -45,7 +45,9 @@ everything it asked that no record holds.
 
 Console commands (stdin): `mark <screen>` names the tool screen the next telegrams come from;
 `set <slave> reg <number> <value>`; `set <slave> mem <area> <address> <hex bytes>`;
-`show <slave> reg <number>`; `save`; `quit`. Numbers are decimal or 0x-prefixed.
+`unset <slave> reg <number>` and `unset <slave> mem <area> <address>` (remove a value the state
+holds, so that a restore can bring back a register the tool wrote and the state did not hold);
+`show <slave> reg <number>`; `save`; `quit` (saves as well). Numbers are decimal or 0x-prefixed.
 
 Step markers (`--step-port`): a second TCP port, on the same address and for the same peers as
 the tool's, takes lines `step <n> start <text>` and `step <n> end [<text>]` from the PC that runs
@@ -763,39 +765,63 @@ def cyclic_traffic(profile_path, tree, fixtures_path):
     return p.traffic
 
 
+CONSOLE_HELP = ("mark <screen> | set <slave> reg <n> <value> | set <slave> mem <area> <addr> <hex> | "
+                "unset <slave> reg <n> | unset <slave> mem <area> <addr> | show <slave> reg <n> | save | quit")
+
+
+def console_command(bus, devices, words):
+    """Run one console command (not save or quit); return the text to print, or None."""
+    cmd = words[0].lower()
+    if cmd == "mark":
+        bus.mark(" ".join(words[1:]))
+    elif cmd in ("set", "unset") and words[2] == "reg":
+        dev = devices[int(words[1], 16)]
+        reg = num(words[3])
+        if cmd == "set":
+            val = num(words[4]) & 0xFFFF
+            dev.regs[reg] = val
+            bus.note(f"console: {dev.slave:02x} register {reg} = {val:04x}")
+        else:
+            old = dev.regs.pop(reg, None)
+            bus.note(f"console: {dev.slave:02x} register {reg} removed, was {'-' if old is None else f'{old:04x}'}")
+    elif cmd == "set" and words[2] == "mem":
+        dev = devices[int(words[1], 16)]
+        area, addr = num(words[3]), num(words[4])
+        data = bytes.fromhex("".join(words[5:]))
+        for k, b in enumerate(data):
+            dev.mem[(area, (addr + k) & 0xFFFF)] = b
+        bus.note(f"console: {dev.slave:02x} {AREAS.get(area, area)} 0x{addr:04x} = {data.hex(' ')}")
+    elif cmd == "unset" and words[2] == "mem":
+        dev = devices[int(words[1], 16)]
+        area, addr = num(words[3]), num(words[4])
+        old = dev.mem.pop((area, addr & 0xFFFF), None)
+        bus.note(f"console: {dev.slave:02x} {AREAS.get(area, area)} 0x{addr:04x} removed, "
+                 f"was {'-' if old is None else f'{old:02x}'}")
+    elif cmd == "show":
+        dev = devices[int(words[1], 16)]
+        reg = num(words[3])
+        v = dev.regs.get(reg)
+        return f"{dev.slave:02x} register {reg}: {'-' if v is None else f'{v} (0x{v:04x})'}"
+    else:
+        return CONSOLE_HELP
+    return None
+
+
 def console(bus, devices, state_path):
     for line in sys.stdin:
         words = line.split()
         if not words:
             continue
         cmd = words[0].lower()
+        if cmd in ("quit", "exit"):
+            break
         try:
-            if cmd == "mark":
-                bus.mark(" ".join(words[1:]))
-            elif cmd == "set" and words[2] == "reg":
-                dev = devices[int(words[1], 16)]
-                reg, val = num(words[3]), num(words[4]) & 0xFFFF
-                dev.regs[reg] = val
-                bus.note(f"console: {dev.slave:02x} register {reg} = {val:04x}")
-            elif cmd == "set" and words[2] == "mem":
-                dev = devices[int(words[1], 16)]
-                area, addr = num(words[3]), num(words[4])
-                data = bytes.fromhex("".join(words[5:]))
-                for k, b in enumerate(data):
-                    dev.mem[(area, (addr + k) & 0xFFFF)] = b
-                bus.note(f"console: {dev.slave:02x} {AREAS.get(area, area)} 0x{addr:04x} = {data.hex(' ')}")
-            elif cmd == "show":
-                dev = devices[int(words[1], 16)]
-                reg = num(words[3])
-                v = dev.regs.get(reg)
-                print(f"{dev.slave:02x} register {reg}: {'-' if v is None else f'{v} (0x{v:04x})'}", flush=True)
-            elif cmd == "save":
+            if cmd == "save":
                 save(devices, state_path, bus)
-            elif cmd in ("quit", "exit"):
-                break
-            else:
-                print("mark <screen> | set <slave> reg <n> <value> | set <slave> mem <area> <addr> <hex> | "
-                      "show <slave> reg <n> | save | quit", flush=True)
+                continue
+            text = console_command(bus, devices, words)
+            if text:
+                print(text, flush=True)
         except (IndexError, KeyError, ValueError) as e:
             print(f"? {e}", flush=True)
     save(devices, state_path, bus)
