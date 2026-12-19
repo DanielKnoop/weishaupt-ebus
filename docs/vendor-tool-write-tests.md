@@ -1,0 +1,141 @@
+# Write tests of the vendor service tool on the simulator: the batches
+
+Prepared 2026-12-19; **nothing here has run.** Each batch runs only after the owner approves it in
+the chat of the session that drives the tool, batch by batch. What each write is compared with:
+[evidence/vendor-tool-write-comparison.md](../evidence/vendor-tool-write-comparison.md). How the
+simulator runs: [vendor-tool-simulator.md](vendor-tool-simulator.md).
+
+## Rules for every batch
+
+- **Simulator only (rule 7).** Every write goes to `scripts/toolsim.py`, a TCP server that opens
+  no serial port; the PC that runs the tool has no eBUS adapter and no COM route. Batch W0 proves
+  the connection before any write, and any later batch stops at once if the simulator's log does
+  not show its first telegram.
+- **Before and after.** At the console: `save`, then the state file is copied to
+  `out/toolsim/state-before-W<n>.json`. After the batch: `save`, then
+  `scripts/toolsim_statediff.py state-before-W<n>.json toolsim-state.json` lists every register
+  and byte the batch changed (the record of the batch). Then
+  `scripts/toolsim_statediff.py … --restore` gives the console commands that undo it; they are
+  sent, then `save`, then the diff again must print `identical` (exit 0). No restart: a restart
+  leaves the tool on a dead connection.
+- **One field per step, then Read.** Each step names the window, tab and field, the value before
+  and after, the frame expected, and what the tool should show; step markers `step N start <name>`
+  and `step N end` go to the step port before and after. The log is read per step with
+  `scripts/toolsim_report.py`.
+- **A write not in the plan stops the batch.** Any `WRITE` line in the step's log that the step
+  does not name is recorded, and the batch stops for the owner. (The tool is known to write other
+  fields of a tab: see [vendor-tool-writes-room-unit.md](../evidence/vendor-tool-writes-room-unit.md),
+  behaviour 1. Such extra writes are findings, not failures; they still stop the batch.)
+- **Dialogs.** An access-level, PC-key, password or COM dialog stops the batch: it is the owner's.
+  A range or "out of limits" dialog is a result: note its text, press OK, send nothing more.
+- **Never in a batch:** Reset history, Clear statistic, Clear history, Activate, Deactivate, Load
+  (from a file), Save all, the Io-parameter Write of a boiler, and any Write of a boiler window
+  until batch W6 is approved on its own.
+
+## W0: the connection is the simulator's (no write)
+
+Run once at the start of the series, and again whenever the tool reconnects.
+
+1. On the Mac: restart the simulator on our installation with `--unknown nan` (the console needs
+   `unset`, added with this plan), from the saved state; check the log line
+   `listening on <tailnet address>:63154, accepting <the PC> only`, the step port, and that the
+   process holds no serial device (`lsof -p <pid>` shows the two listening sockets and no
+   `/dev/cu.*` or `/dev/tty.*`). Compare the reloaded state with the saved one
+   (`toolsim_statediff.py`, `identical`).
+2. Sentinel: at the console `set 35 reg 12 0xfeb3` (outside temperature −33.3 °C at the first
+   room unit), a value no real sensor of the installation shows.
+3. On the PC: reconnect (Interface → eBUS → Close without Connect; W-EA/Modem → Mobile →
+   Connect). Before Busscan: Options shows the interface W-EA/Modem, connection Mobile, the
+   simulator's host name and port 63154, and no COM port.
+4. `step 0 start connection proof`; Busscan; open FS#1+2, Process values; `step 0 end`.
+5. Pass only if all three hold: the simulator's log shows `tool connected from <the PC>` at the
+   time of Connect; the log holds the scan's `07 04` requests and the `09 02` read of register 12
+   at `35` between the step 0 markers; the tool shows −33.3 °C. Otherwise stop: no write batch.
+6. Restore register 12 (`--restore` commands), `save`, `identical`.
+
+## W1: room unit, one user setting (2 writes)
+
+FS#1+2 (`35`), User tab, field 112 normal room temperature, read first (21.0 °C).
+
+| Step | Change | Tool frame expected | Our frame (fs1/RoomNormalTemp) | Simulator answers | The tool shows after Read |
+|---|---|---|---|---|---|
+| 1 | Read | none (reads only) | — | the state | 112 = 21.0 |
+| 2 | 112: 21.0 → 21.5, Write | `ff 35 09 03 04 05 00 d7 00` | `ff 35 50 23 05 d8 05 00 d7 00` | ACK, empty; register 5 = 215 | 21.5 |
+| 3 | 112: 21.5 → 21.0, Write | `ff 35 09 03 04 05 00 d2 00` | `ff 35 50 23 05 a8 05 00 d2 00` | ACK; 5 = 210 | 21.0 |
+
+Expected otherwise: no other register written (the holiday dates are all 0, so none to reset).
+If the Write is refused with a range dialog, note it: that is the window state of batch 1.
+
+## W2: room unit, one installer setting with a list (3 writes)
+
+FS#1+2, Engineer HC tab, field 502 frost protection limit (register 702, now 0). Checks the one
+signed list of the comparison: the tool stores −5 as −50 and "off" as +10.
+
+| Step | Change | Tool frame expected | Ours (fs1/FrostProtectionLimitTemp) | The tool shows after Read |
+|---|---|---|---|---|
+| 1 | Read | none | — | 502 = 0 |
+| 2 | 502: 0 → −5, Write | `ff 35 09 03 04 be 02 ce ff` | `ff 35 50 23 05 1f be 02 ce ff` (same value bytes) | −5 |
+| 3 | 502: −5 → off, Write | `ff 35 09 03 04 be 02 0a 00` | none: +1.0 is outside our −20…0 | off |
+| 4 | 502: off → 0, Write | `ff 35 09 03 04 be 02 00 00` | `ff 35 50 23 05 a4 be 02 00 00` | 0 |
+
+The Engineer HC Write wrote fields read as "no value" in batch 1 (1711, 315, 2417): the diff after
+the batch says whether it does again; each such write is recorded and stops the batch.
+
+## W3: system manager, one parameter and one refusal (2 writes)
+
+KA (`15`), Engineer tab, field 342 buffer switching differential (register 64994, now 2.0 K).
+
+| Step | Change | Tool frame expected | Ours (ka/CalorifierSwitchDiff) | The tool shows |
+|---|---|---|---|---|
+| 1 | Read | none | — | 342 = 2.0 |
+| 2 | 342: 2.0 → 2.5, Write | `ff 15 09 03 04 e2 fd 19 00` | `ff 15 50 23 05 24 e2 fd 19 00` | 2.5 |
+| 3 | 342: 2.5 → 8.0, Write | none: above the tool's 7.0 K, a range dialog | the bridge would send `ff 15 50 23 05 58 e2 fd 50 00` (8.0 is inside its 1–20) | the dialog; 2.5 after Read |
+| 4 | 342: 2.5 → 2.0, Write | `ff 15 09 03 04 e2 fd 14 00` | `ff 15 50 23 05 0c e2 fd 14 00` | 2.0 |
+| 5 | Read only, note the fields: 604 DHW charging time (register 384 = 0) and 609 circulation time (2481 = 600) | none | — | 384: "off"; 2481: what 600 s shows as (the comparison leaves this encoding open) |
+
+The system manager's Parameter Write has never been seen: whether it writes the changed field
+only or the whole tab is the first result of this batch (the diff shows it).
+
+## W4: heating module, through the room unit (1 write, 1 seed)
+
+The tool has no window for a module (`50`–`57`); the FS#3 window (`f5`) writes some of its fields
+to the module `52`. Field 431 (register 1710 at `52`) is the one of these the tool reads; no
+record holds it, so the batch seeds it first.
+
+| Step | Change | Tool frame expected | Ours | The tool shows |
+|---|---|---|---|---|
+| 0 | console `set 52 reg 1710 0` (a test seed, not a reading; removed by the restore) | — | — | — |
+| 1 | FS#3, Engineer HC, Read | `09 02` read of 1710 at `52` | — | 431 = 0 (off) |
+| 2 | 431: off → 1, Write | `ff 52 09 03 04 ae 06 01 00` | none: we define no write for 1710 | 1 |
+| 3 | 431: 1 → off, Write | `ff 52 09 03 04 ae 06 00 00` | none | 0 |
+
+The finding this checks: the tool writes the module only for module-own parameters, while our
+definitions write the room setpoints and heating curve on the module directly.
+
+## W5: the selector writes behind Read buttons (20 writes)
+
+Also closes the two steps batch 5 left out.
+
+| Step | Window, tab, button | Frames expected | Then |
+|---|---|---|---|
+| 1 | KA (`15`), Error history, Read | `ff 15 09 03 04 9a 0b 0n 00` for n = 0 … 9, each followed by `09 02 04 <2971 … 2979> 02 00` reads | the table fills from what the state holds (the manager's history registers are not on record: rows of "no value") |
+| 2 | close the KA window | — | — |
+| 3 | FS#1+2 (`35`), History, Read | as step 1 at `35` | ten rows, as in batch 4 |
+| 4 | close the FS#1+2 window | — | — |
+
+Our definitions read 2970 as `ErrorId`: the diff and the reads show whether it is the selector
+only. The solar module's yield Reads (1640, 1620) cannot be run: the only solar controller of the
+bench, the WRSol, is not opened by the tool.
+
+## W6: boiler automat (separate approval)
+
+Prepared from the trace of the boiler window's send layer (section below); approved on its own,
+after W1–W5.
+
+*To be completed from the code trace.*
+
+## What the owner approves
+
+Per batch, in the chat of the driving session, after reading its table: W0 (no write), then W1,
+W2, W3, W4, W5, each on its own, and W6 last on its own. The step-3 refusal of W3 and the seed of
+W4 are part of their batch.
