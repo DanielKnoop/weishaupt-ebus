@@ -1,0 +1,2 @@
+# type,circuit,name,comment,QQ,ZZ,PBSB,ID,field,part,type,divider,values,unit,comment
+r1,probe08,r5000_eeprom_0300,EEPROM 0x300+5 (End user block and its check byte),,08,5000,6806034200,value,s,HEX:6,,,,
