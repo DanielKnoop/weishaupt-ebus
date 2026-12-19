@@ -1375,6 +1375,37 @@ P462, P461; `fs3` / `em3` P117, P119; `fs3`, `em3` P111. Built on fork branch `f
 site with the owner: `DHWLoadingPriority` of `fs1` / `fs2`, `fs3/HeatingCircuitType`,
 `OperatingMode` of `fs2` / `em2`; `ka/DHWLoadingPriority` stays a mismatch.
 
+## v4.0.0
+
+Decided by the owner on 2026-12-19: more metadata label languages, for later, in v4.0.0. We write
+the labels ourselves; the vendor tool is an index and a terminology check only, never a source of
+text.
+
+### More label languages (2026-12-19, read only)
+
+The tool's language list, read from its code:
+[i18n-languages-from-vendor-tool.md](i18n-languages-from-vendor-tool.md).
+
+- **Languages.** The tool has 15 language slots, and 13 can be selected from its menu.
+  Russian and Greek are hidden; Greek is empty.
+- **Keys.** The translation tables are keyed by component and property within each window,
+  not by register. They map to a register only through the field's German caption: 893 of
+  the 1 175 labelled register items match.
+- **Coverage.** Most languages have 82–90 % of the German entries as their own text.
+  Norwegian and Slovenian have about a third; Russian about three quarters.
+- **German only.** The oil-boiler windows (WTO and WTC-OB) have no translation table.
+
+Order of the languages: de (check against upstream `src/de.yaml` first), nl, then pl, it, hu,
+hr, es, da, sv; ru, no and sl only on request. Steps:
+
+- Generate the index: window, register or symbol, caption key, and which languages have a
+  term. Cross it with every field of the release, boiler memory fields included. Keys and
+  flags only, never text.
+- Decide the metadata format for more than two languages (`metadata/weishaupt.toml`,
+  `docs/companion-contract.md`, the schemas). Check whether the change breaks the integration's
+  contract.
+- Write German and Dutch, then the others in the order above; a contributor reviews each.
+
 ## Open
 
 ### Room-unit registers 296 and 306 (2026-12-18) — landed on `weishaupt` 2026-12-19, in 3.9.0 (prepared)
