@@ -43,8 +43,10 @@ value bytes: the two differ by service and check byte only.
 
 ## Findings: our writes against the tool's fields
 
-Of 124 writable messages per room unit (`35`, `f5`), 117 have the tool's register, type and
-scale; the system manager 10 of 17. The others:
+Of 124 writable messages per room unit (`35`, `f5`), 105 are the programme slots: the join matched
+their registers only, and their bytes were matched on the simulator (batches 1 and 2,
+[vendor-tool-writes-room-unit.md](vendor-tool-writes-room-unit.md)). Of the 19 others, 12 have the
+tool's register, type, scale and bounds; the system manager 10 of 17. The others:
 
 | Device | Our message (register) | Ours (definitions and bridge) | The tool | Weight |
 |---|---|---|---|---|
