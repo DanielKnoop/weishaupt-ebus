@@ -209,10 +209,13 @@ history; no Io-Parameter): the driving session checks the window by its tabs bef
 - **Fields** (built when the window opens): flow setpoint `0x300` (7–90), setback `0x301`
   (8–89), DHW setpoint `0x302` (30–65, or off), summer/winter `0x303`.
 - **Read** (End user): EEPROM `EEA_TVSOLL_EPM` … `EEA_MAINPARACRC`, that is `2:0300`–`2:0304`,
-  then one RAM byte each of `MAXTVSOLL` (`0xab`), `MINTVSOLL` (`0xac`) and `HZ_HYS` (`0xad`, low
-  four bits used). The reply's block is checked against `0x304`; a mismatch is the error batch 5
-  met. The RAM addresses are the symbol values: the window's process poll reads `0x65` and `0x6a`,
-  the table's `F_CODE` and `TWWIST`, so no offset applies (an indirect check).
+  then the maximum flow setpoint, minimum flow setpoint and hysteresis (low four bits used). The
+  code names them by their RAM symbols (`MAXTVSOLL` `0xab`, `MINTVSOLL` `0xac`, `HZ_HYS` `0xad`)
+  minus an offset, and on the bus they are **EEPROM `0x1b`, `0x1c`, `0x1d`** (P31, P30, P32, the
+  RAM image of the parameter block starting at `0x1b`): batch 5's log has
+  `ff 08 50 00 09 73 06 03 42 00 06 00 02 1b`, then `… 05 ac 02 1d 02 1c`, the same for `18`. These
+  three bytes are on record. The reply's block is checked against `0x304`; a mismatch is the
+  error batch 5 met (the simulator answered `00` for `0x300`–`0x304`).
 - **Write**: three limit checks first, each refusing the Write with a dialog: the flow setpoint
   above the maximum minus the hysteresis, the setback above the flow setpoint, the setback below
   the minimum plus the hysteresis. Then the check
@@ -224,12 +227,26 @@ history; no Io-Parameter): the driving session checks the window by its tabs bef
   simulator does not yet compute it for this block (`EEPROM_BLOCKS` lists the three older ones):
   the seed from the real read holds `0x304`, and the real read checks the rule.
 
-**Still missing: the real values.** A read-only `50 00` read on the real bus, made by the owner,
-of `08`'s EEPROM `2:0300`–`2:0304` and RAM `1:00ab`–`1:00ad` (frames: `QQ 08 50 00 05 68 06 03
-42 00` and `QQ 08 50 00 03 cb 21 ab`, three bytes from `0xab`). **Acceptance of the read:**
-`eeprom_check` over the four real bytes `0x300`–`0x303` must equal the real `0x304`; a mismatch
-keeps W6 blocked. Without them the End user tab fails its block check on
-the simulator, as in batch 5, and the limit checks run against invented bytes.
+**The tool cannot run this tab on our automats (real bus, 2026-12-19).** On the service PC
+(build `WCMDiag5519b`, user version), the window of the generation-5 automat (title "… HA 11.0e")
+showed, on opening, an access violation (a write to address `0x70`), then on End user, and again
+after Read, an invalid-integer dialog for an empty string; the fields never filled and Write stayed
+disabled. Read in the code:
+- **The access violation is the window's own setup.** Its creation builds the End user rows from
+  a three-entry edit group (flow setpoint, setback, DHW day). The DHW row is a list row (`---`,
+  30…65), and building a list row writes the list into the row's control; the group gives no
+  control for its third entry, so the write lands at `0x70` of nothing. The creation stops there:
+  the summer/winter row and what follows are never built. The same dialog came on every opening
+  on the simulator (batch 5), so it does not depend on the bus.
+- **The invalid-integer dialog** follows: the tab converts the text of fields the aborted setup
+  left empty. On the simulator the block check failed first (`00` everywhere), which hid it; on
+  the real bus the block is valid and the tab reaches the empty fields.
+- **Not a routing problem:** the Read is addressed to the automat's slave address (`08`/`18`).
+
+So **W6 cannot be run through the tool's End user tab**: the Write needs the rows this window
+never builds. The tool's End user write path for our automats is known only from the code (above);
+it was never sent. What stays useful from 1a is the real block `0x300`–`0x304` itself, for the
+fork: a read-only `50 00` read, `QQ 08 50 00 05 68 06 03 42 00`, checked with `eeprom_check`.
 
 With them, W6 is one step and its restore: End user, DHW setpoint day (`2:0302`) +1 °C, Write,
 Read; then back. Expected: two written bytes, `0x302` (the new value) and `0x304` (its check byte,
