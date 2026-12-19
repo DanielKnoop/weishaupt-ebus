@@ -24,7 +24,9 @@ the bench profile. Each slave keeps a **state**, not a list of recorded answers:
 - registers (16-bit, by number): `50 22` reads (single or grouped) and `09 02` reads answer
   from it; `50 23` and `09 03` writes change it, so a later read shows the written value;
 - memory, by area and address: `50 00` reads (items `<n><area> <low>`, `06 <high>`) answer
-  from it. The tool checks some EEPROM blocks of a boiler automat against a check byte
+  from it; `50 01` writes (groups `<n><area> <low> <values>`, `05 <high>`), which the boiler
+  window sends master to master to the boiler's own master address (slave address - 5), change
+  it and are acknowledged without answer data. The tool checks some EEPROM blocks of a boiler automat against a check byte
   (`EEPROM_BLOCKS`); where the state lacks that byte, it is computed from the block as the
   state holds it, so that the tool accepts the block.
 
@@ -150,6 +152,27 @@ def memory_items(items):
             high = low
             continue
         out.append((code & 0x0F, (high << 8) | low, (code >> 4) + 1))
+    return out
+
+
+def memory_writes(items):
+    """[(area, address, [values])] of the groups of a 50 01 write (after its checksum); None when
+    they do not parse. A group is `<count-1 in the high nibble | area> <low> <value> ...`, and
+    `05 <high>` sets the high address byte (the reads' `06`), as the boiler window builds them
+    (evidence/vendor-tool-write-comparison.md, the boiler section)."""
+    out, high, i = [], 0, 0
+    while i < len(items):
+        code = items[i]
+        if code == 0x05:
+            if i + 1 >= len(items):
+                return None
+            high, i = items[i + 1], i + 2
+            continue
+        n = (code >> 4) + 1
+        if i + 2 + n > len(items):
+            return None
+        out.append((code & 0x0F, (high << 8) | items[i + 1], list(items[i + 2:i + 2 + n])))
+        i += 2 + n
     return out
 
 
@@ -375,9 +398,10 @@ class ToolBus:
         qq, zz, pb, sb, nn = data[:5]
         payload, got = data[5:5 + nn], data[5 + nn]
         head = f"{qq:02x} {zz:02x} {pb:02x}{sb:02x} {nn:02x} {hx(payload)}".rstrip()
+        target = self.devices.get(zz) or self.devices.get((zz + 5) & 0xFF)
         if got != crc(data[:5 + nn]):
             self.note(f"{head}  bad eBUS CRC {got:02x}")
-            if zz != BROADCAST and zz in self.devices:
+            if zz != BROADCAST and target is not None:
                 self._out([NAK])
                 self.sent = []
                 self.phase = "idle"
@@ -389,6 +413,19 @@ class ToolBus:
             self.note(f"{head}  broadcast")
             return
         dev = self.devices.get(zz)
+        if dev is None and target is not None:
+            # master to master: the slave's own master address (slave - 5); only the memory
+            # write of a boiler window is simulated, acknowledged without answer data
+            if (pb, sb) == (0x50, 0x01):
+                text = self._mem_write(target, payload)
+                if text.startswith("MEM WRITE"):
+                    self._out([ACK])
+                    self.note(f"{head}  ACK  {text}")
+                else:
+                    self.note(f"{head}  {text}: no ACK")
+            else:
+                self.note(f"{head}  master {zz:02x} of {target.slave:02x}: service not simulated, no ACK")
+            return
         if dev is None:
             self.note(f"{head}  no device at {zz:02x}: no answer")
             return
@@ -477,6 +514,22 @@ class ToolBus:
         if svc == (0x07, 0x04) and dev.dev.ident:
             return list(dev.dev.ident), "identification"
         return None, f"service {pb:02x} {sb:02x} not simulated"
+
+    def _mem_write(self, dev, payload):
+        """Apply a 50 01 memory write to the state; the log text, `MEM WRITE ...` when done."""
+        if not payload or payload[0] != wcrc(payload[1:]):
+            return f"memory write refused: {self._check(payload) or 'empty'}"
+        groups = memory_writes(payload[1:])
+        if groups is None:
+            return "memory write does not parse"
+        done = []
+        for area, addr, values in groups:
+            for k, v in enumerate(values):
+                a = (addr + k) & 0xFFFF
+                old = dev.mem.get((area, a))
+                dev.mem[(area, a)] = v
+                done.append(f"{area}:{a:04x}={v:02x} (was {'-' if old is None else f'{old:02x}'})")
+        return "MEM WRITE " + " ".join(done)
 
     @staticmethod
     def _check(payload):
