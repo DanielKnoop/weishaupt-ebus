@@ -1479,8 +1479,10 @@ lets it into `weishaupt`: [test-channel.md](test-channel.md).
 - **Add-on and bridge**: option `definitions_channel` (`stable` default, `test` opt-in); the
   installation report adds a section `hypotheses` with the raw answer of each hypothesis message
   (read only, labelled test); the bridge neither polls nor publishes them. Branches
-  `test-channel` (weishaupt2mqtt) and `weishaupt2mqtt-test-channel` (ha-addons); version 0.6.0
-  proposed, not published.
+  `test-channel` (weishaupt2mqtt, bridge 0.5.0 prepared 2026-12-19: definitions 3.9.0 bundled, tests
+  on its metadata and fixtures) and `weishaupt2mqtt-test-channel` (ha-addons, add-on 0.6.0 prepared
+  2026-12-19: bridge 0.5.0, definitions 3.9.0, test definitions `3.10.0-test.1` baked in); the
+  SHA-256 pinned there are those of the local builds of both releases, not published.
 - **Installation report**: `schemas/installation-report.schema.json` takes the bridge's section
   `raw.hypotheses`. The integration passes the bridge's `raw` whole into the report file (checked
   in `report.py`), so the section reaches the posted report; its issue text (summary) does not
