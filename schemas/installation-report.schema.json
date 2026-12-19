@@ -59,10 +59,47 @@
         "sent": { "type": "integer", "minimum": 0 },
         "not_sent_over_cap": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{2}:[a-z0-9_]+$" } },
         "devices": { "type": "array", "items": { "$ref": "#/$defs/device" } },
-        "requests": { "type": "array", "items": { "$ref": "#/$defs/request" } }
+        "requests": { "type": "array", "items": { "$ref": "#/$defs/request" } },
+        "hypotheses": { "$ref": "#/$defs/hypotheses" }
       },
       "if": { "properties": { "raw_reads": { "enum": ["enabled", "disabled", "not needed"] } } },
       "then": { "required": ["list_version", "planned", "sent", "not_sent_over_cap", "devices"] },
+      "additionalProperties": false
+    },
+    "hypotheses": {
+      "description": "Bridge on the test channel of the definitions (docs/test-channel.md): each hypothesis message of a circuit ebusd loaded, read once through its definition (read -f, never hex) after the list. Absent on the stable channel.",
+      "type": "object",
+      "required": ["channel", "label", "read", "entries"],
+      "properties": {
+        "channel": { "const": "test" },
+        "label": { "type": "string" },
+        "definitions": { "type": "string" },
+        "read": { "type": "integer", "minimum": 0 },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "id", "address", "telegram", "decoded", "answer", "error"],
+            "properties": {
+              "key": { "type": "string", "pattern": "^[a-z0-9]+/[A-Za-z0-9_]+$" },
+              "id": { "type": ["string", "null"], "pattern": "^h[0-9]{3}$" },
+              "address": { "type": "string", "pattern": "^[0-9a-f]{2}$" },
+              "register": { "type": ["integer", "null"] },
+              "claim": { "type": ["string", "null"] },
+              "expect": { "type": ["object", "null"] },
+              "compare": { "type": ["object", "null"] },
+              "telegram": { "type": ["string", "null"], "pattern": "^([0-9a-f]{2})+$" },
+              "at": { "type": "string" },
+              "sent": { "type": "string", "pattern": "^([0-9a-f]{2})+$" },
+              "decoded": { "type": ["string", "null"] },
+              "answer": { "type": ["string", "null"], "pattern": "^([0-9a-f]{2})*$" },
+              "error": { "type": ["string", "null"] },
+              "note": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
       "additionalProperties": false
     },
     "device": {

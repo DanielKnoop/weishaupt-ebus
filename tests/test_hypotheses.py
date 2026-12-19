@@ -202,5 +202,39 @@ class TestHypotheses(unittest.TestCase):
         self.assertFalse(os.path.exists(out))
 
 
+class TestReportSection(unittest.TestCase):
+    """The section `hypotheses` the bridge adds to the installation report on the test channel."""
+
+    SECTION = {"channel": "test", "label": "test channel: hypotheses, not established", "definitions": "3.9.0-test.1",
+               "read": 1, "entries": [
+                   {"key": "ka/OperatingMode", "id": "h001", "address": "15", "register": 274,
+                    "claim": "Register 274 holds the operating mode.", "expect": {"values": {"11": "Automatic"}},
+                    "compare": {"what": "operating mode"}, "telegram": "15502203091201",
+                    "at": "2026-12-19T10:00:00+00:00", "sent": "15502203091201", "decoded": "11",
+                    "answer": "020b00", "error": None},
+                   {"key": "em2/RoomThermostatFunction", "id": "h002", "address": "51", "register": 2588,
+                    "claim": None, "expect": None, "compare": None, "telegram": None, "decoded": None,
+                    "answer": None, "error": "ebusd has no read definition of this message"}]}
+
+    def validate(self, doc):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "report.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(doc, f)
+            return subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate-schema.py"),
+                                   os.path.join(SCHEMAS, "installation-report.schema.json"), path],
+                                  capture_output=True, text=True)
+
+    def test_the_schema_takes_the_section(self):
+        from test_report_to_profile import sample
+        doc = sample("integration-nohex")
+        self.assertEqual(self.validate(doc).returncode, 0)
+        doc["raw"]["hypotheses"] = self.SECTION
+        r = self.validate(doc)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        doc["raw"]["hypotheses"] = {**self.SECTION, "channel": "stable"}
+        self.assertNotEqual(self.validate(doc).returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

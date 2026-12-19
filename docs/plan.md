@@ -1472,23 +1472,34 @@ lets it into `weishaupt`: [test-channel.md](test-channel.md).
 - **Fork**: branch `weishaupt-test` on `weishaupt` (3.8.0), one commit with batch 1: `ka`
   `OperatingMode` (274), `em2`/`em3` `RoomThermostatFunction` (2588), `fs1`–`fs3`
   `InputH1Function` (2651), `WTCDelay` (1556), `ScreedDryingFunction` (282); 12 messages, all
-  read only. Integrated with `BENCH=1`: all checks passed.
+  read only. `INTEGRATION=weishaupt-test BENCH=1 scripts/integrate.sh`: all checks passed
+  and the bench with stock and fork ebusd (15 profiles, 19 runs each, 0 failed); the stable
+  check of `weishaupt` passes unchanged with the new scripts (973 messages).
 - **Add-on and bridge**: option `definitions_channel` (`stable` default, `test` opt-in); the
   installation report adds a section `hypotheses` with the raw answer of each hypothesis message
   (read only, labelled test); the bridge neither polls nor publishes them. Branches
   `test-channel` (weishaupt2mqtt) and `weishaupt2mqtt-test-channel` (ha-addons); version 0.6.0
   proposed, not published.
-- **Home Assistant integration** (not changed): when it reads a metadata file with
-  `definitions.channel = "test"`, it should create the entities of messages with
-  `status: "hypothesis"` disabled by default, labelled "à vérifier" (with the `compare` text as
-  a hint), never as a writable setting, and keep them out of the entity fingerprint so that a
-  switch of channel does not rename anything. Until then, the add-on's default (report only)
-  keeps them out of MQTT.
+- **Installation report**: `schemas/installation-report.schema.json` takes the bridge's section
+  `raw.hypotheses`. The integration passes the bridge's `raw` whole into the report file (checked
+  in `report.py`), so the section reaches the posted report; its issue text (summary) does not
+  mention it yet.
+- **Home Assistant integration** (not changed): it ignores a metadata file named
+  `weishaupt-metadata-<x.y.z>-test.<n>.json` (its file-name pattern and `version_tuple` take
+  `x.y.z` only), so it stays on its stable metadata and creates no entity for a hypothesis; the
+  bridge publishes none. To show them, it would need to accept a test metadata file and create
+  the entities of messages with `status: "hypothesis"` disabled by default, labelled "à vérifier"
+  (with the `compare` text as a hint), never writable, kept out of anything that renames entities
+  when the channel changes; and the bridge would publish them (decision 2). The summary of its
+  report could count the hypotheses read and answered.
 
 Open decisions (owner):
 
 1. Publish: push `weishaupt-test`, pre-release `weishaupt-3.9.0-test.1` (never Latest), and an
-   add-on 0.6.0 that bakes it in.
+   add-on 0.6.0 that bakes it in (the three `TEST_DEFS_*` build arguments from the
+   pre-release's `sha256sums`). The add-on branch carries bridge code that is not released
+   (still bridge 0.4.6): release the bridge first (0.5.0 proposed) or say so in the add-on's
+   notes.
 2. Bridge: report only (default now) or also publish hypothesis messages over MQTT on the test
    channel, for the integration to show as "à vérifier".
 3. h002 (2588): the read 1.0 is either "off" or "day off" depending on the offset of the list;
