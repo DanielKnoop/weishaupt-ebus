@@ -7,7 +7,7 @@ The second read-only window through a stock ebusd on the installation's bus, pla
 vendor tool's own two-byte form (`09 02 03 <lo> <hi> 02`). Together with the window of 2026-12-18
 ([ebusd-test-session-2026-12-18.md](ebusd-test-session-2026-12-18.md)), every register of the
 tool's batch-5 list (the tool simulator record of 2026-12-18,
-`evidence/vendor-tool-simulator-2026-12-18.md`, not merged yet, "Asked by the tool and on no record") at `15`, `35`, `52`, `75` and `f5` is now read through
+[vendor-tool-simulator-2026-12-18.md](vendor-tool-simulator-2026-12-18.md), "Asked by the tool and on no record") at `15`, `35`, `52`, `75` and `f5` is now read through
 ebusd, except the hot-water and circulation programmes of `15`, on record in
 [modules-programs.md](modules-programs.md).
 
@@ -132,7 +132,7 @@ are answered at the modules (5, 0). `b5-f5-1711` has a value at the modules (0) 
 
 ## Proposals (read only)
 
-On a local branch of the fork, `tool-reads-2` (on top of `tool-reads`), not released:
+On the fork branch `tool-reads-2` (on top of `tool-reads`), landed on `weishaupt` on 2026-12-19 for release 3.9.0:
 `PumpControl` (857) and `SolarYieldHC` (1710), proposed on 2026-12-18 for `em3`, are referenced
 on `em2` as well (reading 4). No other message is proposed: 271 (a list whose mapping needs a
 panel reading), 129 and 3103 (a 0 does not settle a scale), 277 and 3105 (a 0 fits any list; a

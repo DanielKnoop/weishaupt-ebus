@@ -183,8 +183,12 @@ day; added here when relayed.
 
 ## Proposals (read only)
 
-Proposed on a local branch of the fork (`tool-reads`), read only, labels proposed, not
-released; the panel readings above can still change a name or a list:
+Proposed on the fork branch `tool-reads`, landed on `weishaupt` on 2026-12-19 for release
+3.9.0, read only, labels proposed; the panel readings above can still change a name or a list.
+`ReducedOperation` and `BuildingConstruction` of `fs1` and `fs3` were defined by the branch of
+[room-unit-reduced-operation-construction.md](room-unit-reduced-operation-construction.md),
+landed first, with labels accepted; this one adds `ReducedOperation` on `fs2`, `em2` and `em3`
+under the same label:
 
 | Circuit | Message | Register | Read here |
 |---|---|---|---|
