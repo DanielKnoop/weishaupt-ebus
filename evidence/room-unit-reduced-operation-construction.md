@@ -67,7 +67,7 @@ They are also in the per-window catalogue of the tool's reads (`vendor-tool-wind
 | `f5` | 296, 306 | | `01 00`, `01 00` | 1, 1 | [service-tool-pass-2026-11-29.md](service-tool-pass-2026-11-29.md) (the tool's reads) | 2026-11-29 |
 | `51` (module of circuit 2) | 296, 306 | | `01 00`, `01 00` | 1, 1 | [raw-probe-2026-12-16.md](raw-probe-2026-12-16.md) | 2026-12-16 |
 
-The first two rows are transcribed into `fixtures-pending.toml` (see "Fixtures" below).
+The first two rows are transcribed into `fixtures.toml` (see "Fixtures" below).
 
 ## Equipment
 
@@ -84,12 +84,12 @@ The first two rows are transcribed into `fixtures-pending.toml` (see "Fixtures" 
 - `ReducedOperation` uses the existing value list `Antifreeze` / `Setback` (scalar `reducedOperation`, same enum as `holidayLevel`). Its labels are already accepted.
 - `BuildingConstruction` has a new list, `Heavy` / `Light`. Its labels were accepted by the owner on 2026-12-18 (see [terms.md](terms.md), "Reduced operation and building construction").
 - Not defined:
-  - **`fs2` (`75`):** the tool reads neither register there, and no read of them at `75` is recorded.
-  - **The heating modules:** `51` answers both registers with 1. The 2026-12-16 record finds that the module carries these settings for circuit 2. A definition for `em2` / `em3` is a separate step.
+  - **`BuildingConstruction` on `fs2` (`75`) and on the heating modules:** `51` answers 296 with 1; no file defines it there.
+- `ReducedOperation` on `fs2`, `em2` and `em3` came with a separate step, the tool-register reads of 2026-12-18 ([ebusd-test-session-2026-12-18.md](ebusd-test-session-2026-12-18.md)), landed with this one.
 
 ## Fixtures
 
-Both readings are of messages that exist only on the fork branch `fs-296-306` and are not yet on `weishaupt`. They therefore wait in `fixtures-pending.toml` and move into `fixtures.toml` with the landing (see [README.md](README.md)).
+Both readings waited in `fixtures-pending.toml` while the messages existed only on the fork branch `fs-296-306`; they moved into `fixtures.toml` when the branch landed on `weishaupt` (2026-12-19).
 
 ## Date
 

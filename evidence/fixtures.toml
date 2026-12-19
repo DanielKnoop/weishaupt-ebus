@@ -3007,3 +3007,27 @@ where = "row"
 readings = [
   { message = "BuildingConstruction", master = "65 28 01", slave = "01 00", expect = { value = "Light" } },
 ]
+
+# room-unit-reduced-operation-construction: registers 296 and 306 of the room units (fork branch
+# fs-296-306, landed on weishaupt 2026-12-19).
+
+# raw-probe-2026-12-01, neighbours of the clock block on the room unit 35: register 296, read 1
+[[block]]
+evidence = "raw-probe-2026-12-01"
+date = "2026-12-01"
+circuit = "fs1"
+where = "row"
+readings = [
+  { message = "BuildingConstruction", master = "65 28 01", slave = "01 00", expect = { value = "Light" } },
+]
+
+# second-installation-ebus2mqtt: register 306 of the third party's room unit at 35, raw value as
+# their tests give it (N), read 1, setback in their list
+[[block]]
+evidence = "second-installation-ebus2mqtt"
+date = "2026-11-23"
+circuit = "fs1"
+where = "row"
+readings = [
+  { message = "ReducedOperation", master = "35 32 01", slave = "01 00", expect = { value = "Setback" } },
+]
