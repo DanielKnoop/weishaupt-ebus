@@ -62,3 +62,10 @@ The value bytes agree with the comparison: 702 is signed tenths (−6 → `c4 ff
 
 State at the stop (saved), against the state before W2: 296 1 → `0x8000`, 702 0 → `0xffc4`, 1711
 `0x8000` → 0, 2417 `0x8000` → `0x00ff`. No other write.
+
+Read on the screen after the stop, with no click: at step 1 field 385 was enabled but empty
+(though 296 read 1); field 388 (room thermostat) and the fields below it were disabled and empty.
+After the Write, 385 is empty and disabled. Why the tool shows no item for 1 is not known: the
+catalogue's list for 296 is heavy/light, which would put 1 at "light".
+
+Restored by the console (296, 702, 1711, 2417): `identical` to the state before W2.
