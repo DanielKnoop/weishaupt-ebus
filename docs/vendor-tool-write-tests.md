@@ -32,15 +32,29 @@ simulator runs: [vendor-tool-simulator.md](vendor-tool-simulator.md).
   and after, the frame expected, and what the tool should show; step markers `step N start <name>`
   and `step N end` go to the step port before and after. The log is read per step with
   `scripts/toolsim_report.py`.
-- **A write not in the plan stops the batch.** Any `WRITE` line in the step's log that the step
-  does not name is recorded, and the batch stops for the owner. (The tool is known to write other
-  fields of a tab: see [vendor-tool-writes-room-unit.md](../evidence/vendor-tool-writes-room-unit.md),
-  behaviour 1. Such extra writes are findings, not failures; they still stop the batch.)
+- **A go from the simulator side before each next step.** The session that drives the tool
+  cannot see the simulator's log, so it waits after step 0 and after every Write step: it reports
+  what the tool shows; the session that runs the simulator reads that step's log and answers
+  "go" or "stop". Only after "go" does the next step start.
+- **A write not in the plan stops the batch.** Any `WRITE` or `MEM WRITE` line in the step's log
+  that the step's table does not list (as planned or as expected) is a "stop": recorded, and the
+  batch waits for the owner. The tool is known to write other fields of a tab
+  ([vendor-tool-writes-room-unit.md](../evidence/vendor-tool-writes-room-unit.md), behaviour 1);
+  the writes already seen are listed in the tables as expected, the others stop the batch.
 - **Dialogs.** An access-level, PC-key, password or COM dialog stops the batch: it is the owner's.
   A range or "out of limits" dialog is a result: note its text, press OK, send nothing more.
 - **Never in a batch:** Reset history, Clear statistic, Clear history, Activate, Deactivate, Load
   (from a file), Save all, the Io-parameter Write of a boiler, and any Write of a boiler window
   until batch W6 is approved on its own.
+
+## Before the series: one restart onto the new code (needs the main session's OK)
+
+The simulator that runs since 2026-12-19 03:37 predates `unset` and the `50 01` handling: W0 and
+every restore need the new code. One restart, as for the bench profiles: `save`, copy the state,
+`quit`, start on our installation with `--unknown nan` and the saved state, check that the reloaded
+state is `identical` (`toolsim_statediff.py`), that the simulator listens on its one address for the
+PC only, and holds no serial device; then the tool reconnects (Interface → eBUS → Close without
+Connect; W-EA/Modem → Mobile → Connect).
 
 ## W0: the connection is the simulator's (no write)
 
@@ -51,13 +65,13 @@ write, on the running simulator: a new sentinel per batch, `set 35 reg 12 <value
 temperature no sensor shows (−33.1 °C for W1 `0xfeb5`, −33.2 for W2 `0xfeb4`, … −33.6 for W6
 `0xfeb0`); then `step 0 start connection proof W<n>`, the tool opens
 FS#1+2 Process values (or reads it again), `step 0 end`. The batch goes on only if the tool shows
-that batch's sentinel and the log holds, between the step 0 markers, the `09 02` read of register
-12 at `35` from the PC's address. Then register 12 is set back (`--restore`) before step 1. A
+that batch's sentinel (the driving session reports it, then waits) and the log holds, between the
+step 0 markers, the `09 02` read of register 12 at `35` from the PC's address (the simulator
+session checks it, then answers "go"). Then register 12 is set back (`--restore`) before step 1. A
 sentinel of an earlier batch, a missing read, or a value from a real sensor stops the batch: the
 tool is not on the simulator, or not only.
 
-1. On the Mac: restart the simulator on our installation with `--unknown nan` (the console needs
-   `unset`, added with this plan), from the saved state; check the log line
+1. On the Mac (after the restart above): check the log line
    `listening on <tailnet address>:63154, accepting <the PC> only`, the step port, and that the
    process holds no serial device (`lsof -p <pid>` shows the two listening sockets and no
    `/dev/cu.*` or `/dev/tty.*`). Compare the reloaded state with the saved one
@@ -67,7 +81,8 @@ tool is not on the simulator, or not only.
 3. On the PC: reconnect (Interface → eBUS → Close without Connect; W-EA/Modem → Mobile →
    Connect). Before Busscan: Options shows the interface W-EA/Modem, connection Mobile, the
    simulator's host name and port 63154, and no COM port.
-4. `step 0 start connection proof`; Busscan; open FS#1+2, Process values; `step 0 end`.
+4. `step 0 start connection proof`; Busscan; open FS#1+2, Process values; `step 0 end`; report
+   the outside temperature shown, and wait for "go".
 5. Pass only if all three hold: the simulator's log shows `tool connected from <the PC>` at the
    time of Connect; the log holds the scan's `07 04` requests and the `09 02` read of register 12
    at `35` between the step 0 markers; the tool shows −33.0 °C. Otherwise stop: no write batch.
@@ -94,12 +109,13 @@ signed list of the comparison: the tool stores −5 as −50 and "off" as +10.
 | Step | Change | Tool frame expected | Ours (fs1/FrostProtectionLimitTemp) | The tool shows after Read |
 |---|---|---|---|---|
 | 1 | Read | none | — | 502 = 0 |
-| 2 | 502: 0 → −5, Write | `ff 35 09 03 04 be 02 ce ff` | `ff 35 50 23 05 1f be 02 ce ff` (same value bytes) | −5 |
+| 2 | 502: 0 → −5, Write | `ff 35 09 03 04 be 02 ce ff`; expected as well, as in batch 1 step 5: `af 06 00 00` (1711 = 0), `3b 01 ff ff` (315), `71 09 ff 00` (2417 = `0x00ff`) | `ff 35 50 23 05 1f be 02 ce ff` (same value bytes) | −5 |
 | 3 | 502: −5 → off, Write | `ff 35 09 03 04 be 02 0a 00` | none: +1.0 is outside our −20…0 | off |
 | 4 | 502: off → 0, Write | `ff 35 09 03 04 be 02 00 00` | `ff 35 50 23 05 a4 be 02 00 00` | 0 |
 
-The Engineer HC Write wrote fields read as "no value" in batch 1 (1711, 315, 2417): the diff after
-the batch says whether it does again; each such write is recorded and stops the batch.
+The extra writes of step 2 are those of batch 1 (fields that read "no value" in the state: 1711
+and 2417 hold `0x8000`, 315 is not held); if they come again at steps 3 and 4 they are expected
+too. Any other extra write stops the batch. The restore removes them.
 
 ## W3: system manager, one parameter and one refusal (2 writes)
 
@@ -124,10 +140,10 @@ record holds it, so the batch seeds it first.
 
 | Step | Change | Tool frame expected | Ours | The tool shows |
 |---|---|---|---|---|
-| 0 | console `set 52 reg 1710 0` (a test seed, not a reading; removed by the restore) | — | — | — |
-| 1 | FS#3, Engineer HC, Read | `09 02` read of 1710 at `52` | — | 431 = 0 (off) |
-| 2 | 431: off → 1, Write | `ff 52 09 03 04 ae 06 01 00` | none: we define no write for 1710 | 1 |
-| 3 | 431: 1 → off, Write | `ff 52 09 03 04 ae 06 00 00` | none | 0 |
+| 1 | (after step 0) console `set 52 reg 1710 0` (a test seed, not a reading; removed by the restore) | — | — | — |
+| 2 | FS#3, Engineer HC, Read | `09 02` read of 1710 at `52` | — | 431 = 0 (off) |
+| 3 | 431: off → 1, Write | `ff 52 09 03 04 ae 06 01 00`; expected as well at `f5`: 1711 = 0, 315 = `0xffff`, 2417 = `0x00ff` (the FS#3 Engineer HC tab reads the same registers as FS#1+2's) | none: we define no write for 1710 | 1 |
+| 4 | 431: 1 → off, Write | `ff 52 09 03 04 ae 06 00 00` (and the same extra writes, if any) | none | 0 |
 
 The finding this checks: the tool writes the module only for module-own parameters, while our
 definitions write the room setpoints and heating curve on the module directly.
@@ -174,6 +190,7 @@ stay out of every batch: they erase without asking.
 
 ## What the owner approves
 
-Per batch, in the chat of the driving session, after reading its table: W0 (no write), then W1,
-W2, W3, W4, W5, each on its own, and W6 last on its own. The step-3 refusal of W3 and the seed of
-W4 are part of their batch.
+First the main session's OK for the one restart onto the new code. Then per batch, in the chat
+of the driving session, after reading its table: W0 (no write), then W1, W2, W3, W4, W5, each on
+its own. W6 is not ready. The step-3 refusal of W3, the seed of W4 and the expected extra writes
+of W2 and W4 are part of their batch.
