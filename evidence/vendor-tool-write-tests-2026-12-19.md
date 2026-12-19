@@ -317,3 +317,33 @@ by the value divided by ten, so 5 falls on the "Off" entry.
 **R2 not run.** The boiler End user tab of our automats never builds its fields (W6 above); a
 byte-by-byte read of `0x300`–`0x303` cannot be shown by it. The field order stays the one read in
 the code.
+
+## W8: room unit `35`, User tab, holiday dates with 153 and 154 shown empty: stopped, result kept
+
+Simulator only; the owner's yes in the driving session's chat. State saved; seeds: test value
+−34.3 °C (`0xfea9`) on 2586, 283–288 = 27, 11, 26, 27, 11, 26, and 64990–64993 removed (so the
+tool reads "no value", `0x8000`, as for empty fields on the real unit).
+
+- **Step 0** (no write): the room-unit window, closed and opened again on `35`, showed 153 and 154
+  (see W7 on why a window may not).
+- **Step 1**, User, Read: 141 27 Nov 26 to 27 Nov 26; 153 and 154 empty; the tool read 64990–64993
+  and 2418 (all answered `0x8000`); no write.
+- **Step 2**, 141 set to 19 Dec 26 to 03 Jan 27, one Write, Read; no dialog. Written at `35`, in
+  order: 283 = 19, 284 = 12, 286 = 3, 287 = 1, and **288 = 126** (`… 20 01 7e 00`) instead of 27.
+  285 not written. **No write to 64990–64993 and none to 2418.** The batch stopped there on the
+  unplanned value; the simulator state was put back from the saved one and compared `identical`.
+  Step 3 was not run.
+
+**Result: with 153 and 154 shown empty, a User-tab Write that changes only the holiday dates does
+not write them.** Empty combos are not marked changed. This answers the open point of W7 for the
+case of the real unit (fields shown, empty).
+
+**The 126, explained.** The year combos of 141 are filled when the window opens ("--", then "01" to
+"99": position = value) and are not cleared before. The window had been opened a second time in
+step 0, and both year combos then held 199 entries, "01" to "99" twice (read from the controls,
+no selection); the day and month combos had no duplicate. The driving session's selection by text
+took the last "27", position 126, and the tool writes the position as the value. This is a fault
+of the tool's window, met through the way the test selected: **a user who picks the second copy
+of a year after the window has been reopened writes the year plus 99** (126 for 2027), while the
+screen shows the intended year. No check in the Write path refuses it. *Seen once on the simulator;
+the duplicate list read from the controls, the write in the log.*
