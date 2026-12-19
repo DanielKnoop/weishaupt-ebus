@@ -1344,6 +1344,36 @@ site with the owner: `DHWLoadingPriority` of `fs1` / `fs2`, `fs3/HeatingCircuitT
 
 ## Open
 
+### Holiday period of the unit for circuits 1 and 2 (2026-12-19, fork branch `holiday-shared`, not pushed)
+
+Found by the deployment session while writing a holiday period: `fs1` (`35`) and `fs2` (`75`)
+keep **one** holiday period (the unit for circuits 1 and 2), `fs3` (`f5`) its own. A device
+fact, not an addressing artefact: the add-on's ebusd log shows two writes `ff 35 50 23 …` read
+at `75` 13 s later with no write to `75`, and a write to `75` moved `35`
+([holiday-dates.md](../evidence/holiday-dates.md), "Correction (2026-12-19)";
+[room-units-shared-store.md](../evidence/room-units-shared-store.md), section 7). Batch D of
+2026-11-19 wrote unit by unit and could not see it.
+
+- Fork, local branch `holiday-shared` (one commit on `weishaupt` `b02cfe0`): the six date
+  messages of `fs2` carry `shared_with = "fs1/<same name>"` and no write conditions; the CSV
+  write lines stay (a write at `75` is kept, in the same store), so the compiled CSV is unchanged
+  (a source comment only). Not merged into `weishaupt`, not pushed, no version chosen (a metadata change
+  of write conditions; the owner decides the number).
+- Workbench, branch `holiday-shared`: evidence corrected, the `shared_with` row of
+  `docs/companion-contract.md` reworded (a write at the other address may land in the same store),
+  and a `[[shared_store]]` table in the test installation's bench profile that
+  `scripts/metadata.py check` enforces (fails on 3.9.0 with the six holiday dates, passes on the
+  branch).
+- Clients: the bridge must treat the six `fs2` holiday dates as read only (`read_only` /
+  `shared_with` in `docs/mqtt-contract.md`: no new notion, the same path as the setpoints and programs);
+  the integration (2.6.0 creates a number only for a message with write conditions, as for
+  `fs2/RoomSetbackTemp`) drops the six `number.room_unit_2_holiday_*` entities, which become
+  orphans to remove, and keeps the `fs2` dates as setting sensors, created disabled. Its
+  `model.py` comment on `shared_with` ("a write here is acknowledged and not kept") wants the
+  contract's new wording. The daily holiday automation should write `fs1` and `fs3` only.
+- Open: whether `HolidayTempLevel` (`3d 01`) is shared too. A write test for the deployment
+  session with the owner on site (rule 7): change it on `35`, read `75`, restore.
+
 ### Room-unit registers 296 and 306 (2026-12-18) — landed on `weishaupt` 2026-12-19, in 3.9.0 (prepared)
 
 Fork branch `fs-296-306` (from `weishaupt` `8945928`, landed 2026-12-19): read-only `ReducedOperation` (306, P501,

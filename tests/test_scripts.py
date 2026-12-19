@@ -278,6 +278,59 @@ class TestMetadata(unittest.TestCase):
         self.assertTrue(any("shared_with" in p for p in problems), problems)
 
 
+class TestSharedStore(unittest.TestCase):
+    """[[shared_store]] of a bench profile: the metadata must mark the shared registers."""
+
+    PROFILE = """
+[[shared_store]]
+answers = "75"
+store_of = "35"
+registers = ["1b01"]
+evidence = ["holiday-dates"]
+"""
+
+    @staticmethod
+    def msg(circuit, name, zz, rid):
+        return {"circuit": circuit, "name": name, "zz": zz, "ids": {"r": rid, "w": "5023" + rid[4:]}}
+
+    def run_check(self, shared_with):
+        msgs = {"fs1/HolidayStartDay": self.msg("fs1", "HolidayStartDay", "35", "50220d1b01"),
+                "fs2/HolidayStartDay": self.msg("fs2", "HolidayStartDay", "75", "50220d1b01"),
+                "fs2/GradientCurve": self.msg("fs2", "GradientCurve", "75", "50226b0e01")}
+        e = {"shared_with": shared_with} if shared_with else {}
+        resolved = {k: {"e": e if k == "fs2/HolidayStartDay" else {}} for k in msgs}
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "p.toml"), "w") as f:
+                f.write(self.PROFILE)
+            return md.shared_stores(msgs, resolved, profiles=d)
+
+    def test_missing_marker_fails(self):
+        bad = self.run_check(None)
+        self.assertEqual(len(bad), 1, bad)
+        self.assertIn("fs2/HolidayStartDay", bad[0])
+
+    def test_marker_passes(self):
+        self.assertEqual(self.run_check("fs1/{name}"), [])
+
+    def test_marker_on_wrong_register_fails(self):
+        self.assertTrue(any("is not the message read at 35" in b for b in self.run_check("fs2/GradientCurve")))
+
+    def test_tree_without_the_device_is_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "p.toml"), "w") as f:
+                f.write(self.PROFILE)
+            self.assertEqual(md.shared_stores({}, {}, profiles=d), [])
+
+    def test_test_installation_declares_the_holiday_dates(self):
+        import tomllib
+        with open(os.path.join(ROOT, "bench", "profiles", "two-wtc-gb-manager-two-em.toml"), "rb") as f:
+            st = tomllib.load(f)["shared_store"][0]
+        import re
+        for reg in ("1b01", "1c01", "1d01", "1e01", "1f01", "2001", "0800", "140a", "7214"):
+            self.assertTrue(any(re.fullmatch(r, reg) for r in st["registers"]), reg)
+        self.assertFalse(any(re.fullmatch(r, "3d01") for r in st["registers"]))  # holiday level: open
+
+
 class TestFixtures(unittest.TestCase):
     BLOCK_BC2 = {
         "InstallerParameters1": "00 50 08 44 00 0c 0a 02 3c 00 28 5c 25",

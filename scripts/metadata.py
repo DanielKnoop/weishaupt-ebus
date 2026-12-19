@@ -44,6 +44,9 @@ check fails (exit 1) when
   - shared_with names a message that does not exist, or one of the same device, or sits on a
     message with write conditions (a write line of the CSV may stay: the consumer writes the
     message named);
+  - a message read at an address that a bench profile's [[shared_store]] says answers its
+    register from the store of another address has no shared_with naming the message read
+    there from the same register (BENCH_PROFILES, default bench/profiles/ of the workbench);
   - the status says accepted without the day of the acceptance;
   - `languages` (the languages every label has, from 3.0.1; en and fr when absent) does not
     start with en and fr, or a further language has no entry in [status.languages], or that
@@ -97,6 +100,9 @@ LOT_BROADCAST = set(os.environ.get("LOT_BROADCAST", "KaStatus Datetime").split()
 # messages count as the lot's. OWN_FILES= for none.
 OWN = os.environ.get("OWN_FILES", "tem/15..wrsol.* tem/fc..wrsol.*").split()
 EVIDENCE = os.environ.get("EVIDENCE_DIR", os.path.join(ROOT, "evidence"))
+# Bench profiles (docs/bench.md): their [[shared_store]] tables say which registers a device
+# answers from the store of another; the metadata must mark those messages shared_with.
+PROFILES = os.environ.get("BENCH_PROFILES", os.path.join(ROOT, "bench", "profiles"))
 MARKER = "[WCRC] "
 SCHEMA = 1
 # Languages of every label: the sidecar's `languages` (from 3.0.1), en and fr when it has none.
@@ -1224,6 +1230,59 @@ def shared_names(data):
     return bad
 
 
+def register_of(m):
+    """The register a single-register read asks for (`50 22`: CRC byte, then two register bytes),
+    as four hex digits low byte first, as on the bus (`1b01`); None for any other read."""
+    rid = m["ids"].get("r", "").lower()
+    if len(rid) == 10 and rid.startswith("5022"):
+        return rid[6:]
+    return None
+
+
+def shared_stores(msgs, resolved, profiles=None):
+    """Problems of the [[shared_store]] tables of the bench profiles: a device that answers a
+    register from the store of another device (one room unit at two addresses), so that a write
+    to either shows at both. Every message read at `answers` from one of `registers` (regular
+    expressions over the four hex digits) must carry shared_with naming a message read at
+    `store_of` from the same register; and each table names evidence records that exist. A client
+    that shows two independent settings for one store is what this catches (3.9.0: the holiday
+    dates of the unit for circuits 1 and 2)."""
+    bad = []
+    for path in sorted(glob.glob(os.path.join(profiles or PROFILES, "*.toml"))):
+        with open(path, "rb") as f:
+            prof = tomllib.load(f)
+        pname = os.path.basename(path)[:-5]
+        for n, st in enumerate(prof.get("shared_store", [])):
+            where = f"bench profile {pname}, shared_store {n + 1}"
+            a, b = str(st.get("answers", "")).lower(), str(st.get("store_of", "")).lower()
+            regs = [re.compile(r) for r in st.get("registers", [])]
+            ev = st.get("evidence", [])
+            if not (a and b and regs and ev):
+                bad.append(f"{where}: needs answers, store_of, registers and evidence"); continue
+            if not any(m["zz"] == a for m in msgs.values()):
+                continue  # a tree without that device: not this installation
+            for rec in ev:
+                if not os.path.isfile(os.path.join(EVIDENCE, rec + ".md")):
+                    bad.append(f"{where}: evidence record {rec} is not under evidence/")
+            hits = 0
+            for key, m in sorted(msgs.items()):
+                reg = register_of(m)
+                if m["zz"] != a or reg is None or not any(r.fullmatch(reg) for r in regs):
+                    continue
+                hits += 1
+                r = resolved.get(key)
+                target = r["e"].get("shared_with", "").format(circuit=m["circuit"], name=m["name"]) if r else ""
+                t = msgs.get(target)
+                if not target:
+                    bad.append(f"{key}: register {reg} is answered at {a} from the store of {b} "
+                               f"({where}): the entry needs shared_with, or a client shows two settings for one value")
+                elif t is None or t["zz"] != b or register_of(t) != reg:
+                    bad.append(f"{key}: shared_with {target} is not the message read at {b} from register {reg} ({where})")
+            if not hits:
+                bad.append(f"{where}: no message is read at {a} from these registers")
+    return bad
+
+
 def counts(data):
     by_kind, by_device, by_poll = {}, {}, {}
     for m in data["messages"].values():
@@ -1254,7 +1313,7 @@ def main():
     # companion contract. resolve() filters them too; this keeps assemble() and the counts aligned.
     msgs = {k: v for k, v in msgs.items() if not is_carrier(v)}
     resolved, bad = resolve(side, msgs)
-    bad = problems + bad
+    bad = problems + bad + shared_stores(msgs, resolved)
     name = os.path.basename(pos[1])
     if bad:
         print(f"{name}: FAIL, {len(bad)} problems")

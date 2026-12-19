@@ -94,7 +94,7 @@ after `07 fe`), `master` (default: slave − 5), `unmatched` (`silent`, `nak`, `
 an unknown request gets), `answers` and `faults` (`request` as `pb sb nn data`). Traffic:
 `fixture` (a passive reading, `circuit/Message`, optional `evidence`), `telegram`
 (`qqzzpbsbnn…[/nn…]`) or `scan_cycle` (a master that asks every slave for its identification),
-with `every` and `first` in seconds. A run: `scan` (`""` or an address), `files`, `scanned`, `status`,
+with `every` and `first` in seconds. `[[shared_store]]` (from 2026-12-19): `answers` answers the `registers` (regular expressions over the two register bytes of a `50 22` read, as on the bus) from the store of `store_of`, with its `evidence`; `scripts/metadata.py check` requires every such message to carry `shared_with` naming the message read at `store_of` from the same register, so that a client does not show two independent settings for one value (3.9.0 fails it on the six holiday dates of `fs2`). A run: `scan` (`""` or an address), `files`, `scanned`, `status`,
 `allowed_errors`, `known_limit` (a field limitation the run asserts on purpose).
 
 ## What it catches that the per-piece checks did not

@@ -54,6 +54,21 @@ inquiry = true                                # master f0 (on-site-displays-2026
 slave = "05"                                  # master 00 / slave 05, a device of its own, no file
 ident = "0a 50 00 00 00 00 00 01 20 00 98"   # master-00-slave-05
 
+# --- registers one device answers from the store of another (scripts/metadata.py check) ---
+# 35 and 75 are one room unit (circuits 1 and 2): 75 answers these registers from the store of 35,
+# so the metadata must mark each fs2 message shared_with the fs1 one; a client then shows one
+# setting. Registers as on the bus, low byte first.
+
+[[shared_store]]
+answers = "75"
+store_of = "35"
+registers = [
+  "..1[4-7]", "..1a",            # weekly programs: heating 1 to 3, hot water, circulation
+  "0800", "140a",                # setback and frost-protection room setpoints
+  "1[b-f]01", "2001",            # holiday dates: start and end day, month, year
+]
+evidence = ["room-units-shared-store", "holiday-dates"]
+
 # --- periodic telegrams of the other participants ---
 
 [[traffic]]                                   # the manager's status broadcast from f1
