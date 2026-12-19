@@ -1,14 +1,24 @@
-# Test channel: hypotheses for contributors to check
+# Hypotheses for contributors to check
 
 The vendor's service tool (its code and forms), the simulator that replays a recorded bus to it,
 and the vendor's memory maps tell what the tool asks for and how it decodes the answer. They do
 not tell what a device answers, nor whether the tool's form means what it says on another
-installation. Rule 3 keeps such a message off `weishaupt` until an evidence record establishes
-it. The test channel publishes it before that, as a **hypothesis**, for the owners whose
+installation. Such a message is published as a **hypothesis**, for the owners whose
 installations can settle it: they read it, compare it with their panel, and report.
 
-The stable channel is unchanged: `weishaupt`, its releases `weishaupt-<x.y.z>` (Latest), and
-their metadata. Nothing on it carries a hypothesis, and the checks refuse one there.
+A hypothesis is on `weishaupt` and in its releases `weishaupt-<x.y.z>`, at the ebusd user level
+`NOT_YET_CONFIRMED` on every line of its message (AGENTS.md rule 3, the one exception to "no
+evidence, no definition"): ebusd hides it from every client not granted that level (`find`,
+`read`, MQTT, Home Assistant discovery), so an installation sees nothing of it unless its owner
+asks for it. The name is upstream's: the Vaillant files hide their unconfirmed definitions the
+same way.
+
+**Transition.** Until the access levels, hypotheses lived on a test channel only: the branch
+`weishaupt-test` of the fork and its pre-releases `weishaupt-<x.y.z>-test.<n>` (batch 1, h001 to
+h005, prepared on `weishaupt-test`; no test pre-release was published). The transition release
+is the first stable release with the levels (3.10.0): it carries batch 1 at the level, and the
+branch retires once it is out. Until then the checks keep taking an unleveled hypothesis on a
+branch `*-test` (`DEFS_CHANNEL=test`).
 
 ## What may enter
 
@@ -28,7 +38,20 @@ A hypothesis is a message that
   of this project (`bus-read`), a manual page (`manual`) or an installation report (`report`)
   supports a hypothesis but is not enough on its own;
 - is **not established otherwise**: a message an evidence record already establishes goes to
-  `weishaupt` directly.
+  `weishaupt` directly, without a level;
+- **decodes**: the record cites an answer of a device or of the simulator to that request (a
+  bus read of this project, the simulator's log), so that a hypothesis that cannot decode does
+  not ship hidden.
+
+**A field of an established register.** A level covers a message, not a field, and ebusd
+refuses a second message on the same source, target and ID ("duplicate ID", the whole
+configuration then fails to load; the plain load of `scripts/check.sh` step 5 catches it). A
+hypothesis about a byte of a register that an established message already reads (`50 22`) uses
+the service read `09 02 03 <lo> <hi> 02` of the same register instead, which the WCM devices
+answer like `50 22` (evidence `ebusd-test-session-2026-12-18`) under another ID: the established
+message stays unchanged and public, the twin carries the level. Only for the registers of the
+system manager, the modules and the room units, where that equivalence is established; not for
+the boilers' memory (`50 00`).
 
 Memory bytes of the boiler automats (`50 00`, RAM and EEPROM) are left for a later batch: the
 checks know single registers only, and a byte of a block needs a record format of its own
@@ -39,18 +62,13 @@ checks know single registers only, and a byte of a block needs a record format o
 | What | Where |
 |---|---|
 | The records | `hypotheses/test-channel.toml` of this repository |
-| The definitions | branch `weishaupt-test` of the configuration fork, on top of `weishaupt` |
-| Templates | `src/wolf/hypotheses_inc.tsp` on `weishaupt-test` |
-| Messages | in the circuit file of their address, in a block at the start of the namespace (a second file at one address would break the scan selection) |
-| Sidecar entries | `metadata/weishaupt.toml` on `weishaupt-test`, block "test channel only", each with `status = "hypothesis"` and `hypothesis = "<id>"` |
+| The definitions | branch `weishaupt` of the configuration fork |
+| Templates | `src/wolf/hypotheses_inc.tsp` |
+| Messages | in the circuit file of their address, in a block at the start of the namespace (a second file at one address would break the scan selection), each with `@auth("NOT_YET_CONFIRMED")` |
+| Sidecar entries | `metadata/weishaupt.toml`, block "hypotheses, level NOT_YET_CONFIRMED", each with `status = "hypothesis"` and `hypothesis = "<id>"` |
 
-Every hypothesis message carries a comment that ends with "hypothesis of the test channel, not
-established", so that a user of plain ebusd sees it too; its value labels are `provisional`.
-
-`weishaupt-test` is rebased on `weishaupt` whenever `weishaupt` moves, like `weishaupt` on
-upstream. Keeping the hypotheses at the start of each namespace, the value labels at the start of
-`[values]` and the entries before the boiler section keeps the rebase free of conflicts with
-work appended at the ends of the files.
+Every hypothesis message carries a comment that ends with "hypothesis, not established", so
+that a user of plain ebusd who grants the level sees it too; its value labels are `provisional`.
 
 ## The record
 
@@ -61,7 +79,7 @@ One `[[hypothesis]]` per hypothesis in `hypotheses/test-channel.toml`:
 | `id` | `h` and three digits, never reused |
 | `status` | `open` (published on the test channel), `confirmed` (promoted), `refuted` (dropped) |
 | `batch` | the batch that introduced it |
-| `circuits`, `message` | the ebusd message on `weishaupt-test` |
+| `circuits`, `message` | the ebusd message on `weishaupt` |
 | `register` | the register it reads |
 | `claim` | what is assumed, in one sentence |
 | `sources` | `[{kind, ref, note}]`: `kind` one of the sources above, `ref` a file of this repository, `note` what it says; at least one of `vendor-tool`, `simulator`, `vendor-memory-map` |
@@ -77,26 +95,28 @@ A release publishes, on the message, `status: "hypothesis"` and `hypothesis` wit
 ## The checks
 
 - `scripts/hypotheses.py check` checks the records (keys, status, sources that exist here, a
-  primary source, outcome of a closed record). Step 7 of `scripts/check.sh` runs it on every
-  channel.
-- `DEFS_CHANNEL` (`stable` or `test`) decides whether a sidecar entry may be a hypothesis.
-  `scripts/integrate.sh` sets it from the branch: `test` for a branch named `*-test`, `stable`
-  otherwise, and stops when it is set against the branch. Unset, it is `stable`: an entry with
-  `status = "hypothesis"` that reaches `weishaupt` by a merge or a cherry-pick stops the check,
-  `scripts/metadata.py build` and therefore `scripts/release.sh`.
-- On the test channel, `scripts/metadata.py` takes an entry with `status = "hypothesis"` only
-  when its record is `open`, names the same message, circuits and register, and the message is
-  read only and needs no prior write; every `open` record must be on an entry, a closed one on
-  none. Only a hypothesis entry may have no evidence record (batch 1 cites the bus read of
-  2026-12-18 on each).
+  primary source, outcome of a closed record). Step 7 of `scripts/check.sh` runs it.
+- `scripts/metadata.py` takes an entry with `status = "hypothesis"` only when its record is
+  `open`, names the same message, circuits and register, and the message is read only and needs
+  no prior write; every `open` record must be on an entry (on a branch that carries at least one
+  hypothesis, and on the test channel), a closed one on none. Only a
+  hypothesis entry may have no evidence record (batch 1 cites the bus read of 2026-12-18 on
+  each).
+- Levels: on `weishaupt` (`DEFS_CHANNEL` unset or `stable`) every line of a hypothesis message
+  carries `NOT_YET_CONFIRMED`; on every branch a line with that level belongs to a hypothesis,
+  and `install` sits only on the write line of a setting of risk class `regulation`.
+  `DEFS_CHANNEL=test` (set by `scripts/integrate.sh` for a branch named `*-test`, and refused
+  against the branch) also takes a hypothesis without the level, for the transition.
+- Step 5 loads every set of files a scan loads together without `--checkconfig`
+  (`scripts/fixtures.py load`): a twin on the ID of an established message fails there.
 - A hypothesis has no fixture: `scripts/fixtures.py` refuses a reading of a hypothesis message.
   A reading is an established value; it comes with the promotion.
 - The test bench (`BENCH=1`) runs the profiles with the test archive as with a stable one.
 
-Run `CFG_REPO=… INTEGRATION=weishaupt-test BENCH=1 scripts/integrate.sh`; a stable check of
-`weishaupt` must stay green and its metadata identical.
-
 ## Releases
+
+A stable release carries the open hypotheses at the level; its notes list them with what to
+compare, and how to grant the level. The test pre-releases below end with the transition release.
 
 A test release is a **GitHub pre-release** of the fork named `weishaupt-<x.y.z>-test.<n>`, where
 `<x.y.z>` is the stable version that follows the one it builds on (on 3.9.0:
@@ -110,13 +130,18 @@ Publishing stays with the owner (rule 8), as for any release: `gh release create
 
 ## Reading a hypothesis on an installation
 
-The add-on Weishaupt2MQTT offers the channel as an option (`definitions_channel`, `stable` by
-default): with `test` it runs ebusd on the test archive and its metadata, and its installation
-report adds a section `hypotheses`: for each hypothesis message on a device the installation
-has, the request, the raw answer and the decoded value, read through the definition (no
-`--enablehex`), read only, labelled as test. The contributor adds the panel value named by
-`compare` and posts the report (installation-report issue form of this repository). The bridge
-does not poll or publish hypothesis messages in normal operation.
+An owner of plain ebusd adds `NOT_YET_CONFIRMED` to the levels of the client that reads
+(`--accesslevel=install;NOT_YET_CONFIRMED`, or `NOT_YET_CONFIRMED` alone), reads the message,
+and compares it with the panel.
+
+The add-on Weishaupt2MQTT (from the release that knows the levels) grants it with an option for
+experimental reads, which replaces the channel option (`definitions_channel`, `stable` by
+default; with `test` it ran ebusd on the test archive, until the transition release). Its
+installation report then adds a section `hypotheses`: for each hypothesis message on a device
+the installation has, the request, the raw answer and the decoded value, read through the
+definition (no `--enablehex`), read only, labelled as unverified. The contributor adds the panel
+value named by `compare` and posts the report (installation-report issue form of this
+repository). The bridge does not poll or publish hypothesis messages in normal operation.
 
 ## Promotion and refutation
 
@@ -126,18 +151,18 @@ or two values for a value list or a scale where one is ambiguous):
 1. an evidence record under `evidence/` quotes the report or the reading: request, answer,
    panel value, equipment, date; an outside contributor is credited by public account where the
    record says who reported (rule 4);
-2. on `weishaupt`: the template moves to `wtc_inc.tsp` (or the circuit file), the message to
-   the circuit's ordinary section with its comment without the hypothesis part, the sidecar
-   entry without `status` and `hypothesis` and with the record, value labels no longer
-   provisional once the owner accepts them, a fixture of the reading in `evidence/fixtures.toml`;
-   one commit, as any definition;
-3. the record gets `status = "confirmed"` and its `outcome`;
-4. `weishaupt-test` is rebased on `weishaupt` and loses the hypothesis block of that message.
+2. on `weishaupt`: the message loses `@auth("NOT_YET_CONFIRMED")`, the template moves to
+   `wtc_inc.tsp` (or the circuit file), the message to the circuit's ordinary section with its
+   comment without the hypothesis part, the sidecar entry without `status` and `hypothesis` and
+   with the record, value labels no longer provisional once the owner accepts them, a fixture of
+   the reading in `evidence/fixtures.toml`; one commit, as any definition. A `09 02` twin is
+   removed instead, and the established message gets the field;
+3. the record gets `status = "confirmed"` and its `outcome`.
 
 **Refuted** (the panel shows another value, or the device answers in a way the claim excludes):
 the record gets `status = "refuted"` and an `outcome` that names the evidence record of the
-reading; the message, its entry, template and translations leave `weishaupt-test` in the next
-test release. A corrected guess is a new hypothesis with a new id.
+reading; the message, its entry, template and translations leave `weishaupt` in the next
+release. A corrected guess is a new hypothesis with a new id.
 
 **Neither** (no installation answers after a few test releases): the hypothesis stays open; the
 owner may drop it as refuted with the reason "no installation answers".

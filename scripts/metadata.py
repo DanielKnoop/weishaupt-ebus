@@ -70,10 +70,14 @@ check fails (exit 1) when
     ([curves.<circuit>]) names an unknown circuit or formula, lacks one of its inputs slope,
     outside, room and computed, has a key that is not an input, or an input that is not a
     published message of one field;
-  - an entry carries status "hypothesis" on the stable channel (DEFS_CHANNEL unset or stable),
-    or, on the test channel, names no open record of hypotheses/test-channel.toml, or the
-    message is written, passive, or a register the vendor tool reads only after a write
-    (scripts/hypotheses.py, docs/test-channel.md). Only such an entry may have no evidence.
+  - an entry carries status "hypothesis" and names no open record of
+    hypotheses/test-channel.toml, or the message is written, passive, or a register the vendor
+    tool reads only after a write, or (stable channel: DEFS_CHANNEL unset or stable) a line of
+    its message lacks the ebusd level NOT_YET_CONFIRMED; a line carries NOT_YET_CONFIRMED and
+    its message is no hypothesis, or a level other than install and NOT_YET_CONFIRMED, or install
+    on a read or passive line, or on the write line of a setting whose risk class is not
+    regulation (scripts/hypotheses.py, docs/test-channel.md). Only a hypothesis entry may have no
+    evidence.
 
 The polling class of a message is the one a record establishes (`poll` on its entry); failing
 that, the default the owner decided for its kind (`[poll_default]`); failing that, none.
@@ -271,6 +275,9 @@ def read_tree(tree):
                 "qq": row[5].lower(), "zz": (row[6] or address).lower(),
             })
             msg["ids"][kind] = row[7] + row[8]
+            # the ebusd user level of the line (install on an installer setting's write line,
+            # NOT_YET_CONFIRMED on every line of a hypothesis); empty: every client
+            msg.setdefault("levels", {})[kind] = row[2].strip()
             msg.setdefault("ranges", {})[kind] = [(f.get("min"), f.get("max"), f.get("step")) for f in fields]
             shape = [(f["name"], f["type"]) for f in fields]
             if shape != [(f["name"], f["type"]) for f in msg["fields"]]:
@@ -1180,6 +1187,8 @@ def assemble(side, msgs, resolved, langs):
             o["compose"] = bool(e.get("compose", False))
         if e.get("status") == "hypothesis":
             o["status"] = "hypothesis"
+            if m.get("levels") and set(m["levels"].values()) == {hy.UNCONFIRMED}:
+                o["level"] = hy.UNCONFIRMED
             o["hypothesis"] = hy.published(hypothesis_records()[e["hypothesis"]])
             open_hyp.append(key)
         if "same_as" in e:
@@ -1208,6 +1217,8 @@ def assemble(side, msgs, resolved, langs):
             w = e["write"]
             o["write"] = {"source": w["source"], "runtime_checksum": m["wcrc"], "risk": w["risk"],
                           "proof": w["proof"], "open": w.get("open", [])}
+            if m.get("levels", {}).get("w"):  # the ebusd level of the write line (install)
+                o["write"]["level"] = m["levels"]["w"]
             for k in WRITE_RANGE:
                 if k in w:
                     o["write"][k] = w[k]
