@@ -9,16 +9,18 @@ simulator runs: [vendor-tool-simulator.md](vendor-tool-simulator.md).
 
 - **Simulator only (rule 7).** Every write goes to `scripts/toolsim.py`, a TCP server that opens
   no serial port; the PC that runs the tool has no eBUS adapter and no COM route. The vendor tool is
-  also used read only on the real bus, from the boiler room's service laptop, so the tool may move
-  between the simulator and the real bus during the series: **every** write batch begins with its
+  also used read only on the real bus, in a separate remote session on the service PC that holds
+  the real adapter, so a tool on the real bus and a tool on the simulator can be open in the same
+  period: **every** write batch begins with its
   own connection proof (step 0 below), which shows that the simulator is the tool's peer at that
   moment, and the batch stops at once if any part of it fails or if the simulator's log does not
   show the telegrams of a step.
 - **Never while the real bus is in use.** No write batch is prepared to run, nor run, while the
-  session that drives the tool is connected to the real bus or has a tool window open on the
-  service laptop. Before a batch, that session states that it is on the PC without adapter, that
-  its tool is connected to the simulator, and that no session on the service laptop is open; the
-  service laptop is never used for a write batch.
+  remote session on the service PC with the real adapter has the tool open (the main session
+  names that session to the operator). Before a batch, the session that drives the tool on the
+  simulator states that it is on the PC without adapter and that its tool is connected to the
+  simulator, and the main session confirms that the tool is closed in the remote session on the
+  service PC; that PC is never used for a write batch.
 - **Before and after.** At the console: `save`, then the state file is copied to
   `out/toolsim/state-before-W<n>.json`. After the batch: `save`, then
   `scripts/toolsim_statediff.py state-before-W<n>.json toolsim-state.json` lists every register
