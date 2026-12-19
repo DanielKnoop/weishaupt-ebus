@@ -614,3 +614,25 @@ class TestReleaseProvisional(unittest.TestCase):
 
     def test_dutch_alone(self):
         self.assertTrue(self._run("nl").startswith("Dutch: 3 terms"))
+
+
+class FixturesFileSetTest(unittest.TestCase):
+    """A reading goes to a set of files that has its message, also behind a condition prefix; a
+    reading no set takes is a problem, never dropped."""
+
+    def test_condition_prefix_and_leftover(self):
+        with tempfile.TemporaryDirectory() as tree:
+            lot = os.path.join(tree, md.LOT)
+            os.makedirs(lot)
+            with open(os.path.join(lot, "08.w.bc1.SW1104.csv"), "w") as f:
+                f.write("r,,,Other,,,,0100,,\n")
+            with open(os.path.join(lot, "08.w.ob.HW5103.csv"), "w") as f:
+                f.write("[id_08_mf=80]u,,,Status,,f1,fe,500a,,\n")
+            status = {"where": "reading 1", "circuit": "ob", "type": "passive", "message": "Status"}
+            missing = {"where": "reading 2", "circuit": "ob", "type": "read", "message": "Missing"}
+            sent = []
+            with patch.object(fx, "decode_set", lambda sub, *a: sent.extend(sub) or []):
+                bad = fx.decode([status, missing], "ebusd", tree)
+            self.assertEqual(sent, [status])
+            self.assertEqual(len(bad), 1)
+            self.assertIn("reading 2", bad[0])

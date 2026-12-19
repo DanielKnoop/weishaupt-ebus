@@ -420,7 +420,8 @@ def decode(items, binary, tree):
     held = {}
     for n in names:
         with open(os.path.join(lot, n), encoding="utf-8") as f:
-            held[n] = {(row[0][0], row[3]) for row in csv.reader(f)
+            # the type may follow a condition, as in "[id_08_mf=80]u" (the oil boiler's broadcast)
+            held[n] = {(re.sub(r"^\[[^]]*\]", "", row[0])[:1], row[3]) for row in csv.reader(f)
                        if len(row) > 3 and row[0] and not row[0].startswith("*")}
 
     def fits(it, exclude):
@@ -436,6 +437,9 @@ def decode(items, binary, tree):
             sub = [it for it in group if tuple(it.get("without", ())) == without]
             gone = {n for n in names if n.split(".")[2] in without}
             bad += decode_set(sub, binary, tree, set(exclude) | gone)
+    # A reading no set takes would go unchecked: name it.
+    bad += [f"{it['where']}: no file of circuit {it['circuit']} has the {it['type']} message {it['message']}"
+            for it in left]
     return bad
 
 
