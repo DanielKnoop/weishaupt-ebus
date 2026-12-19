@@ -163,6 +163,14 @@ record holds it, so the batch seeds it first.
 | 3 | 431: off → 1, Write | `ff 52 09 03 04 ae 06 01 00`; expected as well at `f5`: 1711 = 0, 315 = `0xffff`, 2417 = `0x00ff` (the FS#3 Engineer HC tab reads the same registers as FS#1+2's) | none: we define no write for 1710 | 1 |
 | 4 | 431: 1 → off, Write | `ff 52 09 03 04 ae 06 00 00` (and the same extra writes, if any) | none | 0 |
 
+As run on 2026-12-19: register 1710 is seeded to 0 at both `52` and `f5` (test seeds, removed by
+the restore), so the field shows "off" whichever address the tool reads. The room unit `f5` holds
+far fewer registers than `35`, so a Write of its Engineer HC tab may fill several fields that
+answered "no value": after step 2, the simulator session lists from the log every register of
+`f5` and `52` that answered `0x8000`, and only writes to those, plus the planned one, are expected
+at steps 3 and 4. A write to a register that answered a real value, or to another address, stops
+the batch. Test value −33.9 °C (`0xfead`).
+
 The finding this checks: the tool writes the module only for module-own parameters, while our
 definitions write the room setpoints and heating curve on the module directly.
 
