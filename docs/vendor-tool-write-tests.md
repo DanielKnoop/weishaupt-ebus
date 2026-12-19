@@ -128,6 +128,8 @@ is −33.7 °C (`0xfeaf`), not used by any other batch.
 ## W3: system manager, one parameter and one refusal (2 writes)
 
 KA (`15`), Engineer tab, field 342 buffer switching differential (register 64994, now 2.0 K).
+The catalogue numbers this field 342 (2.0–7.0 K) in one place and 821 (1.0–7.0 K) in another: the
+driving session names it by its label and reports the number and bounds the tool shows.
 
 | Step | Change | Tool frame expected | Ours (ka/CalorifierSwitchDiff) | The tool shows |
 |---|---|---|---|---|
@@ -135,7 +137,7 @@ KA (`15`), Engineer tab, field 342 buffer switching differential (register 64994
 | 2 | 342: 2.0 → 2.5, Write | `ff 15 09 03 04 e2 fd 19 00` | `ff 15 50 23 05 24 e2 fd 19 00` | 2.5 |
 | 3 | 342: 2.5 → 8.0, Write | none: above the tool's 7.0 K, a range dialog | the bridge would send `ff 15 50 23 05 58 e2 fd 50 00` (8.0 is inside its 1–20) | the dialog; 2.5 after Read |
 | 4 | 342: 2.5 → 2.0, Write | `ff 15 09 03 04 e2 fd 14 00` | `ff 15 50 23 05 0c e2 fd 14 00` | 2.0 |
-| 5 | Read only, note the fields: 604 DHW charging time (register 384 = 0) and 609 circulation time (2481 = 600) | none | — | 384: "off"; 2481: what 600 s shows as (the comparison leaves this encoding open) |
+| 5 | Read only, note the fields DHW charging time (register 384 = 0; 577 in the manager's window) and circulation time (2481 = 600; 582) | none | — | 384: "off"; 2481: what 600 s shows as (the comparison leaves this encoding open) |
 
 The system manager's Parameter Write has never been seen: whether it writes the changed field
 only or the whole tab is the first result of this batch (the diff shows it).
