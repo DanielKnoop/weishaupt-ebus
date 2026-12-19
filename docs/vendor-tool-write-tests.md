@@ -197,28 +197,38 @@ bench, the WRSol, is not opened by the tool.
 
 ## W6: boiler automat (separate approval)
 
-**Not ready: nothing to approve yet.** The boiler windows write EEPROM with `50 01`, master to
-master, to the automat's master address (`03` for `08`); the simulator now accepts these
-(acknowledged, kept in the state, `MEM WRITE` in the log, reported per step). Three things are
-missing before a batch can be written for our generation-5 automats:
+**Not ready: waits for a read on the real bus.** The boiler windows write EEPROM with `50 01`,
+master to master, to the automat's master address (`03` for `08`); the simulator accepts these
+(acknowledged, kept in the state, `MEM WRITE` in the log, reported per step).
 
-1. **A recorded read of the end-user block**, EEPROM `2:0300`–`2:0304` of `08` (four fields and
-   the check byte `EEA_MAINPARACRC`), and of RAM `1:00ab` and `1:00ad` (maximum flow setpoint and
-   hysteresis, which the Menu Write reads first). None is on record: in batch 5 the End user tab
-   already failed its block check on the simulator. A read-only `50 00` read on the real bus,
-   made by the owner, records them.
-2. **The generation-5 write path**: the trace followed the first-generation menu block, whose
-   symbols the generation-5 file does not have. Whether its End user Write writes `0x300`–`0x304`
-   (and a RAM copy) is to be read in the code.
-3. **The check byte rule of `0x304`**, so that the simulator's state and the tool agree before the
-   write.
+**The window and its End user Write, read in the code (2026-12-19).** A generation-5 automat
+(WTC-GB, symbol table `WH11928`) opens the window class `TFrmWCM_5`, the only one that looks up
+the generation-5 names (`EEA_TVSOLL_EPM`, `EEA_TWWSOLL_EPM`, `EEA_WISO_EPM`, `EEA_MAINPARACRC`).
+It has six tabs (Process values, End user, Heating engineer, Manufacturer, Statistic, Error
+history; no Io-Parameter): the driving session checks the window by its tabs before step 1.
+- **Read** (End user): EEPROM `EEA_TVSOLL_EPM` … `EEA_MAINPARACRC`, that is `2:0300`–`2:0304`,
+  then one RAM byte each of `MAXTVSOLL` (`0xab`), `MINTVSOLL` (`0xac`) and `HZ_HYS` (`0xad`).
+- **Write**: three limit checks on the first two fields against those RAM bytes ("Parameter out
+  of limits (< P31-P32)!", "(< P30+P32)!" and a third against the first field); then the check
+  byte of `0x300`–`0x303` into `0x304`; then **one write item per byte of `0x300`–`0x304` that
+  differs from what was read, and nothing else** (no RAM copy, unlike the first-generation
+  window). When nothing differs, a confirmation dialog offers to write all five bytes.
+- **The check byte** at `0x304` follows the rule the simulator already uses for `0x18`, `0x51`
+  and `0x89` (`eeprom_check`, the same routine in the tool), here over `0x300`–`0x303`. The
+  simulator does not yet compute it for this block (`EEPROM_BLOCKS` lists the three older ones):
+  the seed from the real read holds `0x304`, and the real read checks the rule.
 
-With those, W6 would be one step and its restore: End user, DHW setpoint day (`2:0302`) +1 °C,
-Write, Read; then back. Expected, if the first-generation rule holds: the changed byte and the
-block check byte, each with the high byte first (`05 03 02 02 <v>`, `05 03 02 04 <check>`: two
-telegrams, since both groups exceed seven bytes together), possibly a RAM copy; exact bytes once
-1–3 are known. The two Clear buttons
-stay out of every batch: they erase without asking.
+**Still missing: the real values.** A read-only `50 00` read on the real bus, made by the owner,
+of `08`'s EEPROM `2:0300`–`2:0304` and RAM `1:00ab`–`1:00ad` (frames: `QQ 08 50 00 05 68 06 03
+42 00` and `QQ 08 50 00 03 cb 21 ab`). Without them the End user tab fails its block check on
+the simulator, as in batch 5, and the limit checks run against invented bytes.
+
+With them, W6 is one step and its restore: End user, DHW setpoint day (`2:0302`) +1 °C, Write,
+Read; then back. Expected: two written bytes, `0x302` (the new value) and `0x304` (its check byte,
+computed beforehand from the seeded block and listed with the plan), in `50 01` groups
+`05 03 02 02 <v>` and `02 04 <check>` (one telegram or two, as the tool splits them); no RAM
+write, no other address. Anything else stops the batch. The two Clear buttons stay out of every
+batch: they erase without asking. So do the History tabs (W5: opening one writes).
 
 ## What the owner approves
 
