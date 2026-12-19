@@ -206,10 +206,16 @@ master to master, to the automat's master address (`03` for `08`); the simulator
 the generation-5 names (`EEA_TVSOLL_EPM`, `EEA_TWWSOLL_EPM`, `EEA_WISO_EPM`, `EEA_MAINPARACRC`).
 It has six tabs (Process values, End user, Heating engineer, Manufacturer, Statistic, Error
 history; no Io-Parameter): the driving session checks the window by its tabs before step 1.
+- **Fields** (built when the window opens): flow setpoint `0x300` (7–90), setback `0x301`
+  (8–89), DHW setpoint `0x302` (30–65, or off), summer/winter `0x303`.
 - **Read** (End user): EEPROM `EEA_TVSOLL_EPM` … `EEA_MAINPARACRC`, that is `2:0300`–`2:0304`,
-  then one RAM byte each of `MAXTVSOLL` (`0xab`), `MINTVSOLL` (`0xac`) and `HZ_HYS` (`0xad`).
-- **Write**: three limit checks on the first two fields against those RAM bytes ("Parameter out
-  of limits (< P31-P32)!", "(< P30+P32)!" and a third against the first field); then the check
+  then one RAM byte each of `MAXTVSOLL` (`0xab`), `MINTVSOLL` (`0xac`) and `HZ_HYS` (`0xad`, low
+  four bits used). The reply's block is checked against `0x304`; a mismatch is the error batch 5
+  met. The RAM addresses are the symbol values: the window's process poll reads `0x65` and `0x6a`,
+  the table's `F_CODE` and `TWWIST`, so no offset applies (an indirect check).
+- **Write**: three limit checks first, each refusing the Write with a dialog: the flow setpoint
+  above the maximum minus the hysteresis, the setback above the flow setpoint, the setback below
+  the minimum plus the hysteresis. Then the check
   byte of `0x300`–`0x303` into `0x304`; then **one write item per byte of `0x300`–`0x304` that
   differs from what was read, and nothing else** (no RAM copy, unlike the first-generation
   window). When nothing differs, a confirmation dialog offers to write all five bytes.
@@ -220,14 +226,19 @@ history; no Io-Parameter): the driving session checks the window by its tabs bef
 
 **Still missing: the real values.** A read-only `50 00` read on the real bus, made by the owner,
 of `08`'s EEPROM `2:0300`–`2:0304` and RAM `1:00ab`–`1:00ad` (frames: `QQ 08 50 00 05 68 06 03
-42 00` and `QQ 08 50 00 03 cb 21 ab`). Without them the End user tab fails its block check on
+42 00` and `QQ 08 50 00 03 cb 21 ab`, three bytes from `0xab`). **Acceptance of the read:**
+`eeprom_check` over the four real bytes `0x300`–`0x303` must equal the real `0x304`; a mismatch
+keeps W6 blocked. Without them the End user tab fails its block check on
 the simulator, as in batch 5, and the limit checks run against invented bytes.
 
 With them, W6 is one step and its restore: End user, DHW setpoint day (`2:0302`) +1 °C, Write,
 Read; then back. Expected: two written bytes, `0x302` (the new value) and `0x304` (its check byte,
 computed beforehand from the seeded block and listed with the plan), in `50 01` groups
 `05 03 02 02 <v>` and `02 04 <check>` (one telegram or two, as the tool splits them); no RAM
-write, no other address. Anything else stops the batch. The two Clear buttons stay out of every
+write, no other address. Anything else stops the batch. **Before the Write**, all four End
+user fields must show real values (no empty or dashed field): the Write rewrites dashed fields
+from defaults before it compares, the kind of fill that stopped W3. The new DHW value must stay
+within 30–65. The two Clear buttons stay out of every
 batch: they erase without asking. So do the History tabs (W5: opening one writes).
 
 ## What the owner approves
