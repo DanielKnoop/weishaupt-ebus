@@ -259,9 +259,15 @@ here) alone. Confirms the comparison's row for the holiday dates at `35`; our wr
 registers at `75` still have no vendor counterpart. Not covered: what the real unit accepts, and
 in which order (the simulator takes any value).
 
-On 153 and 154: this window neither showed nor read the summer-time fields, so its Write cannot
-fill them. The real unit's window showed both fields, empty: the window version differs there,
-and a Write of the real User tab with those two fields shown stays untested.
+On 153 and 154: this window neither showed nor read the summer-time fields (64990–64993), nor
+field 161 (2418). This is not the tool's version: on the same profile, W1's room-unit window read
+299, 64990–64993 and 2418 on its User Read. Read in the code, the room-unit window picks a variant
+when it opens (a switch on a byte the tool sets from an identification answer: the type byte, the
+byte after it and the unit's name); four of the variants hide the labels and combos of 153, 154
+and 161, and the items of those fields are built only while their label is visible. Which
+identification the byte came from when W7's window opened is not established (*likely the last one
+the tool read, not necessarily `35`'s; inferred, one source*). A Write with 153 and 154 shown
+stays untested (W8).
 
 ## The boiler's End user block on the real bus (1a), read with ebusd
 
@@ -273,3 +279,168 @@ check byte computed over `0x300`–`0x303` (`eeprom_check`) is `0x73`, the store
 block is valid. Read in the tool's End user fields (vendor code only, not a definition yet):
 `0x300` 61 (normal flow setpoint), `0x301` 64 (setback flow setpoint), `0x302` 50 (DHW setpoint),
 `0x303` 0 (summer/winter byte); each inside the tool's field range. Boiler `18` not read.
+
+## Reads R1 and R3: the manager's mode list and DHW charging time, on the simulator
+
+Read only, on the simulator (no write in the log, state restored and compared `identical`). Each
+value was set on the simulator at the start of its step; the tool's text noted from the screen.
+
+**R1, register 274 at `15`, window of the system manager, Process values, operating mode.** The
+window polls 274 by itself (`09 02`, about every 7 s); no button.
+
+| 274 | Tool shows |
+|---|---|
+| 11 | Automatic |
+| 1 | Standby |
+| 5 | Summer |
+| 0 | Service |
+| 20 | Standby WTC |
+| 12 | the bare number 12 |
+| 255 | an empty field |
+
+This is the list read in the code for the manager's form (entries 0, 1, 5, 11, 20 named, other
+indexes bare numbers, no entry for 255), now seen on screen. The real manager shows "Automatic"
+and reads 11 ([register-survey-findings.md](register-survey-findings.md)).
+
+**R3, register 384 at `15`, Engineer DHW, field 577 (DHW charging time), Read in the tab.**
+
+| 384 | Tool shows |
+|---|---|
+| 10 | 10 min |
+| 5 | Off |
+| 180 | 180 min |
+| 0 | Off |
+
+0 shows "Off", as ours. A value off the 10-minute grid (5) also shows "Off": the list is indexed
+by the value divided by ten, so 5 falls on the "Off" entry.
+
+**R2 not run.** The boiler End user tab of our automats never builds its fields (W6 above); a
+byte-by-byte read of `0x300`–`0x303` cannot be shown by it. The field order stays the one read in
+the code.
+
+## W8: room unit `35`, User tab, holiday dates with 153 and 154 shown empty: stopped, result kept
+
+Simulator only; the owner's yes in the driving session's chat. State saved; seeds: test value
+−34.3 °C (`0xfea9`) on 2586, 283–288 = 27, 11, 26, 27, 11, 26, and 64990–64993 removed (so the
+tool reads "no value", `0x8000`, as for empty fields on the real unit).
+
+- **Step 0** (no write): the room-unit window, closed and opened again on `35`, showed 153 and 154
+  (see W7 on why a window may not).
+- **Step 1**, User, Read: 141 27 Nov 26 to 27 Nov 26; 153 and 154 empty; the tool read 64990–64993
+  and 2418 (all answered `0x8000`); no write.
+- **Step 2**, 141 set to 19 Dec 26 to 03 Jan 27, one Write, Read; no dialog. Written at `35`, in
+  order: 283 = 19, 284 = 12, 286 = 3, 287 = 1, and **288 = 126** (`… 20 01 7e 00`) instead of 27.
+  285 not written. **No write to 64990–64993 and none to 2418.** The batch stopped there on the
+  unplanned value; the simulator state was put back from the saved one and compared `identical`.
+  Step 3 was not run.
+
+**Result: with 153 and 154 shown empty, a User-tab Write that changes only the holiday dates does
+not write them.** Empty combos are not marked changed. This answers the open point of W7 for the
+case of the real unit (fields shown, empty).
+
+**The 126, explained.** The year combos of 141 are filled when the window opens ("--", then "01" to
+"99": position = value) and are not cleared before. The window had been opened a second time in
+step 0, and both year combos then held 199 entries, "01" to "99" twice (read from the controls,
+no selection); the day and month combos had no duplicate. The driving session's selection by text
+took the last "27", position 126, and the tool writes the position as the value. This is a fault
+of the tool's window, met through the way the test selected: **a user who picks the second copy
+of a year after the window has been reopened writes the year plus 99** (126 for 2027), while the
+screen shows the intended year. No check in the Write path refuses it. *Seen once on the simulator;
+the duplicate list read from the controls, the write in the log.*
+
+**W8 run again: passed.** On the owner's yes, after a simulator restart and the tool's reconnection
+(Interface, eBUS, Close; W-EA/Modem, Mobile, Connect; Busscan), with the same seeds and the test
+value −34.4 °C (`0xfea8`), seen on screen before step 1. The room-unit window, opened fresh, showed
+153 and 154 empty; its year combos held 199 entries again, so **the list is doubled on every
+opening, not only on a reopening**. Each value was now selected at its first occurrence and its
+position checked before the Write.
+- Step 1, Read: 141 27 Nov 26 to 27 Nov 26, 153 and 154 empty, no write, no dialog.
+- Step 2, 141 to 19 Dec 26 to 03 Jan 27, one Write: `ff 35 09 03 04 1b 01 13 00`, `… 1c 01 0c 00`,
+  `… 1e 01 03 00`, `… 1f 01 01 00`, `… 20 01 1b 00`, in this order; 285 not written; no write to
+  64990–64993, to 2418 or to another address; no dialog; the Read showed the new dates and 153, 154
+  still empty.
+- Step 3, back to 27 Nov 26 to 27 Nov 26, one Write: 283 = 27, 284 = 11, 286 = 27, 287 = 11, 288 =
+  26, the same pattern; nothing else.
+
+State restored, compared `identical`. W8's result stands on two runs: empty summer-time fields are
+not written by a holiday-only Write; the holiday registers go out as in W7.
+
+## W6b: boiler End user Write on the 45-A profile: stopped at the first write
+
+Simulator only, profile `wtc45a-1200-fs` (WTC 45-A, automat 12.00); the owner's yes and his
+reconfirmation of the changed target in the driving session's chat. Seeds as planned (EEPROM
+`0x10`–`0x47` from the third-party dump; RAM `0xcf`–`0xd5`, `0xa9`, `0xaa` assumed).
+
+- **Step 0:** the window "… WTC 45 HAP 12.0a" opened without a dialog, with seven tabs (Process
+  values WTC, End user, Heating specialist, Manufacturer, Statistic, Error history, Io-Parameter);
+  reads only.
+- **Step 1**, End user, Read: `ff 08 50 00 03 c1 62 3d` answered `00 3c 1e 14 32 13 0f 18`; the tab
+  showed 60, 30, 20, DHW 50, room 19 and 15, winter. **The normal and setback setpoints, the DHW
+  setpoint and the summer/winter choice were disabled**; only the changeover temperature and the
+  two room temperatures could be edited. The profile has a room unit (master `30`): the planned
+  DHW change was replaced by the changeover temperature 20 → 21 (EEPROM `0x3f`), same write path.
+- **Step 2**, changeover 20 → 21, one Write. The tool sent **one item**,
+  `ff 03 50 01 04 2d 02 3f 15` (length 4, check byte `2d` over `02 3f 15`, one group: one EEPROM
+  byte, `0x3f` = `15`), the simulator acknowledged it, and the tool sent the same telegram again
+  three times, 2 s apart; then nothing more from the tool (no poll, no Read: the Read that
+  followed gave a data-transfer error dialog and sent nothing). Neither the check byte `0x43`, nor
+  the RAM mirror, nor the two RAM reads read in the code before a Write came. The batch stopped;
+  the changed byte was put back on the simulator (`identical`).
+
+**What it shows.** The frame format of a first-generation boiler's End user write is confirmed
+on the wire: `50 01` to the master address `03`, the check byte first, one group per telegram,
+the changed data byte first. **The rest is not established**: the tool did not accept the
+simulator's acknowledgement of a master-to-master telegram (the first `50 01` the simulator ever
+received from the tool) and repeated, then gave up. The simulator's handling of `50 01` has to be
+checked against the enhanced protocol (what the tool waits for after the target's ACK) before
+W6b can run to its end. The absence of the RAM reads before the Write also differs from the
+handler read in the code; it may come from this window class (`TFrmWCM364`) or from the order of
+its items. *Open.*
+
+## W9: W1 on `wtc32-0424-two-fs-em` (room unit 96.31): passed on the third attempt
+
+Simulator only; the owner's yes in the driving session's chat. Seeds: register 5 = 210 and the test
+value −34.5 °C (`0xfea7`) on 2586; every other register of the unit answered "no value".
+
+- **Bus scan.** The tree showed the boiler as "WTC 60" (the power byte `3c` of its identification;
+  the profile's "WTC 32" comes from the third-party source), the room unit as "196.31", and no
+  heating module: the tool never addressed `51`.
+- **Step 0–1.** The window "FS#1 196.31" (tabs Process values, User, Engineer HC, Heating 1–3,
+  Configuration) showed −34.5; the User Read showed 112 = 21.0, 111 "(3) Standby" (register 274
+  answered "no value"), 113–118 empty. Reads only.
+- **Step 2, attempts 1 and 2.** 112 set to 21.5, one Write (the second time a real mouse click
+  with the window in front): **nothing was sent**. The tool showed the runtime error that a
+  disabled or invisible control cannot take the focus, and the next Read showed 21.0. Most likely
+  the Write's field check stops on an invalid field and tries to focus a control that cannot take
+  it (inferred from the error and from attempt 3).
+- **Attempt 3**, after seeding the registers the User tab reads with our profile's values (274 =
+  11, 8 = 140, 270 = 190, 2580 = 80, 278 = 150, 40 = 750, 283–288 = 0, 317 = 0): one Write sent
+  `ff 35 09 03 04 05 00 d7 00` alone; the Read showed 21.5. **Step 3** sent `… 05 00 d2 00` alone.
+  The mode (274) was not written although it now showed a value.
+- With these seeds the window showed 111 as "(0) Prog 1" for 11, and the values one field lower
+  than on our profile's window (114 and 115 empty, 19.0 in 116, 8.0 in 117, 15.0 in 118): this unit
+  version maps the User tab differently. *Open*: which register feeds which field on 96.31.
+
+**Result.** The User-tab Write of a 96.31 unit sends the same telegram as on our profile, the
+changed field only. On a unit whose settings all answer "no value", the Write sends nothing and
+the user sees only a generic focus error. State restored, compared `identical`.
+
+## W10: W1 on `wtc25a-0315-wrsol` (room unit 96.33 at `35`): passed
+
+Simulator only; the owner's yes in the driving session's chat. Seeds as W9's third attempt, the
+test value −34.6 °C (`0xfea6`) on 2586.
+
+- **Bus scan.** Boiler "WTC 15"; the room unit at `35` as "FS#1"; the WRSol at `15` as an
+  unidentified node (its identification starts with manufacturer `10` and the tool has no device
+  file for it); the second room unit at `75` did not appear.
+- **Window** "FS#1 196.33": tabs Process values, User, Engineer HC, Engineer WW, Heating 1–3, DHW,
+  Circulation, Configuration (three more than the 96.31 window). −34.6 shown.
+- **User Read**: the same labels and values as W9's third attempt (111 "(0) Prog 1"; 113 14.0;
+  114, 115 empty; 116 "Gradient", no unit, 19.0; 117 8.0; 118 15.0). Labels on both windows: 113
+  reduced room, 114 normal flow setpoint (SPL), 115 reduced flow setpoint, 116 gradient, 117 room
+  frost protection, 118 summer/winter changeover.
+- **Step 2**: a first click missed the Write button (nothing sent, no dialog); the second sent
+  `ff 35 09 03 04 05 00 d7 00` alone, Read 21.5. **Step 3** sent `… 05 00 d2 00` alone.
+
+**Result.** A 96.33 unit gets the same User-tab Write as the 96.31 and our profile's unit; the
+mode was not written. State restored, compared `identical`.
