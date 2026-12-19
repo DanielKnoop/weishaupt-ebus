@@ -1457,7 +1457,7 @@ records for the test channel) and [report](../evidence/vendor-tool-hypotheses-20
 R5 `F_CODE` and its constants block); five open questions. The format of the records waits for
 `docs/test-channel.md`.
 
-### Test channel for hypotheses (2026-12-19, local branches, not pushed)
+### Test channel for hypotheses (2026-12-19, local branches, not pushed; on 3.9.0)
 
 What the vendor's software tells (tool code and forms, simulator, memory maps) is published as
 read-only **hypotheses** on a test channel for contributors to check, before an evidence record
@@ -1469,7 +1469,8 @@ lets it into `weishaupt`: [test-channel.md](test-channel.md).
   from `*-test` only); metadata schema: `definitions.channel`, message `status` and
   `hypothesis`, `open.hypotheses`; contract section "Hypotheses"; `tests/test_hypotheses.py`.
   The stable build of `weishaupt` is unchanged (same metadata, same checks).
-- **Fork**: branch `weishaupt-test` on `weishaupt` (3.8.0), one commit with batch 1: `ka`
+- **Fork**: branch `weishaupt-test` on `weishaupt` (3.9.0 since 2026-12-19, rebased without a
+  conflict; none of its hypotheses became a stable message), one commit with batch 1: `ka`
   `OperatingMode` (274), `em2`/`em3` `RoomThermostatFunction` (2588), `fs1`–`fs3`
   `InputH1Function` (2651), `WTCDelay` (1556), `ScreedDryingFunction` (282); 12 messages, all
   read only. `INTEGRATION=weishaupt-test BENCH=1 scripts/integrate.sh`: all checks passed
@@ -1495,20 +1496,20 @@ lets it into `weishaupt`: [test-channel.md](test-channel.md).
 
 Open decisions (owner):
 
-1. Publish: push `weishaupt-test`, pre-release `weishaupt-3.9.0-test.1` (never Latest), and an
+1. Publish (after 3.9.0): push `weishaupt-test`, pre-release `weishaupt-3.10.0-test.1` (never Latest;
+   `3.9.0-test.1` would sort before 3.9.0), and an
    add-on 0.6.0 that bakes it in (the three `TEST_DEFS_*` build arguments from the
    pre-release's `sha256sums`). The add-on branch carries bridge code that is not released
-   (still bridge 0.4.6): release the bridge first (0.5.0 proposed) or say so in the add-on's
-   notes.
+   (still bridge 0.4.6): release the bridge first (0.5.0, prepared locally 2026-12-19) or say so
+   in the add-on's notes.
 2. Bridge: report only (default now) or also publish hypothesis messages over MQTT on the test
    channel, for the integration to show as "à vérifier".
 3. h002 (2588): the read 1.0 is either "off" or "day off" depending on the offset of the list;
    a room unit set to a known value settles it.
-4. Rebase order: `tool-reads` and `fs-296-306` (local) add messages to the same circuit files;
-   land them on `weishaupt` first, then rebase `weishaupt-test`.
-5. The simulator and window-catalogue records (branches `claude/great-gauss-f317f0`,
-   `claude/quizzical-nightingale-939c70`) are not on `main`; batch 1 cites
-   `register-candidates.csv` and the bus read of 2026-12-18 instead. Land them to cite them.
+4. Rebase order: done 2026-12-19 (`fs-296-306`, `tool-reads`, `tool-reads-2` landed on
+   `weishaupt` for 3.9.0, then `weishaupt-test` rebased on it).
+5. The simulator and window-catalogue records landed on `main` on 2026-12-19; batch 1 still
+   cites `register-candidates.csv` and the bus read of 2026-12-18, and can cite them in batch 2.
 
 ### Second WTC-OB installation report (2026-12-18, local, not pushed)
 

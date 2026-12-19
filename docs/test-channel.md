@@ -99,8 +99,10 @@ Run `CFG_REPO=… INTEGRATION=weishaupt-test BENCH=1 scripts/integrate.sh`; a st
 ## Releases
 
 A test release is a **GitHub pre-release** of the fork named `weishaupt-<x.y.z>-test.<n>`, where
-`<x.y.z>` is the next stable version it builds on (`weishaupt-3.9.0-test.1`, then `-test.2` …),
-never marked Latest. `scripts/release.sh 3.9.0-test.1` with `INTEGRATION=weishaupt-test` builds
+`<x.y.z>` is the stable version that follows the one it builds on (on 3.9.0:
+`weishaupt-3.10.0-test.1`, then `-test.2` …), so that it sorts after the stable it builds on and
+before the next one; never marked Latest. `scripts/release.sh 3.10.0-test.1` with
+`INTEGRATION=weishaupt-test` builds
 it; it refuses a test version from another branch and a stable version from `weishaupt-test`. The
 assets have the usual names with that version; its metadata has `definitions.channel = "test"`.
 Publishing stays with the owner (rule 8), as for any release: `gh release create … --prerelease
