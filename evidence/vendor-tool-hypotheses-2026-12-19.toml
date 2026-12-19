@@ -8,7 +8,15 @@
 # they are. Nothing here is a definition (rule 3): a record says what to read and what to
 # compare it with. Read only (rule 7): no record asks for a write.
 #
-# Format (provisional, until docs/test-channel.md fixes one; keys can be renamed):
+# A candidate catalogue, not the test channel's own file. The format of the test channel
+# (docs/test-channel.md, hypotheses/test-channel.toml) takes a record only with a read-only
+# message on the fork branch that carries it, one 09 02 / 50 22 register per record, and no
+# memory bytes; a batch of these candidates is converted when its messages are written
+# (item -> register, expected -> expect, compare_with -> compare, device/address -> circuits
+# and targets, window/tab/field/source -> sources[].note with ref to this file). Registers
+# 2970-2979 and 1620/1640 stay out: they need a prior write.
+#
+# Format of this file:
 #   [[hypothesis]]
 #     id            unique key
 #     group         which list of the simulator record or which mechanism it comes from
