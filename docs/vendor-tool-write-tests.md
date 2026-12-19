@@ -120,6 +120,11 @@ The extra writes of step 2 are those of batch 1 (fields that read "no value" in 
 and 2417 hold `0x8000`, 315 is not held); if they come again at steps 3 and 4 they are expected
 too. Any other extra write stops the batch. The restore removes them.
 
+Run again after the first run stopped (2026-12-19): the Engineer HC Write also wrote `0x8000` into
+296 (building construction), which held 1. In the second run that write is expected at step 2,
+and writes to 1711, 296, 315 and 2417 are expected at steps 3 and 4 with any value. Its test value
+is −33.7 °C (`0xfeaf`), not used by any other batch.
+
 ## W3: system manager, one parameter and one refusal (2 writes)
 
 KA (`15`), Engineer tab, field 342 buffer switching differential (register 64994, now 2.0 K).
