@@ -43,8 +43,9 @@ TERMS="$ROOT/evidence/terms.md"
 OWN="${OWN_FILES-tem/15..wrsol.* tem/fc..wrsol.*}"   # the fork's own files outside the lot folder, as in check.sh
 export OWN_FILES="$OWN"
 
-# The scripts that build the release are tested first: no archive from a broken workbench.
-(cd "$ROOT" && python3 -m unittest discover -s tests -q) || { echo "unit tests failed: no archive"; exit 1; }
+# The scripts that build the release are tested first: no archive from a broken workbench. The tests
+# set their own channel: they run without this build's DEFS_CHANNEL and INTEGRATION.
+(cd "$ROOT" && env -u DEFS_CHANNEL -u INTEGRATION python3 -m unittest discover -s tests -q) || { echo "unit tests failed: no archive"; exit 1; }
 
 BENCH=0 "$ROOT/scripts/integrate.sh" | tee "$ROOT/out/integrate.log"
 grep -q '^ALL CHECKS PASSED$' "$ROOT/out/integrate.log" || { echo "check failed: no archive"; exit 1; }
