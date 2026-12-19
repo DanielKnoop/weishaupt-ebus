@@ -195,6 +195,54 @@ Our definitions read 2970 as `ErrorId`: the diff and the reads show whether it i
 only. The solar module's yield Reads (1640, 1620) cannot be run: the only solar controller of the
 bench, the WRSol, is not opened by the tool.
 
+## W7: room unit, the holiday period (5 writes out, 5 back, 2 seeds)
+
+Prepared 2026-12-19, ahead of a real holiday period programmed through the bridge. FS#1+2
+(`35`), User tab, field 141 (holiday start and end); 142 (holiday temperature level, register
+317) is left as it is.
+
+**What the code says (read only).** The FS#1+2 window is the older room unit form, the one that
+numbers frost protection 382 (W2). Its User tab holds the period as six registers of `35`, one
+list per part: 283 start day, 284 start month, 285 start year, 286 end day, 287 end month, 288 end
+year. Each list's position is the value written: day 1–31, month 1–12, year 01–99 (two digits:
+26 for 2026), and "--" for 0. One Write press compares every field of the tab with the value it
+read, and sends only the registers that differ, one `09 03` write per register, at the room
+unit's own address, in the tab's order (283 to 288); each reply starts the next. A field read as
+"no value" (`0x8000`) and still empty is not a difference: W1 wrote nothing into such fields.
+Before writing, the tab requires the six parts to be all set or all "--": a partial date, or a
+start after the end, sends nothing and puts the cursor on the start day (a result, not an error).
+It also corrects an impossible date before writing. If nothing differs, a confirmation offers to
+write the whole tab: the answer in this batch is **No**.
+
+**Seeds and state.** The state is saved to `state-before-W7.json` **before** the seeds, so the
+restore removes them. Step 1 seeds the real values read on 2026-12-19: 27 Nov 26 to 27 Nov 26.
+Fields 153 and 154 (summer time start and end, registers 64990–64993) are empty on the real unit,
+and the simulator holds 25 March and 25 October there; step 1 removes them, so they answer "no
+value" like the real unit's fields show.
+
+| Step | Change | Tool frames expected | Ours (fs1/Holiday*, `50 23`) | The tool shows after Read |
+|---|---|---|---|---|
+| 0 | connection proof, −34.2 °C (`0xfeaa`) on 2586 | `09 02` reads only | — | −34.2 °C |
+| 1 | console `set 35 reg 283 27`, `284 11`, `285 26`, `286 27`, `287 11`, `288 26`; `unset 35 reg 64990` … `64993` | — | — | — |
+| 2 | User, Read | reads only; 64990–64993 answered `0x8000` | — | 141: 27 Nov 26 to 27 Nov 26; 153 and 154 empty. **Anything else: stop before writing** |
+| 3 | 141: start 19 Dec 26, end 03 Jan 27, Write, Read | `ff 35 09 03 04 1b 01 13 00` (283 = 19), `… 1c 01 0c 00` (284 = 12), `… 1e 01 03 00` (286 = 3), `… 1f 01 01 00` (287 = 1), `… 20 01 1b 00` (288 = 27), in this order; 285 (start year, 26) unchanged, so not written; `… 1d 01 1a 00` is allowed if it comes | `ff 35 50 23 05 30 1b 01 13 00`, `… 05 28 1c 01 0c 00`, `… 05 a8 1e 01 03 00`, `… 05 18 1f 01 01 00`, `… 05 ec 20 01 1b 00` | 19 Dec 26 to 03 Jan 27 |
+| 4 | 141: back to 27 Nov 26 to 27 Nov 26, Write, Read | `… 1b 01 1b 00` (283 = 27), `… 1c 01 0b 00` (284 = 11), `… 1e 01 1b 00` (286 = 27), `… 1f 01 0b 00` (287 = 11), `… 20 01 1a 00` (288 = 26); 285 not written | `… 05 68 1b 01 1b 00`, `… 05 e0 1c 01 0b 00`, `… 05 40 1e 01 1b 00`, `… 05 f8 1f 01 0b 00`, `… 05 b0 20 01 1a 00` | 27 Nov 26 to 27 Nov 26 |
+
+Watched, not a stop: a write to 64990–64993 at `35` (the tool filling the empty summer-time
+fields) is recorded with its value, and the batch goes on; it is the finding the step looks for.
+Any other write, any write to another address (`75` in particular), or a value other than the
+listed ones stops the batch. Restore as for every batch; the diff must then be `identical`.
+
+What W7 checks, against the comparison: the tool writes the holiday dates at `35` only, with the
+register and value bytes of our `fs1` messages, two-digit years, one register per telegram, start
+before end and day, month, year in that order. What it cannot check: the simulator accepts any
+value in any order, so W7 says nothing on what the real unit accepts. Two points for a real
+period: one register at a time, the unit passes through intermediate dates (after 284 here, a
+start of 19 Dec with the old end of 27 Nov); and the `fs1` definition records that the unit set
+the year back to 0 when the start written was the day of the write, so a real start date should
+not be today's date. W7's own start, 19 Dec 26, is the day of the batch: harmless on the
+simulator, not a pattern for the real period.
+
 ## W6: boiler automat (separate approval)
 
 **Not ready: waits for a read on the real bus.** The boiler windows write EEPROM with `50 01`,
@@ -261,6 +309,6 @@ batch: they erase without asking. So do the History tabs (W5: opening one writes
 ## What the owner approves
 
 First the main session's OK for the one restart onto the new code. Then per batch, in the chat
-of the driving session, after reading its table: W0 (no write), then W1, W2, W3, W4, W5, each on
+of the driving session, after reading its table: W0 (no write), then W1, W2, W3, W4, W5, W7, each on
 its own. W6 is not ready. The step-3 refusal of W3, the seed of W4 and the expected extra writes
 of W2 and W4 are part of their batch.
