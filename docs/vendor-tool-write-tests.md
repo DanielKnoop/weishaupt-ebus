@@ -245,6 +245,26 @@ the year back to 0 when the start written was the day of the write, so a real st
 not be today's date. W7's own start, 19 Dec 26, is the day of the batch: harmless on the
 simulator, not a pattern for the real period.
 
+## W9 and W10: W1 on two other installations (simulator only)
+
+W1 again, on the room unit `35` of two other profiles, to see whether another unit version or
+another installation changes what the User tab's Write sends: W9 on `wtc32-0424-two-fs-em` (room
+unit software 96.31, no system manager), W10 on `wtc25a-0315-wrsol` (room unit 96.33, a WRSol at
+`15`). Neither profile has a room-unit register on record: every register the window reads
+answers "no value" except the seeds. Seeds (state saved before): 5 = 210 (112 shows 21.0) and the
+test value −34.5 °C (`0xfea7`) on 2586.
+
+| Step | Action | Expected | Shows after Read |
+|---|---|---|---|
+| 0 | open FS on `35`, Process values | reads only | −34.5 |
+| 1 | User, Read | reads only | 112 = 21.0; every other field empty |
+| 2 | 112: 21.0 → 21.5, one Write, Read | `ff 35 09 03 04 05 00 d7 00` | 21.5 |
+| 3 | 112: 21.5 → 21.0, one Write, Read | `ff 35 09 03 04 05 00 d2 00` | 21.0 |
+
+Ours for the same change: `ff 35 50 23 05 d8 05 00 d7 00` and `… a8 05 00 d2 00`
+(fs1/RoomNormalTemp). Any other write stops the batch after its step and is recorded (W8 found
+that empty fields of this tab are not written; another unit version may differ).
+
 ## W6b: boiler End user Write on the profile `wtc45a-1200-fs` (simulator only)
 
 The End user tab of our automats never builds (W6). The WTC 45-A of the profile `wtc45a-1200-fs`
