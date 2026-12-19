@@ -106,10 +106,13 @@ in the trace (vendor-analysis, outside the repository).
   (flow setpoint, setback, DHW setpoint, summer/winter), check byte `EEA_MAINPARACRC` at `0x304`,
   and the two RAM values the Menu Write reads are at `0xab` and `0xad`. Its window is
   `TFrmWCM_5` (the only class that looks up these names). Its End user Write checks the fields
-  against RAM `0xab`–`0xad` (`MAXTVSOLL`, `MINTVSOLL`, `HZ_HYS`, one byte each), computes the check
+  against the maximum and minimum flow setpoints and the hysteresis, named by their RAM symbols
+  (`MAXTVSOLL`, `MINTVSOLL`, `HZ_HYS`) but read on the bus as EEPROM `0x1b`–`0x1d` (P31, P30, P32), computes the check
   byte of `0x300`–`0x303` into `0x304` with the same routine as the older blocks, and writes only
   the bytes of `0x300`–`0x304` that differ from what it read, with no RAM copy; when none differs,
-  a confirmation offers to write all five. Read in the code, 2026-12-19.
+  a confirmation offers to write all five. Read in the code, 2026-12-19. On the real bus the same
+  day this tab could not be used: the window's setup fails at its DHW row (an access violation,
+  also seen on the simulator), and the tab then stops on an empty field; no write was sent.
 
 **Against ours.** The release writes no boiler memory (no `w` message for `08`, `18`, `38`, `78`
 beyond the registers of `08..hc`), so there is no frame to compare. For the assistant and the
