@@ -115,3 +115,11 @@ would leave it in Standby. *Seen on the simulator only.*
 The value bytes of 562 are those of `ka/CalorifierSwitchDiff` (unsigned tenths).
 
 State at the stop (saved), against the state before W3: 274 at `15` not held → 1, 64994 20 → 25.
+
+Read on the screen after the stop, with no click: the Engineer HC tab has, below its visible
+area, an enabled list field showing "Standby", before and after the Write. So 274 is likely shown
+on the tab after all, with "Standby" displayed although the register answered "no value", and the
+Write sent the displayed value: the same behaviour as the room unit (a field it could not read
+gets a value of the tool's own), here the manager's operating mode. A re-run with 274 held at a
+real mode tells this apart from a fixed prelude. Restored by the console (`unset 15 reg 274`,
+64994 back to 20): `identical`.
