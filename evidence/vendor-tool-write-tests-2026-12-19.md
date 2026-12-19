@@ -183,7 +183,7 @@ Error history has Read and Reset only) and Clear were never touched.
 |---|---|---|---|---|
 | 0 | connection proof | −34.0 °C | `09 02` reads of 2586 answered `ac fe`; no write | yes |
 | 1 | KA, Error history: open the tab, then Read once | rows 1–9 "01.01.2032768 00:00:00 32768 32769 32768", row 10 empty | `ff 15 09 03 04 9a 0b 0n 00`, n = 0…9, **twice** (opening the tab, then Read), each followed by reads of 2971–2979 (all `0x8000`) | yes (two passes, not one) |
-| 2 | FS#1+2, History: open the tab, then Read once | ten rows from the state | the same, at `35`, twice; reads of 2971–2979 answer the state | yes |
+| 2 | FS#1+2, History (Read and Reset only): open the tab, then Read once | rows 1–9 "01.09.2000 03:51:00 KA 0", row 10 empty | the same, at `35`, twice; reads of 2971–2979 answer the state | yes |
 
 Results:
 - **Opening a History tab writes.** The tool runs a full pass of the selector (ten writes of 2970,
