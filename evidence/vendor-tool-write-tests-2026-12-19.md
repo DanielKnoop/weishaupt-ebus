@@ -424,3 +424,23 @@ value −34.5 °C (`0xfea7`) on 2586; every other register of the unit answered 
 **Result.** The User-tab Write of a 96.31 unit sends the same telegram as on our profile, the
 changed field only. On a unit whose settings all answer "no value", the Write sends nothing and
 the user sees only a generic focus error. State restored, compared `identical`.
+
+## W10: W1 on `wtc25a-0315-wrsol` (room unit 96.33 at `35`): passed
+
+Simulator only; the owner's yes in the driving session's chat. Seeds as W9's third attempt, the
+test value −34.6 °C (`0xfea6`) on 2586.
+
+- **Bus scan.** Boiler "WTC 15"; the room unit at `35` as "FS#1"; the WRSol at `15` as an
+  unidentified node (its identification starts with manufacturer `10` and the tool has no device
+  file for it); the second room unit at `75` did not appear.
+- **Window** "FS#1 196.33": tabs Process values, User, Engineer HC, Engineer WW, Heating 1–3, DHW,
+  Circulation, Configuration (three more than the 96.31 window). −34.6 shown.
+- **User Read**: the same labels and values as W9's third attempt (111 "(0) Prog 1"; 113 14.0;
+  114, 115 empty; 116 "Gradient", no unit, 19.0; 117 8.0; 118 15.0). Labels on both windows: 113
+  reduced room, 114 normal flow setpoint (SPL), 115 reduced flow setpoint, 116 gradient, 117 room
+  frost protection, 118 summer/winter changeover.
+- **Step 2**: a first click missed the Write button (nothing sent, no dialog); the second sent
+  `ff 35 09 03 04 05 00 d7 00` alone, Read 21.5. **Step 3** sent `… 05 00 d2 00` alone.
+
+**Result.** A 96.33 unit gets the same User-tab Write as the 96.31 and our profile's unit; the
+mode was not written. State restored, compared `identical`.
