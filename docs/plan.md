@@ -1358,6 +1358,74 @@ Next:
 - the heating modules (`51` answers both with 1) are a separate step, as are the vendor codes
   P501 / P504.
 
+### Second read-only ebusd window: the tool's registers still unread (2026-12-19, prepared, not run)
+
+**Why.** The vendor tool's batch 5 on the simulator (`evidence/vendor-tool-simulator-2026-12-18.md`,
+"Asked by the tool and on no record") lists the registers the tool asks for at `15`, `35`, `52`,
+`75` and `f5`. The window of 2026-12-18 ([plan](ebusd-test-session-2026-12-18.md),
+[record](../evidence/ebusd-test-session-2026-12-18.md)) read 79 of them. This window reads the
+rest through ebusd, in the tool's own form, so that every register of that list is on record.
+
+**Read list: 59 reads**, two files of `r1` read messages (`09 02 03 <lo> <hi> 02`, two bytes), in
+[ebusd-test-session-2026-12-19/probe/](ebusd-test-session-2026-12-19/probe/), made by
+`mkprobe.py` beside it. Checked: `--checkconfig` in `john30/ebusd:v26.1` with the window's
+arguments finds 59 messages, 59 poll; every line is `r1` on `09 02`; no ID holds `a9` or `aa`.
+
+| File | Address | Registers | Survey of 2026-11-19 (`50 22`) |
+|---|---|---|---|
+| `f-asked.csv` (29) | `15` | 118, 120, 309, 65006 | `18 fc` (no sensor) for 118 and 120, `00 80` (no value) for the others |
+| | `35` | 3, 13, 82, 86, 87, 129, 271, 277, 297, 298, 857, 1710, 2588, 2601 | all `00 80` |
+| | `52` | 12 | `18 fc` |
+| | `75` | 2204–2210, 3103, 3105 | all `00 80` |
+| | `f5` | 1711 | `00 80` |
+| `g-modules.csv` (30) | `51` | 86, 87, 129, 271, 277, 857, 1710, 1711, 2204–2210, 3103, 3105 | answered except 1711 and 2204–2210, 3105 (not read) |
+| | `52` | 129, 271, 277, 1711, 2204–2210, 3103, 3105 | answered except 1711 and 2204–2210, 3105 (not read) |
+
+`f-asked` is the tool's list as asked: it settles from the bytes alone (the same "no value" through
+`09 02` as through `50 22`, or not). `g-modules` reads the same settings at the modules that hold
+the room units' circuits (`35` answers `00 80` for them and keeps them on `51`, as the window of
+2026-12-18 showed for `75` and `f5`); the new ones (1711, the screed-drying registers 2204–2210,
+3105) are the candidates for read-only messages, with a panel reading to name them.
+
+**Left out.**
+- The hot-water and circulation programmes of `15` (5904–6002, 6672–6770, 42 registers): all
+  slots are on record at `15` in [modules-programs.md](../evidence/modules-programs.md) (equal to
+  `50` and `f6`), and defined at `50`.
+- `15` 320 and 671: defined (`ka/DHWSwitchDiff`, `ka/RegulationP`) and on record.
+- Everything the window of 2026-12-18 read (79 reads), registers 296 and 306 of the room units
+  (their own record), and what 3.8.0 defines at the same address (`15` 3, 12, 13; `51`/`52` 82,
+  297, 298, 2601; `52` 857, 1710 on the fork branch of 2026-12-18).
+- The boilers' memory bytes (`50 00`): read on 2026-12-18, not for this window.
+- Register 2970 (the History selector) and any register whose read the tool starts with a write
+  (the History tabs, the WRSol's yields 1620 and 1640): never.
+
+**Outage.** Measured on 2026-12-18: 16 s from stopping the bridge to ebusd's signal, one read
+every 2 s, 41 s from starting the bridge to `online`; 79 reads gave 6 min 45 s. Two rounds of 59
+reads are about 4 min; with the start and stop, **the bridge is stopped about 5 to 6 minutes**.
+Bus time stays under 4 % of a round (a `09 02` read is about 70 ms).
+
+**Steps** (as on 2026-12-18; run by the session that installs on the host, on the owner's word):
+1. `ha_taches`: no write of another session in progress.
+2. Install the store's eBUSd add-on, not started. Write the two files into a fresh folder under
+   `/config/` and compare their SHA-256 with `probe/SHA256SUMS`.
+3. `commandline_options`: `--configpath=/config/<folder>`, `--pollinterval=1`,
+   `--mqtthost=localhost`, `--device=<the bridge's ebus_device>`. Never `--enablehex`,
+   `--mqttport`, `--scanconfig` or a port.
+4. Stop the Weishaupt2MQTT add-on; start eBUSd; follow its log (`poll|bus error|signal`) for
+   two full rounds; stop it; start the bridge; check `weishaupt/bridge/state` = `online`.
+5. Keep the eBUSd add-on's log of the window in the sessions' notes; uninstall the add-on.
+
+**Stop rule and rollback.** `00 80`, `18 fc` and `ff ff` are answers. A send error retried by
+ebusd is noted and the read taken from the other round. Anything else in the log (a write, a
+scan of devices, a lost signal): stop eBUSd at once and start the bridge. The bridge's
+configuration is not touched, so starting it is the whole rollback; if it does not come
+`online` in 2 minutes, restart that add-on once, then call the owner. The eBUSd add-on is
+uninstalled in every case.
+
+**After.** An evidence record of the answers; read-only messages proposed on a local fork branch
+only for values that are not "no value", named by a panel reading where the form leaves a doubt.
+Nothing is pushed or released without the owner's word.
+
 ### Second WTC-OB installation report (2026-12-18, local, not pushed)
 
 EOSSCHFRE's installation report on `aghulas/weishaupt-ebus#9` turned into evidence, nothing
