@@ -123,3 +123,35 @@ Write sent the displayed value: the same behaviour as the room unit (a field it 
 gets a value of the tool's own), here the manager's operating mode. A re-run with 274 held at a
 real mode tells this apart from a fixed prelude. Restored by the console (`unset 15 reg 274`,
 64994 back to 20): `identical`.
+
+## W3, second run (owner's choice): passed
+
+Same field, with the manager's operating mode (274 at `15`) held at 11 (automatic) for the run
+only, a test seed removed by the restore; test value −33.8 °C (`0xfeae`). The tool's window still
+showed 2.5 from the first run until the Read of step 1.
+
+| Step | Action | Tool shows | Frames in the log | As planned |
+|---|---|---|---|---|
+| 0 | connection proof | −33.8 °C | `09 02` reads of 2586 answered `ae fe`; no write | yes |
+| 1 | KA, Engineer HC, Read | 562 = 2.0 K; operating mode "Automatic" | reads only; 274 answered `0b 00` | yes |
+| 2 | 562: 2.0 → 2.5, Write, Read | 2.5 K; mode "Automatic" after; no dialog | `ff 15 09 03 04 e2 fd 19 00` only; **no write of 274** | yes |
+| 3 | 562: 2.5 → 8.0, Write | dialog "1-7K" (one OK button); 2.5 K after Read | none | yes |
+| 4 | 562: 2.5 → 2.0, Write, Read | 2.0 K; no dialog | `ff 15 09 03 04 e2 fd 14 00` only | yes |
+| 5 | Engineer DHW, Read (no Write) | 577 WW load time "Off"; 583 Circ. time "10:00 min"; 574, 575, 578 "--" | reads only; 384 answered `00 00`, 2481 `58 02` (600) | yes |
+
+Results:
+- **The manager's Write sends only what differs from what it read.** With 274 holding a real
+  mode, it was not written. In the first run 274 answered "no value", the tool showed "Standby" for
+  it, and the Write sent that: a real manager that cannot give its mode would be set to Standby by
+  an Engineer HC Write. *Seen on the simulator only.*
+- **The tool's range for 562 is 1.0–7.0 K** (its refusal says "1-7K"; the catalogue's 2.0 lower
+  bound belongs to another window version). Ours (`ka/CalorifierSwitchDiff`) allows 1–20 K: the
+  difference is the upper bound only, 7.0 to 20 K are values the tool refuses.
+- The value bytes of 2.5 and 2.0 are ours (unsigned tenths).
+- **Circulation time (2481) closes:** 600 shows as "10:00 min", as ours reads it
+  (`ka/LegionellaCirculationTime`, seconds, 180–1200 by 60). The catalogue's factor 1/15 with
+  offset −2 is the index in the tool's list, not a second encoding.
+- DHW charging time (384) 0 shows "Off", as ours.
+
+After step 5 the state differed from the state before the run by the seed only; removed by the
+console: `identical`.

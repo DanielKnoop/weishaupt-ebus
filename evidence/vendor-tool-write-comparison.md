@@ -117,3 +117,12 @@ bridge this adds two behaviours never to copy: a write of a whole block when not
 Read in the code and the definitions: no frame here was sent. Which bound is the device's own
 (the tool's, the manual's, ours) is settled by neither; the CalorifierSwitchDiff range 1–20 K comes
 from the system manager manual (vendor code 562), where the tool stops at 7 K.
+
+## Confirmed on the simulator, 2026-12-19
+
+Batches W1–W3 ([vendor-tool-write-tests-2026-12-19.md](vendor-tool-write-tests-2026-12-19.md)):
+register 5, 702 and 64994 write with the value bytes of ours; "off" of 702 is +1.0, outside our
+range; the tool's range for 64994 is 1.0–7.0 K (the difference with ours is the upper bound only);
+2481 is seconds, as ours. Behaviours never to copy, added: a whole-tab Write of the room unit puts
+"no value" over a setting it read (296); the manager's Write sends a default ("Standby") for an
+operating mode it could not read.
