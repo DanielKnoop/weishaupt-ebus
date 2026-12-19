@@ -382,7 +382,8 @@ def run_ebusd(binary, tree, args, exclude=()):
         rel = os.path.relpath(path, tree)
         os.makedirs(os.path.join(cfg, os.path.dirname(rel)), exist_ok=True)
         shutil.copy(path, os.path.join(cfg, rel))
-    opts = ["-f", "--scanconfig=off", "-d", "/dev/null", "--inject=stop", "--log=all:notice"]
+    # every access level: the check decodes the write rows of an installer level too (@auth)
+    opts = ["-f", "--scanconfig=off", "-d", "/dev/null", "--inject=stop", "--log=all:notice", "--accesslevel=*"]
     binary = os.path.abspath(binary)
     if sys.platform.startswith("linux") and os.access(binary, os.X_OK):
         cmd = [binary, f"--configpath={cfg}"] + opts
