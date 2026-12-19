@@ -5,9 +5,11 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## 3.9.0 (2026-12-19)
 
-3.9.0: compatible with 3.8.0. Nothing is renamed, removed or moved; 25 read-only messages are
-added (15 names) on the system manager, the room units and the heating modules, each read on the
-bus through ebusd, and two write ranges change. Same library as 3.8.0 (`v0.31.0-weishaupt.3`).
+3.9.0: compatible with 3.8.0, with one rename. 27 read-only messages are added (17 names) on the
+system manager, the room units, the heating modules and the WRSol, each read on the bus through
+ebusd; one message is renamed (`ErrorId` → `HistorySelector`, with `renamed_from`); two write
+ranges change, and the room units' frost protection limit reads "off". Nothing is removed or
+moved. Same library as 3.8.0 (`v0.31.0-weishaupt.3`).
 
 - **Room units: the holiday years can be written.** `HolidayStartYear` and `HolidayEndYear`
   (registers 285 and 288 of `fs1`, `fs2`, `fs3`) get the range 0 to 99: the year on two digits,
@@ -20,6 +22,31 @@ bus through ebusd, and two write ranges change. Same library as 3.8.0 (`v0.31.0-
   8.0 K with a dialog reading "1-7K" and sent nothing, and its writes of 2.5 and 2.0 K carried the
   definition's value bytes (`vendor-tool-write-tests-2026-12-19`, W3). A client that wrote above
   7 K is refused from 3.9.0 on; the bytes and the lower bound do not change.
+- **Room units: the frost protection limit reads "off".** The vendor service tool lists "off"
+  below 0 °C for `FrostProtectionLimitTemp` (register 702, P502, of `fs1`, `fs2`, `fs3`) and
+  stores it as +1.0 °C: its write of "off" sent `be 02 0a 00` and nothing else, and its read
+  answered `0a 00` with the field showing "Off" (simulator, W2 steps 3 and 4). Up to 3.8.0 the
+  read line's range (-20 to 0) made ebusd refuse that answer, so a unit set to "off" gave no
+  value. From 3.9.0 the read line takes -20 to 1 (stock and fork ebusd decode 1.0), the write
+  line keeps -20 to 0, and the metadata says `off = 1.0`, a new optional key (schema still 1;
+  `docs/companion-contract.md`): a client shows "off" for that reading and does not write it
+  (`frost-limit-off`).
+- **System manager and room units: register 2970 is the history selector.** `ErrorId` of `em1`,
+  `fs1`, `fs2` and `fs3` is renamed `HistorySelector` (`renamed_from` in the metadata; label
+  "History selector (entry shown)"). The vendor service tool's History tab writes it 0 to 9 as
+  soon as the tab is shown and leaves it at 9 (simulator, W5): a read gives the position the
+  history was last browsed to, not a fault. Still read only; register and bytes do not change
+  (`em1-fault-log`). MQTT topics and entities named after `ErrorId` change name.
+- **WRSol: average pump speed and collector power.** `wrsol/CollectorPumpAverageSpeed` (%, 0 to
+  100) at `0xf53e` and `wrsol/CollectorPower` (kW) at `0xf542` on the WRSol 2.0
+  (`tem/15..wrsol.SW2522`), read with `09 00` next to the controller's display: 287, 298, 317,
+  325 beside 29, 30, 32, 33 %, and 9, 8, 7 beside 0.9, 0.8, 0.7 kW, both in tenths
+  (`ThomasPietrzak`, `sol-identification`). The average speed also on the WRSol 2.40
+  (`tem/fc..wrsol.SW2422`, `0xf532`, from the vendor's map, not read on a 2.40); the collector
+  power not there, its scale on 2.40 being open. Labels proposed: "Solar pump average speed" /
+  "Vitesse moyenne pompe solaire" / "Mittlere Drehzahl Solarpumpe" / "Gemiddeld toerental
+  zonnepomp", "Collector power" / "Puissance capteurs" / "Kollektorleistung" /
+  "Collectorvermogen".
 
 - **Room units: reduced operation and building construction.** `ReducedOperation` (register
   306, parameter 501: `Antifreeze` / `Setback`) and `BuildingConstruction` (register 296,

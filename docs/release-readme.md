@@ -604,7 +604,10 @@ The history of every release is in
   (reduced operation, building construction, room sensor). None of them writes. Two write
   ranges change: the room units' holiday years take 0 to 99 (none before, so no client wrote
   them), and the system manager's `CalorifierSwitchDiff` stops at 7 K (20 before), the vendor
-  service tool's own bound.
+  service tool's own bound. The room units' frost protection limit reads +1.0 as "off" (the
+  metadata key `off`; it is not written), `ErrorId` (register 2970) is renamed
+  `HistorySelector`, the position of the fault history last browsed, not a fault, and the WRSol
+  2.0 adds `wrsol/CollectorPumpAverageSpeed` (%) and `wrsol/CollectorPower` (kW).
 - **Since 3.8.0, the WRSol solar pump speed** `wrsol/CollectorPumpSpeed` (%), in both WRSol
   files, and **the WTC-OB warning and fault codes** in the metadata (list `wtc-ob-faults`, on
   the fault history of `ob`; never the gas list `wtc-gb-faults` for an oil automat).
@@ -858,7 +861,8 @@ reviews from their own installations; what they provided is marked as third-part
 - [ThomasPietrzak](https://github.com/ThomasPietrzak): the scan answers and a status
   broadcast of a second WTC 25-A (automat software 03.15) with its display values, which showed
   byte 6 of the status to be a temperature in half degrees, and the reads of a WRSol 2.0 solar
-  controller compared with its display, which the WRSol file rests on
+  controller compared with its display (temperatures, yields, pump speeds, collector power),
+  which the WRSol file rests on
   ([issue 8](https://github.com/aghulas/weishaupt-ebus/issues/8)).
 - [Acemach1ne](https://github.com/Acemach1ne): the captures of a WTC 15-A (automat software
   03.15) with a WCM-FS, and the reading of the room unit's `HcMode` telegram that showed its

@@ -2939,6 +2939,24 @@ readings = [
   { message = "CollectorPumpSpeed", master = "3c f5 02", slave = "6f 00", expect = { value = 11.1 } },
 ]
 
+# sol-identification: the average pump speed and the collector power of the same WRSol 2.0
+# (software 2522) at 15, raw answers of `ebusctl hex` posted on aghulas/weishaupt-ebus#8 at
+# 12:06 UTC on 2026-12-19, each beside the value on the controller's display; third-party data.
+[[block]]
+evidence = "sol-identification"
+date = "2026-12-19"
+circuit = "wrsol"
+where = "row"
+readings = [
+  { message = "CollectorPumpAverageSpeed", master = "3e f5 02", slave = "1f 01", expect = { value = 28.7 } },
+  { message = "CollectorPumpAverageSpeed", master = "3e f5 02", slave = "2a 01", expect = { value = 29.8 } },
+  { message = "CollectorPumpAverageSpeed", master = "3e f5 02", slave = "3d 01", expect = { value = 31.7 } },
+  { message = "CollectorPumpAverageSpeed", master = "3e f5 02", slave = "45 01", expect = { value = 32.5 } },
+  { message = "CollectorPower", master = "42 f5 02", slave = "09 00", expect = { value = 0.9 } },
+  { message = "CollectorPower", master = "42 f5 02", slave = "08 00", expect = { value = 0.8 } },
+  { message = "CollectorPower", master = "42 f5 02", slave = "07 00", expect = { value = 0.7 } },
+]
+
 # report-issue-9: reads of an installation report (aghulas/weishaupt-ebus#9), converted by scripts/report_to_profile.py
 [[block]]
 evidence = "report-issue-9"

@@ -378,6 +378,46 @@ the vendor's meaning and scale, enough for a definition. The fixtures use the tw
   rest or after sunset; the scale (×1 or ×10 kW) differs between the vendor map and kneschi2's
   file. Needs a read beside the panel's collector power on a sunny day.
 
+### Average pump speed and collector power (`0xf53e`, `0xf542`; from 3.9.0)
+
+**Registers.** On the same unit at `15` (software 2522, hydraulic variant 54; owner
+ThomasPietrzak, third-party data), read with `09 00`:
+- `0xf53e` (`3e f5 02`) is the average speed of the solar pump PS, unsigned, in tenths of a
+  percent: message `CollectorPumpAverageSpeed`, UIN ÷ 10, %, range 0 to 100. The vendor's
+  MittlDrehz_1 (`0xf532` at v2.40, "average pump speed ×10 %") at the +0x0c shift.
+- `0xf542` (`42 f5 02`) is the collector power, unsigned, in tenths of a kW: message
+  `CollectorPower`, UIN ÷ 10, kW. The vendor's SolarLeistung1 (`0xf536` at v2.40) at the same
+  shift; the vendor's map gives it in kW, kneschi2's file ×10, as read here.
+
+**Reads beside the display.** [#8, 2026-12-19 12:06 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7866746102),
+`ebusctl hex 150900033ef502` and `ebusctl hex 1509000342f502` (answers `02` + two data bytes),
+the pump running in sun, each answer beside the value the controller showed:
+
+| Request ID | Answer (data) | Raw | Shown | ÷ 10 |
+|---|---|---|---|---|
+| `3e f5 02` | `1f 01` | 287 | average pump speed 29 % | 28.7 |
+| `3e f5 02` | `2a 01` | 298 | 30 % | 29.8 |
+| `3e f5 02` | `3d 01` | 317 | 32 % | 31.7 |
+| `3e f5 02` | `45 01` | 325 | 33 % | 32.5 |
+| `42 f5 02` | `09 00` | 9 | collector power 0.9 kW | 0.9 |
+| `42 f5 02` | `08 00` | 8 | 0.8 kW | 0.8 |
+| `42 f5 02` | `07 00` | 7 | 0.7 kW | 0.7 |
+
+- The four speeds round to the shown percent at ÷ 10 (28.7 → 29, 31.7 → 32, 32.5 → 33 when the
+  display rounds half up, 29.8 → 30). ÷ 5, ÷ 6 and ÷ 7 give 57.4, 47.8 and 41.0 for the first read:
+  ruled out. The earlier points fit too: `07 00` beside 1 % and `00 00` beside 0 % (paragraph
+  "Candidates" above).
+- The three powers are the shown kW at ÷ 10, one step apart; ×1 kW (the vendor's map) would give
+  9, 8 and 7 kW.
+- [#8, 12:18 UTC](https://github.com/aghulas/weishaupt-ebus/issues/8#issuecomment-7866911624):
+  the owner put both addresses in his own file with these codecs and read 37.0 % and 0.9 kW
+  through ebusd. His file is not copied; the definitions here are written from the reads above.
+
+**Software 2422.** `tem/fc..wrsol.SW2422` gets `CollectorPumpAverageSpeed` at `0xf532` (the
+vendor's address, the scale on which the vendor's map and the reads above agree), not read on a
+2.40. Not `CollectorPower`: the vendor's map gives kW, the 2.0 reads tenths, and no 2.40 has been
+read, so the scale on 2.40 is open.
+
 ### Vendor RAM map (chapter 11 of "Implementierte eBUS-Befehle der Weishaupt-Geräte")
 
 **Source.** A transcription of chapter 11 (WRSol, pp. 84–88 of 92) of the vendor document
@@ -607,7 +647,8 @@ Scan answers as posted (2024-10-01, 2026-12-16); file and checks 2026-12-16; ref
 reproduced, file dropped, 2026-12-17. Address setting read in the manuals 2026-12-17. Registers:
 service, grab and panel comparison 2026-12-17 (15:30 to 16:11 UTC), file 2026-12-17; software 2422
 file from the vendor map 2026-12-18. Pump speed: ramp and panel check 2026-12-18 (13:46 and 14:39
-UTC), definition the same day.
+UTC), definition the same day. Average pump speed and collector power: reads beside the display
+2026-12-19 (12:06 UTC), definitions the same day (3.9.0).
 
 ## Not verified
 
@@ -619,8 +660,10 @@ UTC), definition the same day.
 - The registers with the solar pump running: the seven values of 3.4.0 were compared with the
   panel at rest, in December (collector power 0.0 kW, pump speed 1 %). The pump speed
   (`0xf53c`) was read running on 2026-12-18, two panel points posted as decoded values only
-  (section "Pump speed"). The collector power and the average pump speed have no address yet
-  (candidates `0xf542`, `0xf53e`).
+  (section "Pump speed"). The average pump speed (`0xf53e`) and the collector power (`0xf542`)
+  were read running on 2026-12-19 (section "Average pump speed and collector power"); a collector
+  power above 6553.5 kW, or a negative one, cannot occur in UIN ÷ 10 and was not looked for.
+- The collector power on software 2422 (not defined there: its scale is open).
 - `0xf45e` as the device ID: the raw answer `ca 4a` (19146) matches the scan answer
   `TEM;19146;…` on one unit; a second unit would show that it follows the unit's ID.
 - The other variables a variant shows (hot-water tank TSO / TSU, second collector field, …):
