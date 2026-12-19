@@ -126,3 +126,5 @@ range; the tool's range for 64994 is 1.0–7.0 K (the difference with ours is th
 2481 is seconds, as ours. Behaviours never to copy, added: a whole-tab Write of the room unit puts
 "no value" over a setting it read (296); the manager's Write sends a default ("Standby") for an
 operating mode it could not read.
+W5 confirmed 2970 as the history selector (written 0–9, left at 9, also when a History tab is only
+opened); our `ErrorId` reading shows the selector's last position.

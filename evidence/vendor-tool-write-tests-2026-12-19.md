@@ -173,3 +173,25 @@ nothing written. Where the tool shows 1710 for this room unit version (another t
 other wiring) is open.
 
 Seeds removed by the console: `identical` to the state before W4.
+
+## W5: the History selectors at the manager `15` and room unit `35`: passed
+
+Test value −34.0 °C (`0xfeac`). Read only was pressed, once per window; Reset (the manager's
+Error history has Read and Reset only) and Clear were never touched.
+
+| Step | Action | Tool shows | Frames in the log | As planned |
+|---|---|---|---|---|
+| 0 | connection proof | −34.0 °C | `09 02` reads of 2586 answered `ac fe`; no write | yes |
+| 1 | KA, Error history: open the tab, then Read once | rows 1–9 "01.01.2032768 00:00:00 32768 32769 32768", row 10 empty | `ff 15 09 03 04 9a 0b 0n 00`, n = 0…9, **twice** (opening the tab, then Read), each followed by reads of 2971–2979 (all `0x8000`) | yes (two passes, not one) |
+| 2 | FS#1+2, History: open the tab, then Read once | ten rows from the state | the same, at `35`, twice; reads of 2971–2979 answer the state | yes |
+
+Results:
+- **Opening a History tab writes.** The tool runs a full pass of the selector (ten writes of 2970,
+  0 to 9) as soon as the tab is shown, before any click, and again on Read. On a real installation,
+  looking at the history writes register 2970 ten times. *Seen on the simulator.*
+- **2970 is the selector of the history**, written 0 … 9 and left at 9. Our definitions read it as
+  `ErrorId`: what they show is the selector's last position, not a fault.
+- The tool shows "no value" in the manager's history as raw numbers (32768, year 2032768).
+
+Batch 5's two missing steps (manager Error history, first room unit History) are covered by these
+two steps. Restored: `unset 15 reg 2970` (35 held 9 before and after): `identical`.
