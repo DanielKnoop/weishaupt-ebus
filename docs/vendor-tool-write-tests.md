@@ -245,6 +245,40 @@ the year back to 0 when the start written was the day of the write, so a real st
 not be today's date. W7's own start, 19 Dec 26, is the day of the batch: harmless on the
 simulator, not a pattern for the real period.
 
+## W6b: boiler End user Write on the profile `wtc45a-1200-fs` (simulator only)
+
+The End user tab of our automats never builds (W6). The WTC 45-A of the profile `wtc45a-1200-fs`
+(automat software 12.00) opens the first-generation boiler window (`TFrmWCM364`, table `0012366`),
+whose End user tab builds. Read in the code (`BtnMenuWriteClick`, the same handler in every
+first-generation boiler window):
+- **Fields → bytes (table `0012366`):** EEPROM block `EEAEPMANF` `0x3d` … `EEAEPMCRC` `0x43`, RAM
+  mirror from `0xcf`: `0x3d` normal flow setpoint (`TVSOLL_EPM`, RAM `0xcf`), `0x3e` setback,
+  `0x3f` summer/winter changeover temperature (`SOMMERTEMP`, `0xd1`, 10–30), `0x40` DHW setpoint
+  (`TWWSOLL_EPM`, `0xd2`, 30–65 or off), `0x41`, `0x42`, then the check byte `0x43` (`eeprom_check`
+  over `0x3d`–`0x42`).
+- **Write:** two live RAM reads first (`MAXTVSOLL` `0xa9`, `HZ_HYS` `0xaa`); the normal setpoint
+  must not exceed their difference. Then the check byte, then for each byte that differs from the
+  read: the EEPROM byte and its RAM mirror, in `50 01` frames to the automat's master address
+  (`03`). No byte changed: a confirmation offers the whole block (answer No).
+- **Seeds** (state saved before): EEPROM `0x10`–`0x47` from the third-party dump "vorher"
+  ([wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md)), so the block is
+  `3c 1e 14 32 13 0f 18` (check valid); RAM `0xcf`–`0xd5` the same bytes; RAM `0xa9` = `4e` (78) and
+  `0xaa` = `03` (3), copies of P31 and P32 in EEPROM: **the RAM is not on record**, an assumption of
+  the simulator only. Bytes the record lacks stay unanswered (the profile runs with
+  `--unknown-mem silent`, as on its first visit).
+
+| Step | Action | Expected on the bus | Shows after Read |
+|---|---|---|---|
+| 0 | open the boiler window, Process values | reads only | the window opens without an access violation |
+| 1 | End user, Read | `ff 08 50 00 03 c1 62 3d` answered `00 3c 1e 14 32 13 0f 18` (and any other reads); no write | 60, 30, 20, DHW 50, winter |
+| 2 | DHW setpoint 50 → 51, one Write, Read | RAM reads of `0xa9` and `0xaa`; then `50 01` to `03` carrying EEPROM `0x40` = `33`, EEPROM `0x43` = `1c`, RAM `0xd2` = `33`, RAM `0xd5` = `1c` (one frame or more, any order) | DHW 51 |
+| 3 | DHW back to 50, one Write, Read | the same four items with `32` and `18` | DHW 50 |
+
+Any other write, another address, or another value stops the batch. Restore: the saved state,
+compared `identical`. What it shows: the bytes and framing of a first-generation boiler's End user
+write, which the fork does not write (no boiler writes in the fork); not what a real 12.00 automat
+accepts.
+
 ## W6: boiler automat (separate approval)
 
 **Not ready: waits for a read on the real bus.** The boiler windows write EEPROM with `50 01`,
