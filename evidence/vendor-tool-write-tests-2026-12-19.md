@@ -91,3 +91,27 @@ first Write of the tab wrote the fields it showed empty; the next two wrote the 
 
 After step 4 the state differed from the state before the run in 296, 1711 and 2417 only; restored
 by the console: `identical`.
+
+## W3: system manager `15`, Engineer HC, field 562 (calorifier switch difference, register 64994): stopped
+
+The plan named the field by catalogue numbers of other window versions (342, 821) and as "buffer";
+the manager window ("KA 266.18") shows it as 562 "calorifier switch difference" on Engineer HC. The
+driving session stopped before writing; the step 1 log settled it (64994 was the only register
+answering 2.0).
+
+| Step | Action | Tool shows | Frames in the log | As planned |
+|---|---|---|---|---|
+| 0 | connection proof, −33.3 °C (`0xfeb3`) | −33.3 °C | `09 02` reads of 2586 answered `b3 fe`; no write | yes |
+| 1 | KA, Engineer HC, Read | 562 = 2.0 K; 521–524, 526, 531, 525, 539 empty and disabled | reads only | yes |
+| 2 | 562: 2.0 → 2.5, Write, Read | 2.5 K; no dialog; the empty fields unchanged | **`ff 15 09 03 04 12 01 01 00` (274 = 1)**, then 140 ms later `ff 15 09 03 04 e2 fd 19 00` (64994 = 25) | **no: 274 not planned; batch stopped** |
+
+Register 274 at `15` is not a field of the Engineer HC tab (its sequence change mode, 531, is
+65005); the catalogue has it as the manager's operating mode under process values, where 1 is
+"Standby". The simulator holds no value for it (not on record), so it answered "no value" at
+step 1. Whether the Write always sends 274 = 1 first, or rewrites what it read, is not settled:
+the Engineer HC Write handler holds no literal for it. If fixed, an Engineer Write on a real manager
+would leave it in Standby. *Seen on the simulator only.*
+
+The value bytes of 562 are those of `ka/CalorifierSwitchDiff` (unsigned tenths).
+
+State at the stop (saved), against the state before W3: 274 at `15` not held → 1, 64994 20 → 25.
