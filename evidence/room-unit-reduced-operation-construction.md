@@ -69,6 +69,15 @@ They are also in the per-window catalogue of the tool's reads ([vendor-tool-wind
 
 The first two rows are transcribed into `fixtures.toml` (see "Fixtures" below).
 
+**Cross-check on the vendor tool (2026-12-19).** The simulator's write test W2 and the real
+installation read against it ([vendor-tool-write-tests-2026-12-19.md](vendor-tool-write-tests-2026-12-19.md),
+sections "W2" and "The real installation against W2 and W3") place the pair the same way round:
+the tool's Write of the Engineer HC tab wrote 296 for its one empty field, 385 "Type of
+construction", so **296 = field 385 (building construction, P504)** and **306 = field 381
+(reducing operation, P501)**. One source, and it agrees with the tool's code above and with its
+catalogue. The definitions already have it so (`BuildingConstruction` `65 28 01`, register 296;
+`ReducedOperation` `35 32 01`, register 306): nothing changes.
+
 ## Equipment
 
 - Room units WCM-FS 2.0, software 327.26, at `35` (circuit 1, with circuit 2 at `75`) and at `f5`.
@@ -94,6 +103,7 @@ Both readings waited in `fixtures-pending.toml` while the messages existed only 
 ## Date
 
 - 2026-12-18: register-to-parameter mapping from the tool's code; definitions written.
+- 2026-12-19: the same mapping from the tool's Write (simulator W2) and the real tab read against it.
 - Bytes: 2026-11-23 to 2026-12-16, as the table gives.
 
 ## Not verified
