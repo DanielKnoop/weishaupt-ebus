@@ -1653,7 +1653,12 @@ WTC 32, WTC 45-A): the tool has no device file for the WTC-OB and sends it nothi
 open the WRSol (manufacturer byte `10`); for the WTC automats it only polls 12 RAM bytes
 (`50 00`), and for the room units it asks registers no record holds. Those reads are the ones to ask
 contributors for, listed per device type in the evidence. Batch 5's steps 45 and 46 (manager
-Error history, first room unit History) were not run. Simulator work otherwise stopped 2026-12-18 on the owner's word; the simulator stays up with its
+Error history, first room unit History) were not run. Write tests prepared 2026-12-19, none run
+([vendor-tool-write-tests.md](vendor-tool-write-tests.md)): a connection proof at the start of
+every batch, then W1–W5 (room unit, manager, module, selectors), each approved on its own; W6
+(boiler, `50 01` memory writes) waits for a recorded read of the generation-5 end-user block.
+Findings of the comparison with our writes:
+[vendor-tool-write-comparison.md](../evidence/vendor-tool-write-comparison.md). Simulator work otherwise stopped 2026-12-18 on the owner's word; the simulator stays up with its
 state saved. Open: the value 14 ("as the remote station") of the type of operation, seen in the
 tool's list only. Next: compare, in the tool's Terminal, an opening
 boiler window on the simulator and on the real interface (the owner's side, read only).
