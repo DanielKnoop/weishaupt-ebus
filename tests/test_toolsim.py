@@ -36,6 +36,12 @@ class Checksums(unittest.TestCase):
                          [(2, 0x01D8, 16), (2, 0x01E8, 4)])
         self.assertEqual(toolsim.memory_items([0x11, 0x62, 0x01, 0x68]), [(1, 0x62, 2), (1, 0x68, 1)])
 
+    def test_memory_writes(self):
+        self.assertEqual(toolsim.memory_writes([0x02, 0x45, 0x64]), [(2, 0x45, [0x64])])
+        self.assertEqual(toolsim.memory_writes([0x12, 0x3E, 0x2D, 0x5A, 0x05, 0x01, 0x01, 0xD0, 0x2D]),
+                         [(2, 0x3E, [0x2D, 0x5A]), (1, 0x1D0, [0x2D])])
+        self.assertIsNone(toolsim.memory_writes([0x12, 0x3E, 0x2D]))  # one value short
+
     def test_classify_read(self):
         self.assertEqual(toolsim.classify_read([0x4C, 0x25, 0x00], [0x01, 0x00]), ("reg", [0x25]))
         kind = toolsim.classify_read([0xE8, 0x06, 0x01, 0xF2, 0xD8], [0] * 17)
@@ -84,6 +90,22 @@ class Tool:
         if not self.read_until(lambda b: after_echo(b) is not None, 1.0):
             return None
         return after_echo(self.buf)
+
+    def send_master(self, qq, zz, pb, sb, data):
+        """Sends a master-to-master telegram; True when the target acknowledges it."""
+        self.read_until(lambda b: b.endswith(b"\xaa"))
+        self.buf = b""
+        tel = [qq, zz, pb, sb, len(data)] + data
+        frame = [0x0D, 0x00, 0x00, 0x40, 0x00, 0x00] + tel
+        self.s.sendall(bytes(frame + toolsim.sum16(frame)))
+        part = bytes(busim.part(tel))
+
+        def ack(b):
+            i = b.find(part)
+            return None if i < 0 or len(b) <= i + len(part) else b[i + len(part)] == busim.ACK
+
+        self.read_until(lambda b: ack(b) is not None, 1.0)
+        return bool(ack(self.buf))
 
     @staticmethod
     def _answer(symbols):
@@ -165,6 +187,30 @@ class Session:
         block = [0] * (0x0E - 0x02) + a[1:11]
         self.assertEqual(a[11], toolsim.eeprom_check(block))
         self.assertIn("check byte computed: 2:0018", self.log.getvalue())
+
+    def test_9_boiler_memory_write_to_its_master_address(self):
+        # the boiler window writes EEPROM 0x45 = 0x64 with 50 01, master to master, to 03 (the
+        # master address of the automat at 08): acknowledged, kept, read back with 50 00
+        dev = self.devices[0x08]
+        old = dev.mem.get((2, 0x45))
+        try:
+            self.assertTrue(self.tool.send_master(0xFF, 0x03, 0x50, 0x01, with_wcrc([0x02, 0x45, 0x64])))
+            self.assertEqual(dev.mem[(2, 0x45)], 0x64)
+            self.assertIn("MEM WRITE 2:0045=64", self.log.getvalue())
+            self.assertEqual(self.tool.transact(0xFF, 0x08, 0x50, 0x00, with_wcrc([0x02, 0x45])), [0x00, 0x64])
+            # two groups, the second above 0xff: EEPROM 0x3e and RAM 0x1d0 (`05 01` sets the high byte)
+            self.assertTrue(self.tool.send_master(0xFF, 0x03, 0x50, 0x01,
+                                                  with_wcrc([0x02, 0x3E, 0x2D, 0x05, 0x01, 0x01, 0xD0, 0x2D])))
+            self.assertEqual((dev.mem[(2, 0x3E)], dev.mem[(1, 0x1D0)]), (0x2D, 0x2D))
+            # a wrong check byte: not acknowledged, nothing kept
+            self.assertFalse(self.tool.send_master(0xFF, 0x03, 0x50, 0x01, [0x00, 0x02, 0x45, 0x01]))
+            self.assertEqual(dev.mem[(2, 0x45)], 0x64)
+            self.assertIn("memory write refused", self.log.getvalue())
+        finally:
+            for key in ((2, 0x45), (2, 0x3E), (1, 0x1D0)):
+                dev.mem.pop(key, None)
+            if old is not None:
+                dev.mem[(2, 0x45)] = old
 
     def test_6_marker_in_the_log(self):
         self.bus.mark("Boiler 1 / Info")

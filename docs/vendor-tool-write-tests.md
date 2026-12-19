@@ -149,10 +149,28 @@ bench, the WRSol, is not opened by the tool.
 
 ## W6: boiler automat (separate approval)
 
-Prepared from the trace of the boiler window's send layer (section below); approved on its own,
-after W1–W5.
+**Not ready: nothing to approve yet.** The boiler windows write EEPROM with `50 01`, master to
+master, to the automat's master address (`03` for `08`); the simulator now accepts these
+(acknowledged, kept in the state, `MEM WRITE` in the log, reported per step). Three things are
+missing before a batch can be written for our generation-5 automats:
 
-*To be completed from the code trace.*
+1. **A recorded read of the end-user block**, EEPROM `2:0300`–`2:0304` of `08` (four fields and
+   the check byte `EEA_MAINPARACRC`), and of RAM `1:00ab` and `1:00ad` (maximum flow setpoint and
+   hysteresis, which the Menu Write reads first). None is on record: in batch 5 the End user tab
+   already failed its block check on the simulator. A read-only `50 00` read on the real bus,
+   made by the owner, records them.
+2. **The generation-5 write path**: the trace followed the first-generation menu block, whose
+   symbols the generation-5 file does not have. Whether its End user Write writes `0x300`–`0x304`
+   (and a RAM copy) is to be read in the code.
+3. **The check byte rule of `0x304`**, so that the simulator's state and the tool agree before the
+   write.
+
+With those, W6 would be one step and its restore: End user, DHW setpoint day (`2:0302`) +1 °C,
+Write, Read; then back. Expected, if the first-generation rule holds: the changed byte and the
+block check byte, each with the high byte first (`05 03 02 02 <v>`, `05 03 02 04 <check>`: two
+telegrams, since both groups exceed seven bytes together), possibly a RAM copy; exact bytes once
+1–3 are known. The two Clear buttons
+stay out of every batch: they erase without asking.
 
 ## What the owner approves
 

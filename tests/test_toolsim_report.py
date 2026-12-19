@@ -100,5 +100,21 @@ class Report(unittest.TestCase):
         self.assertEqual(defs[(0x35, 0x1410)]["name"].split("/")[1], "HCProgram1Mon1")
 
 
+
+class MemoryWrites(unittest.TestCase):
+    def test_memory_write_in_the_step_table(self):
+        lines = [
+            "2026-12-19 10:00:00.000 [-] --- step 1 start: boiler menu write",
+            "2026-12-19 10:00:01.000 [step 1: boiler menu write] ff 03 5001 04 48 02 45 64  ACK  MEM WRITE 2:0045=64 (was 2a)",
+            "2026-12-19 10:00:02.000 [step 1: boiler menu write] --- step 1 end: ",
+        ]
+        steps = tr.parse_steps(lines)
+        writes, _, _ = tr.step_events(steps[0])
+        self.assertEqual(writes, [{"dst": "03", "svc": "5001", "mem": "2:0045=64 (was 2a)",
+                                   "data": ["48", "02", "45", "64"]}])
+        self.assertIn("| 03 (master) | memory | `48 02 45 64` (50 01) | 2:0045=64 (was 2a) |",
+                      tr.report(steps, {}))
+
+
 if __name__ == "__main__":
     unittest.main()

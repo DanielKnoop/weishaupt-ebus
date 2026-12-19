@@ -26,6 +26,8 @@ STEP = re.compile(r"^--- step (?P<n>\d+) (?P<kind>start|end):\s?(?P<text>.*)$")
 WRITE = re.compile(
     r"(?P<src>[0-9a-f]{2}) (?P<dst>[0-9a-f]{2}) (?P<svc>[0-9a-f]{4}) (?P<data>(?:[0-9a-f]{2} ?)+?)\s+/ .*?"
     r"WRITE (?P<reg>\d+) \(0x[0-9a-f]+\) = (?P<val>\d+) \(0x[0-9a-f]+\)(?: \(09 03\))?, was (?P<was>\S+)")
+MEMWRITE = re.compile(r"(?P<src>[0-9a-f]{2}) (?P<dst>[0-9a-f]{2}) 5001 [0-9a-f]{2} (?P<data>(?:[0-9a-f]{2} ?)+?)\s+ACK\s+"
+                      r"MEM WRITE (?P<bytes>.*)$")
 UNKNOWN = re.compile(r"(?P<src>[0-9a-f]{2}) (?P<dst>[0-9a-f]{2}) (?P<svc>[0-9a-f]{4}) .*?"
                      r"unknown register (?P<reg>\d+) \(0x[0-9a-f]+\)(?: answered (?P<ans>[0-9a-f]+))?")
 REQUEST = re.compile(r"^ff (?P<dst>[0-9a-f]{2}) (?P<svc>[0-9a-f]{4}) ")
@@ -83,6 +85,10 @@ def step_events(step):
     writes, unknown, trouble = [], [], []
     for text in step["lines"]:
         if text.startswith("cyclic "):
+            continue
+        m = MEMWRITE.search(text)
+        if m:
+            writes.append({"dst": m["dst"], "svc": "5001", "mem": m["bytes"], "data": m["data"].split()})
             continue
         w = WRITE.search(text)
         if w:
@@ -163,6 +169,10 @@ def report(steps, defs, wanted=None):
             out.append("| Target | Register | Bytes | Decoded | Before → after | Definition | ebusd writes with |")
             out.append("|---|---|---|---|---|---|---|")
             for w in writes:
+                if "mem" in w:
+                    out.append(f"| {w['dst']} (master) | memory | `{' '.join(w['data'])}` (50 01) | "
+                               f"{w['mem']} | | none | — |")
+                    continue
                 d = defs.get((int(w["dst"], 16), w["reg"]))
                 value = [w["val"] & 0xFF, w["val"] >> 8]
                 dec = decode(d["fields"], value) if d else ""

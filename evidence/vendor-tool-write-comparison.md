@@ -67,6 +67,49 @@ The bridge's guard ([settings-writes.md](settings-writes.md)) adds what the tool
 read before write, one register per write); the tool adds what the bridge lacks only for 2580
 (the link below the setback temperature) and 64994 (the 7 K ceiling).
 
+## The boiler windows: memory writes, master to master
+
+Read in the code of the first-generation boiler window (`TFrmWCM`), with its send layer followed
+to the bus call; addresses illustrated with that generation's symbol file. Instruction addresses
+in the trace (vendor-analysis, outside the repository).
+
+- **Frame.** `QQ <master> 50 01 NN <check> <groups>`: sent master to master to the automat's own
+  master address (`03` for the automat at `08`, the slave address − 5), acknowledged only, no
+  answer data. Check byte: CRC-8 polynomial `0x5C` over the groups, as in `50 00`. Groups as the
+  read items, with the values after the address: `<count−1 in the high nibble | area> <low>
+  <value> …`; `05 <high>` sets the high address byte (the reads use `06`). Areas 1 RAM, 2 EEPROM,
+  3 XRAM, and 4 and 6 (not seen in reads). At most seven bytes after the check byte: a longer list
+  is split over several telegrams. The tool's own source address for these was not found; that the
+  target is the master address is inferred from the code's address comparisons. Example: EEPROM
+  `0x45` = `0x64` is `QQ 03 50 01 04 48 02 45 64`.
+- **What is written.** The Service, Menu, Failsafe and Io-parameter Writes write only the bytes
+  that differ from the last read, plus the block's check byte, which the tool recomputes; Service
+  and Menu also write each changed byte to its RAM copy. When nothing differs, a confirmation
+  dialog offers to write the whole block. Every field is range-checked first: a field out of range
+  is either refused or silently set to its minimum or maximum. Menu reads two RAM values of the
+  automat first (maximum flow setpoint, heating hysteresis) and refuses its first field above
+  their difference; Service checks the limits between P18, P30–P32, P36, P42, P43 and refuses a
+  P12 address that is not the connected automat's. Failsafe needs the vendor's hardware key, and
+  writes that key into EEPROM with every failsafe write. No read-back after any write.
+- **Clear buttons.** Statistic Clear and History Clear write zeros over a whole EEPROM range
+  (the statistics, 64 bytes on one firmware; the fault history), **without a confirmation
+  dialog**. The Io setpoint button writes five bytes (three EEPROM, one RAM, one XRAM).
+- **Load and Save all** do not reach the bus (a file only).
+- **The WTC-OB window** writes registers with `50 23` (`<check> <reg lo> <reg hi> <value lo>
+  <value hi>`), as ebusd does; the oil boiler window (`TFrmWTO`) uses the same `50 01` layer as
+  the gas boilers. The tool has no device file for the WTC-OB 05.20 of the bench, so neither can
+  run there.
+- **The generation-5 automat (WTC-GB, symbol files `WH*928`).** Its symbol file has no
+  first-generation menu-block names; its end-user fields are EEPROM `0x300`–`0x303`
+  (flow setpoint, setback, DHW setpoint, summer/winter), check byte `EEA_MAINPARACRC` at `0x304`,
+  and the two RAM values the Menu Write reads are at `0xab` and `0xad`. Which path its End user
+  Write takes is not traced.
+
+**Against ours.** The release writes no boiler memory (no `w` message for `08`, `18`, `38`, `78`
+beyond the registers of `08..hc`), so there is no frame to compare. For the assistant and the
+bridge this adds two behaviours never to copy: a write of a whole block when nothing changed
+(behind one confirmation), and a Clear that erases a history without asking.
+
 ## What this does not prove
 
 Read in the code and the definitions: no frame here was sent. Which bound is the device's own
