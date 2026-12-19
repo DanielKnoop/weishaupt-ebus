@@ -128,8 +128,10 @@ is −33.7 °C (`0xfeaf`), not used by any other batch.
 ## W3: system manager, one parameter and one refusal (2 writes)
 
 KA (`15`), Engineer tab, field 342 buffer switching differential (register 64994, now 2.0 K).
-The catalogue numbers this field 342 (2.0–7.0 K) in one place and 821 (1.0–7.0 K) in another: the
-driving session names it by its label and reports the number and bounds the tool shows.
+The catalogue numbers this field 342 (2.0–7.0 K) in one place and 821 (1.0–7.0 K) in another; the
+tool (manager window "KA 266.18") shows it as 562 "calorifier switch difference" on the Engineer HC
+tab, the field its read of 64994 fills (the only register answering 2.0 at step 1). The DHW fields
+of step 5 are 577 "WW load time" and 583 "Circ. time" on Engineer DHW.
 
 | Step | Change | Tool frame expected | Ours (ka/CalorifierSwitchDiff) | The tool shows |
 |---|---|---|---|---|
