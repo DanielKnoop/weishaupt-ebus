@@ -596,6 +596,11 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 3.9.0, 25 read-only settings** the vendor service tool reads on its screens: on the
+  system manager `ka` (hot-water maximum and maximum load, the functions of outputs MFA 1, MFA 2,
+  VA and inputs H1, N1, the cascade's sequence change), the heating modules `em2` / `em3` (normal
+  and setback flow setpoints, reduced operation, pump control, solar yield) and the room units
+  (reduced operation, building construction, room sensor). None of them writes.
 - **Since 3.8.0, the WRSol solar pump speed** `wrsol/CollectorPumpSpeed` (%), in both WRSol
   files, and **the WTC-OB warning and fault codes** in the metadata (list `wtc-ob-faults`, on
   the fault history of `ob`; never the gas list `wtc-gb-faults` for an oil automat).

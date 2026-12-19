@@ -1256,6 +1256,7 @@ bytes (2422, 2.1, 1.x).
 | **3.6.0** | ga315 P31, P41 | clients on 3.5.0 (in progress); then announce on `#1` |
 | **3.7.0** | 13 room-unit vendor codes from the service tool form (decided, section below); whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
 | **3.8.0** (prepared 2026-12-18) | released content: WRSol pump speed (2522 read, 2422 from the map), WTC-OB fault list `wtc-ob-faults`, second WTC-OB report comments. Still open for a later release: WRSol average speed / collector power / flow; ga315 P36 / P37 as slot reads; fixtures for the ga315 memory reads; `ga12` memory-read fixture | ThomasPietrzak's sunny-day scan; turbolooser's raw answers; #1683 |
+| **3.9.0** (prepared 2026-12-19, not pushed) | 25 read-only settings: room-unit `ReducedOperation` / `BuildingConstruction` (registers 306 / 296, labels accepted); the settings the vendor tool reads on its screens at `ka`, `em2`, `em3`, `fs1`–`fs3` (two ebusd windows, labels proposed). Then the test channel `3.10.0-test.1` on top (section "Test channel for hypotheses") | the owner's word to publish |
 
 | **3.7.0** | whatever of (a)2 WRSol 2422, (a)3 mode 255, (a)4 phase comment the owner accepts; read-only `Presence` and the circuit settings of (e)1–2 that match their display | owner decisions; the own-bus reads; integrate + bench (new profiles of (d) 1–3 and 5 built first, so 3.7.0 is checked on them) |
 | **3.9.0 or later** | WRSol 2.1 (`10 06`); WRSol 1.x per software; WTC-OB 5101; room unit 8002 file; WCM-SOL; `1c.w.fs4` | each its contact's bytes (b) |
@@ -1343,22 +1344,28 @@ site with the owner: `DHWLoadingPriority` of `fs1` / `fs2`, `fs3/HeatingCircuitT
 
 ## Open
 
-### Room-unit registers 296 and 306 (2026-12-18, local, not pushed)
+### Room-unit registers 296 and 306 (2026-12-18) — landed on `weishaupt` 2026-12-19, in 3.9.0 (prepared)
 
-Fork branch `fs-296-306` (from `weishaupt` `8945928`): read-only `ReducedOperation` (306, P501,
+Fork branch `fs-296-306` (from `weishaupt` `8945928`, landed 2026-12-19): read-only `ReducedOperation` (306, P501,
 Antifreeze / Setback) and `BuildingConstruction` (296, P504, Heavy / Light) on `fs1` and `fs3`.
 The split of the pair comes from the service tool's code. Evidence:
 [room-unit-reduced-operation-construction.md](../evidence/room-unit-reduced-operation-construction.md).
 Labels accepted by the owner on 2026-12-18 ([terms.md](../evidence/terms.md); German and
-Dutch provisional). Two readings wait in
-`evidence/fixtures-pending.toml` until the branch lands on `weishaupt`.
+Dutch provisional). Its two readings moved into `evidence/fixtures.toml` with the landing.
+`ReducedOperation` on `fs2`, `em2` and `em3` came with the tool-register reads (`tool-reads`,
+landed the same day, same label).
 
 Next:
 - a read of P504 on the room-unit display beside `65 28 01` settles the Heavy / Light labels;
 - the heating modules (`51` answers both with 1) are a separate step, as are the vendor codes
   P501 / P504.
 
-### Second read-only ebusd window: the tool's registers still unread (2026-12-19, prepared, not run)
+### Second read-only ebusd window: the tool's registers still unread (2026-12-19) — run, in 3.9.0 (prepared)
+
+**Done 2026-12-19:** 59 reads, all answered
+([record](../evidence/ebusd-test-session-2026-12-19.md)). From it, `em2/PumpControl` and
+`em2/SolarYieldHC` (fork branch `tool-reads-2`, landed on `weishaupt` 2026-12-19 with
+`tool-reads`, the messages of the window of 2026-12-18). The plan as prepared:
 
 **Why.** The vendor tool's batch 5 on the simulator (`evidence/vendor-tool-simulator-2026-12-18.md`,
 "Asked by the tool and on no record") lists the registers the tool asks for at `15`, `35`, `52`,

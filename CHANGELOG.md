@@ -3,6 +3,33 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 3.9.0 (2026-12-19)
+
+3.9.0: compatible with 3.8.0. Nothing is renamed, removed or moved; 25 read-only messages are
+added (15 names) on the system manager, the room units and the heating modules, each read on the
+bus through ebusd. Same library as 3.8.0 (`v0.31.0-weishaupt.3`). No message writes.
+
+- **Room units: reduced operation and building construction.** `ReducedOperation` (register
+  306, parameter 501: `Antifreeze` / `Setback`) and `BuildingConstruction` (register 296,
+  parameter 504: `Heavy` / `Light`) on `fs1` and `fs3`. Which register holds which parameter
+  comes from the vendor service tool's room-unit forms; every unit read so far answers 1
+  (`Setback`, `Light`). Labels accepted: "Reduced operation" / "Fonctionnement en réduit" /
+  "Absenkart" / "Verlaagde werking", "Building construction" / "Type de construction" /
+  "Bauweise" / "Bouwwijze". `Heavy` / `Light` rest on the tool's code alone until a reading of
+  parameter 504 on the room unit's display.
+- **The settings the vendor tool reads on its screens**, read through ebusd with the tool's own
+  `09 02` in two read-only windows on 2026-12-18 and 2026-12-19 (where also read with the
+  definitions' `50 22`, the answers are equal):
+  - system manager `ka`: `DHWMaxTemp` (385), `DHWMaxLoad` (5106), `OutputMFA1Function`,
+    `OutputMFA2Function`, `OutputVAFunction`, `InputH1Function`, `InputN1Signal`,
+    `SequenceChange`;
+  - heating modules `em2` and `em3`: `NormalSupplyTemp` (297), `SetbackSupplyTemp` (298),
+    `ReducedOperation` (306), `PumpControl` (857), `SolarYieldHC` (1710);
+  - room units: `RoomSensorConfig` on `fs1` and `fs3`, `ReducedOperation` on `fs2`.
+
+  Labels of these are proposed (French, German, Dutch), not yet accepted; a reading on a panel
+  can still change a name or a value list.
+
 ## 3.8.0 (2026-12-18)
 
 3.8.0: compatible with 3.7.0. Nothing is renamed, removed or moved; two messages are added, the
