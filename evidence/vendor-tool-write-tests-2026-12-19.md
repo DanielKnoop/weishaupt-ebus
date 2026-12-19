@@ -364,3 +364,35 @@ position checked before the Write.
 
 State restored, compared `identical`. W8's result stands on two runs: empty summer-time fields are
 not written by a holiday-only Write; the holiday registers go out as in W7.
+
+## W6b: boiler End user Write on the 45-A profile: stopped at the first write
+
+Simulator only, profile `wtc45a-1200-fs` (WTC 45-A, automat 12.00); the owner's yes and his
+reconfirmation of the changed target in the driving session's chat. Seeds as planned (EEPROM
+`0x10`–`0x47` from the third-party dump; RAM `0xcf`–`0xd5`, `0xa9`, `0xaa` assumed).
+
+- **Step 0:** the window "… WTC 45 HAP 12.0a" opened without a dialog, with seven tabs (Process
+  values WTC, End user, Heating specialist, Manufacturer, Statistic, Error history, Io-Parameter);
+  reads only.
+- **Step 1**, End user, Read: `ff 08 50 00 03 c1 62 3d` answered `00 3c 1e 14 32 13 0f 18`; the tab
+  showed 60, 30, 20, DHW 50, room 19 and 15, winter. **The normal and setback setpoints, the DHW
+  setpoint and the summer/winter choice were disabled**; only the changeover temperature and the
+  two room temperatures could be edited. The profile has a room unit (master `30`): the planned
+  DHW change was replaced by the changeover temperature 20 → 21 (EEPROM `0x3f`), same write path.
+- **Step 2**, changeover 20 → 21, one Write. The tool sent **one item**,
+  `ff 03 50 01 04 2d 02 3f 15` (length 4, check byte `2d` over `02 3f 15`, one group: one EEPROM
+  byte, `0x3f` = `15`), the simulator acknowledged it, and the tool sent the same telegram again
+  three times, 2 s apart; then nothing more from the tool (no poll, no Read: the Read that
+  followed gave a data-transfer error dialog and sent nothing). Neither the check byte `0x43`, nor
+  the RAM mirror, nor the two RAM reads read in the code before a Write came. The batch stopped;
+  the changed byte was put back on the simulator (`identical`).
+
+**What it shows.** The frame format of a first-generation boiler's End user write is confirmed
+on the wire: `50 01` to the master address `03`, the check byte first, one group per telegram,
+the changed data byte first. **The rest is not established**: the tool did not accept the
+simulator's acknowledgement of a master-to-master telegram (the first `50 01` the simulator ever
+received from the tool) and repeated, then gave up. The simulator's handling of `50 01` has to be
+checked against the enhanced protocol (what the tool waits for after the target's ACK) before
+W6b can run to its end. The absence of the RAM reads before the Write also differs from the
+handler read in the code; it may come from this window class (`TFrmWCM364`) or from the order of
+its items. *Open.*
