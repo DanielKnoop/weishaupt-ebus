@@ -195,3 +195,40 @@ Results:
 
 Batch 5's two missing steps (manager Error history, first room unit History) are covered by these
 two steps. Restored: `unset 15 reg 2970` (35 held 9 before and after): `identical`.
+
+## The real installation against W2 and W3 (read only, 2026-12-19)
+
+Read on the real bus by the remote session on the service PC, with the tool's user version: Read
+buttons only, no History tab, no Write. The tool shows the windows' own captions; the values are
+those it displayed.
+
+**System manager `15` ("KA 266.18"), Process values, Status.** Operating mode "Automatic",
+enabled; error code empty. Both cascade boilers in Standby at 0.0 kW; system set temperature
+37.1 °C; DHW set 8.0 °C, DHW about 41 °C.
+- **Against W3:** the real manager gives its mode, so the tool holds a real value for 274 and,
+  as W3's second run showed, its Write does not send 274. The Standby fill of W3's first run needs
+  a manager that answers "no value" for its mode; this one does not.
+
+**Room unit `35` ("FS#1+2 327.26"), Engineer HC, after one Read.** 316 Radiator 60 °C, 318
+weather compensated, 341 8.0, 342 75.0, 343 parallel, 381 reduce, 382 0, 383 On Opti Max 45 min.
+Shown empty: 383 On Opti actual (greyed), **385 Type of construction**, 388 Room thermostat (an
+enabled list), 390 Adaption, 508 room influence P and I. No P505 in this window version.
+- **Against W2: the real case matches.** Register 296 at `35` reads 1 on the real bus
+  ([raw-probe-2026-12-01.md](raw-probe-2026-12-01.md), [raw-probe-2026-12-16.md](raw-probe-2026-12-16.md):
+  `01 00`), and field 385 is shown empty there, as it was on the simulator with the same 1 and as
+  in the pass of 2026-11-29 ([service-tool-pass-2026-11-29.md](service-tool-pass-2026-11-29.md)).
+  The first Write of this tab on the real unit would therefore most likely write 296 = `0x8000`
+  over the real 1, as W2 did on the simulator (both runs), with 1711 and 2417 alongside.
+  *Inferred from the simulator and the real reads; never written on the real unit.*
+- **Which of 296 and 306 is which.** The pass of 2026-11-29 left 381 (reduce, 1) and 385
+  (empty) ambiguous between 296 and 306, both reading 1. W2's write into 296 for the one empty
+  field of the pair makes 296 field 385 (type of construction) and 306 field 381 (reducing
+  operation), as the catalogue gives (P504 and P501). *Likely, from the tool's behaviour; one
+  source.*
+- **Not the same as the simulator:** on the real unit 388 (room thermostat) is an enabled, empty
+  list; on the simulator it was disabled. A real Write may fill its register as well, which W2
+  did not cover.
+
+**Same unit, User tab.** 111 Prog 1; 141 holiday start and end 27 Nov 26; 142 frost protection
+temperature shown. Shown empty: 153 and 154. No P161 in this window version. W1 found the User
+tab's Write sends the changed field only; the empty 153 and 154 were not tested with a Write.
