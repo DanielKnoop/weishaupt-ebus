@@ -155,3 +155,21 @@ Results:
 
 After step 5 the state differed from the state before the run by the seed only; removed by the
 console: `identical`.
+
+## W4: heating module through room unit FS#3 (`f5`): stopped before any write
+
+Test seeds: register 1710 = 0 at `52` and at `f5`; test value −33.9 °C (`0xfead`).
+
+| Step | Action | Tool shows | Log | As planned |
+|---|---|---|---|---|
+| 0 | connection proof | −33.9 °C | `09 02` reads of 2586 at `35` answered `ad fe`; no write | yes |
+| 1 | FS#3 ("FS#3 EM-HZ#3 327.26"), Engineer HC, Read | 316 Radiator 75 °C, 318 weather compensated, 341 8.0, 342 75.0, 343 parallel, 382 0, 383 45 min; 381, 385, 388, 390 empty and disabled; at the bottom 508 "Raumeinfluß P" empty and disabled, "Raumeinfluß I" "--" | 1710 read **at `52`** (answered 0), not at `f5`; no write | the field was not found |
+
+The tab shows no "solar yield" field (numbers jump from 390 to 508), though the tool reads 1710
+at the module while loading it. The two bottom fields were hidden behind the taskbar of the PC
+(the window is taller than the screen and has no scroll bar); with the owner's leave the taskbar
+was hidden for the reading and shown again. With no field to write, the batch stopped there, with
+nothing written. Where the tool shows 1710 for this room unit version (another tab, or only for
+other wiring) is open.
+
+Seeds removed by the console: `identical` to the state before W4.
