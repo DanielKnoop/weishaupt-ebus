@@ -60,7 +60,7 @@ tool's register, type, scale and bounds; the system manager 10 of 17. The others
 | `15` | DHWLoadTime (384) | minutes, 0–180 step 10 | list off, 10 … 180 min, index = value × 0.1 | same encoding |
 | `15` | LegionellaCirculationTime (2481) | seconds, 180–1200 step 60 | factor 1/15, offset −2 (a list index) | encoding to check on the simulator: does 600 show as 10 min? |
 | `15` | SupplyMaxTemp (40) | writable | not in the manager window | no counterpart |
-| `75` | the holiday dates (283–288), SwitchOnRuntime, FrostProtectionLimitTemp, RoomNormalTemp, DHWSetpoint | writable | not in the tool's second-circuit tab | the tool writes them at `35` only: our writes to `75` have no vendor counterpart |
+| `75` | the holiday dates (283–288), SwitchOnRuntime, FrostProtectionLimitTemp, RoomNormalTemp, DHWSetpoint | writable | not in the tool's second-circuit tab | the tool writes them at `35` only (W7, 2026-12-19: one `09 03` per register, our register and value bytes): our writes to `75` have no vendor counterpart |
 | `51`, `52` | RoomNormalTemp, RoomSetbackTemp, RoomFrostProtectionTemp, GradientCurve, SummerWinterChangeOverTemp, SupplyMax/MinTemp | writable on the module | never written on the module | the tool writes these at the room unit; on the module it writes other registers (1710, 3103, 399, 384, 320, 1193, 2661, 128), none of which we write |
 | `35`, `f5` | OperatingMode (274) | read only | written (`09 03`), values 1, 3, 4, 5, 11–14 | the most used user write of the tool is not ours |
 | `35`, `f5`, `75`, `50` | ErrorId (2970) | read only, named as an error id | the History tab's selector, written 0 … 9 | our reading shows the selector's position, not a fault: name and meaning to check |

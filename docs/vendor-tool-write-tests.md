@@ -197,6 +197,8 @@ bench, the WRSol, is not opened by the tool.
 
 ## W7: room unit, the holiday period (5 writes out, 5 back, 2 seeds)
 
+**Passed on 2026-12-19** as predicted ([record](../evidence/vendor-tool-write-tests-2026-12-19.md)).
+
 Prepared 2026-12-19, ahead of a real holiday period programmed through the bridge. FS#1+2
 (`35`), User tab, field 141 (holiday start and end); 142 (holiday temperature level, register
 317) is left as it is.
@@ -295,6 +297,8 @@ So **W6 cannot be run through the tool's End user tab**: the Write needs the row
 never builds. The tool's End user write path for our automats is known only from the code (above);
 it was never sent. What stays useful from 1a is the real block `0x300`–`0x304` itself, for the
 fork: a read-only `50 00` read, `QQ 08 50 00 05 68 06 03 42 00`, checked with `eeprom_check`.
+Read on 2026-12-19 with ebusd: `3d 40 32 00 73`, check byte valid
+([record](../evidence/vendor-tool-write-tests-2026-12-19.md), last section).
 
 With them, W6 is one step and its restore: End user, DHW setpoint day (`2:0302`) +1 °C, Write,
 Read; then back. Expected: two written bytes, `0x302` (the new value) and `0x304` (its check byte,

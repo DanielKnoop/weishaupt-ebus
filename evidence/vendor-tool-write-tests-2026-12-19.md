@@ -232,3 +232,44 @@ enabled list), 390 Adaption, 508 room influence P and I. No P505 in this window 
 **Same unit, User tab.** 111 Prog 1; 141 holiday start and end 27 Nov 26; 142 frost protection
 temperature shown. Shown empty: 153 and 154. No P161 in this window version. W1 found the User
 tab's Write sends the changed field only; the empty 153 and 154 were not tested with a Write.
+
+## W7: room unit `35`, User tab, field 141 (holiday period): passed
+
+Run on the simulator from the PC without adapter. The plan barred any batch while the tool was
+open on the service PC with the real adapter; the owner lifted that for this batch, the PC
+running it having no adapter and reaching only the simulator. State saved before the seeds;
+test value −34.2 °C (`0xfeaa`) on 2586; seeds: 283–288 at `35` = 27, 11, 26, 27, 11, 26 (the
+real read of the same day), and 64990–64993 removed (153 and 154 are empty on the real unit).
+
+| Step | Action | Tool shows | Frames in the log | As planned |
+|---|---|---|---|---|
+| 0 | connection proof | −34.2 °C | 2586 answered `aa fe`; no write | yes |
+| 2 | User, Read | 141: 27 Nov 26 to 27 Nov 26; 142 frost protection; no field 153 or 154 | `09 02` reads of 283–288 (`1b 00`, `0b 00`, `1a 00`, `1b 00`, `0b 00`, `1a 00`) and 317; 64990–64993 never asked; no write | yes |
+| 3 | 141: 19 Dec 26 to 03 Jan 27, one Write, Read | 19 Dec 26 to 03 Jan 27; no dialog | `ff 35 09 03 04 1b 01 13 00`, `… 1c 01 0c 00`, `… 1e 01 03 00`, `… 1f 01 01 00`, `… 20 01 1b 00`, in this order; 285 not written; no other write | yes |
+| 4 | 141: back to 27 Nov 26 to 27 Nov 26, one Write, Read | 27 Nov 26 to 27 Nov 26; no dialog | `… 1b 01 1b 00`, `… 1c 01 0b 00`, `… 1e 01 1b 00`, `… 1f 01 0b 00`, `… 20 01 1a 00`; 285 not written; no other write | yes |
+
+After step 4 the diff against the saved state listed only the seeds and the test value; the
+restore commands were sent and the diff then printed `identical`.
+
+Against ours: the tool writes the holiday period at `35` only, as six separate registers
+(day, month, two-digit year; start, then end), one `09 03` telegram per register, with the
+register and value bytes of our `fs1` Holiday messages (`50 23` with the check byte); one Write
+press sends every changed register in that order and leaves an unchanged one (the start year
+here) alone. Confirms the comparison's row for the holiday dates at `35`; our writes of the same
+registers at `75` still have no vendor counterpart. Not covered: what the real unit accepts, and
+in which order (the simulator takes any value).
+
+On 153 and 154: this window neither showed nor read the summer-time fields, so its Write cannot
+fill them. The real unit's window showed both fields, empty: the window version differs there,
+and a Write of the real User tab with those two fields shown stays untested.
+
+## The boiler's End user block on the real bus (1a), read with ebusd
+
+Read on 2026-12-19 by a stock ebusd with the read-only probe
+`docs/ebusd-test-session-2026-12-19/probe-08-eeprom/` (one `r1` message, no `--enablehex`): ebusd
+sent `31 08 50 00 05 68 06 03 42 00` and boiler `08` answered `00 3d 40 32 00 73` on every clean
+read of the window (15 and more, identical). EEPROM `0x300`–`0x304` = `3d 40 32 00 73`; the
+check byte computed over `0x300`–`0x303` (`eeprom_check`) is `0x73`, the stored `0x304`: the
+block is valid. Read in the tool's End user fields (vendor code only, not a definition yet):
+`0x300` 61 (normal flow setpoint), `0x301` 64 (setback flow setpoint), `0x302` 50 (DHW setpoint),
+`0x303` 0 (summer/winter byte); each inside the tool's field range. Boiler `18` not read.
