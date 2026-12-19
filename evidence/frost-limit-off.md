@@ -18,9 +18,11 @@ to 0.
 - **The tool reads it back as +1.0.** The simulator's trace of step 3 (the tool's own read, `09 02`,
   not a request of these definitions): `ff 35 0902 03 be 02 02 / 02 0a 00`, twice (11:34:13 and
   11:34:21), with the field showing "Off".
-- **Our read refused it until 3.9.0.** With the read line's range −20 to 0, ebusd v26.1 (stock and
-  the fork's `v26.1-weishaupt.2`) answered a read of `b2 be 02` → `0a 00` with `ERR: argument value
-  out of valid range`, so a unit set to "off" gave no value at all.
+- **Our read refused it until 3.9.0.** With the read line's range −20 to 0 (the lot files of the
+  3.9.0 candidate before this change, as in 3.8.0), ebusd v26.1, stock `john30/ebusd:v26.1` and the
+  fork's `v26.1-weishaupt.2`, refused the injected answer `31 35 50 22 03 b2 be 02` / `02 0a 00`
+  (and the same at `f5`) with `ERR: argument value out of valid range` (2026-12-19), so a unit set
+  to "off" gave no value at all.
 - **3.9.0 decodes it.** The read line takes −20 to 1 (step 0.5), the write line keeps −20 to 0.
   Decoding test on 2026-12-19 with the compiled 3.9.0 lot files, `scripts/fixtures.py` decoding
   injected telegrams (record bytes check left out, see "Fixtures"): `b2 be 02` → `0a 00` reads
@@ -35,8 +37,9 @@ Metadata: the field keeps the write range (−20 to 0) and carries `off = 1.0`;
 `scripts/metadata.py` refuses a read line wider than its write line except by `off`. The bridge
 weishaupt2mqtt 0.4.7 passes `off` in its descriptor and refuses a write of +1.0 (out of range).
 
-Not changed: the heating modules' read-only copy of the register (`wtc_inc.tsp`, `CrcRead`), which
-answers another value on the third circuit; nothing says how they show "off".
+Register 702 is defined on the room units only. `wtc_inc.tsp` still holds an older read-only
+model of it (`FrostProtectionLimitTemp is CrcRead<otemp10>`), which no lot file uses: it emits
+nothing (the translation check of 2026-12-19 found its comment in no CSV). To remove after 3.9.0.
 
 ## Fixtures
 
