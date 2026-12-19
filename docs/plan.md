@@ -2033,6 +2033,10 @@ The vendor's network gateway, studied for replacing it and for running beside it
   status (wording accepted by the owner). Clients unchanged (they ignore the key); the add-on
   stays on 3.0.1. *Next for the clients:* the integration reads `absent_below` instead of its
   constant, the bridge maps a value below it to `null`.
+- **Integration 2.6.0 out, 2026-12-19 (owner's word):** `ha-weishaupt` v2.6.0 (`bca8659`), definitions 3.9.0
+  vendored (holiday years as settings, `HistorySelector`, the frost limit's `off`, WRSol collector power and pump
+  speed) and the panel's Data logger tab (Home Assistant's history, no bus traffic; fast sampling and the missing
+  graph channels are the next steps).
 - **Clients of 3.1.2 out, 2026-12-16 (owner's word):** add-on 0.2.2 on `aghulas/ha-addons` `weishaupt`
   (`29a5537`: definitions 3.1.2, bridge 0.2.1 unchanged), integration `ha-weishaupt` v2.1.1 (`c6c02de`,
   definitions 3.1.2 vendored: `ob/SensorValues`, `ob/PumpLoad`, pressure device class for bar and mbar).
