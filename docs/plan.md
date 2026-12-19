@@ -1481,7 +1481,10 @@ lets it into `weishaupt`: [test-channel.md](test-channel.md).
   `test-channel` (weishaupt2mqtt, bridge 0.5.0 prepared 2026-12-19: definitions 3.9.0 bundled, tests
   on its metadata and fixtures) and `weishaupt2mqtt-test-channel` (ha-addons, add-on 0.6.0 prepared
   2026-12-19: bridge 0.5.0, definitions 3.9.0, test definitions `3.10.0-test.1` baked in); the
-  SHA-256 pinned there are those of the local builds of both releases, not published.
+  SHA-256 pinned there are those of the local builds of both releases, not published. Rebuilt the
+  same day on 3.9.0 with the holiday years and the 7 K bound: `weishaupt-test` rebased again
+  (no conflict), the bridge's `test-channel` carries 0.4.7's tests, and the add-on 0.6.0 sits on
+  0.5.2 (stable 3.9.0 for the Christmas-holiday writes ships first, without the test channel).
 - **Installation report**: `schemas/installation-report.schema.json` takes the bridge's section
   `raw.hypotheses`. The integration passes the bridge's `raw` whole into the report file (checked
   in `report.py`), so the section reaches the posted report; its issue text (summary) does not
