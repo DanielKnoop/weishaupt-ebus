@@ -347,3 +347,20 @@ of the tool's window, met through the way the test selected: **a user who picks 
 of a year after the window has been reopened writes the year plus 99** (126 for 2027), while the
 screen shows the intended year. No check in the Write path refuses it. *Seen once on the simulator;
 the duplicate list read from the controls, the write in the log.*
+
+**W8 run again: passed.** On the owner's yes, after a simulator restart and the tool's reconnection
+(Interface, eBUS, Close; W-EA/Modem, Mobile, Connect; Busscan), with the same seeds and the test
+value −34.4 °C (`0xfea8`), seen on screen before step 1. The room-unit window, opened fresh, showed
+153 and 154 empty; its year combos held 199 entries again, so **the list is doubled on every
+opening, not only on a reopening**. Each value was now selected at its first occurrence and its
+position checked before the Write.
+- Step 1, Read: 141 27 Nov 26 to 27 Nov 26, 153 and 154 empty, no write, no dialog.
+- Step 2, 141 to 19 Dec 26 to 03 Jan 27, one Write: `ff 35 09 03 04 1b 01 13 00`, `… 1c 01 0c 00`,
+  `… 1e 01 03 00`, `… 1f 01 01 00`, `… 20 01 1b 00`, in this order; 285 not written; no write to
+  64990–64993, to 2418 or to another address; no dialog; the Read showed the new dates and 153, 154
+  still empty.
+- Step 3, back to 27 Nov 26 to 27 Nov 26, one Write: 283 = 27, 284 = 11, 286 = 27, 287 = 11, 288 =
+  26, the same pattern; nothing else.
+
+State restored, compared `identical`. W8's result stands on two runs: empty summer-time fields are
+not written by a holiday-only Write; the holiday registers go out as in W7.
