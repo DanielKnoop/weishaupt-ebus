@@ -69,3 +69,25 @@ After the Write, 385 is empty and disabled. Why the tool shows no item for 1 is 
 catalogue's list for 296 is heavy/light, which would put 1 at "light".
 
 Restored by the console (296, 702, 1711, 2417): `identical` to the state before W2.
+
+## W2, second run (owner's choice after the stop): passed
+
+Same field, with the write into 296 now expected; test value −33.7 °C (`0xfeaf`). Values chosen
+with the keyboard and checked on the screen before each Write.
+
+| Step | Action | Tool shows | Frames in the log | As planned |
+|---|---|---|---|---|
+| 0 | connection proof | −33.7 °C | `09 02` reads of 2586 answered `af fe`; no write | yes |
+| 1 | Engineer HC, Read | 382 = 0 | reads only | yes |
+| 2 | 382: 0 → −5, Write, Read | −5; 385 empty and disabled after the Write; no dialog | `af 06 00 00` (1711 = 0), `be 02 ce ff` (702 = −50), `28 01 00 80` (296 = `0x8000`, was 1), `71 09 ff 00` (2417 = `0x00ff`) | yes (the 296 write reproduced) |
+| 3 | 382: −5 → off, Write, Read | Off; no dialog | `be 02 0a 00` only (702 = +10) | yes |
+| 4 | 382: off → 0, Write, Read | 0; no dialog | `be 02 00 00` only | yes |
+
+Confirmed against ours (`fs1/FrostProtectionLimitTemp`, signed tenths, −20 … 0): the value bytes
+of −5 and 0 are ours. **"Off" is stored as +1.0 °C (`0a 00`)**, outside our range: neither our
+definition nor the bridge can write it, and a reading of +1.0 is "off" in the tool's list. Only the
+first Write of the tab wrote the fields it showed empty; the next two wrote the changed field alone
+(296, 1711 and 2417 then held the tool's own values).
+
+After step 4 the state differed from the state before the run in 296, 1711 and 2417 only; restored
+by the console: `identical`.
