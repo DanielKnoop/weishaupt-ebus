@@ -300,6 +300,10 @@
         "source": { "type": "string", "pattern": "^[0-9a-f]{2}$" },
         "runtime_checksum": { "type": "boolean" },
         "risk": { "enum": ["comfort", "regulation"] },
+        "level": {
+          "description": "ebusd user level of the write line: ebusd writes it only for a client granted that level (--accesslevel).",
+          "const": "install"
+        },
         "proof": { "enum": ["captured", "change-observed", "family"] },
         "proof_slot": { "type": "string", "minLength": 1 },
         "open": {
@@ -407,8 +411,12 @@
         "compose": { "type": "boolean" },
         "vendor_codes": { "$ref": "#/$defs/vendorCodes" },
         "status": {
-          "description": "Test channel only: the meaning comes from the vendor's software, not from a display comparison; read only.",
+          "description": "The meaning comes from the vendor's software, not from a display comparison; read only.",
           "const": "hypothesis"
+        },
+        "level": {
+          "description": "ebusd user level of every line of the message: only a client granted it sees the message (a hypothesis).",
+          "const": "NOT_YET_CONFIRMED"
         },
         "hypothesis": { "$ref": "#/$defs/hypothesis" },
         "fields": {

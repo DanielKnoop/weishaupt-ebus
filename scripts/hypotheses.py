@@ -7,9 +7,10 @@ them off the stable channel.
 
 A hypothesis is a read-only message whose meaning comes from the vendor's software (the service
 tool's code and forms, the simulator replaying a recorded bus, the vendor's memory map) and that
-no display comparison or established reading has confirmed. It is published only on the test
-channel (the branch `weishaupt-test` of the fork, released as a GitHub pre-release
-`weishaupt-<version>-test.<n>`), never on `weishaupt`.
+no display comparison or established reading has confirmed. It is published on `weishaupt` at
+the ebusd user level NOT_YET_CONFIRMED, hidden from every client not granted that level (before
+the transition release, the first stable one with the levels, on the test channel: the branch
+`weishaupt-test` of the fork, released as a GitHub pre-release `weishaupt-<version>-test.<n>`).
 
 The records live in hypotheses/test-channel.toml of this repository; a sidecar entry of the test
 branch names one by `hypothesis = "<id>"` and carries `status = "hypothesis"`. scripts/metadata.py
@@ -17,13 +18,18 @@ uses this module:
 
   - on every channel, the records are checked (keys, status, sources that exist in this
     repository, at least one primary source);
-  - on the stable channel (DEFS_CHANNEL unset or "stable"), an entry with status "hypothesis"
-    fails, whatever the branch: a hypothesis that rides along on a merge stops the check;
-  - on the test channel (DEFS_CHANNEL=test, set by scripts/integrate.sh for a branch named
-    `*-test`), an entry with status "hypothesis" must name an open record of the same message and
+  - an entry with status "hypothesis" must name an open record of the same message and
     circuits, read only (no write line, no write conditions, not passive), and not one of the
     registers that need a write first (HISTORY_SELECTOR and the WRSol yield reads); every open
-    record must be on an entry, and a confirmed or refuted one on none.
+    record must be on an entry (on the test channel, and on a stable branch that has at least one
+    hypothesis entry), and a confirmed or refuted one on none;
+  - on the stable channel (DEFS_CHANNEL unset or "stable", the branch `weishaupt`), every line of
+    a hypothesis message must carry the ebusd level NOT_YET_CONFIRMED, so that only a client
+    granted that level sees it (AGENTS.md rule 3); the test channel (DEFS_CHANNEL=test, set by
+    scripts/integrate.sh for a branch named `*-test`, until the transition release) also
+    takes a hypothesis without it;
+  - on every channel, a line with NOT_YET_CONFIRMED belongs to a hypothesis, and the level
+    install sits only on the write line of a setting of risk class regulation.
 
 HYPOTHESES_FILE  the records (default: hypotheses/test-channel.toml of the workbench)
 DEFS_CHANNEL     stable (default) or test
@@ -46,6 +52,12 @@ KEYS = {"id", "status", "batch", "circuits", "message", "register", "claim", "so
 REQUIRED = ("id", "status", "circuits", "message", "register", "claim", "sources", "expect", "compare",
             "targets")
 ID_RE = re.compile(r"h[0-9]{3}")
+# ebusd user levels of the definitions (a line's level column; a client sees a line only when
+# granted its level): install on the write line of a setting the panel shows only on its
+# installer level, NOT_YET_CONFIRMED on every line of a hypothesis. Both are upstream names.
+INSTALL = "install"
+UNCONFIRMED = "NOT_YET_CONFIRMED"
+LEVELS = ("", INSTALL, UNCONFIRMED)
 # Registers a device answers only after a write of the tool: the history entry selector 2970
 # and the entries 2971-2979 it selects (room unit, system manager, WRSol), the WRSol's daily and
 # monthly yields 1620 and 1640 (evidence vendor-tool-simulator-2026-12-18, batch 5).
@@ -167,10 +179,6 @@ def check_entries(side, msgs, resolved):
         where = f"entry {n} ({e.get('message') or e.get('pattern')})"
         if e.get("status") != "hypothesis":
             bad.append(f"{where}: status, when present, is \"hypothesis\""); continue
-        if ch != "test":
-            bad.append(f"{where}: a hypothesis on the {ch} channel (only the test channel, DEFS_CHANNEL=test, "
-                       "takes one; promote it with an evidence record first: docs/test-channel.md)")
-            continue
         hid = e.get("hypothesis")
         h = records.get(hid)
         if h is None:
@@ -193,6 +201,9 @@ def check_entries(side, msgs, resolved):
                 bad.append(f"{key}: a hypothesis with a write line in the CSV")
             if m["passive"] or not m["read"]:
                 bad.append(f"{key}: a hypothesis is a read the bus answers, not a passive message")
+            if ch != "test" and any(lv != UNCONFIRMED for lv in m.get("levels", {}).values()):
+                bad.append(f"{key}: a hypothesis on the {ch} channel needs the level {UNCONFIRMED} on every line, "
+                           "so that only a client granted it sees the message (docs/test-channel.md)")
             reg = register_of(m)
             if reg is None:
                 bad.append(f"{key}: a hypothesis reads one register (50 22 or 09 02)")
@@ -200,13 +211,43 @@ def check_entries(side, msgs, resolved):
                 bad.append(f"{key}: reads register {reg}, hypothesis {hid} says {h.get('register')}")
             elif reg in NEEDS_WRITE:
                 bad.append(f"{key}: register {reg} needs a write of the tool first")
-    if ch == "test":
+    # every open record on an entry: on the test channel, and on a branch that carries hypotheses
+    # (a sidecar without any, as `weishaupt` before the levels, is checked as it was)
+    if ch == "test" or used:
         for hid, h in records.items():
             if h.get("status") == "open" and hid not in used:
                 bad.append(f"hypothesis {hid} is open and on no entry of the sidecar")
+    bad += level_problems(side, msgs, resolved)
     for hid, ns in used.items():
         if len(ns) > 1:
             bad.append(f"hypothesis {hid} is on entries {', '.join(map(str, ns))}: one entry per hypothesis")
+    return bad
+
+
+def level_problems(side, msgs, resolved):
+    """Problems of the ebusd levels of the lines (see LEVELS), on every channel."""
+    bad = []
+    hyp = {f"{c}/{e['message']}" for e in side.get("entry", []) if e.get("status") == "hypothesis" and "message" in e
+           for c in e.get("circuits", [])}
+    for key, m in msgs.items():
+        lv = m.get("levels", {})
+        for kind, level in sorted(lv.items()):
+            if level not in LEVELS:
+                bad.append(f"{key}: level {level!r} on the {kind} line: none, {INSTALL} or {UNCONFIRMED}")
+        if UNCONFIRMED in lv.values():
+            if key not in hyp:
+                bad.append(f"{key}: level {UNCONFIRMED} on a message that is no hypothesis: an established message "
+                           "has no level on its read line")
+            elif any(level != UNCONFIRMED for level in lv.values()):
+                bad.append(f"{key}: level {UNCONFIRMED} on some lines only: on every line of a hypothesis")
+        for kind in ("r", "u"):
+            if lv.get(kind) == INSTALL:
+                bad.append(f"{key}: level {INSTALL} on the {kind} line: only a write line carries it, reads stay public")
+        if lv.get("w") == INSTALL:
+            w = resolved.get(key, {}).get("e", {}).get("write")
+            if w is not None and w.get("risk") != "regulation":
+                bad.append(f"{key}: level {INSTALL} on the write line of a setting of risk class {w.get('risk')}: "
+                           "an installer setting is regulation")
     return bad
 
 

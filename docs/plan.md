@@ -1267,6 +1267,39 @@ Owed in passing (from earlier items): announce 3.6.0 on `#1`; francisdb's repair
 write) wait for a capture; the bridge / integration installation reports aim WRSol reads at `15`
 only and should follow the scanned address (`fc`, `06`, `16`).
 
+### Access levels (decided 2026-12-19; fork branch `study/auth-levels`, not pushed, not released)
+
+The owner's decisions on the study of 2026-12-19 (four tiers, from the panels' own levels: the
+room unit, module and system manager open a user level on a short press of the menu key and an
+installer level when it is held 3 s, no code; manuals 83277504 p. 30/34, 83258404):
+
+| Tier | Contents | ebusd level |
+|---|---|---|
+| user | reads, comfort settings, programs, holiday dates and level (now comfort) | none |
+| settings | slope, frost room temperature, summer / winter changeover, date and time (39 rows; regulation, confirmation as today) | none |
+| installer | the 40 settings behind the 3 s hold and `ka/DHWSetpoint` (572, now regulation) | `install`, write lines only (`crcwi`, Vaillant's `wi_1`) |
+| experimental | hypotheses h001–h005, whole message | `NOT_YET_CONFIRMED` |
+
+`service` stays free for the boiler's code 11 (nothing writable behind it today). Rule 3 now
+lets a read-only hypothesis onto `weishaupt` at `NOT_YET_CONFIRMED` (AGENTS.md, test-channel.md);
+`weishaupt-test` retires with the transition release, 3.10.0 itself. A hypothesis about a field of an
+established WCM register uses the service read `09 02` under another ID. `scripts/check.sh`
+step 5 loads the tree without `--checkconfig` (`fixtures.py load`): a duplicate ID fails there.
+Metadata: `write.level` (`install`) and the message's `level` (`NOT_YET_CONFIRMED`), optional,
+derived from the CSV.
+
+Order (the add-on must grant the levels before a definitions release carries them, or the 41
+installer settings stop being writable on an installation that updates the definitions alone):
+1. bridge: start the internal ebusd with `--accesslevel=install` when installer writes are on,
+   `install;NOT_YET_CONFIRMED` with a new option for experimental reads (replacing
+   `definitions_channel`); installer gate on `write.level == "install"` (fallback `risk` for an
+   older file); hypotheses read only, never polled; add-on release;
+2. the HA integration: installer entities from `write.level`; holiday entities move to the user
+   side (risk comfort), `ka/DHWSetpoint` to the installer side; hypotheses disabled by default;
+3. definitions **3.10.0** (fork commits 2349fe6, fb665a1, e63c82e on `b02cfe0`) with release
+   notes for stock ebusd users (`--accesslevel=install` for installer writes, how to see the
+   hypotheses).
+
 ### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18) — released as 3.7.0
 
 Owner's decision (option A of three): `ga12/InstallerParameters3` reads EEPROM `0x1c`–`0x24`
