@@ -1,4 +1,4 @@
-"""Unit tests for the test channel's hypotheses (scripts/hypotheses.py, scripts/metadata.py,
+"""Unit tests for the hypotheses and the ebusd levels (scripts/hypotheses.py, scripts/metadata.py,
 schemas/metadata.schema.json, docs/test-channel.md).
 
 Run with:
@@ -163,6 +163,71 @@ class TestHypotheses(unittest.TestCase):
         self.assertTrue(records)
         self.assertTrue(all(h["register"] not in hy.NEEDS_WRITE for h in records.values()))
 
+    # --- levels (AGENTS.md rule 3: a hypothesis on weishaupt at NOT_YET_CONFIRMED) -------------
+
+    def leveled(self, csv=CSV_MODE):
+        return csv.replace(",ka,,Mode,", ",ka,NOT_YET_CONFIRMED,Mode,")
+
+    def install(self, kind="w"):
+        """The sample's BlockingTime with the level install on its line of kind."""
+        def patched(base):
+            return base.replace(f"{kind},ka,,BlockingTime,", f"{kind},ka,install,BlockingTime,")
+        return patched
+
+    def problems_tree(self, channel, transform, entry=ENTRY, csv_extra=None, side_patch=None):
+        self.write(csv_extra=self.leveled() if csv_extra is None else csv_extra, entry=entry)
+        for tree in (self.en_tree, self.fr_tree):
+            path = os.path.join(tree, md.LOT, "15.w.ka.csv")
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(transform(text))
+        if side_patch:
+            with open(self.sidecar, encoding="utf-8") as f:
+                text = f.read()
+            with open(self.sidecar, "w", encoding="utf-8") as f:
+                f.write(side_patch(text))
+        env = {"HYPOTHESES_FILE": self.records}
+        with patch.dict(os.environ, env):
+            os.environ.pop("DEFS_CHANNEL", None)
+            if channel:
+                os.environ["DEFS_CHANNEL"] = channel
+            msgs, _, _ = md.read_tree(self.en_tree)
+            return md.resolve(md.load(self.sidecar), msgs)[1]
+
+    def test_stable_channel_takes_a_leveled_hypothesis(self):
+        self.assertEqual(self.problems(None, csv_extra=self.leveled()), [])
+        self.assertEqual(self.problems("stable", csv_extra=self.leveled()), [])
+
+    def test_test_channel_takes_both(self):
+        self.assertEqual(self.problems("test", csv_extra=self.leveled()), [])
+        self.assertEqual(self.problems("test"), [])
+
+    def test_the_level_on_a_message_that_is_no_hypothesis(self):
+        p = self.problems("test", csv_extra=self.leveled(), entry="")
+        self.assertProblem(p, "ka/Mode: level NOT_YET_CONFIRMED on a message that is no hypothesis")
+
+    def test_an_unknown_level(self):
+        p = self.problems(None, csv_extra=CSV_MODE.replace(",ka,,Mode,", ",ka,expert,Mode,"))
+        self.assertProblem(p, "level 'expert' on the r line")
+
+    def test_install_on_the_write_line_of_a_regulation_setting(self):
+        self.assertEqual(self.problems_tree(None, self.install("w")), [])
+
+    def test_install_on_a_read_line(self):
+        self.assertProblem(self.problems_tree(None, self.install("r")),
+                           "ka/BlockingTime: level install on the r line")
+
+    def test_install_on_a_comfort_setting(self):
+        p = self.problems_tree(None, self.install("w"),
+                               side_patch=lambda t: t.replace('risk = "regulation"', 'risk = "comfort"', 1))
+        self.assertProblem(p, "level install on the write line of a setting of risk class comfort")
+
+    def test_open_records_on_a_stable_branch_with_hypotheses(self):
+        recs = record() + record().replace('"h001"', '"h002"', 1)
+        self.assertProblem(self.problems(None, csv_extra=self.leveled(), records=recs),
+                           "hypothesis h002 is open and on no entry")
+
     # --- the built file -------------------------------------------------------------------------
 
     def build(self, channel):
@@ -195,11 +260,64 @@ class TestHypotheses(unittest.TestCase):
                             os.path.join(SCHEMAS, "metadata.schema.json"), out], capture_output=True, text=True)
         self.assertEqual(v.returncode, 0, v.stdout + v.stderr)
 
-    def test_build_on_the_stable_channel_fails(self):
+    def test_build_on_the_stable_channel_fails_without_the_level(self):
         r, out = self.build(None)
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("a hypothesis on the stable channel", r.stdout)
+        self.assertIn("a hypothesis on the stable channel needs the level NOT_YET_CONFIRMED", r.stdout)
         self.assertFalse(os.path.exists(out))
+
+    def test_build_on_the_stable_channel_with_the_levels(self):
+        self.write(csv_extra=self.leveled())
+        for tree in (self.en_tree, self.fr_tree):
+            path = os.path.join(tree, md.LOT, "15.w.ka.csv")
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text.replace("w,ka,,BlockingTime,", "w,ka,install,BlockingTime,"))
+        out = os.path.join(self.root, "meta.json")
+        env = dict(os.environ, EVIDENCE_DIR=self.ev_dir, HYPOTHESES_FILE=self.records)
+        env.pop("DEFS_CHANNEL", None)
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "metadata.py"), "build", self.sidecar,
+                            self.en_tree, out, "--version", "1.1.0", "--commit", "abcdef1",
+                            "--lang", f"fr={self.fr_tree}"], capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(out, encoding="utf-8") as f:
+            doc = json.load(f)
+        self.assertNotIn("channel", doc["definitions"])
+        m = doc["messages"]["ka/Mode"]
+        self.assertEqual((m["status"], m["level"]), ("hypothesis", "NOT_YET_CONFIRMED"))
+        self.assertEqual(doc["messages"]["ka/BlockingTime"]["write"]["level"], "install")
+        self.assertNotIn("level", doc["messages"]["ka/PumpState"])
+        v = subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate-schema.py"),
+                            os.path.join(SCHEMAS, "metadata.schema.json"), out], capture_output=True, text=True)
+        self.assertEqual(v.returncode, 0, v.stdout + v.stderr)
+
+
+class TestPlainLoad(unittest.TestCase):
+    """scripts/fixtures.py load: ebusd started once per file set with no injection, load errors fail."""
+
+    def test_load_runs_ebusd_and_reports_a_duplicate(self):
+        sys.path.insert(0, SCRIPTS)
+        import fixtures
+        with tempfile.TemporaryDirectory() as tmp:
+            write_tree(tmp, SAMPLE_CSV_KA)
+            logs = {"ok": "[main notice] ebusd 26.1 started\n[main notice] ebusd stopped\n",
+                    "dup": "[main error] error reading config files from /cfg/: ERR: duplicate entry, last error: "
+                           "wolf/15.w.ka.csv:3: ERR: duplicate entry, duplicate ID\n[main notice] ebusd stopped\n"}
+            calls = []
+
+            def fake(cmd, **kw):
+                calls.append(cmd)
+                return subprocess.CompletedProcess(cmd, 0, logs[self.case], "")
+            with patch.object(fixtures.subprocess, "run", side_effect=fake), \
+                    patch.object(fixtures.sys, "platform", "linux"), patch.object(fixtures.os, "access", return_value=True):
+                self.case = "ok"
+                self.assertEqual(fixtures.load_check(tmp, "/bin/ebusd"), ([], 1))
+                self.assertEqual(len(calls), 1)
+                self.assertNotIn("--checkconfig", calls[0])
+                self.case = "dup"
+                bad, _ = fixtures.load_check(tmp, "/bin/ebusd")
+                self.assertTrue(any("duplicate ID" in b for b in bad), bad)
 
 
 class TestReportSection(unittest.TestCase):

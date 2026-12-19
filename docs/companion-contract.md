@@ -300,6 +300,7 @@ a message of kind `setting` or `program_slot`; the keys are the same.
 | `source` | source address of the captured write. `ff`: the setting is taken over only from the address of the vendor service tool, send with `write -s ff`. `31`: captured from ebusd's own address; not proven from another one |
 | `runtime_checksum` | `true`: the telegram needs the register checksum computed at run time, that is an ebusd build with john30/ebusd#1825. A stock ebusd loads the message and sends a wrong checksum |
 | `risk` | `comfort`: may be written directly once writes are enabled. `regulation`: only after a confirmation that shows current value, new value and range. Structural settings are never writable and never appear here |
+| `level` | (from the access levels, see "Access levels") `install`: the write line carries the ebusd user level `install`; ebusd writes it only for a client granted that level (`--accesslevel=install`, or an ACL user with it), and refuses it to any other as if the write did not exist. Only with `risk` `regulation`. Absent: every client may write it |
 | `proof` | `captured`: write telegram captured, acknowledged, and the register read back with the same value. `change-observed`: in addition a change of value was seen on the bus and read back. `family` (program slots only, from 0.5.6): a change was observed on another slot of the same program and device, named by `proof_slot`; same codec and register scheme. The captured slot itself shows `change-observed` |
 | `proof_slot` | with `family`: the name of the captured slot |
 | `open` | questions that may still remove or qualify the setting; `copy-in-use` (used through 1.3.0, cleared in 1.3.1 once active-heating tests established that regulation follows the room-unit `fs` copy): a room unit and its heating module both answer this register as independent stores; `meaning` (from 0.5.11): the write is proven but what the value holds is not (the control variation of the room units, a number whose values have no established name; the third register of the holiday dates carried it until its meaning, the year, was established on 2026-11-29), so an interface should not offer it without saying so |
@@ -311,8 +312,11 @@ Range and step are those of the field (`min`, `max`, `step`), or of the write co
 the field has none. Nothing is written while the vendor service tool is connected: it uses
 the same source address.
 
-Risk class `comfort`: the normal and setback room setpoints, the hot-water setpoint and the
-program slots, on every device that writes them; every other written setting is `regulation`.
+Risk class `comfort`: the normal and setback room setpoints, the hot-water setpoint of the room
+units, the program slots and the holiday dates and level (the panel's user menu), on every device
+that writes them; every other written setting is `regulation` (with the access levels, the
+system manager's hot-water setpoint, on its installer level, moves from `comfort` to
+`regulation`, and the holiday dates and level from `regulation` to `comfort`).
 A program slot is written whole (end, start and their enable flags, one telegram per slot) and
 bounded by its type; it never appears in `open.range` or `open.step`.
 
@@ -601,14 +605,37 @@ Where no record establishes a value, the metadata has none; `open` lists the key
   `ChangeOverTime`, `RegulationP`, `RegulationI`, `SwitchOnRuntime`): one unit of the
   register.
 
-## Hypotheses (test channel)
+## Access levels
 
-A pre-release `weishaupt-<x.y.z>-test.<n>` of the branch `weishaupt-test` ([test-channel.md](test-channel.md))
-carries, beside the messages of the stable release it builds on, messages whose meaning is a
-**hypothesis**: read only, taken from the vendor's software, not established. Its file has:
+ebusd hides a CSV line that carries a user level from every client not granted that level
+(`--accesslevel=<list>`, `;`-separated, whole names; or an ACL user). The definitions use two
+upstream names, no hierarchy between them:
 
-- `definitions.channel`: `"test"`. Absent on a stable release, which never has the keys below.
-- on each such message `status: "hypothesis"` and `hypothesis`: `id` (`h001` …), `claim` (one
+| Level | On | Meaning | Client list |
+|---|---|---|---|
+| none | every read, the comfort settings and the settings of the panel's user level | every client | — |
+| `install` | the write line of the settings the panel shows only on its installer level (menu key held 3 s): `write.level` | installer writes | `install` |
+| `NOT_YET_CONFIRMED` | every line of a hypothesis: the message's `level` | experimental reads | `install;NOT_YET_CONFIRMED` (or `NOT_YET_CONFIRMED` alone) |
+
+The read of an `install` setting stays public. A client without `install` does not see the
+write line (`write` by name fails as if it were read only); one without `NOT_YET_CONFIRMED` does
+not see the message at all (`find`, `read`, MQTT, Home Assistant discovery). A consumer that
+starts ebusd itself passes the list matching its switches; `*` would also grant levels added
+later, and is not for an installation. A consumer that does not know the keys `write.level` and
+`level` ignores them: it then offers an `install` setting that its ebusd refuses unless granted
+the level.
+
+## Hypotheses
+
+A message whose meaning is a **hypothesis** (read only, taken from the vendor's software, not
+established; [test-channel.md](test-channel.md)) is in the stable release at level
+`NOT_YET_CONFIRMED`. Before the transition release (the first stable release with the levels),
+a pre-release `weishaupt-<x.y.z>-test.<n>` of the branch `weishaupt-test` could carry one without
+the level. The file has:
+
+- `definitions.channel`: `"test"` on a test pre-release only.
+- on each such message `status: "hypothesis"`, `level: "NOT_YET_CONFIRMED"` (on the stable
+  release), and `hypothesis`: `id` (`h001` …), `claim` (one
   sentence, English), `register`, `expect` (`range` with `unit`, or `values` raw → meaning;
   `read_here`: what the test installation answered), `compare` (`what` to compare on the panel,
   with `level`, `menu`, `code` where known), `targets` (`devices`, `software`, `note`), and
@@ -618,9 +645,9 @@ carries, beside the messages of the stable release it builds on, messages whose 
 
 A consumer that knows the key shows such a message as unverified ("à vérifier"), disabled by
 default, never as a setting it can write, and asks for the panel value of `compare`. One that does
-not know the key reads the message like any other: install a test release only where that is
-acceptable. The schema accepts the keys from the release that introduced the channel; an older
-copy of the schema rejects a test file.
+not know the key sees nothing of it as long as its ebusd is not granted `NOT_YET_CONFIRMED`. The
+schema accepts the keys from the release that introduced them; an older copy of the schema
+rejects a file that has them.
 
 ## Compatibility
 
