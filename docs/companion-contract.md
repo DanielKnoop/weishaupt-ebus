@@ -56,7 +56,10 @@ definitions    version, commit of the integration branch, messages (528), csv_li
                loaded_by_ebusd (605: with the files of the official configuration that the
                archive also holds, which have no metadata), sidecar_sha256
 languages      ["en", "fr"], or ["en", "fr", "de"] from the first release with German comments,
-               ["en", "fr", "de", "nl"] from the first release with Dutch comments
+               ["en", "fr", "de", "nl"] from the first release with Dutch comments,
+               ["en", "fr", "de", "nl", "pl", "it"] from 4.0.0. A client takes any further
+               two-letter code as it comes, and shows English where it has no text of its own
+               in a language
 status         { menus, labels, values }: "proposed" or "accepted", and the date of the
                acceptance (all three accepted by the owner of the project on 2026-11-18;
                `values`, the labels of the value-list entries, from release 0.5.0 on); they
@@ -452,7 +455,7 @@ prints for it and a label; the field names the lists its value is read in.
 |---|---|
 | `scheme` | key of `vendor_schemes`: the numbering of the codes |
 | `label`, `source` | what the list is, and the document and pages it is taken from |
-| `status` | `proposed`: the en and fr labels of the entries have not been accepted by the owner of the project yet and may change in a release of the third number; `accepted`. The de and nl labels follow `status.languages` |
+| `status` | `proposed`: the en and fr labels of the entries have not been accepted by the owner of the project yet and may change in a release of the third number; `accepted`. The labels of the other languages (de, nl, pl, it) follow `status.languages` |
 | `entries` | keyed by the raw value as a decimal string; `codes` lists every code the manual prints for that number (a boiler number may be both a warning W and a fault F: `["W15", "F15"]`), `label` says what it means |
 
 - **Lookup.** Look the raw value up in each list of the field's `code_lists`, in order; the

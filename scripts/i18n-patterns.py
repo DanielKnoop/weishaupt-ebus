@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the patterned entries of a translation file: weekly-program slots and fault-history
 slots (of the WTC-GB and of the oil WTC-OB), which differ only by a weekday and numbers. Languages: fr, de,
-nl.
+nl, pl, it.
 
   scripts/i18n-patterns.py <english csv tree> <lang>                   print the entries
   scripts/i18n-patterns.py <english csv tree> <lang> <translation.yaml>  rewrite them in the file
@@ -82,6 +82,36 @@ LANGS = {
         "fault": "foutgeheugen, plaats {n}",
         "oil_fault": "foutgeheugen, vermelding {n} in geheugenvolgorde: fout, bedrijfsfase, vermogen en branderlooptijd",
         "oil_fault_values": "foutgeheugen, vermelding {n} in geheugenvolgorde: druk, ventielen, temperaturen en branderstarts",
+    },
+    # Polish: written by the project in ordinary heating vocabulary; no Polish vendor manual was
+    # read (evidence/terms.md, "Polish terms", all proposed).
+    "pl": {
+        "days": ["poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"],
+        "heating_shared": "program grzewczy {n}, {day}, faza grzewcza {m}, tylko do odczytu: widziana jako faza grzewcza modułu pokojowego 1, zapisywana przez 35.w.fs1",
+        "heating": "program grzewczy {n}, {day}, faza grzewcza {m}",
+        "dhw_stored_shared": "program CWU zapisany w module pokojowym, {day}, przedział czasowy {m}, tylko do odczytu: widziany jako przedział czasowy modułu pokojowego 1, zapisywany przez 35.w.fs1",
+        "dhw_stored": "program CWU zapisany w module pokojowym, {day}, przedział czasowy {m}",
+        "circ_stored_shared": "program cyrkulacji zapisany w module pokojowym, {day}, przedział czasowy {m}, tylko do odczytu: widziany jako przedział czasowy modułu pokojowego 1, zapisywany przez 35.w.fs1",
+        "circ_stored": "program cyrkulacji zapisany w module pokojowym, {day}, przedział czasowy {m}",
+        "slot": "{day}, przedział czasowy {m}",
+        "fault": "pamięć błędów, pozycja {n}",
+        "oil_fault": "pamięć błędów, wpis {n} w kolejności zapisu: usterka, faza pracy, moc i czas pracy palnika",
+        "oil_fault_values": "pamięć błędów, wpis {n} w kolejności zapisu: ciśnienie, zawory, temperatury i starty palnika",
+    },
+    # Italian: written by the project in ordinary heating vocabulary; no Italian vendor manual was
+    # read (evidence/terms.md, "Italian terms", all proposed).
+    "it": {
+        "days": ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"],
+        "heating_shared": "programma di riscaldamento {n}, {day}, fase di riscaldamento {m}, sola lettura: risulta essere la fase dell'unità ambiente 1, scritta tramite 35.w.fs1",
+        "heating": "programma di riscaldamento {n}, {day}, fase di riscaldamento {m}",
+        "dhw_stored_shared": "programma ACS, memorizzato nell'unità ambiente, {day}, fascia oraria {m}, sola lettura: risulta essere la fascia oraria dell'unità ambiente 1, scritta tramite 35.w.fs1",
+        "dhw_stored": "programma ACS, memorizzato nell'unità ambiente, {day}, fascia oraria {m}",
+        "circ_stored_shared": "programma di ricircolo, memorizzato nell'unità ambiente, {day}, fascia oraria {m}, sola lettura: risulta essere la fascia oraria dell'unità ambiente 1, scritta tramite 35.w.fs1",
+        "circ_stored": "programma di ricircolo, memorizzato nell'unità ambiente, {day}, fascia oraria {m}",
+        "slot": "{day}, fascia oraria {m}",
+        "fault": "memoria guasti, posizione {n}",
+        "oil_fault": "memoria guasti, voce {n} in ordine di memoria: guasto, fase di funzionamento, potenza e tempo di funzionamento del bruciatore",
+        "oil_fault_values": "memoria guasti, voce {n} in ordine di memoria: pressione, valvole, temperature e avviamenti bruciatore",
     },
 }
 

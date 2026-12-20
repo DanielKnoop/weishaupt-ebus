@@ -581,6 +581,13 @@ class TestReleaseProvisional(unittest.TestCase):
 | c | nc | none | provisional |
 | d | nd | none | provisional |
 
+## Polish terms
+
+| English | Polish | Status |
+|---|---|---|
+| a | pa | proposed |
+| b | pb | proposed |
+
 ## Coverage
 
 | Kind | Strings | Vendor terms only | Provisional |
@@ -604,7 +611,7 @@ class TestReleaseProvisional(unittest.TestCase):
 
     def test_default_languages_include_dutch(self):
         with open(os.path.join(SCRIPTS, "release.sh"), encoding="utf-8") as f:
-            self.assertIn('LANGS="${RELEASE_LANGS-fr de nl}"', f.read())
+            self.assertIn('LANGS="${RELEASE_LANGS-fr de nl pl it}"', f.read())
 
     def test_each_language_counts_its_own_section(self):
         out = self._run("fr de nl")
@@ -614,6 +621,10 @@ class TestReleaseProvisional(unittest.TestCase):
 
     def test_dutch_alone(self):
         self.assertTrue(self._run("nl").startswith("Dutch: 3 terms"))
+
+    def test_polish_counts_its_section_and_italian_without_one_is_silent(self):
+        self.assertEqual(self._run("pl it"), "Polish: all terms proposed (2 listed in evidence/terms.md of the "
+                         "workbench), no Polish vendor manual read")
 
 
 class FixturesFileSetTest(unittest.TestCase):
