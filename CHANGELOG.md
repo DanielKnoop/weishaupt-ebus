@@ -66,6 +66,15 @@ What a user or client must change:
   the only ground is the vendor's symbol files and the automats' answers to established `50 00`
   reads of their EEPROM. **Owners of a WTC with automat 03.xx or 12.xx: please grant the level,
   compare with the display, and send what you see through the add-on 0.6.0 GitHub report.**
+- **Remote controls WCM-FB (software 26xx) get files of their own.** They scan with hardware
+  `0000`, so ebusd now loads `35.w.fs1.HW0000` / `75.w.fs2.HW0000` for them instead of the room-unit
+  files. Each holds every message of the room-unit file unchanged (same names and writes: a remote
+  control sees what it saw before), plus 120 hidden reads under `Fb` names in the service form
+  `09 02`, at `NOT_YET_CONFIRMED` (records h300 to h419). **No remote control has ever answered
+  these reads:** they rest on the vendor tool's remote-control form, on a third-party note that
+  26xx units are read with `09 02`, and on FS 2.0 room units answering `09 02` like `50 22`. FS 2.0
+  units (hardware `ffff`) keep their files and never load these reads. **Owners of a WCM-FB:
+  please grant the level and send what it reads through the add-on 0.6.0 GitHub report.**
 - **Metadata: two optional keys** (schema still 1, `docs/companion-contract.md`): `write.level`
   (`install`) on a write line that carries it, and the message's `level`
   (`NOT_YET_CONFIRMED`) on a hypothesis. The published `hypothesis` object names what it reads:

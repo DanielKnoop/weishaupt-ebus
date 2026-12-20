@@ -324,7 +324,9 @@ meaning comes from the vendor's service tool alone (its forms and symbol files),
 comparison has established it. Most answered on the test installation. The RAM bytes of the older
 gas automats (`ga315`, software 03.15; `ga12`, 12.00) were **never read anywhere**: no test
 installation has these automats, and the only ground is that they answer the established
-`50 00` reads of their EEPROM. If you own one, your read is the first. ebusd hides them from every client
+`50 00` reads of their EEPROM. If you own one, your read is the first. The same holds for the `Fb` reads of
+the remote controls WCM-FB (files `35.w.fs1.HW0000`, `75.w.fs2.HW0000`): no remote control has
+answered them; the FS 2.0 room units answer the same `09 02` requests. ebusd hides them from every client
 not granted that level (`find`, `read`, MQTT, Home Assistant discovery), so an installation sees
 nothing of them unless its owner asks. Their comments end with "hypothesis, not established";
 the metadata gives each one `status: "hypothesis"` and what to compare on the panel.
