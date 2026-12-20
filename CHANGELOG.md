@@ -15,7 +15,8 @@ published, and its hypotheses are here at the level. Same library as 3.9.0
 (`v0.31.0-weishaupt.3`).
 
 The Home Assistant integration up to 2.6.0 and the MQTT bridge up to 0.4.7 accept definitions
-below 4.0 only: releases that accept 4.x come with this one (see `docs/plan.md`).
+below 4.0 only. The add-on Weishaupt2MQTT 0.6.0 (bridge 0.5.0), which grants its ebusd `install`
+and accepts 4.x, ships before this release; the integration 2.7.0 with it (see `docs/plan.md`).
 
 What a user or client must change:
 
