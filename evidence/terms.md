@@ -1588,3 +1588,26 @@ provisional, as all German and Dutch strings.
 | ☑ | value `Light` | Light | Légère | Leicht | Licht |
 
 `ReducedOperation` uses the accepted labels of `Antifreeze` (Hors-gel) and `Setback` (Réduit).
+
+## WTC 15-A automat 03.06, `08.w.ga306.SW0306` (4.0.0-rc.3, proposed 2026-12-20)
+
+Record: [wtc15a-sw0306-third-party-reads.md](wtc15a-sw0306-third-party-reads.md). P31, P41, P51
+and P52 take the labels accepted for the same parameters of `08.w.ga12` / `08.w.ga315` and
+`08.w.ob`; nothing new there. **Proposed, not yet accepted by the owner** (status `provisional`
+until then; the metadata has no per-label status for field and entry labels, so the published
+file shows them like the accepted ones):
+
+| Where | en | fr | de | nl | pl | it |
+|---|---|---|---|---|---|---|
+| field `burnerstarts` (`fields.ga306_counters`) | Burner starts since reset (I40) | Démarrages brûleur depuis la remise à zéro (I40) | Brennerstarts seit Rücksetzung (I40) | Branderstarts sinds reset (I40) | Starty palnika od resetu (I40) | Avviamenti bruciatore dall'azzeramento (I40) |
+| field `burnerhours` (`fields.ga306_counters`) | Burner hours since reset (I41) | Heures brûleur depuis la remise à zéro (I41) | Brennerstunden seit Rücksetzung (I41) | Branderuren sinds reset (I41) | Godziny pracy palnika od resetu (I41) | Ore bruciatore dall'azzeramento (I41) |
+| entry `ga306/InstallerParameters6` | Flow limit, pump run-on and hot water | Limite de départ, post-fonctionnement circulateur et ECS | Vorlaufgrenze, Pumpennachlauf und Warmwasser | Vertrekgrens, pompnaloop en warm water | Granica zasilania, wybieg pompy i CWU | Limite di mandata, postcircolazione pompa e ACS |
+| entry `ga306/Counters` | Burner counters since reset (I40, I41) | Compteurs brûleur depuis la remise à zéro (I40, I41) | Brennerzähler seit Rücksetzung (I40, I41) | Brandertellers sinds reset (I40, I41) | Liczniki palnika od resetu (I40, I41) | Contatori bruciatore dall'azzeramento (I40, I41) |
+
+Six new comment strings, each language under its own heading at the end of `src/<lang>.yaml`
+("proposed 2026-12-20, not yet accepted"): the three message comments and the comments of P51,
+I40 and I41. New terms: "since reset" (« depuis la remise à zéro », "seit Rücksetzung", "sinds
+reset", "od resetu", "dall'azzeramento") and "info value" for I40 / I41 (« valeur
+d'information », "Anlagenwert", "installatiewaarde", "wartość informacyjna", "valore info"), the
+last as for `i40` / `i41` of `08.w.ob`. No vendor source for "since reset" in any language: the
+reporter's own wording (German "seit Reset"). Status: provisional.
