@@ -1372,7 +1372,7 @@ def main():
              f"({sum(1 for m in data['messages'].values() for f in m['fields'] if 'vendor_codes' in f)} fields), "
              f"{len(data['open']['vendor_codes'])} open" if "vendor_codes" in data["open"] else "")
           + cl_summary
-          + (f"; {len(data['open']['hypotheses'])} hypothesis messages (test channel)" if data["open"].get("hypotheses") else "")
+          + (f"; {len(data['open']['hypotheses'])} hypothesis messages (level NOT_YET_CONFIRMED)" if data["open"].get("hypotheses") else "")
           + (f"; curves {', '.join(data['curves'])} ({', '.join(data['curve_formulas'])})" if data.get("curves") else ""))
     if pos[0] == "check":
         return
