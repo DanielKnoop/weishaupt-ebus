@@ -50,11 +50,12 @@ updates to a candidate by itself; each of the three ways below is a choice, and 
   `--configpath` at the unpacked folder, as described in "Read with a plain ebusd" and "Read with
   the Home Assistant ebusd add-on" below. Back: point `--configpath` at the folder of the Latest
   release again.
-- **Add-on Weishaupt2MQTT 0.6.0 or later**: switch its option `definitions_preview` on (off by
-  default) and restart the add-on: it then runs the newest release candidate instead of the
-  definitions it was built with. Back: switch the option off and restart.
+- **Add-on Weishaupt2MQTT 0.6.1 or later** (0.6.0 carries no candidate): switch its option
+  `definitions_preview` on (off by default) and restart the add-on: it then runs the release
+  candidate it bundles instead of the stable definitions; the log's first lines say which set runs.
+  Back: switch the option off and restart.
 - **Home Assistant integration**: the candidate's metadata comes with the integration's beta,
-  2.7.0-beta.1: show the beta versions of the integration in the Marketplace and install that one.
+  2.7.0b1 (tag `v2.7.0b1`): show the beta versions of the integration in the Marketplace and install that one.
 
 Reports on a candidate, good or bad, are what decide the final release: see "Report a problem"
 (the add-on's GitHub report gathers everything a report needs).
