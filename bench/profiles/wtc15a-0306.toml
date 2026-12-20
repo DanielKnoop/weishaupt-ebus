@@ -1,0 +1,34 @@
+# A gas WTC 15-A (automat software 03.06, hardware 03.01), single boiler, no system manager
+# (wtc15a-sw0306-third-party-reads, third-party data). The answers of f6 to the three memory
+# reads are the record's bytes (circuit ga306 of evidence/fixtures.toml).
+#
+# What the record does not give, and how the profile handles it:
+# - The identification answers: the record has the scan result only (W, 0306, 0301 at 08 and at
+#   f6). Composed from the raw answers of the WTC 15-A 03.15/03.01 on record (wtc15a-0315-fs),
+#   with software 03 06 in place of 03 15; the non-printing fifth character of f6's ident
+#   ("WWST?") is taken from there too.
+# - The status broadcast from f1: no telegram of a 03.06 automat is on record. Not modelled, so
+#   nothing addresses 08 and plain --scanconfig would not scan it: the run scans 08 by name, as
+#   the release notice advises where no participant addresses it (wtc15a-0315-fs, run 2).
+# - The room unit (35, software 96.34) and the WRSol 2.40 at fc of that installation: no telegram
+#   of theirs is on record; the WRSol file's selection is run in wtc25a-0315-wrsol240-fc.
+
+name = "wtc15a-0306"
+equipment = "WTC 15-A (automat 03.06, HW 03.01), single boiler, no system manager"
+
+[[device]]
+slave = "08"
+ident = "0a 50 57 0f 00 0f b1 03 06 03 01"   # composed: the 03.15 answer with software 03 06
+[[device]]
+slave = "f6"                                  # the automat's second participant, where it was read
+circuits = ["ga306"]                          # reads: the record's three requests and answers
+ident = "0a 50 57 57 53 54 b1 03 06 03 01"   # composed: the 03.15 answer of f6 with software 03 06
+
+[[run]]
+scan = "08"                                   # --scanconfig=08: the file's reads then go to f6
+allowed_errors = []
+[run.files]
+"08" = "kromschroeder/08.w.ga306.SW0306.csv"  # selected by software 0306 (from 4.0.0)
+"f6" = ""                                     # f6 is not scanned, its reads answer
+[run.status]
+message = ""

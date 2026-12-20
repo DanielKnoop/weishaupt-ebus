@@ -2791,6 +2791,23 @@ readings = [
   { message = "OutsideTempCorrection", master = "14", slave = "37 00 11 15 fc fc", expect = { value = 0 }, note = "P20 0 K, as on the panel" },
 ]
 
+# wtc15a-sw0306-third-party-reads: memory reads of a gas WTC 15-A (automat software 03.06) at its
+# second participant f6, each beside a change made on the panel and restored (third-party data,
+# aghulas/weishaupt-ebus#5). Single boiler, no system manager.
+[[block]]
+evidence = "wtc15a-sw0306-third-party-reads"
+date = "2026-12-20"
+circuit = "ga306"
+where = "text"
+readings = [
+  { message = "InstallerParameters6", master = "d3 b2 17", slave = "00 23 02 ef 6e 82 54 54 54 43 1e 3c 62", expect = { firstbyte = 0, supplymaxtemp = 35, pumprunonheating = 3, dhwswitchdiff = "-5" }, note = "P31 35 °C and P51 -5 K, as on the panel" },
+  { message = "InstallerParameters6", master = "d3 b2 17", slave = "00 24 02 ef 6e 82 54 54 54 43 1e 3c 62", expect = { supplymaxtemp = 36 }, note = "P31 changed to 36 °C on the panel" },
+  { message = "InstallerParameters7", master = "e7 b2 23", slave = "00 0f 7f 04 00 37 50 51 34 0f 8f 09 01", expect = { firstbyte = 0, dhwloadtimemax = 55 }, note = "P52 changed to 55 min on the panel" },
+  { message = "InstallerParameters7", master = "e7 b2 23", slave = "00 0f 7f 04 00 3c 50 51 34 0f 8f 09 01", expect = { dhwloadtimemax = 60 }, note = "P52 back to 60 min" },
+  { message = "Counters", master = "68 b3 f0", slave = "00 03 ff 35 03 02 bb ed 28 3c 00 ff 00", expect = { firstbyte = 0, burnerstarts = 699, burnerhours = 237 }, note = "I40 699 and I41 237 h, as on the panel" },
+  { message = "Counters", master = "68 b3 f0", slave = "00 03 ff 35 03 02 bc ee 30 3c 00 ff 00", expect = { burnerstarts = 700, burnerhours = 238 }, note = "I40 700 and I41 238 h, as on the panel" },
+]
+
 # wtc15a-sw0315-third-party-data: the status broadcast of a gas WTC 15-A (automat software 03.15)
 # with one WCM-FS and no system manager, as Status of 08.w.ga315.SW0315; third-party data posted on
 # aghulas/ebusd-configuration#3. The seven received broadcasts with a verified eBUS check byte;
