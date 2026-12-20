@@ -74,7 +74,7 @@ def fork_binary():
     main checkout when this one is a git worktree)."""
     if os.environ.get("EBUSD_FORK_BINARY"):
         return os.environ["EBUSD_FORK_BINARY"]
-    arch = "aarch64" if platform.machine() in ("arm64", "aarch64") else "x86_64"
+    arch = "aarch64" if platform.machine() in ("arm64", "aarch64") else "amd64"
     name = f"ebusd-{FORK_RELEASE}-{arch}"
     roots = [ROOT]
     p = subprocess.run(["git", "-C", ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir"],
