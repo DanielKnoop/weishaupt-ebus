@@ -290,7 +290,8 @@ address, read-back, a confirmation for the settings that act on the regulation).
 
 ### What can be written
 
-The 93 settings by circuit and message name. *Values*: the range ebusd refuses to leave (`ERR:
+The 87 settings by circuit and message name (the six holiday dates of `fs2` are those of `fs1`,
+one period for both, written on `fs1`; their write lines stay in the CSV). *Values*: the range ebusd refuses to leave (`ERR:
 argument value out of valid range`, nothing sent), or the value list (an unknown entry: `ERR:
 element not found`). `*`: the range is in the metadata only (the CSV cannot carry it); ebusd does
 not refuse a value outside it. Until 3.8.0 the holiday years had no range (`none`); the Home
@@ -332,12 +333,12 @@ the workbench.
 | fs1, fs2, fs3 | `ControlVariation` | ConstantFlow, Outside, OutsideAndRoom, Room |  |  | `ff` | `install` |
 | fs1, fs2, fs3 | `DHWSetpoint` | 40 to 60 | 0.5 | °C | `ff` |  |
 | fs1, fs2, fs3 | `FrostProtectionLimitTemp` | -20 to 0 | 0.5 | °C | `ff` | `install` |
-| fs1, fs2, fs3 | `HolidayEndDay` | 1 to 31 | 1 |  | `ff` |  |
-| fs1, fs2, fs3 | `HolidayEndMonth` | 1 to 12 | 1 |  | `ff` |  |
-| fs1, fs2, fs3 | `HolidayEndYear` | 0 to 99 | 1 |  | `ff` |  |
-| fs1, fs2, fs3 | `HolidayStartDay` | 1 to 31 | 1 |  | `ff` |  |
-| fs1, fs2, fs3 | `HolidayStartMonth` | 1 to 12 | 1 |  | `ff` |  |
-| fs1, fs2, fs3 | `HolidayStartYear` | 0 to 99 | 1 |  | `ff` |  |
+| fs1, fs3 | `HolidayEndDay` | 1 to 31 | 1 |  | `ff` |  |
+| fs1, fs3 | `HolidayEndMonth` | 1 to 12 | 1 |  | `ff` |  |
+| fs1, fs3 | `HolidayEndYear` | 0 to 99 | 1 |  | `ff` |  |
+| fs1, fs3 | `HolidayStartDay` | 1 to 31 | 1 |  | `ff` |  |
+| fs1, fs3 | `HolidayStartMonth` | 1 to 12 | 1 |  | `ff` |  |
+| fs1, fs3 | `HolidayStartYear` | 0 to 99 | 1 |  | `ff` |  |
 | fs1, fs2, fs3 | `HolidayTempLevel` | Antifreeze, Setback |  |  | `ff` |  |
 | fs1, fs2, fs3 | `SwitchOnRuntime` | 0 to 240 | 15 | min | `ff` | `install` |
 <!-- SETTINGS-TABLE-END -->

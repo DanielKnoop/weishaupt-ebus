@@ -1351,7 +1351,9 @@ holiday and hot-water risk classes then disagree with the bridge's):
 4. the add-on rebuilt with definitions 4.0.0, installed together with (3).
 
 Release candidates first (owner, 2026-12-20): `weishaupt-4.0.0-rc.1` (rc.2… if needed), then the
-final 4.0.0. A candidate is a GitHub pre-release (`--prerelease --latest=false`); 3.9.0 stays
+final 4.0.0. rc.1 published 2026-12-20. rc.2 prepared the same day: `weishaupt-4.0` rebased on `weishaupt`
+`dc8625c` (one holiday period for `fs1` and `fs2`), Polish and Italian labels on the six `fs2` date
+entries, settings table of the notice regenerated (87 settings). A candidate is a GitHub pre-release (`--prerelease --latest=false`); 3.9.0 stays
 Latest. `scripts/release.sh` takes `<x.y.z>-rc.<n>` only from a branch other than `weishaupt` and
 `*-test`, and its notice carries the section "Testing the release candidate" (stock ebusd: the
 pre-release's archive as `--configpath`; add-on: `definitions_preview`, off by default; integration:
