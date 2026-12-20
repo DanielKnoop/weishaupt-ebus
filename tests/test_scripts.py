@@ -519,7 +519,7 @@ class TestSettingsTable(unittest.TestCase):
             msg("fs1", "ControlVariation", {"name": "value"}, ff),
             msg("ka", "CircWithLegionella", {"name": "value", "values": {"1": "on", "0": "off"}}, ff),
             msg("em2", "SupplyMaxTemp", {"name": "value", "divisor": 10, "unit": "°C", "min": 8, "max": 82,
-                                         "step": 0.5}, {"source": "31"}),
+                                         "step": 0.5}, {"source": "31", "level": "install"}),
             msg("fs1", "HCProgram1Mon1", {"name": "totime"}, {"source": "31"}, kind="program_slot"),
             {"circuit": "fs2", "name": "RoomNormalTemp", "kind": "setting", "fields": [{"name": "value"}]},
         ]}
@@ -527,11 +527,11 @@ class TestSettingsTable(unittest.TestCase):
     def test_rows_and_count(self):
         text, count = settings_table.table(self.meta())
         self.assertEqual(count, 6)  # program slot and read-only message left out
-        self.assertIn("| ka | `BlockingTime` | 0 to 30 | 1 | min | `ff` |", text)
-        self.assertIn("| fs1, fs3 | `RoomSetbackTemp` | 10 to 21.5 * | 0.5 | °C | `ff` |", text)
-        self.assertIn("| fs1 | `ControlVariation` | none |  |  | `ff` |", text)
-        self.assertIn("| ka | `CircWithLegionella` | off, on |  |  | `ff` |", text)
-        self.assertIn("| em2 | `SupplyMaxTemp` | 8 to 82 | 0.5 | °C | `31` |", text)
+        self.assertIn("| ka | `BlockingTime` | 0 to 30 | 1 | min | `ff` |  |", text)
+        self.assertIn("| fs1, fs3 | `RoomSetbackTemp` | 10 to 21.5 * | 0.5 | °C | `ff` |  |", text)
+        self.assertIn("| fs1 | `ControlVariation` | none |  |  | `ff` |  |", text)
+        self.assertIn("| ka | `CircWithLegionella` | off, on |  |  | `ff` |  |", text)
+        self.assertIn("| em2 | `SupplyMaxTemp` | 8 to 82 | 0.5 | °C | `31` | `install` |", text)
         self.assertNotIn("HCProgram", text)
 
 

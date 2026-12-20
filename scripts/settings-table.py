@@ -5,7 +5,8 @@ Sends nothing.
   scripts/settings-table.py <weishaupt-metadata-<version>.json>   > table.md
 
 One row per message name and range: the circuits that carry it, the values it takes (range or
-value list), the step, the unit and the source address the devices take it from. A range that
+value list), the step, the unit, the source address the devices take it from, and the ebusd
+access level its write line carries (`install`: written only by a client granted it). A range that
 only the metadata holds (the CSV cannot carry a fractional bound on an integer register) is
 marked with an asterisk: ebusd does not enforce it. A setting without a range is marked "none":
 its values have no established meaning. Program slots and the date and time broadcast are left
@@ -25,7 +26,7 @@ def row_of(m):
     w = m["write"]
     if f.get("values"):
         values = ", ".join(f["values"][k] for k in sorted(f["values"], key=int))
-        return values, "", "", w["source"]
+        return values, "", "", w["source"], w.get("level", "")
     if "min" in f and "max" in f:
         rng = f"{num(f['min'])} to {num(f['max'])}"
         step = f.get("step", 1 / f.get("divisor", 1))
@@ -33,8 +34,8 @@ def row_of(m):
         rng = f"{num(w['min'])} to {num(w['max'])} *"
         step = w.get("step", 1 / f.get("divisor", 1))
     else:
-        return "none", "", f.get("unit", ""), w["source"]
-    return rng, num(step), f.get("unit", ""), w["source"]
+        return "none", "", f.get("unit", ""), w["source"], w.get("level", "")
+    return rng, num(step), f.get("unit", ""), w["source"], w.get("level", "")
 
 
 def table(data):
@@ -47,11 +48,11 @@ def table(data):
         key = (m["name"],) + row_of(m)
         rows.setdefault(key, []).append(m["circuit"])
     order = {c: i for i, c in enumerate(["ka", "em1", "em2", "em3", "fs1", "fs2", "fs3"])}
-    lines = ["| Circuits | Message | Values | Step | Unit | Source |", "|---|---|---|---|---|---|"]
+    lines = ["| Circuits | Message | Values | Step | Unit | Source | Level |", "|---|---|---|---|---|---|---|"]
     for key in sorted(rows, key=lambda k: (min(order.get(c, 99) for c in rows[k]), k[0])):
-        name, values, step, unit, source = key
+        name, values, step, unit, source, level = key
         circuits = ", ".join(sorted(rows[key], key=lambda c: order.get(c, 99)))
-        lines.append(f"| {circuits} | `{name}` | {values} | {step} | {unit} | `{source}` |")
+        lines.append(f"| {circuits} | `{name}` | {values} | {step} | {unit} | `{source}` | {f'`{level}`' if level else ''} |")
     count = sum(len(c) for c in rows.values())
     return "\n".join(lines) + "\n", count
 
