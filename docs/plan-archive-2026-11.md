@@ -1,0 +1,1043 @@
+# Plan archive (2026-11 – 2026-12-01)
+
+Historical roadmap and milestone notes archived from [plan.md](plan.md).
+
+## Roadmap (2026-11-27)
+
+*State on 2026-12-01 (this paragraph replaces the one of 2026-11-27; the numbered items below keep
+their history):* deployed are the definitions `weishaupt-2.1.1`, bridge `weishaupt2mqtt` `v0.1.5`
+(add-on 0.1.8, which bundles the definitions 2.1.1), companion `ha-weishaupt` `v1.6.0`. Published
+since, not deployed: the definitions `weishaupt-2.2.0` and the bridge `v0.1.9` (2026-12-02; its add-on 0.1.9,
+which bundles 2.2.0, is prepared and not pushed). One local commit waits on `weishaupt` (`SwitchOnRuntime`, 0 = off in the
+comment; not pushed, not released). What is open is listed under
+"State on 2026-12-01" below. What is left is about other people, in this order:
+
+1. *Done (2026-11-27):* **Answer the two outside issues.** `aghulas/ha-weishaupt#1` (a WTC-OB with
+   a WCM-FS 2.0, room-unit software `2726`, asking how to trigger the hot-water push: its `05 07`
+   telegram decoded with `PowerDemand`, a read-only capture method proposed) and
+   `aghulas/weishaupt-ebus#1` (the author of `ebus2mqtt` reusing the check byte and the write
+   format). Both stay open; close `weishaupt-ebus#1` after a few days. Captures on
+   `ha-weishaupt#1` would be the first evidence from a second installation.
+2. **Make the MQTT architecture installable by an outsider.** First GitHub release of
+   `weishaupt2mqtt` with notes (only tags so far), a bridge README a newcomer can follow, the MQTT
+   path in `docs/release-readme.md` and the front `README.md` (neither mentions the bridge), then a
+   cold read as for 0.6.x. In progress; publishing on the owner's word.
+3. **Beyond one installation.** Work the captures of `ha-weishaupt#1` when they come; compare with
+   what `ebus2mqtt` established on a WTC 15-A/25-A. *Compared offline 2026-11-27
+   ([record](../evidence/second-installation-ebus2mqtt.md)): its published room-unit registers,
+   63 program windows, status broadcast and check bytes decode with our definitions to its own
+   values, one register differs in meaning, and it questions three names of `KaStatus` and the
+   "cascade manager" wording around `f1`. Third-party data: no definition added or changed.
+   Open: the read-only probe listed at the end of the record (`50 03` on both automats, the
+   operating mode `12 01` and the clock registers on `35`), once the adapter is back.*
+   *Wording corrected the same day on the owner's word, nothing else: `f1` / `f6` described as
+   held by the system manager here and seen without one elsewhere (`docs/ebus-protocol.md`,
+   `evidence/broadcast-kastatus.md`); two known limits in the notice (`InstallerParameters1`–`5`
+   established on a WTC-GB, room-unit registers and programs compared on a second
+   installation); the comment of `PowerDemand` of the three room units and its French key on
+   `weishaupt` (`388889e`, local, `scripts/integrate.sh` green). That comment is in the
+   compiled CSV (three lines, English and French): it goes out with the next definitions
+   release, which the owner decides. Left as it is: the label "Heat demand to the cascade
+   manager" of `metadata/weishaupt.toml`, a string accepted by the owner. The names of
+   `KaStatus` wait for a bus read on site.*
+   *Boiler automat files limited to software 1104 (2026-11-27, prepared locally, not
+   released):* `08.w.bc1` / `18.w.bc2` renamed `08.w.bc1.SW1104` / `18.w.bc2.SW1104` on
+   `weishaupt` (`c47596b`), so `--scanconfig` loads them only for automats scanned with software
+   `1104`; another software gets `08..hc` at `08`, no file at `18`. Same 1 099 messages and CSV
+   contents, circuits `bc1` / `bc2`; the metadata changes only in `circuits[].file`
+   ([record](../evidence/bc-automat-software.md)). `scripts/integrate.sh` green. Draft in
+   `CHANGELOG.md` and the notice. Waits for the owner: version (1.4.0 proposed, 1.3.3 possible)
+   and release; then the bridge rebuild (`DEFS_VERSION`) and the metadata copies of the
+   companion and the bridge follow by their own sessions, no code change needed there. A scan
+   condition (`@condition(Id.Id.sw)`) was tried first and dropped: the extension build does not
+   resolve `fills` to unavailable messages (`--checkconfig` error), a candidate fix for
+   `aghulas/ebusd` (`MessageMap::resolveFills`).*
+   *Which automat software shares that layout (2026-11-27, vendor tables, static analysis,
+   [record](../evidence/automat-firmware-tables.md)):* the tool picks `WH<major software>928` for
+   every hardware-5 automat, so all 11.xx use `WH11928`; `WH10928` differs only in three live
+   bytes of `Operation` / `FanOperation`; 00–02.xx and 9x.xx also in `FaultCounters1`–`2` and
+   two temperatures. The WTC 25-A gets `0003362`; its third-party block decodes in range there
+   and `0x20` / `0x21` (P42 / P43) agree with its display: supported, not established. No
+   definition changed. A known-limit sentence for 1.4.0 is drafted in `docs/release-readme.md`.
+   **Owner decisions:** (a) keep that sentence in the 1.4.0 notice; (b) keep `SW1104` exact
+   (recommended) rather than one file per 11.xx version; a range condition (`1100-1199`) would
+   first need the `resolveFills` fix in `aghulas/ebusd` and one read of another 11.xx automat;
+   (c) whether to ask the author of `ebus2mqtt` (on `aghulas/weishaupt-ebus#1`) for the answers
+   to `e3 b2 27`, `f7 b2 33`, `fb b2 3f` and the display values, the evidence a WTC 25-A file
+   would need (the table predicts `0x2e` = `ff`, P20 −1 K, and `0x37` = `29`, P30 41 °C).
+4. *Done (2026-11-27, owner's word):* status note posted on #717 (the later write topics no longer
+   depend on #1825 or #8, a second installation, release 1.3.2), and a reply on
+   `aghulas/weishaupt-ebus#1` asking the author of `ebus2mqtt` for a scan result, the
+   identification of `f6`, and raw `05 07` / `50 00` samples; that issue stays open for the
+   `50 03` probe on site. Answered the same day with all three (record, section 7): `f6`
+   identifies as `WWST1` with the automat's versions, the `05 07` sample decodes with
+   `PowerDemand`, the memory block confirms the other layout; replied on the check byte. No capture yet on `ha-weishaupt#1`. Earlier text of this item:
+   **Upstream.** #717, #1825 and #8 have had no review and no activity since 2026-11-18. A short
+   note on #717 that the write topics no longer depend on #1825 or #8 (`docs/upstream-topics.md`),
+   on the owner's word.
+5. **Low priority, next vendor service-tool pass:** program selector `12 01` (*defined read only
+   2026-11-27, item 8; one read of a unit in standby or setback left*), `e6fd` lower bound
+   (*8.0 from the manual, 2026-12-16*),
+   the installer parameters left out of `InstallerParameters1`–`5`.
+6. **Housekeeping:** the GitHub support request to purge pre-rewrite commits
+   (`out/github-support-request.md`, to be sent by the owner). *Done (2026-11-27, owner's word):* merged
+   branches of `aghulas/ha-weishaupt` deleted on the fork and locally (three remote, five local;
+   each commit already in `main`); kept: `maint-0.1`, the branches behind #717, #1825 and #8, and
+   the proposal branches of the ebusd fork.
+
+7. **Vendor codes in the metadata (study, 2026-11-27).** Proposal in
+   [design-vendor-codes.md](design-vendor-codes.md): an optional `vendor_codes` list (code, numbering
+   scheme, source) on messages and fields under schema 1; lot 1 covers 136 messages from existing
+   records, lot 2 needs a manual pass and one look at a room-unit display. *Lot 1 approved by the
+   owner on 2026-11-27 with the six choices of section 7, and prepared locally the same day, not
+   released:* contract section "Vendor codes", `vendor_schemes` / `vendor_codes` /
+   `open.vendor_codes` in `schemas/metadata.schema.json` (schema 1), the checks and the output in
+   `scripts/metadata.py` with `tests/test_vendor_codes.py`, the record
+   [vendor-codes.md](../evidence/vendor-codes.md) (manual pages re-read: 83258404 pp. 65–67,
+   83277504 pp. 31–39, 83251704 pp. 46–51), and the data on `weishaupt` (`metadata: vendor codes,
+   lot 1`): 164 codes on 136 messages (44 fields), 141 messages open (34 circuit pairs, 107 of
+   lot 2). `scripts/integrate.sh` green, `scripts/release.sh 1.4.0` built locally, nothing
+   published. Goes out with the boiler-file change in the next release (draft in `CHANGELOG.md`),
+   on the owner's word. Next: `ha-weishaupt` shows the code as an attribute and a panel column
+   (decision 5, its own session after the release). *Lot 1 released in `weishaupt-1.4.0`.
+   Lot 2 prepared locally on 2026-11-27 from the manuals alone (83258404 pp. 33–71, 82–86,
+   92–98, 105–110; 83277504 pp. 35–39, 52–53, 99–100; 83251704 pp. 46–47), not released:* 79
+   codes on 77 messages and 2 fields (`ka` 16, `em1` 15 in scheme `wcm-ka-3`, `fs1`–`fs3` 14
+   each, `em2`, `em3` 2 each, i22 on `Operation.pumpspeed`), `open.vendor_codes` 141 → 48 (37
+   circuit pairs, 10 `display`, 1 `mismatch`: `ka/DHWLoadingPriority`, where the manual's 571 is
+   another register), 16 messages with no number in any menu no longer listed open; two new
+   sidecar reasons in `scripts/metadata.py`. Record: "Codes of lot 2" of
+   [vendor-codes.md](../evidence/vendor-codes.md). `scripts/integrate.sh` green (1 099 / 687,
+   vendor codes on 213 messages, 48 open), `scripts/release.sh 1.4.1` built locally, nothing
+   published; draft "Unreleased (1.4.1 proposed)" in `CHANGELOG.md`. Release on the owner's
+   word. What remains needs the displays, with the adapter up: items 7 to 11 of
+   [owner-checklist-room-units.md](owner-checklist-room-units.md).
+8. **Vendor documentation survey (2026-11-27).** Inventory of the partner portal and what each
+   document unlocks, with seven follow-up tasks in order (program selector value list,
+   `KaStatus` bits, phase sources, fault codes for lot 3, address table, WTC 25-A ranges,
+   scheme notes): [vendor-documentation.md](vendor-documentation.md). No definition changed.
+   *Tasks 1, 3, 5, 6, 7 done on 2026-11-27, prepared locally, nothing pushed:* on `weishaupt`
+   `OperatingMode` (`12 01`, read only) on `fs1`–`fs3`, `em2`, `em3` with the gateway's value
+   list, five messages open for P111 (`display`), and the source of phase 9 in the comments
+   (WTC-OB only); records [operating-mode.md](../evidence/operating-mode.md),
+   [broadcast-kastatus.md](../evidence/broadcast-kastatus.md), address classes and cyclic
+   telegrams in [ebus-protocol.md](ebus-protocol.md), WTC 15-A … 32-A ranges in
+   [automat-firmware-tables.md](../evidence/automat-firmware-tables.md) (section 5), scheme
+   notes in [vendor-codes.md](../evidence/vendor-codes.md). `scripts/integrate.sh` green
+   (1 104 messages, 692 in metadata, 53 open vendor codes). Labels accepted by the owner
+   (2026-11-28); notice and `CHANGELOG.md` written for 1.5.0, `scripts/release.sh 1.5.0` built
+   locally; *released in `weishaupt-1.5.0` (2026-11-28).* On site, with the adapter: item 12 of
+   [owner-checklist-room-units.md](owner-checklist-room-units.md) (a unit in standby or setback
+   reads 1 or 4) confirms the value list's tie to `12 01`. Left: tasks 2 and 4.
+   *Task 4 (vendor codes, lot 3: fault codes) prepared locally on 2026-11-28, nothing pushed:*
+   design in section 8 of [design-vendor-codes.md](design-vendor-codes.md), record "Codes of
+   lot 3" of [vendor-codes.md](../evidence/vendor-codes.md) (83251704 1/2025-01 pp. 84–87,
+   83258404 pp. 110, 119, 83277504 pp. 53, 106–108, addenda 83172004 p. 4). Metadata only: two
+   code lists, `wtc-gb-faults` (44 numbers, W / F 11–89) and `wcm-faults` (36, 130–202), on 17
+   fields (`number` of the boilers' six history slots, `ErrorCode` of `em1` and `fs1`–`fs3`,
+   `ErrorStatus` of `ka`); scheme `wtc-gb` takes W / F, new scheme `wcm`; new keys
+   `vendor_code_lists` and `code_lists` (schema 1, compatible), checks and
+   `tests/test_code_lists.py`. CSV unchanged. `scripts/integrate.sh` green (1 104 / 692, code
+   lists on 17 fields). 80 labels accepted by the owner (2026-11-28,
+   [terms.md](../evidence/terms.md), "Labels of the fault codes"). *Released in `weishaupt-1.6.0`
+   (2026-11-28).* Left open: what `ErrorDevice` and `ErrorType` mean (one fault on
+   the bus), the phase byte of the status broadcast. Left: task 2.
+
+### On-site display pass (2026-11-29)
+
+The adapter was back at 17:06 after a power cycle by the owner (off the network since
+2026-11-27 04:20 while powered: lost the wireless link and did not rejoin; its watchdog,
+action 0, does not cover that). Display readings against the bus, nothing written:
+[record](../evidence/on-site-displays-2026-11-29.md).
+
+- *Closed:* checklist items 7 (circuit pairs: 42x–430 own circuit, 46x–470 second circuit),
+  10 (i 23 = actual fan speed, bus value in 1/s), 11 (`ConfigStatus` 76), 8 for circuits 1 and 2
+  ("Temp. Consigne" is `SupplyHCSetTemp`), and the two states of `H1Status` with their effect.
+- *Not on the displays:* 312 "Adresse FS" is not shown and 335 "Config. FS" is empty on both
+  units, so they do not explain the refusal of `fs2`; the operating mode screen carries no
+  number (item 12, display side).
+- *Landed on `weishaupt`, local, not pushed (2026-11-29; release on the owner's word):* three
+  commits, `scripts/integrate.sh` green (1 104 messages, 692 in metadata, 1 034 fixture
+  readings). (1) Metadata: 27 vendor codes read on the displays, `open.vendor_codes` 53 → 24
+  ([record](../evidence/vendor-codes.md), "Codes of the display pass"). (2) `FanOperation`:
+  the actual speed is in 1/s, i23 shows six times it (comments, `src/fr.yaml`). (3) `H1Status`
+  on while the contact is closed, and room-unit `PowerDemand` status `0x55` = standby
+  (comments). Draft entry in `CHANGELOG.md` ("Unreleased").
+- *For the owner before the release:* the second circuit's slope and changeover are published
+  as P124 / P125, as the unit (327.26) shows them; the manual prints P123 / P124. P337 sits on
+  `ka/HeatDemandTemp` (second code beside 602). Both are in the record's notes 1 and 2.
+- *Left for a next look at the displays (14 settings, expected numbers in the record's "Left
+  open"):* 422–424 on the unit for circuits 1 and 2, 461–463, the user level, 313 and 526 on
+  the unit for circuit 3; 523 against `em2/SupplyHCTemp` at the same instant.
+- *Later the same evening (record, sections 8 to 15; not in the definitions yet):* checklist
+  items 3 (a period entered on the display reads at `75` and `35`: `fs2` stores programs,
+  only the bus write is refused), 4 (the third register of a holiday date is the year, two
+  digits; 0 = no period) and 12 (`12 01` = 11 in setback and in standby by H1: the selected
+  mode, not the state; the vendor tool numbers it 111). Boilers: Info menu of both read
+  against the bus (i 13 = modulation demand in cascade, i 42 = starts / 1024, i 32, i 31,
+  i 35, i 37), and on boiler 2 three parameters changed by one step and set back by the
+  owner: P 41 = EEPROM `0x38`, P 49 = low nibble of `0x33` in steps of 2 s, P 32 = low nibble
+  of `0x1d`; data byte 7 of the fifth block is a checksum of the parameters. One-time
+  hot-water load started on the manager's display: a local function, no telegram to imitate;
+  the hot-water setpoint of its `05 07` goes from the reduced to the normal value, and the
+  last status bit of `KaStatus` is the hot-water load (task 2 of
+  `docs/vendor-documentation.md`). Room-unit `PowerDemand` status: the vendor tool shows it
+  as "Release HC" / "Release DHW" (85: heating not released; 187: both). Reset key of a
+  boiler in standby: nothing on the bus. Boiler 2 off for 2.5 min: no fault raised by the
+  manager, back in 2 s. Whole installation off for 50 s: every device back within 20 s of
+  the signal, clock kept.
+- *Vendor tool pass (18:27–18:50, display only):* about 150 registers paired with its tabs,
+  [record](../evidence/service-tool-pass-2026-11-29.md); candidates and what stays ambiguous
+  are in its "Result". Its remark on the boiler parameters is superseded by section 13 of the
+  on-site record.
+- *Landed on `weishaupt`, local, not pushed (2026-11-29, own session; release on the owner's
+  word):* six more commits on the three of the first part, comments and translation keys only,
+  `scripts/integrate.sh` green: `OperatingMode` (selected mode, not state), `PowerDemand` status
+  (releases), `KaStatus` last status bit (hot-water load; the name `DHWPump` stays), the holiday
+  third register (year, two digits), i 13 and i 42, P41 / P49 / P32 and the checksum byte. Fixture
+  of the three first parameter blocks of boiler 2. Not done: `SwitchOnRuntime` in quarter hours
+  (a correction of a published unit: write-up and recommendation in `docs/discoveries.md`, for
+  the owner), the nibbles of P32 / P49 as fields, new vendor codes (none of sections 5 to 15
+  shows a numbered screen that is not covered), the metadata labels "third register" of the
+  holiday year and their `open = ["meaning"]`: *done afterwards, on the owner's yes (2026-11-29),
+  in one more commit of `weishaupt`: the marker is removed and the labels read "Holiday start year" /
+  "Holiday end year" (« Année de début / de fin des vacances »).*
+- *Owner's decisions (2026-11-29):* the second circuit's slope and changeover stay published as
+  P124 / P125, the numbers the unit displays (the manual's P123 / P124 in the `source`);
+  `SwitchOnRuntime` is to be scaled to minutes (value x15, so 3 becomes 45), which changes the
+  values read and written and therefore waits for a next major version (2.0), to batch with any
+  other breaking change; before it ships the factor is to be proved on the display (setting
+  503, "Optim. Démarr." Max: 00:45 → 01:00 must read 4 and 04:00 must read 16, then back to
+  00:45, no write from the bus). In 1.x nothing changes in the definitions; the notice carries a
+  known limit (`docs/release-readme.md`).
+- *2.0 published (2026-11-29, evening):* `weishaupt-2.0.0` as a pre-release (owner's choice C), then the
+  clients: **weishaupt2mqtt 0.1.5** (`v0.1.5`, Latest, `main` of the bridge: negative divisor as a
+  multiplier, `invalid_step`, accepted range up to 2.x, Dockerfile checks the metadata file of the
+  `DEFS_VERSION` it is given; default still 1.3.1) and **ha-weishaupt 1.6.0** (`v1.6.0`, Latest: same
+  handling, 370 tests with the real 2.0.0 metadata), then **`weishaupt-2.0.1`** as Latest: the 2.0.0
+  definitions with a notice that names the client versions instead of the pre-release banner (the
+  archives differ from 2.0.0 by that notice and the version in the file names and in the metadata).
+  2.0.0 stays a pre-release. Fork: `weishaupt` pushed (`cece980..bab724b`), annotated tags `weishaupt-2.0.0`
+  and `weishaupt-2.0.1` on `bab724b`; checks as for every release (checksums, stock ebusd 26.1,
+  1 104 messages, `SwitchOnRuntime` `UIN,-15,0-240:15,min`). The owner stated the factor proved on the
+  display but gave no figures (the record says so). **Not done, owner's call:** the Home Assistant add-on
+  of the bridge (`aghulas/ha-addons`, branch `weishaupt`) is at 0.1.4 and bundles definitions 1.3.1: a bump
+  to 0.1.5 would show an update on the installation and goes through the deployment session; nothing
+  deployed changed. **Not verified:** a real write of `SwitchOnRuntime` in minutes through the real
+  ebusd (the bridge expects `-15` in the divisor column of ebusd's `find -f`; otherwise the setting stays
+  read-only): one test on the installation, 15 and 45 minutes at the installer level.
+- *2.x deployed on the installation (2026-11-30, deployment session, each step on the owner's yes in its
+  window):* companion `ha-weishaupt` 1.5.0 → 1.6.0, then the bridge add-on `weishaupt2mqtt` 0.1.5 → 0.1.6
+  (same bridge code, bundles definitions 2.0.1 + metadata; `bridge/info` reports `definitions_version 2.0.1`,
+  ten circuits, online), then the metadata file of 2.0.1 (`weishaupt-metadata-2.0.1.json` with its
+  `sha256sums-2.0.1.txt`) placed beside the configuration and the config entry reloaded, no core restart.
+  Verified: the three room-unit `SwitchOnRuntime` settings now carry the 2.0 scale (min 0, max 240, step 15,
+  `bounds_from: definitions`) — the bundled 1.6.0 metadata would give max 10 with no step, so the file is the
+  one in use; the whole entity set is unchanged (715 entities, 299 enabled, no unique_id changed); no repair,
+  the write guard stays off. The field-by-field diff of the 1.6.0 and 2.0.1 metadata confirms exactly three
+  scale changes, all three `SwitchOnRuntime`. **Read in minutes proved end to end** on the installation: an
+  on-demand refresh (read only, no write) made the three read **45 min** (3 quarter-hours × 15), the factor
+  the owner had stated on the display. **Write in minutes verified** (2026-11-30, owner on site, service tool
+  unplugged): on `fs1` through the bridge's installer path (guard enabled for the test, then set back off),
+  `SwitchOnRuntime` written 45 → 60 (read back 60) and restored 60 → 45 (read back 45), step 15, source `ff`,
+  through ebusd 26.1 with the run-time checksum; two bus writes, nothing on a boiler automat, health and bus
+  signal unchanged, both write switches `false` again at the end. The bridge holds the three `SwitchOnRuntime`
+  writable at installer level (the earlier `mqtt_ebusd` snapshot that showed them read-only was a boot-time
+  capture, stale). Record in `out/ha-deploy-log.md`.
+- *2.1.0 deployed on the installation (2026-12-01, deployment session, each step on the owner's yes in its
+  window):* `weishaupt-2.1.0` (Latest) adds the room-unit clock, 15 read-only messages (`System{Day,Month,Year,
+  Hour,Minute}` on `fs1`–`fs3`); nothing existing changes (field-by-field diff 2.0.1 → 2.1.0: +15 messages, none
+  removed, none changed). Bridge add-on bumped to `0.1.7` (`DEFS_VERSION=2.1.0`, definitions and metadata checked
+  by SHA-256; bridge code unchanged, it already accepts `<3.0`): committed and pushed to `aghulas/ha-addons`
+  (`weishaupt`), the add-on updated through the store (backup taken first), `bridge/info` now reports
+  `definitions_version 2.1.0`, ten circuits, online. Companion: the `2.1.0` metadata file placed beside the
+  configuration (the `2.0.1` pair removed), config entry reloaded, no core restart — a second reload was needed
+  because the first fell while the bridge was still rescanning `fs1`–`fs3`. Entity set: 730 (= 715 + the 15 new
+  clock sensors `room_unit_1/2/3_clock_*`, diagnostic, disabled by default); 299 enabled unchanged, none removed,
+  no unique_id changed. The fifteen clock values were read once against real time (read-only refresh): `fs1`–`fs3`
+  = 1 December 26, 11:15, matching. Write guards stayed off throughout. Record in `out/ha-deploy-log.md`.
+- *2.1.1 deployed on the installation (2026-12-01, deployment session, owner's yes in the window):* the
+  installation moves to `weishaupt-2.1.1`, a documentation patch (diff 2.1.0 → 2.1.1: two descriptions only,
+  `bc1`/`bc2` `InstallerParameters5`; no message, scale or entity change). Bridge add-on bumped to `0.1.8`
+  (`DEFS_VERSION=2.1.1`, definitions and metadata checked by SHA-256; bridge code unchanged), committed and pushed
+  to `aghulas/ha-addons` (`weishaupt`), the add-on updated through the store (backup taken first, no core restart).
+  `bridge/info` reports `definitions_version 2.1.1`, `health.ok` true, ten circuits, `run_time_checksum: present`;
+  integration loaded, no repair; write guards left off. The companion metadata file was left at 2.1.0 (the two
+  changed descriptions have no entity effect). Record in `out/ha-deploy-log.md`.
+- *Adapter, looked at remotely (2026-11-29 evening, read only):* the watchdog (120 s, action 0 =
+  restart of the eBUS I/O only) fires 16 to 19 times an hour, always on its 120 s grid, one to
+  three ticks apart and never more than six minutes, still at 21:09; each time the host
+  connection is closed for about five seconds and ebusd reconnects. The firmware logs no cause,
+  the console has no command to show it, the public firmware repository does not publish that
+  code, and the bus errors seen by ebusd do not separate the ticks that fire from those that
+  do not (14.4 against 13.4 per window). Build 20261109 is the latest (`ota -t`). Not changed:
+  action 1 would reboot the whole adapter every few minutes while the cause stays unknown, and
+  the reason the watchdog was set (2026-10-28) is not recorded here. A report on that build
+  with Ethernet (john30/ebusd-esp32#226: adapter unreachable every 4–5 days, the watchdog set to
+  a hardware restart does not recover it) resembles the outage of 2026-11-27 without being
+  proof of it. One other network event: at 20:55:37 the host connection ended with `errno 113`
+  (no route to host) once. Wi-Fi at that time: −65 to −71 dBm.
+- *Adapter, test in progress (owner's yes, 2026-11-29 21:17):* watchdog interval 120 s → 300 s,
+  action unchanged (0); to compare with the 16–19 restarts an hour of the 120 s setting (a rate
+  of about 12 would follow the interval). Revert: 120. Its internal log restarts empty at every
+  boot, so a syslog receiver (small local Home Assistant add-on, `~/dev/adapter-syslog`, being
+  built offline) is the way to keep it; the adapter's console command is
+  `syslog -h <host> -l 3 -s`, which the connector refuses (owner types it). Nothing installed.
+- *Still open:* the `50 03` probe on the automats and the unknown registers of `35` (the
+  bridge's ebusd runs without `hex` and with definitions 1.3.1; reads of defined messages
+  and `grab result all` are possible on the host); item 5 of the checklist (order of the four
+  control types); `DeCoupleMaxTemp` below 78.0; `12 01` with another mode selected.
+
+### State on 2026-12-01
+
+- *Prepared 2026-12-02, by pull request, not released (owner's decision of the day):* units on
+  six boiler fields, `µA` on `Operation.ionisation`, `1/s` on `FanOperation.fanspeedset` and
+  `fanspeedactual`, `bc1` and `bc2` (branch `boiler-units` of the configuration fork, one
+  commit on `weishaupt`; [record](../evidence/bc-live-value-units.md)). Unit column only: no
+  divisor, type or value changes. `scripts/integrate.sh` green. Draft under "Unreleased
+  (2.2.0 proposed)" in `CHANGELOG.md`. Then, by their own sessions: the bridge add-on
+  (`DEFS_VERSION`) and the companion's metadata file move together with the CSV (a unit
+  that differs between them drops both messages); `next-300` is rebased on top. Open: the
+  set speed against a display, the unit of the fault-history slots' `Ionisation`.
+- *Released as `weishaupt-2.2.0` (2026-12-02, Latest, on the owner's word):* the six units
+  above. Annotated tag on `27749ea` (`weishaupt` unchanged since the pull request); checksums of
+  the downloaded assets verified; the metadata differs from 2.1.1 in the six `unit`, four
+  `evidence` lists and its header only. Not deployed (the installation runs 2.1.1, add-on
+  0.1.8).
+- *Service-tool session on site (2026-12-01), `SwitchOnRuntime`:* 90 min and 4 h set in the
+  vendor tool read raw 6 and 16, so the factor 15 holds at three more points; raw 0 chosen in the
+  tool is taken and returned by the single-circuit unit, then restored to 45. The manual gives
+  "Arrêt" below 00:15 (83277504 p. 80, P503) and the owner states that 0 and "Arrêt" are the same
+  setting. [Record](../evidence/switchonruntime-quarter-hours.md). No definition changed by the
+  session itself.
+- *Done locally (2026-12-01), not pushed, not released:* the comment of `SwitchOnRuntime` on
+  `fs1`, `fs2`, `fs3` and its French translation end with "0 = off" / "0 = arrêt" (`bf8da53` on
+  `weishaupt`, one commit above `bab724b`, the commit of 2.0.1). Comment only: the CSV changes in
+  three comment lines, the metadata in the `description` of the three messages; no entry of
+  `metadata/weishaupt.toml` changed (the evidence lists already name the record), no fixture
+  added. `scripts/integrate.sh` green. Draft under "Unreleased" in `CHANGELOG.md`. Wording
+  accepted by the owner on 2026-12-01. Waits for the owner: push, version and release from the
+  main session.
+- *Open on the bus (read only):* `12 01` with another mode
+  selected, now readable since the bridge bundles 2.0.1; the order of the four control types
+  (checklist item 5, display; *settled the same day, see below*); `DeCoupleMaxTemp` below 78.0
+  (a write, owner's test; *done the same day, see below*);
+  `ErrorDevice` / `ErrorType` (need a fault on the bus); the `KaStatus` names and its phase byte.
+- *Reads through the bridge (2026-12-01, 09:39 to 10:35 and 11:11 to 12:30, no write, no raw read;
+  [record](../evidence/bridge-reads-2026-12-01.md)):* `OperatingMode` reads 11 on `fs1`–`fs3`
+  and 12 on `em2`, `em3` (10:00), as recorded, and `em3` is refreshed again; no other value, so
+  the tie to the gateway's mode register still rests on 11. `KaStatus` from `f1` is the
+  manager's status here, not a boiler's: phase 0 and load not available with boiler 1 firing,
+  temperatures = de-coupling sensor, tank and system demand; its last bit is the manager's
+  hot-water load (on 10:15:26 at 45.0, off 10:29:06 at 50.0, setpoint 50.0, difference −5.0).
+  `burnerstatus` is off on the idle boiler and on on the firing one (the doubt of the second
+  installation is not reproduced); `burnerstatus` / `fan` / `circpump` are not separated by
+  these reads (no burner start or stop in either window; collection stopped on the owner's
+  word): settled by [boiler-status-demand-bits.md](../evidence/boiler-status-demand-bits.md).
+  Fault logs: the bridge gives entry 0 only (code 0 everywhere, nothing new since 2026-11-20);
+  191 and 181 sit behind the selector write, so `ErrorDevice` / `ErrorType` stay open, with a
+  candidate reading by origin (type 3 room unit, 9 manager, 10 boiler; device 0 manager, 1
+  boiler). Raw read: not possible through the bridge; the smallest way (bridge stopped ten minutes,
+  stock ebusd with `--enablehex` from the workbench) is described in the record and was used
+  the same morning ([raw-probe-2026-12-01.md](../evidence/raw-probe-2026-12-01.md)). No
+  definition changed. Seen in passing: `counters[].count` is `null` in `bc1/faults` and
+  `bc2/faults` while `FaultCounters1`–`7` hold the counts (for the bridge's session).
+- *Service-tool tests on site (2026-12-01, 11:26 to 11:37;
+  [record](../evidence/service-tool-control-variation-decouple-max.md)):* `ControlVariation` on
+  `f5`: 2 is "outside and room", 3 is "room" (the tool's list is in the order of the values;
+  each set in the tool, returned by the unit, then 1 restored and read). `DeCoupleMaxTemp`: 77.5
+  taken and returned, 78.0 restored and read, so 78.0 is the upper bound. No definition changed.
+  *Decided by the owner the same day: (a) value list 0 to 3 for `ControlVariation`. Done
+  locally, not pushed, not released: `d418984` on `weishaupt` (`ConstantFlow`, `Outside`,
+  `OutsideAndRoom`, `Room` on `fs1`–`fs3`; metadata labels, `open = ["meaning"]` dropped;
+  fixtures expect the names), `scripts/integrate.sh` green, draft under "Unreleased" in
+  `CHANGELOG.md`. A change of type: the release that carries it is a major version. Waits for
+  the owner: version, push and release (the four labels were accepted on 2026-12-01,
+  `evidence/terms.md`)
+  from the main session; then the notice (three passages name `ControlVariation`), the bridge
+  and the companion (which left the setting out for lack of a meaning) by their own sessions.*
+  Still open:
+  (b) `DeCoupleMaxTemp` writable with maximum 78.0, after one `50 23` write from `ff` at or below
+  78.0 (owner's test, tool disconnected) and a lower bound from the manual. *Prepared for 3.1
+  (2026-12-16), in the 3.1.0 candidate `next-310`: fork branch `defs31-decouple` makes it a setting, 8.0 to 78.0
+  step 0.5 (lower bound from 83258404 p. 92), metadata `write` from `ff`, risk regulation;
+  notice table 93 settings. The owner's `50 23` write of 77.5 from `ff` was taken, held 35 s and
+  read back, then restored to 78.0 (2026-12-16, section 4 of the record); its two telegrams are
+  the write fixture. Integrated into the 3.1.0 candidate on 2026-12-16. Seen in the manual: 552 (`DeCoupleMinTemp`) is 8.0 to 78.0 there, 0 to
+  50 in the definition; taken up for 3.2.1 (`evidence/decouple-min-range.md`).* Seen in passing: the
+  tool's "Write" on the room-unit tab rewrites the whole tab and left `3b 01` (start optimisation
+  in effect) at `ff ff` on `f5`; open whether and when the unit computes it again.
+- *Adapter:* the owner switched its watchdog off on 2026-11-29 at about 22:35 (it restarted the
+  eBUS side every few minutes with no cause logged); its log goes to a syslog receiver on the
+  host since the same evening. Open: the cause of the outage of 2026-11-27, and whether the bus
+  side hangs for good now that nothing restarts it. Read the syslog first after any outage.
+- *Earlier hand-written CSV files compared (2026-12-01, no bus read, no definition changed;
+  [old-csv-hypotheses.md](old-csv-hypotheses.md)):* of 268 registers they name, 194 are defined
+  and 63 of the other 74 are already vendor candidates; `50 10` (`FsStatus`) is not on this bus.
+  Settled with data already here: the check byte of the boilers' parameter block (EEPROM `0x51`)
+  follows the rule of the old catalogue in 13 recorded blocks; "primary / secondary" for the
+  status `66` / `ee` of `05 07` and the fuel-type list of its byte 9 are refuted. Found on the
+  way, in the ten-day export: bits `02` and `20` of the third status byte of `50 0a`
+  (`burnerstatus`, `fan`) follow the manager's demand, not the burner or the fan. Open, each
+  with its read-only test in the page: byte 2 and byte 9 of the manager's `05 07`, the phase as
+  fault number, `50 09` from the room units, register `09 01`. Next: records for the check byte
+  and for the two status bits, then the owner decides what enters `weishaupt`.
+- *Record for the check byte of the boilers' parameter block (2026-12-01, offline, no definition
+  changed; [record](../evidence/bc-parameter-block-check-byte.md)):* EEPROM `0x51` follows from
+  `0x1b`–`0x50` by the rule written in the record, in all 13 recorded reads of the block (5
+  different contents); only the start `0x1b` and the constant `0x21` fit. Not verified: other
+  software, what the automat does with a wrong byte, any write. Waits for the owner: a comment
+  on `InstallerParameters5` and a recomputation of the byte in `scripts/fixtures.py`, both
+  proposed at the end of the record.
+- *Done locally (2026-12-01), not pushed, not released:* both proposals of that record, accepted
+  by the owner. The comment of `InstallerParameters5` on `bc1` and `bc2` and its French
+  translation say that the byte at EEPROM `0x51` is the check byte of the block `0x1b` to `0x50`
+  (`866fc29` on `weishaupt`, one commit above `51348c1`, the commit of 2.1.0; comment only, the
+  ignored field is unchanged, the metadata entry names the record). `scripts/fixtures.py`
+  recomputes the byte from the five recorded answers of each boiler and fails on a mismatch
+  (2 blocks checked today), with unit tests for a good, a corrupted and an incomplete block.
+  `scripts/integrate.sh` green, 64 unit tests pass. Draft under "Unreleased" in `CHANGELOG.md`.
+  Wording accepted by the owner on 2026-12-01 ([terms](../evidence/terms.md), last section).
+  Waits for the owner: push, version and release from the main session.
+- *Record for the two status bits of the boilers (2026-12-01, offline, no definition changed;
+  [record](../evidence/boiler-status-demand-bits.md)):* bits `02` (`burnerstatus`) and `20`
+  (`fan`) of the third status byte of `Boiler1Status` / `Boiler2Status` equal the manager's
+  demand in 57 095 and 57 109 of 57 119 telegrams of ten days; the 24 exceptions are 22 sent
+  within a second of a change and 2 after a gap in the log. Both are on with the burner off
+  before a start and off in 296 post-purge telegrams and 165 firing ones. This answers "the
+  `KaStatus` names" of the open list above for these two bits; what each bit is exactly is not
+  established. Waits for the owner: comments on the two fields, the metadata labels "Burner" /
+  "Fan", a known limit in the notice, and one read of `FanOperation` across a stop, all proposed
+  at the end of the record.
+- *Prepared locally (2026-12-01), not pushed, not released:* the comments of `burnerstatus` and
+  `fan` in the `Status` model and their French translation (`bdec4cd` and the format commit
+  `18d9250` on `weishaupt`, around `d418984` of the service-tool session; comment only, three
+  CSV lines; the three metadata entries name the record) and a known limit in
+  `docs/release-readme.md`. `scripts/integrate.sh` green on `18d9250`. Draft under "Unreleased"
+  in `CHANGELOG.md`. Comments and labels accepted by the owner on 2026-12-01
+  ([terms](../evidence/terms.md), last section); the labels "Power request taken" / "Power
+  requested" replace "Burner" / "Fan" in the metadata (`f8d9a57`, `scripts/integrate.sh` green).
+  Waits for the owner: push, version and release from the main session; whether `18d9250` is
+  folded into `bdec4cd` before the push. Open, read only:
+  `FanOperation` across one stop against bit `20`.
+- *Open outside:* the three upstream pull requests (no review); `aghulas/ha-weishaupt#1` and
+  `aghulas/weishaupt-ebus#1` (no activity since 2026-11-27; the second was to be closed after a
+  few days, on the owner's word).
+
+- *Released as `weishaupt-2.0.2` (2026-12-01, Latest, on the owner's word):* the comment "0 = off"
+  of `SwitchOnRuntime`. Fork `weishaupt` pushed (`bab724b..bf8da53`), annotated tag on `bf8da53`;
+  checksums of the downloaded assets verified, stock ebusd 26.1 `--checkconfig` finds 1 104
+  messages in both archives. Not deployed: the add-on of the bridge keeps 2.0.1, a comment does
+  not justify a rebuild.
+
+- *Raw read probe done (2026-12-01, 10:35, owner's word):* the bridge add-on stopped for 44 s, a
+  stock ebusd with `hex` from the workbench host, reads only
+  ([record](../evidence/raw-probe-2026-12-01.md)). `50 03` is refused (NAK) by both automats:
+  closed, not a service of the WTC-GB. The room unit holds its own date and time in registers
+  290 to 294; 306 (`32 01`) reads 1; 81, 373, 466, 1497 hold no value here. No definition
+  changed. Candidates for a compatible release, on the owner's word: the five clock registers
+  of the room units, read only.
+
+- *Room-unit clock defined locally (2026-12-01), not pushed, not released:* `SystemDay`,
+  `SystemMonth`, `SystemYear`, `SystemHour`, `SystemMinute` on `fs1`, `fs2`, `fs3`, read only
+  (`51348c1` on `weishaupt`, one commit above `bf8da53` = 2.0.2), named as the manager's clock,
+  whose registers and check bytes they share; month with the month list, the rest `UIN`; 288,
+  289, 295, 296 left out. Metadata entries (diagnostic, menu `info`), French comments, 15
+  fixtures from the second pass of the record. `scripts/integrate.sh` green: 1 119 messages,
+  707 in metadata, 1 052 fixture readings. Draft under "Unreleased" in `CHANGELOG.md`. Waits for
+  the owner (labels and comments accepted on 2026-12-01, `evidence/terms.md`): push,
+  version and release from the main session.
+
+- *Released as `weishaupt-2.1.0` (2026-12-01, Latest, on the owner's word):* the clock of the
+  room units, 15 read-only messages; labels and comments accepted by the owner. Fork `weishaupt`
+  pushed (`bf8da53..51348c1`), annotated tag on `51348c1`; checksums of the downloaded assets
+  verified, stock ebusd 26.1 `--checkconfig` finds 1 119 messages in both archives. Not
+  deployed: the add-on of the bridge keeps 2.0.1 until its next rebuild.
+
+- *2.1.0 deployed (2026-12-01, 11:11, deployment session, each step on the owner's yes in its
+  window):* add-on 0.1.6 → 0.1.7 (definitions 2.1.0, same bridge code), metadata file of 2.1.0
+  beside the configuration, config entry reloaded, no core restart. `bridge/info` reports
+  `definitions_version 2.1.0`; the room-unit clock is published (`fs1` read 1 December 26,
+  11:15 at 11:15, checked from the main session); 15 new entities, disabled by default, the
+  others unchanged; write guards off. Log in `out/ha-deploy-log.md`.
+
+- *Released as `weishaupt-2.1.1` (2026-12-01, Latest, on the owner's word):* the comments and
+  labels of `burnerstatus` / `fan` and the check-byte comment of `InstallerParameters5`. The
+  local commits of the fork were reordered before the push so that the breaking one comes
+  last: `weishaupt` pushed as `51348c1..9d2b100` (three commits, the formatter fix folded into
+  the commit it corrected), annotated tag on `9d2b100`; checksums of the downloaded assets
+  verified, stock ebusd 26.1 finds 1 119 messages in both archives. Not deployed (the
+  installation runs 2.1.0).
+- *Waiting, local only:* `ControlVariation` as a value list (breaking, 3.0.0 proposed) is the
+  one commit of the local branch `next-300` of the configuration clone, on top of `9d2b100`
+  (rebased on `d4b0089`, 2.5.0, on 2026-12-15, with `ob/Status` of the WTC-OB above it);
+  the fixtures of the workbench expect the numbers again until it lands (the twelve expectations
+  of `390c2b2` were re-applied on 2026-12-15 for 3.0.0, see "Definitions 3.0.0 in preparation"). It needs releases of the bridge and of the
+  companion that accept definitions 3.x first, as 2.0 did. Collection of `KaStatus` samples
+  stopped on the owner's word: settled by `evidence/boiler-status-demand-bits.md`.
+
+- *Outside (2026-12-01, owner's word):* a comment on the closed `aghulas/weishaupt-ebus#1` tells
+  the author of `ebus2mqtt` what the probe and the tests of the day mean for his project
+  (`50 03` refused by the WTC-GB, the room-unit clock, 503 in quarter hours, the values of 315,
+  the check byte of the parameter block, the status bits that follow the request), and asks for
+  a log across burner starts on his installation without a system manager. No answer needed.
+
+- *2.1.1 deployed (2026-12-01, 14:57, deployment session, on the owner's yes in its window):*
+  add-on 0.1.7 → 0.1.8 (definitions 2.1.1, same bridge code). `bridge/info` reports
+  `definitions_version 2.1.1`, online, health ok since 14:57:12, write guards off (checked from
+  the main session). Whether the companion's metadata file was replaced by the one of 2.1.1
+  (the two new labels) is in `out/ha-deploy-log.md`.
+
+- *2.5.0 deployed on the installation (2026-12-15, deployment session, owner's yes in the window):*
+  the installation moves to `weishaupt-2.5.0`. Bridge add-on bumped 0.1.13 → `0.1.14`
+  (`DEFS_VERSION=2.5.0`, definitions and metadata pinned by SHA-256; bridge `v0.1.12` unchanged),
+  committed and pushed to `aghulas/ha-addons` (`weishaupt`, `429f6e8..a9d9393`), the add-on updated
+  through the store (backup first, no core restart). Companion stays `v1.7.0`;
+  `weishaupt-metadata-2.5.0.json` + its sums placed in `/config/weishaupt/` and the config entry
+  reloaded (no core restart) → « In use 2.5.0 ». `bridge/info` reports `definitions_version 2.5.0`,
+  bridge `0.1.12`, health ok, ten circuits, `circuits_waiting` empty (no `ob`), `run_time_checksum:
+  present`, write guards off. Entity set unchanged (730 / 299), no new repair (the six boiler
+  `units_changed`, resolved earlier keeping the history, stay resolved). For our controllers 2.5.0
+  only refines the `ControlVariation` comment; the rest is the WTC-OB file, absent here. Since the
+  2.1.1 deploy the add-on had gone 0.1.9 → 0.1.14 (definitions 2.2.0, 2.4.0, 2.4.1, 2.5.0) and the
+  companion 1.6.0 → 1.7.0 by other sessions. Record in `out/ha-deploy-log.md`.
+
+- *3.0.1 deployed on the installation (2026-12-16, deployment session, owner's yes in the window):* the
+  installation moves to `weishaupt-3.0.1` (first major). Bridge add-on 0.1.14 → `0.2.0` (bridge `v0.2.0`,
+  `DEFS_VERSION=3.0.1`, SHA-256 pinned; bump already pushed `429f6e8..467df0f`, noreply), updated through the
+  store (backup first, no core restart). Companion `v1.7.0` → `v2.0.0` through the Marketplace (bundles 3.0.1):
+  the `2.5.0` metadata file moved out of `/config/weishaupt/` first, then a core restart (shared HA rules,
+  `ha_taches` clear). `bridge/info` reports `definitions_version 3.0.1`, bridge `0.2.0`, health ok, ten circuits,
+  `run_time_checksum: present`, write guards off. Entity migration (`renamed_from`) verified: 730/300 → 733/303,
+  no entity_id removed or duplicated; the renames carried their entity_id and history
+  (`burnerstatus`→`powerrequested`, `fan`→`powerrequesttaken` on the installation and boilers;
+  `HolidayThird`→`HolidayYear`; the Installation entities re-pointed from `broadcast/KaStatus` to the new
+  `ka/Status`). `ControlVariation` (fs1–fs3) became a value list: three new `select` entities (+3), the three old
+  disabled `sensor` ones left as orphans (no history lost, not deleted — owner's call). No `units_changed` or
+  weishaupt repair; one benign `marketplace restart_required v2.0.0`. « In use 3.0.1 ». Record in
+  `out/ha-deploy-log.md`.
+
+- *Outside (2026-12-13, owner's word):* answer on `aghulas/weishaupt-ebus#2` (an oil WTC-OB 35-B,
+  automat software 0520, no system manager): why the boiler files do not load for it, where its
+  readings agree with ours (four `50 22` IDs, `50 03`, the bits of `50 0a`; its H1 release and DHW
+  diverter bits fit the request reading of `boiler-status-demand-bits.md`), and four read-only
+  checks proposed. What comes back goes into a record of its own, marked as third-party data.
+  *2026-12-14:* the owner asks where P12, P33, P35, P36, P42–P45 live.
+  [oil-series-vendor-table.md](../evidence/oil-series-vendor-table.md) (vendor files only): the
+  oil form of the tool serves P33, P36, P37, P39, P62, P63, P77, P78 as `50 22` registers
+  (`0x1003`, `0x1033`, `0x1034`, …); P12, P42–P45 and the rest are an EEPROM block whose address
+  for software 05.xx cannot be told (no `WH05370` table). Three register reads (P33, P36, P37) with
+  their expected factory answers posted on the issue the same day; what comes back goes into a
+  record of its own, marked as third-party data.
+  *2026-12-14, later:* the answers of 09:23 / 09:25 UTC are in
+  [wtc-ob-third-party-reads.md](../evidence/wtc-ob-third-party-reads.md) (third-party data):
+  `0x000d` = flow (i30, a week, median difference 0.0), `0x0016` = return (59.0 against 58.1 °C
+  on the pipe), `0x0199` / `0x019a` / `0x0286` answer `32 f0` / `00 80` / `70 fe`; in `50 0a`
+  byte 3, bit `02` = H1 release only, `40` / `80` = diverter, `20` never set. No raw answer of the
+  two temperature registers was quoted: no fixture. A first file `08.w.ob.HW5103` (flow and
+  return only, device `oil-boiler`, labels accepted by the owner on 2026-12-14) is committed
+  on branch `wtc-ob-first-file` of the fork (worktree `out/wtc-ob-cfg`,
+  `a952b7d` on
+  `origin/weishaupt`): steps 1–6 and the metadata check pass, injected scans load it for
+  hardware `5103` only, but step 7 fails, because `scripts/fixtures.py` loads every lot file with
+  `--scanconfig=off` and the new file repeats two IDs of `08.w.bc1.SW1104` (`duplicate ID`,
+  nothing loads; a user loading the release without `--scanconfig` would hit the same). Waits
+  for the owner's choice. *Owner's choice (2026-12-14):* the fixture run loads the files a scan
+  loads together (`scripts/fixtures.py`, one ebusd run per set where an address has several
+  files); with it `scripts/integrate.sh` passes on `wtc-ob-first-file` (1052 readings, `ob` 0/2).
+  Open: raw answers of `28 0d 00` / `24 16 00` and a raw `50 0a` from the WTC-OB owner.
+  *The 11:05 UTC answer is transcribed* into the same record: the eight oil-form registers
+  answer with the panel's values (decoded only), and the `50 00` block read from `0x3a` to `0x75`
+  fits the `WH04370` layout for every P value known from the panel except P12 (`00`, panel 1).
+  *Done (2026-12-14, owner's yes):* the parameters are in `08.w.ob.HW5103`, read only, on the
+  same fork branch: eight registers (P33, P36, P37, P39, P62, P63, P77, P78) and
+  `InstallerParameters1`–`4` (EEPROM `0x3a`–`0x69`, the reporter's four reads, decoded by ebusd
+  to the recorded values in `fixtures.toml`) and the fifteen A registers as raw values; P12 left
+  out (reads 0, panel 1). The labels of the parameters wait for the owner's acceptance.
+  *Pushed (2026-12-14, 11:26 UTC):* `wtc-ob-first-file` is on the fork (`a952b7d`, `766857a`,
+  two commits on `27749ea`, behind the local `weishaupt`), linked from the issue; not on
+  `weishaupt`, not released.
+  *Answered on the issue (2026-12-14):* at 11:27 UTC, the record and the branch file linked,
+  finalising together before a release proposed, and asked for raw, dated `ebusctl hex` answers
+  of the flow / return registers and the eight oil-form registers, a few raw `50 0a` (burner
+  off and running, with the H1 state), and what P12 shows and does on the panel (read only, no
+  change); at 11:36 UTC, on the 11:10 question: `WH04370` has `EEA_FC_*` and `EEA_HIST_*`
+  symbols, addresses, entry format and the i19 / i22 / i48 registers not worked out yet, to be
+  posted there. The 11:18 offer to write an `08.w.bc1.SW0520` themself got no explicit answer on
+  naming (circuit `bc1` cannot be used, see above; the file is `08.w.ob.HW5103`) or metadata.
+  *Static answer (2026-12-14, vendor files only):* [wtc-ob-history-statistics.md](../evidence/wtc-ob-history-statistics.md):
+  history 16 × 16 bytes at EEPROM `0x1bc`, pointer (entry number) at `0x2bc`, code bit 7 = F on
+  the oil form (opposite to the gas automat); one counter per W and per F, W12 at `0x356`;
+  statistics `0x336`–`0x351` (i48 likely `0x340`, from meaning); the oil form reads i19 / i22 from
+  XRAM, so no `50 22` number for them comes from the tool. Read-only `50 00` reads proposed for
+  the owner (statistics first, as a check of the layout on 05.20); reply drafted, not posted.
+  The static answer was posted on the issue the same day.
+  *XRAM addressing traced (2026-12-16, vendor files only):* [wtc-ob-xram-reads.md](../evidence/wtc-ob-xram-reads.md):
+  the tool sends an oil XRAM byte outside page `0xe0` (`XRAM_PAGE_DEFAULT` of `WH04370`) with a
+  `06 <high>` page item, area 3; one read-only request proposed for the owner,
+  `50 00` `4e 06 e3 63 16` (flow, flue gas, return, combustion air, water pocket, i19, i16),
+  self-checked against the flow / return / flue-gas registers and the panel's i19. Definitions
+  of i19 and the others wait for that answer (3.1.x).
+  *Answered and defined (2026-12-16):* the owner's answer (16:03 UTC, burner and pump off)
+  matched every byte with a reference (record, section "XRAM block"); `SensorValues` of
+  `08.w.ob.HW5103` (read only: i30, i31, i36, i37, i19, i16; byte 4 ignored) committed on
+  `weishaupt` (ef89cb3, local, not pushed), fixture in `fixtures.toml`, `scripts/integrate.sh`
+  green. **Released in 3.1.1 (2026-12-16, Latest:** [weishaupt-3.1.1](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.1.1), fork `weishaupt` `ef89cb3`; downloaded assets match their sums, each archive loads 1205 messages in stock ebusd 26.1; clients: add-on 0.2.2 and integration 2.1.1 to vendor it**); the reporter was promised an
+  announcement when it ships. Name and new metadata labels accepted by the owner the same day:
+  `SensorValues`, the entry "Temperatures and pressures (i30, i31, i36, i37, i19, i16)", the
+  field "System pressure (i19)" (fr "Pression de l'installation (i19)"), and flow, flue gas and
+  return labelled "…, whole degrees (i30 / i31 / i36)" so a client tells them from the
+  registers; combustion air and i16 reuse accepted labels.
+  *Optional reads answered (2026-12-16, 16:11 UTC):* i22 at `0xe245` matched the panel (raw
+  byte, 0 pump off, 35 = P44 just after the pump started); `0xfdba`–`0xfdbb` (i11 / i21 by the
+  04.xx table) did not match on 05.20 (record, section "i22 and `0xfdba`"). On the owner's word
+  (« oui, ajoute i22 en lecture seule »): `PumpLoad` of `08.w.ob.HW5103`, read only, fork
+  branch `defs312-i22` `bb6ddee` on `weishaupt` `ef89cb3` (local, not pushed), two fixtures,
+  **for 3.1.2** (drafted in `CHANGELOG.md`, the notice and `evidence/terms.md`; archives built
+  locally, publishing by the main session). Name `PumpLoad` and label "Heating pump rating
+  (i22)" accepted by the owner the same day (« Oui, accepte-les »).
+  *Raw answers (reporter, 2026-12-14 13:39 UTC), recorded and defined:* transcribed into
+  [wtc-ob-third-party-reads.md](../evidence/wtc-ob-third-party-reads.md), section "Raw answers"
+  (third-party data): flow / return raw (`0x0016` = i36 exactly), the eight oil-form registers
+  raw (burner off, same values), two raw `50 0a` (decoded by `KaStatus`; the "running" one has
+  phase 3, load 99 and no flame bit, time not given), P12 = 1 on the panel (single boiler; still
+  one value, stays undefined), and the `50 00` reads of the statistics, F12 / W12 counters,
+  pointer and history entry 5: all match the panel, entry 5 byte for byte, W12 reads `0c`
+  (bit 7 clear = W). [wtc-ob-history-statistics.md](../evidence/wtc-ob-history-statistics.md)
+  notes the layout as confirmed on 05.20 by that read. Fixtures: the two `KaStatus` telegrams in
+  `fixtures.toml` (1054 readings); 16 `ob` readings added to `fixtures-pending.toml` (20 with
+  the four parameter reads), checked against the branch with ebusd (all decode as recorded).
+  On the fork, local only: `wtc-ob-first-file` **rebased on `weishaupt` (`e0ec0f5`)**, so the
+  two pushed commits are rewritten, each with the German keys of its own comments (all
+  provisional), so that every commit passes the check alone (`a564a0f`, `31fb0a9`); `aac0214` `OperatingStatistics1` / `2` (`0x33e`–`0x351`),
+  `FaultCounters12` (F12 / W12), `FaultHistoryPointer` (entry number) and 16 × 2 history reads
+  (`FaultHistoryEntryN` bytes 0–3, `FaultHistoryEntryNValues` bytes 4–15, oil kind list
+  warning 0 / fault 1; phase and service counter raw), with French and German keys (patterned
+  by `scripts/i18n-patterns.py`) and metadata (pointer `base = 1, step = 1`). `scripts/integrate.sh`
+  passes on `wtc-ob-first-file` (1184 messages, de / fr 606 / 606), on each of its three
+  commits, and on `weishaupt`. The 16 `FaultHistoryEntryNValues` are in no family (16 loose
+  entries beside the grouped history), and `docs/companion-contract.md` describes `pointer` for
+  `bc1` / `bc2` only: both to settle before the branch lands. Two more reads proposed in the
+  history record (F22 / W22 counters, a timed `50 0a` series through one burner run).
+  *Done (2026-12-14, owner's word):* labels of the statistics and history accepted as proposed
+  (`aac0214`, comment markers only; the German keys stay provisional; the labels of the
+  parameters, `31fb0a9`, are still pending); `wtc-ob-first-file` pushed with
+  `--force-with-lease` (`integrate.sh` green on it); reply posted on the issue.
+  *Labels of the parameters accepted (2026-12-14, owner's word),* folded into the parameter
+  commit (now `2896733`, local; the copy on GitHub stays `aac0214`).
+  *Landed locally (2026-12-14), not pushed, not released:* building the metadata of the branch
+  and loading it with the model code of `ha-weishaupt` and of `weishaupt2mqtt` showed that both
+  refuse it (`ValueError` in `Model.from_dict`, so a release would stop the integration on every
+  installation): they name an entity by device type and message, and four names of the `ob`
+  file got a second label under type `boiler` (`SupplyTemp` i30 / i35, `ReturnTemp` i36 / i37,
+  `InstallerParameters4.pumploaddhw` P45 / P46, `FaultHistoryPointer`). `scripts/metadata.py
+  check` did not see it; it now fails on such a name (`shared_names`). Settled on the branch,
+  each fix folded into the commit it belongs to: the oil boiler is a device of its own type,
+  `oil_boiler`, with its own menus (labels of the boiler menus, pages of 83314005),
+  accepted by the owner on 2026-12-14 as proposed (new type and its five menus); the 16
+  `FaultHistoryEntry<n>Values` carry `family`, `group`, `position` and a new optional key
+  `part_of` naming entry n, and are not members (both consumers treat every member as a slot
+  and would rotate 32 of them); `pointer` of `ob` is `base = 0, step = 1` (the pointer reads 5
+  for entry 5; the consumers compute `slot = (value - base) / step`, and the contract's
+  `+ 1` was wrong for `bc1` / `bc2` too: 521 is slot 1 — corrected in the contract, nothing
+  that `bc1` / `bc2` publish changes). Schema stays 1 (`oil_boiler` in the type list,
+  `part_of` optional), tests in `tests/test_shared_names_parts.py`. With these, both models
+  load the file (0 collisions, the `Values` messages no longer shown as 144 loose values), and
+  `faults.history` of the companion puts entry 5 first for pointer 5. Fork: `weishaupt`
+  fast-forwarded to `08c6573` (`b729c13` first file, `2896733` parameters, `08c6573` statistics
+  and history, on `e0ec0f5`); `wtc-ob-first-file` is the same commit. Workbench: the 20 pending
+  readings moved into `fixtures.toml` (1 074), `fixtures-pending.toml` removed.
+  `scripts/integrate.sh` green on `weishaupt` (1 184 messages, metadata 772, `ob` 20/65) and on
+  each commit alone (1 121 and 1 148 messages, with the fixtures before the move).
+  `CHANGELOG.md` "Unreleased (2.4.0 proposed)" and the notice drafted.
+  *Pushed (2026-12-14, owner's word):* fork `weishaupt` `e0ec0f5..08c6573`,
+  `wtc-ob-first-file` `aac0214` → `08c6573` (`--force-with-lease`), workbench `main`.
+  *Released as `weishaupt-2.4.0` (2026-12-14, Latest, owner's word):* see below. What the consumers need to show
+  the oil boiler fully (not changed here, those repositories are separate): `part_of` is read by
+  neither; `weishaupt2mqtt` reads fault histories for `BOILER_CIRCUITS` (`bc1`, `bc2`) only and
+  skips the `fault_history` family in its regular poll, so no `ob` history reaches MQTT, and its
+  `poll_faults` filters on `"fault_counters"` and `"FaultPointer"` where the metadata says
+  `fault_counter` and `FaultHistoryPointer` (pre-existing, to check: the pointer and counters of
+  `bc1` / `bc2` may never be read there); `BOILER_CIRCUITS` and `BOILER_DEVICE_TYPE` (writes
+  refused on boilers) do not cover `ob` / `oil_boiler`, moot while the file has no write line.
+  `ha-weishaupt` names `oil_boiler_*` entities from the metadata labels (no shipped translation)
+  and has no `absent` value for that type. Dry build `scripts/release.sh 2.4.0` (local
+  `out/release/`, nothing published): notice rendered, metadata and fixtures match their
+  schemas, both models load the metadata. `next-300` (local) must be rebased on the new
+  `weishaupt` before 3.0.0.
+  *Folded in (2026-12-14, three comments of the reporter at 14:54, 15:15 and 15:27 UTC, owner's
+  word via the main session; local, not pushed):* record `wtc-ob-third-party-reads` gains 24 raw
+  `50 0a` telegrams (checksums recomputed, all match) through a W12 cutoff and a radiator run,
+  the reporter's reading of each byte, the i45 correction (34 on the panel, `0x342` in hours),
+  F22 / W22 = 0, W12 34 → 35, and the phase list of i10 (83314005 p. 45). Fixtures 1 098 (24
+  `KaStatus` readings of the oil boiler; phase 12 decodes as the bare number). Fork on
+  `weishaupt`, above the Dutch commit `fbbc508`: `7f414b9` `ServiceCounter` in hours,
+  `2dffbe4` oil phase list `_oilOperatingPhase` for the history's phase byte (0, 1, 8, 9 share
+  the gas names; seven new labels `provisional`, glossary rows unticked), `555f292` history
+  comments "in memory order" (entry 1 is the first slot, the pointer names the newest; patterns
+  in `scripts/i18n-patterns.py` for fr / de / nl). `KaStatus` is unchanged: same source `f1`,
+  ID and layout as at the test site; the oil meaning of its bytes is in the record and in the
+  comment of the `ob` file. `integrate.sh` green after each fork commit, unit tests OK.
+  The seven phase labels accepted by the owner on 2026-12-14 (`provisional` removed in the
+  fork, `f782d30`). *Released as `weishaupt-2.4.0`
+  (2026-12-14, Latest, on the owner's word):* fork `weishaupt` pushed (`08c6573..f782d30`, the
+  Dutch commit `fbbc508` included), annotated tags on `f782d30` and on the workbench; English,
+  French and German CSV identical to 2.3.0 apart from the new `08.w.ob.HW5103`; checksums of the
+  downloaded assets verified, stock ebusd 26.1 `--checkconfig` finds 1 184 messages in all four
+  archives (en, fr, de, nl). *Deployed (2026-12-14, 18:04, deployment session, owner's yes):*
+  add-on `weishaupt2mqtt` 0.1.11 → 0.1.12 (`aghulas/ha-addons` `473cf04`: same bridge 0.1.11,
+  definitions 2.4.0 and metadata pinned by SHA-256; bridge 0.1.11 loads the 2.4.0 metadata and
+  its tests pass with it); `bridge/info` reports `definitions_version 2.4.0`, 10 circuits (`ob`
+  waiting only, no hardware 5103 here), health ok, writes off. Companion v1.6.0 moved from the
+  metadata of 2.1.0 to 2.4.0 (« In use 2.4.0 », entities unchanged, no repair). Log in
+  `out/ha-deploy-log.md`.
+  *Entry 6 recorded (2026-12-14, reporter's answer of 20:08 UTC, workbench `9a0b73b`, local):*
+  the W12 of 15:46 CET, read as 12 + 4 bytes (`0x20c`, `0x218`); the definitions read 4 + 12,
+  same contiguous bytes, no defect. Split at `0x210` into two replayed readings of
+  `FaultHistoryEntry6` / `FaultHistoryEntry6Values` (fixtures 1 100, reconstructed answers);
+  `ff` in run time and starts since the previous fault noted as saturation or "not available",
+  from one entry, not established. Definitions unchanged.
+  *Dutch review, `aghulas/ebusd-configuration#2` (2026-12-14, checked, not merged):* one commit
+  of the reporter (`52fbf89`, 24 strings of `src/nl.yaml`) directly on `weishaupt` `f782d30`,
+  no rebase needed. `scripts/integrate.sh` on it: steps 2 to 7 pass (fr / de / nl 606 / 606
+  keys, the quoted P40 key still matches its English comment, 1 184 messages), step 1 fails only
+  on the identity check (author and committer are the reporter, not the fork's identity). The
+  manual's terms it uses were found in 83314007 (P 10 p. 46, P 40 / P 41 p. 48, P 49 p. 49, i 48
+  p. 45) and are in `evidence/terms.md` (`848ef1b`); no string changes class (359 / 247).
+  *Landed (2026-12-14, owner's word, option a):* the same 24 lines re-applied on `weishaupt` in a
+  commit of the fork's identity (`75f557a`); the pull request closed. *Corrected (2026-12-15,
+  owner's word):* the reporter objected, rightly, that his work was re-committed under another
+  name. `scripts/check.sh` now accepts outside commits listed in `docs/outside-commits.txt`
+  under their own author (`0aef4bc`, AGENTS.md rule 5); the pull request reopened and his own
+  commit `52fbf89` (same tree) put on `weishaupt` in place of `75f557a`
+  (`--force-with-lease`), so GitHub shows it merged; apology posted on the issue. No tag pointed
+  at `75f557a`. The Dutch corrections ship in the next release under his name.
+  *Released as `weishaupt-2.4.1` (2026-12-15, Latest, owner's word):* annotated tags on `52fbf89`
+  and on the workbench (`fd2cc95`); English, French and German CSV identical to 2.4.0 (only the
+  notice differs), Dutch archive with the 24 reviewed strings; checksums of the downloaded assets
+  verified. Not deployed (the test installation runs 2.4.0).
+  *Consumers released (2026-12-15, owner's word):* bridge `weishaupt2mqtt` `v0.1.12` (PR #8, a
+  circuit readable during a long pass; PR #9, the oil boiler `ob` read like the gas boilers and
+  never written), add-on 0.1.13 on `aghulas/ha-addons` `weishaupt` (bridge 0.1.12, definitions
+  2.4.1 pinned by SHA-256), companion `ha-weishaupt` `v1.7.0` (oil boiler device, fault memory
+  over MQTT from `<circuit>/faults`, shared address 08, metadata 2.4.1 shipped). Not deployed:
+  before installing 1.7.0, the metadata file of 2.4.0 beside the configuration must be removed
+  (1.7.0 refuses a file not newer than the shipped one, with a repair). *Deployed (2026-12-15,
+  deployment session, owner's yes):* add-on 0.1.13 (`bridge/info`: bridge 0.1.12, definitions
+  2.4.1, 10 circuits, nothing waiting, health ok, writes off) and companion 1.7.0 (« In use
+  2.4.1 », the 2.4.0 file moved to a dated backup folder, entities unchanged, no oil-boiler
+  device, the boiler fault-history sensors now show the newest fault). Six `units_changed`
+  repairs of Home Assistant's statistics on the ionisation and fan-speed sensors of both boilers
+  (units `µA`, `1/s` added in 2.2.0, raised at the core restart): left for the owner. Log in
+  `out/ha-deploy-log.md`.
+  *Prepared, local only (2026-12-15, owner's request, not published):* `weishaupt-2.5.0`,
+  compatible with 2.4.1. The comment of `ControlVariation` (`fs1`, `fs2`, `fs3`) names its four
+  values (0 constant flow temperature, 1 outside temperature, 2 outside and room temperature, 3
+  room temperature), in English and French from the labels accepted on 2026-12-01, in German and
+  Dutch from the table of settings of FS-de / FS-nl p. 48 (`evidence/terms.md`); the field stays
+  a number. Metadata: the write conditions drop `open = ["meaning"]`, the evidence list names
+  `service-tool-control-variation-decouple-max`; no value labels (they belong to 3.0.0). Notice
+  and changelog updated. Fork commit `62494b2` on `weishaupt`, not pushed, no tag; to publish on
+  the owner's word. Joined on 2026-12-15 (owner's decision) by the nine WTC-OB registers and two
+  label changes asked on `aghulas/weishaupt-ebus#2` (`d39922e`, `d4b0089`; see "Needs the
+  owner"): 2.5.0 is `62494b2..d4b0089` above `52fbf89`. 3.0.0 still waits for more breaking
+  changes (owner, 2026-12-01): `next-300` was rebased on `d4b0089` the same day (the
+  `ControlVariation` comment and `fr.yaml` conflicts resolved for the value list; `de.yaml` and
+  `nl.yaml` take the two shorter comments).
+  *Planned, no date (another session):* the oil boiler in the companion and in the bridge it
+  reads (`ob` fault history and counters in `weishaupt2mqtt`, `oil_boiler` in `BOILER_CIRCUITS`
+  and in `ha-weishaupt`, see the gaps listed above); the reporter of issue 2 offers to test it
+  beside their own sensors, to be told on the issue when a version is ready.
+  Still open on the boiler: a second P12 value, an F code in the history, whether `0x342`
+  differs from the burner hours (after a service), and what phase 12 is beyond one W12.
+
+- *German comments, released as `weishaupt-2.3.0` (2026-12-14, Latest, on the owner's word):* `src/de.yaml` on
+  `weishaupt` has a key for each of the 493 comment strings of the lot files: 8 upstream keys kept,
+  485 added in one block at the end of the file (`fec16da` moves the 42 French shared-slot
+  entries into the patterned block, values unchanged; `e0ec0f5` adds the German). Terms from the
+  German manuals of the WCM-KA, WCM-FS / WCM-EM and WTC-GB 210–300-A, in the German columns of
+  `evidence/terms.md` (271 strings vendor terms only, 214 with a provisional term). The key
+  check now fails when a translated language lacks a key (`--complete`) and when a key the fork
+  added to upstream's `de.yaml` matches no comment (`--base`); `scripts/release.sh` builds a
+  `-de` archive by default (`RELEASE_LANGS="fr de"`), its notice counts the German provisional
+  terms, and the metadata file gets `de` descriptions (`languages ["en", "fr", "de"]`, labels
+  still `en` / `fr`). The WTC-OB file of `wtc-ob-first-file` has its German keys since
+  2026-12-14 (branch rebased on `weishaupt`, see the WTC-OB paragraph). *Integrate green again (2026-12-14):* the four
+  `InstallerParameters1`–`4` readings of `wtc-ob-third-party-reads` (block added by `77fdb53`,
+  P12 expectation by `ecc85ee`) cited messages that exist only on `wtc-ob-first-file`, so step 7
+  of `weishaupt` failed ("no such message"); the block now waits, unchanged, in
+  `evidence/fixtures-pending.toml` and moves back into `fixtures.toml` when that branch lands.
+  *Published:* fork `weishaupt` pushed (`27749ea..e0ec0f5`), annotated tags `weishaupt-2.3.0` on
+  `e0ec0f5` and on the workbench; English and French CSV identical to 2.2.0 (only the notice
+  differs), metadata 707 entries with `de`, fixtures 1 044; checksums of the downloaded assets
+  verified, stock ebusd 26.1 `--checkconfig` finds 1 119 messages in all three archives. Not
+  deployed: the add-on of the bridge keeps its definitions until its next rebuild.
+
+- *Dutch comments, prepared locally (2026-12-14, not pushed, not released):* `src/nl.yaml` on
+  `weishaupt` (`fbbc508`, on `7f414b9`) has a key for each of the 606 comment strings of the lot
+  files, WTC-OB included; upstream has no `nl.yaml`, so the file is the fork's own and is checked
+  strictly like `fr.yaml` (no change in `scripts/check.sh` was needed). Terms from the Dutch
+  editions of the WCM-KA, WCM-FS / WCM-EM (installer and user manuals), WTC-GB 120–300-A and
+  WTC-OB 20–35-B, public on the vendor's site (documents ending in `07`), in the section "Dutch
+  terms" of `evidence/terms.md` (359 strings vendor terms only, 247 with a provisional term; no
+  Dutch reader yet). `scripts/i18n-patterns.py` has a Dutch table; `scripts/release.sh` builds a
+  `-nl` archive by default (`RELEASE_LANGS="fr de nl"`) and counts the Dutch provisional terms
+  for the notice; the metadata file gets `nl` descriptions (`languages ["en", "fr", "de", "nl"]`,
+  labels still `en` / `fr`; schema unchanged, contract text updated). `scripts/integrate.sh`
+  green: `nl: found messages: 1184, as in English`. Remains: push and release on the owner's word;
+  a Dutch-speaking reader for the provisional terms (the WTC-OB strings reviewed by the reporter
+  of issue 2, `aghulas/ebusd-configuration#2`, see the WTC-OB paragraph); every new comment now needs an `nl` key too.
+
+- *Released as `weishaupt-2.5.0` (2026-12-15, Latest, on the owner's word):* the comment of
+  `ControlVariation` naming its four values, the nine WTC-OB registers asked on
+  `aghulas/weishaupt-ebus#2` (read only, no raw test telegrams yet) and the accepted labels of
+  phase 7 and of the flame losses. Fork `weishaupt` pushed (`52fbf89..d4b0089`), annotated tag on
+  `d4b0089`; checksums of the downloaded assets verified, stock ebusd 26.1 finds 1 193 messages in
+  the four archives; the oil-boiler file holds the nine registers and no `Status`. `ob/Status`
+  stays on the local branch `next-300` for 3.0.0. Not deployed.
+
+- *Outside (2026-12-15, owner's word):* answer on `aghulas/weishaupt-ebus#2` with the links to
+  `weishaupt-2.5.0` and its two WTC-OB commits; `ob/Status` announced for the next major version;
+  raw answers of the nine reads, the pump of register 466 and register 1 with a pending fault
+  asked for.
+
+- *Released as `weishaupt-2.5.1` (2026-12-15, Latest, on the owner's word):* the comment of the
+  WTC-OB `PumpStatus` (the boiler's only pump; wording accepted) and the raw test telegrams of the
+  nine WTC-OB registers. Fork `weishaupt` pushed (`d4b0089..3fea758`), annotated tag on
+  `3fea758`; built and tagged in the workbench from the branch `release-2.5.1` (cut from the
+  state of 2.5.0, since `main` holds 3.0.0 work); checksums verified, stock ebusd 26.1 finds
+  1 193 messages in the four archives. `next-300` of the fork is to be rebased on `3fea758`.
+
+- *ha-weishaupt 1.8.0 released (2026-12-15, Latest, on the owner's word):* definitions 2.5.1
+  bundled, the nine WTC-OB entities, states without a polling class read at the cyclic interval
+  (`aghulas/ha-weishaupt#8`, rebase-merged, CI green). Not deployed on the installation. The WTC-OB
+  owner was told on `aghulas/weishaupt-ebus#2` (2.5.1 and 1.8.0, load 2.5.1 in his ebusd).
+
+- *Outside (2026-12-15, owner's word):* status note and call for testers on
+  `john30/ebusd-configuration#616`: releases up to 2.5.1, the two installations checked, the
+  WTC-OB 25-A of the issue's author (software 4.10, hardware 5103) asked for a scan, owners of
+  other WTC boilers asked for read-only checks through issues on `aghulas/weishaupt-ebus`, and
+  the contributor converting the J0EK3R files to TypeSpec asked how far it got.
+
+- *Third-party data, records merged (2026-12-16, owner's word):* Weishaupt data in the official
+  ebusd issues (`evidence/upstream-issues-third-party-data.md`), the FHEM forum thread and three
+  public repositories (`evidence/third-party-forum-and-repositories.md`), and a TypeSpec
+  conversion of the J0EK3R files (`evidence/third-party-typespec-conversion.md`; its author was
+  answered on `john30/ebusd-configuration#616`). No definition taken from them; their proposals
+  (read-only checks here, questions to their authors, a WRSol file under `tem/`, a file for the
+  WTC 25-A automat 3.15) wait for the owner.
+- *Third-party reads of a WTC 25-A with automat 3.15 (2026-12-16):* scan, `50 22` reads and a boiler
+  status from `aghulas/weishaupt-ebus#8`, in [wtc25a-sw0315-third-party-reads.md](../evidence/wtc25a-sw0315-third-party-reads.md).
+  Third-party data: confirms existing definitions, adds none. The failed boiler reads came from
+  `ebusctl hex -n` and prove nothing about the automat.
+
+### Needs from the Home Assistant forum (2026-11-28)
+
+Review of past Weishaupt and eBUS discussions on `community.home-assistant.io` (topics `352824`,
+`132124`, `997400`, `358281`, `436823`, `1036365`, `1033012`, `597693`) against what exists:
+
+- **Answered by the current stack:** local no-cloud control on eBUS (`132124`), day/night and
+  holiday setpoints (`352824`), weekly program UI (`1033012`), human-readable fault and status
+  labels (`597693`, `1.6.0`), and turnkey bridge + HA entities without manual YAML or SSH
+  `ebusctl` (`352824`).
+- **Open needs that feed the backlog above:**
+  - *WTC 15-A / 25-A and other non-`1104` boiler automats* (`1036365` / `ebus2mqtt`, item 3).
+    `weishaupt2mqtt` keeps its own `weishaupt/…` topic contract and does not mirror `WcmToMqtt`.
+  - *One-shot DHW push / PV-surplus hot-water boost* (`997400`, `436823`, `ha-weishaupt#1`,
+    items 1 and 3): needs bus capture and a verified write method.
+  - *Turnkey newcomer onboarding* (`352824`, item 2): `weishaupt2mqtt` release, bridge README,
+    and MQTT path in `release-readme.md` and `README.md`.
+- **Out of scope (non-eBUS Weishaupt hardware):** WTC-B / `WEM-SG` (CAN bus and local
+  `CanApiJson.json`, `997400`, `373792`), older WTG boilers with Siemens/Landis & Gyr `QAA70` /
+  `RVP330` (BSB/LPB/PPS, `358281`), and Biblock / WWP heat pumps (Modbus TCP or pCOWeb,
+  `436823`, `611316`, `457410`, `787809`).
+
+## Direction
+
+Two tracks (`AGENTS.md`, "Goal"):
+
+1. **Fork first (trunk-based).** The definitions, translations (`src/fr.yaml`), metadata sidecar
+   (`metadata/weishaupt.toml`) and library pin live on one branch, `weishaupt`, in
+   `aghulas/ebusd-configuration`, kept rebased on `upstream/master`. Compiled CSV, metadata and
+   fixtures are published from it as releases. Reads work with a stock ebusd; the non-boiler
+   controllers (`ka`, `em1`–`em3`, `fs1`–`fs3`) also take writes from a stock ebusd end to end
+   (placeholder checksum, proven 2026-11-22/23 on `15`, `35`, `51`), so the fork ebusd build adds
+   the composite-read distribution (`@fills`) and the run-time checksum (john30/ebusd#1825) but is
+   not required to write the settings published here.
+2. **Upstream in parallel.** Small, topic-focused pull requests are kept ready and cut from
+   `weishaupt` on demand (`upstream/<topic>` branches). Three pull requests are open; the others
+   are proposed one at a time when the maintainer responds, on the owner's word (rule 8).
+
+## Road to 1.0
+
+1.0 is a promise of stability, not of completeness: from 1.0 on, a message or field name, a type
+and the structure of the metadata change only with a new first number, and someone outside can
+install the release without help from here. A second installation is not a condition; until one
+exists, the notice states in its first lines that the definitions were checked on one installation.
+
+1. **0.6: last breaking changes, in one release.** *Done (2026-11-20, `weishaupt-0.6.0`).*
+   Seven changes, 1 073 messages; names are frozen towards 1.0.
+2. **Nothing provisional left.** *Done (2026-11-20, for 0.6.1).* Every French string and the
+   wording choices accepted by the owner; the label of `ForcedVenting` kept as "Ventilation
+   forcée" (« je préfère Ventilation forcée »): the wording, not the meaning, which stays not
+   established. `evidence/terms.md` and `metadata/weishaupt.toml` hold nothing provisional.
+3. **Known doubts settled or stated.** *Done (2026-11-20, for 0.6.1).* Stated as not
+   established in "Known limits" of `docs/release-readme.md`: the sharing of heating programs 2
+   and 3 and the hot-water and circulation programs of `75.w.fs2`, the participant at `00` /
+   `05`, and what phase 9 (`ForcedVenting`) is. 0.6.1 (compatible) waits for the cold read of
+   the notice (item 4).
+4. **An installation notice someone else can follow**, start to end (`docs/release-readme.md`):
+   files, ebusd build for writes, companion. Read once without workbench context. *Cold read of
+   0.6.0 done (2026-11-20, `out/cold-read-0.6.0.md`): reading yes, add-on by guessing, writing no.
+   Notice rewritten for 0.6.1 (definitions side): use and limits first; walk-throughs for a plain
+   ebusd and the add-on with expected output; the write-capable build for both and a check of
+   which ebusd runs (both verified in containers, nothing sent); how to write; counts with their
+   source; glossary. Front `README.md` the same. Published as `weishaupt-0.6.1`, the first
+   normal release, with the companion's README of v0.10.1 (2026-11-20). The front page of
+   `aghulas/ha-addons` (branch `weishaupt`) now says what the add-on is and how to install it
+   (owner's word, 2026-11-20). *Second cold read of the published 0.6.1 done
+   (`out/cold-read-0.6.1.md`): reading yes; writing yes for one numeric setting after opening the
+   CSV, no for the date and time. Third pass on the owner's « Oui, les trois »: notice and front
+   README for 0.6.2 (documentation only, workbench); the companion's README and the add-on's
+   documentation by their sessions. Published 2026-11-20: `weishaupt-0.6.2`, `ha-weishaupt`
+   v0.10.2 (Latest), the add-on's DOCS.md, README and store description on `aghulas/ha-addons`
+   `weishaupt`. The companion was checked on site with port 8888 of the add-on not published.
+   Open: a third cold read is optional; the remaining doubt is that every reading so far was on
+   paper, without a heating system.*
+5. **Companion.** Complete the two remaining checks on site (non-admin user view, dashboard card
+   of a shared program). HACS default store not pursued — the companion stays a custom repository
+   (owner, 2026-11-22, « Reste en dépôt personnalisé »): it already installs that way, and the
+   default store would need an original non-trademark icon plus a `home-assistant/brands` PR and a
+   `hacs/default` PR, all owner-driven. Companion thread closed.
+   *0.12.0b1 (pre-release, 2026-11-21): choice of the ebusd (`out/companion-ebusd-choice-proposal.md`,
+   approved as recommended). Next: the on-site read-only checks listed in
+   `out/ha-weishaupt-0.12.0-release-notes.md`, by the deploy session on the owner's word in its window,
+   then 0.12.0.*
+   *0.12.0 published 2026-11-21 (Latest): the follow/pin choice got a UI path (a « Which ebusd » step at
+   the end of Reconfigure), the on-site read-only trial of the beta passed (migration, follow switch, probe,
+   repairs — nothing on the bus). The deploy session updates the Pi from the beta to 0.12.0. Known limit, since
+   v0.5.0: the Configure button opens the panel, so the options flow (bus load/writes, telegram log per ebusd)
+   has no UI path — a candidate follow-up to fold into Reconfigure.*
+   *0.12.1 published 2026-11-21 (Latest): that follow-up is done — Reconfigure became a menu (ebusd/mode,
+   bus load & writes, telegram log per ebusd), the options flow kept for the API and tests, both paths sharing
+   the same helpers. The deploy session updates the Pi from the beta straight to 0.12.1.*
+   *Companion closed 2026-11-22: stays a custom repository (HACS default store not pursued). The Pi
+   update is done and the companion has moved on past it: the deploy session installed, through the
+   Marketplace under its own service user (connector PR #15), `0.13.0`, then `1.0.0`, then `1.1.0`,
+   each verified loaded on the Pi (last: v1.1.0 installed, integration `loaded`, panel checked in the
+   browser — search, quick filters, program editor). `1.1.0` (2026-11-22) is UI only, no definitions
+   change. Definitions metadata fields added for the companion (linked bounds, `stored_only`, fault
+   pointer, `shared_with`) are now exercised end-to-end on the installation (see On-site write
+   validation below).*
+6. **Release 1.0.0**, the promise of stability, tagging both `aghulas/ebusd-configuration` and
+   `aghulas/weishaupt-ebus` as `weishaupt-1.0.0`. *Published 2026-11-22* (alongside `ha-weishaupt`
+   `v1.0.0`; 1 081 messages, 669 in metadata, 668/668 readable messages covered by 1 008 fixtures).
+   Every notice still says in its first lines that the definitions were checked on one installation.
+
+### On-site write validation (2026-11-22)
+
+Four guarded, reversible write tests on the installation, each on the owner's yes in the deploy
+session's own window, through `ha-weishaupt` (0.13.0→1.0.0) on the extension build
+(`v26.1-weishaupt.2`). They prove the companion writes settings from source `ff` with the run-time
+computed checksum, and that the `1.0.0` metadata fields behave as intended. Logged in
+`out/ha-deploy-log.md`; findings folded into `evidence/settings-writes.md` and
+`evidence/room-units-shared-store.md` (published in `weishaupt-1.3.0`).
+
+1. **Shared program (room unit 35 → 75).** A heating program slot written on `fs1` read back
+   identical on `fs2` within 3 s; exactly two `50 23` from `ff`, none to `75`. Confirms the
+   `shared_with` store, write path proven.
+2. **Linked bounds (setback, 35).** Valid value taken; out-of-bound value **rejected by the entity
+   before any bus write** ("outside valid range"), nothing emitted; sibling bound constrains the
+   range. Confirms `write.below`/`write.above`.
+3. **System manager DHW setpoint (device 15, first write to 15).** Taken on `15`; the room unit's
+   `fs1` DHW setpoint stayed put — so this setpoint is **independent** of the room-unit copy
+   (advances `copy-in-use`, ka→fs direction). Two `50 23` to `15`.
+4. **Regulation-class write (heating module 51, Maximum flow temperature).** Regulation write path
+   validated end-to-end with its **two-screen confirmation** (caution note + "Write to the
+   controller"); two `50 23` to `51`. Comfort writes are immediate, regulation ones need the second
+   screen.
+
+Across the four: write path confirmed on **three device types** (room unit 35 with shared store,
+system manager 15, heating module 51) and both risk classes. Nothing left applied; Writes off.
+
+## `1.1.0` – `1.3.0` (published and deployed, 2026-11-22)
+
+Three compatible releases on top of `1.0.0` (no breaking changes), all tagged on both
+`aghulas/ebusd-configuration` and `aghulas/weishaupt-ebus`, verified with `scripts/integrate.sh`
+against both `v26.1-weishaupt.1` (stock 7-byte ID limit) and `v26.1-weishaupt.2`, and deployed up
+to `weishaupt-1.3.0` on the test installation (`out/ha-deploy-log.md`):
+
+- **`weishaupt-1.1.0`** (`2e9c0bc`, 1 085 messages / 673 in metadata / 1 011 fixtures):
+  - `59ab941` — `75.w.fs2` heating program 2 + stored hot-water / circulation documented read-only,
+    written through `35.w.fs1`.
+  - `d6b2000` — `H1Status`: module H1 digital input `29 0a` on `em2`/`em3` (on/off).
+  - `2e9c0bc` — `FanOperation`: boiler fan speeds read while the burner fires (`bc1`, `bc2`, `@ext
+    0x56`, i23; `evidence/boiler-firing-values.md`).
+- **`weishaupt-1.2.0`** (`4dac6af`, 1 095 messages / 683 in metadata / 1 021 fixtures):
+  - `InstallerParameters1`–`5` on `bc1`/`bc2` (17 heating-specialist parameters P12–P70 from the
+    2026-11-22 vendor service-tool pass, `evidence/bc-installer-parameters.md`), new metadata menu
+    `specialist`. First live read by ebusd confirmed on deployment (`InstallerParameters1` / `2`).
+  - Participant `00` / `05` identified as the vendor's bus interface (`evidence/master-00-slave-05.md`);
+    notice *Known limits* updated.
+  - Remaining single-source survey candidates closed for a display-only pass (`docs/discoveries.md`).
+- **`weishaupt-1.3.0`** (`7462afb`, Latest, 1 099 messages / 687 in metadata / 210 entries / 1 025
+  fixtures of 683 messages; deployed on the test installation):
+  - `b24a3b5` — `FloorDryingTemp` (`13 0a`) / `RoomThermostatTemp` (`1d 0a`) re-added read-only as
+    16-bit (`otemp10`) on `fs1` and `em2` (`evidence/room-thermostat-floor-drying.md`).
+  - `7462afb` — `75.w.fs2` heating program 3 documented shared with `35.w.fs1` (`shared_with` now
+    covers all five `fs2` program stores; `evidence/room-units-shared-store.md`, section 5).
+  - Evidence-only additions (`evidence/settings-writes.md`): `DeCoupleMinTemp` write path confirmed
+    (regulation class, 0–50 bound enforced; `DeCoupleMaxTemp` stays read-only) and `copy-in-use`
+    shown independent in both directions (`open = ["copy-in-use"]` kept).
+
+- **`weishaupt-1.6.0`** (`cece980`, Latest, 1 104 messages / 692 in metadata; published
+  2026-11-28 on the owner's word, re-downloaded, checksums verified, both archives loaded by the
+  stock `john30/ebusd:v26.1`): metadata only, fault code lists (lot 3: `wtc-gb-faults` 44,
+  `wcm-faults` 36, on 17 fields; labels accepted). The companion does not read the new keys yet.
+- **`weishaupt-1.5.0`** (`1ddeec0`, 1 104 messages / 692 in metadata; published
+  2026-11-28 on the owner's word, re-downloaded, checksums verified, both archives loaded by the
+  stock `john30/ebusd:v26.1`): `OperatingMode` (`12 01`, read only) on `fs1`–`fs3`, `em2`,
+  `em3`; source of phase 9 (`ForcedVenting`, WTC-OB only); open vendor codes 48 → 53. Not
+  deployed: the bridge `weishaupt2mqtt` still bundles 1.3.1.
+- **`weishaupt-1.4.1`** (`2745822`, 1 099 messages / 687 in metadata; published
+  2026-11-27 on the owner's word, re-downloaded, checksums verified, both archives loaded by the
+  stock `john30/ebusd:v26.1`): metadata only, vendor codes lot 2 (79 more codes, 213 messages and
+  46 fields coded, open list 141 → 48; 16 messages without any vendor number no longer listed
+  open, accepted). CSV identical to 1.4.0. Not deployed.
+
+- **`weishaupt-1.4.0`** (`b17e73c`, 1 099 messages / 687 in metadata; published
+  2026-11-27 on the owner's word, re-downloaded, checksums verified, both archives loaded by the
+  stock `john30/ebusd:v26.1`: 1 099 messages): boiler automat files limited to software 1104
+  (`08.w.bc1.SW1104`, `18.w.bc2.SW1104`, CSV byte-identical to 1.3.2), vendor codes lot 1 (164
+  codes on 136 messages), notice limit from the vendor firmware tables. Owner's choices: keep the
+  notice sentence, keep `SW1104` exact, no request to the author of `ebus2mqtt` for now. Not
+  deployed (the bridge still bundles 1.3.1).
+
+- **`weishaupt-1.3.2`** (`388889e`, 1 099 messages / 687 in metadata / 210 entries / 1 029
+  fixtures of 686 messages; published 2026-11-27 on the owner's word, re-downloaded, checksums
+  verified, both archives loaded by the stock `john30/ebusd:v26.1`: 1 099 messages): comment of
+  `PowerDemand` of the three room units (master `0xf1`, the cascade manager where one is fitted)
+  and two known limits in the notice, after the comparison with a second installation
+  (`evidence/second-installation-ebus2mqtt.md`). Not verified on site (adapter down).
+
+- **`weishaupt-1.3.1`** (`84fe069`, 1 099 messages / 687 in metadata / 210 entries / 1 025
+  fixtures of 683 messages; published 2026-11-24):
+  - `84fe069` — cleared all 50 `open = ["copy-in-use"]` markers in `metadata/weishaupt.toml`
+    following the 2026-11-23 active-heating resolution (`evidence/settings-writes.md`).
+  - Installation notice (`docs/release-readme.md`) aligned on stock `ebusd 26.1` writes,
+    `75.w.fs2` program 3 sharing, `copy-in-use` resolution, and `@EBUSD@`; metadata count
+    parameterized as `@META_COUNT@` in `scripts/release.sh`.
+
+### Remaining 1.x candidates (low priority, no release blocked)
+
+- Program selector `12 01` — *defined read only as `OperatingMode` on 2026-11-27 (roadmap item 8),
+  value list from the gateway manual; values other than 11 not yet seen on this installation.*
+- `e6fd` de-couple maximum lower value — `DeCoupleMaxTemp` stays read-only (no `[WCRC]`); requires
+  a raw `ff` write below 78.0 °C via the service tool / operator. *77.5 taken through the tool on
+  2026-12-01; range 8.0–78.0 from the manual; writable in the 3.1.0 candidate (`defs31-decouple`);
+  the `50 23` write from `ff` taken on 2026-12-16 (item (b) of 2026-12-01).*
+- `copy-in-use` (`fs` vs `em` copies) — resolved 2026-11-23 on circuit 2 during active heating:
+  regulation strictly follows the room-unit (`fs`) copy (`SupplyHCSetTemp` moved from 58.1 to 60.9 °C;
+  module write did not move flow setpoint); `evidence/settings-writes.md`.
+- Upstream follow-ups / reviews of #717, #1825, #8, #1835 (on the maintainer's reply, owner's word).
+
