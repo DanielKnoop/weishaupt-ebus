@@ -18,7 +18,7 @@
 # end to end on the English archive, with stock ebusd and the fork's build: a failure means the
 # archives are not to be published.
 #
-# RELEASE_LANGS  languages with an archive of their own (default: fr de nl; empty: English only)
+# RELEASE_LANGS  languages with an archive of their own (default: fr de nl pl it; empty: English only)
 # BENCH=0        skip the test bench (for a trial build only)
 set -euo pipefail
 
@@ -38,7 +38,7 @@ esac
 EBUSD="${EBUSD_RELEASE:-v26.1-weishaupt.2}"
 NAME="weishaupt-ebusd-config-$VERSION"
 REL="$ROOT/out/release"
-LANGS="${RELEASE_LANGS-fr de nl}"
+LANGS="${RELEASE_LANGS-fr de nl pl it}"
 TERMS="$ROOT/evidence/terms.md"
 OWN="${OWN_FILES-tem/15..wrsol.* tem/fc..wrsol.*}"   # the fork's own files outside the lot folder, as in check.sh
 export OWN_FILES="$OWN"
@@ -58,7 +58,8 @@ lib=$(node -p "require('$ROOT/out/integration/node_modules/@ebusd/ebus-typespec/
 # Terms of the glossary that no vendor document gives yet, for the notice, per language released:
 # French by name (status column 6 of the glossary); German by count (German status, column 8 of
 # the glossary, and the section of German terms without a row), the list being in the glossary;
-# Dutch by count too (status column 5 of the section "Dutch terms").
+# Dutch by count too (status column 5 of the section "Dutch terms"); Polish and Italian (from
+# 4.0.0) by count of their sections, all proposed: no vendor manual in either language was read.
 provisional=""
 for lang in $LANGS; do
   case "$lang" in
@@ -69,6 +70,9 @@ for lang in $LANGS; do
         [ "$n" = 0 ] || provisional="${provisional:+$provisional; }German: $n terms that no German vendor manual prints, listed in evidence/terms.md of the workbench" ;;
     nl) n=$(awk -F' *[|] *' '/^## /{s = ($0 == "## Dutch terms")} s && $5 == "provisional" {n++} END {print n + 0}' "$TERMS")
         [ "$n" = 0 ] || provisional="${provisional:+$provisional; }Dutch: $n terms that no Dutch vendor manual prints, listed in evidence/terms.md of the workbench" ;;
+    pl|it) name=$([ "$lang" = pl ] && echo Polish || echo Italian)
+        n=$(awk -F' *[|] *' -v h="## $name terms" '/^## /{s = ($0 == h)} s && $4 == "proposed" {n++} END {print n + 0}' "$TERMS")
+        [ "$n" = 0 ] || provisional="${provisional:+$provisional; }$name: all terms proposed ($n listed in evidence/terms.md of the workbench), no $name vendor manual read" ;;
   esac
 done
 
