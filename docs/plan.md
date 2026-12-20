@@ -282,9 +282,17 @@ have no answer on record ("decodes" fails): held until a contributor reads them,
 owner whether 03.15/12.00 may rely on their established `50 00` reads instead. Bytes 0x09 and 0x13
 of the S block pack several codes in bit groups the TypeSpec library has no type for (bits 5–6,
 4–7): they are published whole, the layout in the comment.
-Real-bus read pass before 4.0.0 (owner, 2026-12-20, "Avant la 4.0.0"): the `ka` time programs
-5904–6770 and 320, 671, read with the vendor tool on the service PC; what decodes enters with
-evidence and no level, the rest stays out.
+Real-bus read pass before 4.0.0 (owner, 2026-12-20, "Avant la 4.0.0"), done the same day,
+evidence `service-tool-pass-2026-12-20`. Nothing was left to define:
+- the `ka` programs 5904–6770 are `50 22` sub-bytes `17` / `1a`: they were read on 2026-11-17
+  (`modules-programs`), and the tool shows the same schedule, slot for slot. Their definitions
+  live at `50` (`50.w.em1`) by that record's decision; `15` has no heating program in the tool;
+- 320 and 671 are defined already (`DHWSwitchDiff`, `RegulationP`);
+- eleven defined `ka` settings agree with the screen, and `DHWMaxTemp` and `DHWMaxLoad` (meaning
+  by elimination until now) gain that evidence.
+No bus frames could be captured (the bridge's ebusd port is closed). `register-candidates.csv`
+has the vendor parameters of 5107 and 2481 off by one (582 and 583 on screen); the catalogue's
+`b5-15-*` entries are settled.
 
 Order. The add-on must grant the levels before a definitions release carries them, or the 41
 installer settings stop being writable on an installation that updates the definitions alone;
