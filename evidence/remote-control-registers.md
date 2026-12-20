@@ -66,6 +66,17 @@ the settings `RoomNormalTemp` (5), `RoomSetbackTemp` (8), `RoomFrostProtectionTe
 file's read line) and have no write line. A write enters there only with a remote control's
 answer on record.
 
+**In 4.0.0 (owner's decision, 2026-12-20, "Variante 09 02").** A remote control keeps what it
+sees today: `35.w.fs1.HW0000` / `75.w.fs2.HW0000` first hold every message of `35.w.fs1` /
+`75.w.fs2` unchanged, writes included (the compiled lines are the same as the room-unit file's).
+The 120 registers above follow as hypotheses: each read with the service `09 02` (the one the
+third-party record gives for the `26xx` units, below, "Not verified"), named `Fb<name>` (the
+room-unit message's name with `Fb` in front), read only, at the ebusd level `NOT_YET_CONFIRMED`,
+so that only a client granted that level sees it. `09 02` is another ID than the public `50 22`
+read of the same register, so ebusd keeps both. One record per register in
+[hypotheses/test-channel.toml](../hypotheses/test-channel.toml), batch 5, `h300` to `h419`, each
+for `fs1` and `fs2`; each says that no answer of a remote control is on record.
+
 **Left out**, with the reason:
 
 | Message (register) | Reason |
