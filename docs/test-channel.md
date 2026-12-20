@@ -44,7 +44,20 @@ A hypothesis is a message that
   `weishaupt` directly, without a level;
 - **decodes**: the record cites an answer of a device or of the simulator to that request (a
   bus read of this project, the simulator's log), so that a hypothesis that cannot decode does
-  not ship hidden.
+  not ship hidden. The check asks for a source of kind `bus-read` or `simulator`.
+
+  **Exception, memory items of an automat no one has read** (owner, 2026-12-20, "B, en
+  expérimental"): a memory record (`50 00`) may stand without an answer when the automat file it
+  belongs to already has an established, public `50 00` read. The record then carries
+  `unread = { established, evidence, note }`: the name of that read in the same circuit, the
+  evidence record its entry cites, and a note saying that no answer is on record. The check
+  verifies all three: the read exists on every circuit of the record, reads memory, carries no
+  level and no write line, is no hypothesis, and its entry cites that evidence. It also refuses
+  `unread` on a register record, and on a record that cites an answer. This shows the automat
+  answers the service, not that the byte means what the tool says: the release notes say these
+  were never read anywhere and ask for reports. First use: batch 4, the automats 03.xx and 12.xx
+  (`ga315`, `ga12`); the automat 04.xx and the controller at `f6` have no definition file and
+  stay out.
 
 **A field of an established register.** A level covers a message, not a field, and ebusd
 refuses a second message on the same source, target and ID ("duplicate ID", the whole
