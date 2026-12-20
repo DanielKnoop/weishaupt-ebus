@@ -121,6 +121,12 @@ reviews from their own installations; what they provided is marked as third-part
   manager, which became a bench profile and showed the service counter apart from the burner
   hours and the oil automat's fault codes in its fault history
   ([issue 9](https://github.com/aghulas/weishaupt-ebus/issues/9)).
+- [@DanielKnoop](https://github.com/DanielKnoop): the scan result of a WRSol 2.40 solar
+  controller (software 2422) at `fc` and a file of its values
+  ([ebusd-configuration-weishaupt](https://github.com/DanielKnoop/ebusd-configuration-weishaupt)),
+  compared with the vendor's RAM map, which the identification of the WRSol 2.40 file rests on;
+  and notes on the parameter block of a WTC 15-A (automat software 03.06), compared with the
+  vendor's parameter table.
 
 ## License
 
