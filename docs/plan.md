@@ -1350,6 +1350,19 @@ holiday and hot-water risk classes then disagree with the bridge's):
    the user side, `ka/DHWSetpoint` on the installer side; hypotheses disabled by default;
 4. the add-on rebuilt with definitions 4.0.0, installed together with (3).
 
+Release candidates first (owner, 2026-12-20): `weishaupt-4.0.0-rc.1` (rc.2… if needed), then the
+final 4.0.0. A candidate is a GitHub pre-release (`--prerelease --latest=false`); 3.9.0 stays
+Latest. `scripts/release.sh` takes `<x.y.z>-rc.<n>` only from a branch other than `weishaupt` and
+`*-test`, and its notice carries the section "Testing the release candidate" (stock ebusd: the
+pre-release's archive as `--configpath`; add-on: `definitions_preview`, off by default; integration:
+2.7.0-beta.1 as a beta). Branch policy, proposed: the 4.0 content goes to the fork as
+`weishaupt-4.0` (today `study/auth-levels`), the candidates are tagged on it, and `weishaupt` stays
+at 3.9.0 until the final, which fast-forwards `weishaupt` to it and deletes `weishaupt-4.0`; a 3.9.x
+fix in between would land on `weishaupt` and be rebased into `weishaupt-4.0`. The clients' version
+checks: the bridge reads the first two numbers (`4.0.0-rc.1` passes); the integration
+(`metadata_file.py`) splits all three, so a candidate version breaks `version_tuple` and a
+`weishaupt-metadata-<x.y.z>-rc.<n>.json` file is not taken: 2.7.0-beta.1 needs that fixed.
+
 ### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18) — released as 3.7.0
 
 Owner's decision (option A of three): `ga12/InstallerParameters3` reads EEPROM `0x1c`–`0x24`
