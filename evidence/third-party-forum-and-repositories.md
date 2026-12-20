@@ -250,8 +250,9 @@ vendor table `0003362` for the WTC 25-A `0315/0301`:
   the maximum flow setpoint, at `0x17`.
 - **Same places, independently.** Marked confirmed by DanielKnoop: P36 at `0x1c`, P37 at
   `0x1e`, the pump run-on P41 in `0x1f`, the hot-water switching difference P51 in the low bits
-  of `0x22` with the same rule (minus three minus the value), P38 at `0x24`. Marked plausible
-  only: P31 at `0x17` and P50 at `0x23`.
+  of `0x22` with the same rule (minus three minus the value), P38 at `0x24`. P31 at `0x17`: plausible when first reported,
+  confirmed 2026-12-20 (panel 35 / 36 / 35 °C, three `Fachmann1` reads, only the first data byte
+  moved `0x23` / `0x24` / `0x23`, in °C, comment above). Still plausible only: P50 at `0x23`.
 - **A prediction confirmed.** Our record predicted P20 (outside sensor correction, signed) at
   `0x2e` from the vendor table. DanielKnoop reads P20 there and marks it confirmed on their
   boiler.
@@ -270,8 +271,15 @@ vendor table `0003362` for the WTC 25-A `0315/0301`:
   cannot tell them apart.
 - **Scale.** They store rating parameters as the percentage × 2.55, rounded down; the vendor form
   gives raw × 0.390625 + 0.39. The two differ by at most one percent.
-- **Counters I40 / I41.** Burner starts and hours since reset at offsets `0xf4`–`0xf6` of page 3;
-  we have nothing for this family to compare.
+- **Counters I40 / I41 (compared with the panel, 2026-12-20).** `sc Zaehler`, request
+  `31 f6 50 00 03 68 b3 f0`, page 3 from `0xf0`: after the status byte, data bytes 5-6 are I40
+  (burner starts, big-endian) and byte 7 is I41 (burner hours, whole hours), both since reset.
+  Read `... 03 ff 35 03 | 02 bb | ed | 28 3c 00 ff 00` with the panel at 699 starts / 237 h, then
+  `... 03 ff 35 03 | 02 bc | ee | 30 3c 00 ff 00` after the panel showed 700 / 238
+  ([`#5` comment](https://github.com/aghulas/weishaupt-ebus/issues/5#issuecomment-7892592470),
+  fork commit `00cce69`); an earlier panel check of 31 October agrees (861 starts, 210 h =
+  `03 5d`, `d2`). We have nothing for this family to compare with; the vendor table was not
+  checked for it.
 - **Their safety findings.** A raw memory read of page 0 restarted their WTC 15-A, and the block
   sometimes answers with a whole set of implausible values that later reads do not repeat. They
   name a block check byte different from the telegram's (shift with `0x21`, final complement),
