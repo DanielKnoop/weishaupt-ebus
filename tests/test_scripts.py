@@ -558,6 +558,32 @@ class TestRenderNotice(unittest.TestCase):
         self.assertIn("**2 messages** in the metadata file", out)
 
 
+class TestRenderNoticeCandidate(unittest.TestCase):
+    KEYS = TestRenderNotice.KEYS
+
+    def test_block_dropped_for_a_final_release(self):
+        out = notice.render("a\n<!-- RC-BEGIN -->\nrc @VERSION@\n<!-- RC-END -->\nb\n", {**self.KEYS, "VERSION": "4.0.0"})
+        self.assertEqual(out, "a\nb\n")
+
+    def test_block_kept_for_a_candidate(self):
+        out = notice.render("a\n<!-- RC-BEGIN -->\nrc @VERSION@\n<!-- RC-END -->\nb\n", {**self.KEYS, "VERSION": "4.0.0-rc.1"})
+        self.assertEqual(out, "a\nrc 4.0.0-rc.1\nb\n")
+
+    def test_block_dropped_for_the_test_channel(self):
+        out = notice.render("<!-- RC-BEGIN -->\nrc\n<!-- RC-END -->\n", {**self.KEYS, "VERSION": "3.9.0-test.1"})
+        self.assertEqual(out, "")
+
+    def test_release_notice_section(self):
+        with open(os.path.join(ROOT, "docs", "release-readme.md"), encoding="utf-8") as f:
+            raw = f.read()
+        rc = notice.render(raw, {**self.KEYS, "VERSION": "4.0.0-rc.1", "PROVISIONAL": ""})
+        final = notice.render(raw, {**self.KEYS, "VERSION": "4.0.0", "PROVISIONAL": ""})
+        self.assertIn("## Testing the release candidate", rc)
+        self.assertIn("releases/tag/weishaupt-4.0.0-rc.1", rc)
+        self.assertNotIn("Testing the release candidate", final)
+        self.assertNotIn("RC-BEGIN", rc + final)
+
+
 class TestSettingsTable(unittest.TestCase):
     def meta(self):
         def msg(circuit, name, field, write, kind="setting"):
@@ -678,6 +704,39 @@ class TestReleaseProvisional(unittest.TestCase):
     def test_polish_counts_its_section_and_italian_without_one_is_silent(self):
         self.assertEqual(self._run("pl it"), "Polish: all terms proposed (2 listed in evidence/terms.md of the "
                          "workbench), no Polish vendor manual read")
+
+
+class ReleaseVersionRuleTest(unittest.TestCase):
+    """The version rule of scripts/release.sh: x.y.z, x.y.z-rc.n (release candidate, own branch),
+    x.y.z-test.n (test channel, *-test branch)."""
+
+    def _rule(self, version, branch):
+        with open(os.path.join(SCRIPTS, "release.sh"), encoding="utf-8") as f:
+            text = f.read()
+        start = text.index("# --- version rule")
+        end = text.index("# --- end of the version rule ---")
+        script = f'VERSION="{version}"; BRANCH="{branch}"\n' + text[start:end] + 'echo "ok ${DEFS_CHANNEL:-stable}"\n'
+        r = subprocess.run(["bash", "-c", script], capture_output=True, text=True, env={"PATH": os.environ["PATH"]})
+        return r.returncode, r.stdout.strip()
+
+    def test_final_from_weishaupt(self):
+        self.assertEqual(self._rule("4.0.0", "weishaupt"), (0, "ok stable"))
+
+    def test_release_candidate_from_its_own_branch(self):
+        self.assertEqual(self._rule("4.0.0-rc.1", "weishaupt-4.0"), (0, "ok stable"))
+        self.assertEqual(self._rule("4.0.0-rc.12", "study/auth-levels"), (0, "ok stable"))
+
+    def test_release_candidate_not_from_weishaupt_nor_test(self):
+        self.assertEqual(self._rule("4.0.0-rc.1", "weishaupt")[0], 1)
+        self.assertEqual(self._rule("4.0.0-rc.1", "weishaupt-test")[0], 1)
+
+    def test_malformed_versions(self):
+        for v in ("4.0.0-rc", "4.0.0-rc.1a", "4.0-rc.1", "4.0.0-beta.1", "4.0", "v4.0.0"):
+            self.assertEqual(self._rule(v, "weishaupt-4.0")[0], 1, v)
+
+    def test_test_channel_unchanged(self):
+        self.assertEqual(self._rule("3.9.0-test.1", "weishaupt-test"), (0, "ok test"))
+        self.assertEqual(self._rule("3.9.0-test.1", "weishaupt")[0], 1)
 
 
 class FixturesFileSetTest(unittest.TestCase):

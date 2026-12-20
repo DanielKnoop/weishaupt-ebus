@@ -6,13 +6,20 @@
 Each @KEY@ of the template is replaced by its value. PROVISIONAL is special: a comma-separated
 list of the terms still provisional (from evidence/terms.md); the token @PROVISIONAL_SENTENCE@
 becomes " Still provisional: <list>." when the list is not empty, and nothing when it is, so the
-notice never says "still provisional: none". A token left unreplaced is an error.
+notice never says "still provisional: none". The block between the lines <!-- RC-BEGIN --> and
+<!-- RC-END --> is kept, without those lines, for a release candidate (VERSION <x.y.z>-rc.<n>) and
+dropped for any other version. A token left unreplaced is an error.
 """
 import re
 import sys
 
 
+RC_BLOCK = re.compile(r"<!-- RC-BEGIN -->\n(.*?)<!-- RC-END -->\n", re.S)
+
+
 def render(template, values):
+    candidate = re.fullmatch(r"\d+\.\d+\.\d+-rc\.\d+", values.get("VERSION", "")) is not None
+    template = RC_BLOCK.sub(lambda m: m.group(1) if candidate else "", template)
     provisional = values.pop("PROVISIONAL", "").strip()
     out = template.replace("@PROVISIONAL_SENTENCE@",
                            f" Still provisional: {provisional}." if provisional else "")
