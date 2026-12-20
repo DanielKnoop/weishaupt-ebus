@@ -309,6 +309,19 @@ def label_langs(side):
     return ok
 
 
+def _langs_of(side=None, langs=None):
+    """Resolve the active language tuple without relying on module globals when side is given."""
+    if langs is not None:
+        return tuple(langs)
+    if side is not None:
+        raw = side.get("languages", list(DEFAULT_LANGS))
+        if (isinstance(raw, list) and raw[:2] == list(DEFAULT_LANGS) and len(set(raw)) == len(raw)
+                and all(isinstance(x, str) and re.fullmatch(r"[a-z]{2}", x) for x in raw)):
+            return tuple(raw)
+        return DEFAULT_LANGS
+    return LANGS
+
+
 def load(path):
     """The sidecar; a field set that has `include` takes the keys of the set it names."""
     with open(path, "rb") as f:
@@ -325,14 +338,16 @@ def load(path):
     return side
 
 
-def has_langs(label):
-    return isinstance(label, dict) and all(isinstance(label.get(x), str) and label[x].strip() for x in LANGS)
+def has_langs(label, langs=None):
+    active = _langs_of(langs=langs)
+    return isinstance(label, dict) and all(isinstance(label.get(x), str) and label[x].strip() for x in active)
 
 
-def fmt(label, groups, days):
+def fmt(label, groups, days, langs=None):
     """A label with the groups of the pattern put in; a day token becomes the day name."""
+    active = _langs_of(langs=langs)
     out = {}
-    for lang in LANGS:
+    for lang in active:
         g = dict(groups)
         if "day" in g:
             g["day"] = days[g["day"]][lang]
@@ -701,21 +716,14 @@ def curves(side, msgs):
     return formulas, out, bad
 
 
-def resolve(side, msgs):
-    """Matches entries and messages. Returns ({key: resolved metadata}, problems).
-    Carriers (composite reads) are not published, so they are excluded from matching and from
-    the coverage check."""
-    msgs = {k: v for k, v in msgs.items() if not is_carrier(v)}
+def _check_header(side, target_langs):
+    """Validate top-level schema, languages, days, status, and poll_default."""
     bad = []
     if not label_langs(side):
         bad.append("languages: two-letter codes, each once, starting with en and fr")
-    days = side.get("days", {})
-    for d, label in days.items():
-        if not has_langs(label):
-            bad.append(f"days.{d}: needs {' and '.join(LANGS)}")
-    devices = side.get("devices", {})
-    menus = side.get("menus", {})
-    fieldsets = side.get("fields", {})
+    for d, label in side.get("days", {}).items():
+        if not has_langs(label, target_langs):
+            bad.append(f"days.{d}: needs {' and '.join(target_langs)}")
     status = side.get("status", {})
     if side.get("schema") != SCHEMA:
         bad.append(f"schema is {side.get('schema')}, this script knows {SCHEMA}")
@@ -728,27 +736,37 @@ def resolve(side, msgs):
     # project, who accepts the others, may not read it.
     by_lang = status.get("languages", {})
     if not isinstance(by_lang, dict):
-        bad.append("status.languages: a table, one entry per label language beyond en and fr"); by_lang = {}
-    for lang in LANGS[2:]:
+        bad.append("status.languages: a table, one entry per label language beyond en and fr")
+        by_lang = {}
+    for lang in target_langs[2:]:
         if lang not in by_lang:
             bad.append(f"status.languages.{lang}: the labels in {lang} need a status of their own")
     for lang, st in by_lang.items():
         where = f"status.languages.{lang}"
-        if lang not in LANGS[2:]:
-            bad.append(f"{where}: not a label language beyond en and fr ({', '.join(LANGS)})"); continue
+        if lang not in target_langs[2:]:
+            bad.append(f"{where}: not a label language beyond en and fr ({', '.join(target_langs)})")
+            continue
         if not isinstance(st, dict) or set(st) - {"status", "date"} or st.get("status") not in STATUS:
-            bad.append(f"{where}: {{ status = {' | '.join(STATUS)} }}, with date when accepted"); continue
+            bad.append(f"{where}: {{ status = {' | '.join(STATUS)} }}, with date when accepted")
+            continue
         if st["status"] == "accepted" and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(st.get("date", ""))):
             bad.append(f"{where}.date: the day of the acceptance, YYYY-MM-DD")
     for kind, poll in side.get("poll_default", {}).items():
         if kind not in KINDS or poll not in POLLS:
             bad.append(f"poll_default.{kind}: a kind and one of {', '.join(POLLS)}")
+    return bad
 
+
+def _check_devices_and_menus(side, msgs, target_langs):
+    """Validate devices, circuit ownership, and menu trees."""
+    bad = []
+    devices = side.get("devices", {})
+    menus = side.get("menus", {})
     circuits = {m["circuit"] for m in msgs.values()}
     device_of = {}
     for dev, d in devices.items():
-        if not has_langs(d.get("label")):
-            bad.append(f"devices.{dev}: label needs {' and '.join(LANGS)}")
+        if not has_langs(d.get("label"), target_langs):
+            bad.append(f"devices.{dev}: label needs {' and '.join(target_langs)}")
         if d.get("type") not in menus:
             bad.append(f"devices.{dev}: no menus for type '{d.get('type')}'")
         for c in d.get("circuits", []):
@@ -759,194 +777,187 @@ def resolve(side, msgs):
                 bad.append(f"devices.{dev}: circuit {c} has no lot file")
     for c in sorted(circuits - set(device_of)):
         bad.append(f"circuit {c} belongs to no device")
-
     for typ, tree in menus.items():
         for mid, m in tree.items():
-            if not has_langs(m.get("label")):
-                bad.append(f"menus.{typ}.{mid}: label needs {' and '.join(LANGS)}")
+            if not has_langs(m.get("label"), target_langs):
+                bad.append(f"menus.{typ}.{mid}: label needs {' and '.join(target_langs)}")
             if not m.get("source"):
                 bad.append(f"menus.{typ}.{mid}: no source (vendor tool tab or manual page)")
             seen, cur = set(), mid
             while cur:
                 if cur in seen:
-                    bad.append(f"menus.{typ}.{mid}: parents form a loop"); break
+                    bad.append(f"menus.{typ}.{mid}: parents form a loop")
+                    break
                 seen.add(cur)
                 if cur not in tree:
-                    bad.append(f"menus.{typ}.{mid}: parent '{cur}' does not exist"); break
+                    bad.append(f"menus.{typ}.{mid}: parent '{cur}' does not exist")
+                    break
                 cur = tree[cur].get("parent", "")
+    return device_of, circuits, bad
 
-    resolved, used_menus = {}, set()
-    for n, e in enumerate(side.get("entry", []), 1):
-        where = f"entry {n} ({e.get('message') or e.get('pattern')})"
-        if ("message" in e) == ("pattern" in e):
-            bad.append(f"{where}: needs either message or pattern"); continue
-        if not e.get("circuits"):
-            bad.append(f"{where}: no circuits"); continue
-        if e.get("kind") not in KINDS:
-            bad.append(f"{where}: kind must be one of {', '.join(KINDS)}")
-        if not has_langs(e.get("label")):
-            bad.append(f"{where}: label needs {' and '.join(LANGS)}"); continue
-        if "poll" in e and e["poll"] not in POLLS:
-            bad.append(f"{where}: poll must be one of {', '.join(POLLS)}, or absent")
-        ev = e.get("evidence", [])
-        if not ev and e.get("status") != "hypothesis":
-            bad.append(f"{where}: no evidence record")
-        texts = []
-        for rec in ev:
-            p = os.path.join(EVIDENCE, rec + ".md")
-            if not os.path.exists(p):
-                bad.append(f"{where}: evidence record '{rec}' is not under {os.path.relpath(EVIDENCE, ROOT)}/")
-            else:
-                with open(p, encoding="utf-8") as f:
-                    texts.append(f.read())
-        w = e.get("write")
+
+def _check_entry_head(e, where, target_langs, fieldsets):
+    """Validate entry-level metadata before matching circuits. Returns (proceed, texts, fs, bad)."""
+    bad = []
+    if ("message" in e) == ("pattern" in e):
+        return False, [], None, [f"{where}: needs either message or pattern"]
+    if not e.get("circuits"):
+        return False, [], None, [f"{where}: no circuits"]
+    if e.get("kind") not in KINDS:
+        bad.append(f"{where}: kind must be one of {', '.join(KINDS)}")
+    if not has_langs(e.get("label"), target_langs):
+        return False, [], None, bad + [f"{where}: label needs {' and '.join(target_langs)}"]
+    if "poll" in e and e["poll"] not in POLLS:
+        bad.append(f"{where}: poll must be one of {', '.join(POLLS)}, or absent")
+    ev = e.get("evidence", [])
+    if not ev and e.get("status") != "hypothesis":
+        bad.append(f"{where}: no evidence record")
+    texts = []
+    for rec in ev:
+        p = os.path.join(EVIDENCE, rec + ".md")
+        if not os.path.exists(p):
+            bad.append(f"{where}: evidence record '{rec}' is not under {os.path.relpath(EVIDENCE, ROOT)}/")
+        else:
+            with open(p, encoding="utf-8") as f:
+                texts.append(f.read())
+    w = e.get("write")
+    if w is not None:
+        if e.get("kind") not in WRITABLE_KINDS:
+            bad.append(f"{where}: written but kind is not one of {', '.join(WRITABLE_KINDS)}")
+        if w.get("proof") == "family" and e.get("kind") != "program_slot":
+            bad.append(f"{where}: proof family is for program slots only")
+        if w.get("proof") == "family" and not w.get("proof_slot"):
+            bad.append(f"{where}: proof family without write.proof_slot (the captured slot)")
+        if not re.fullmatch(r"[0-9a-f]{2}", str(w.get("source", ""))):
+            bad.append(f"{where}: write.source must be a source address, two hex digits")
+        if w.get("risk") not in RISKS:
+            bad.append(f"{where}: write.risk must be one of {', '.join(RISKS)}")
+        if w.get("proof") not in PROOFS:
+            bad.append(f"{where}: write.proof must be one of {', '.join(PROOFS)}")
+        for k in WRITE_RANGE:
+            if k in w and (isinstance(w[k], bool) or not isinstance(w[k], (int, float))):
+                bad.append(f"{where}: write.{k} must be a number")
+        if ("min" in w) != ("max" in w):
+            bad.append(f"{where}: write.min and write.max go together")
+        elif "min" in w and not w["min"] < w["max"]:
+            bad.append(f"{where}: write.min must be below write.max")
+        if any(k in w for k in WRITE_RANGE) and not w.get("range_source"):
+            bad.append(f"{where}: write range without write.range_source (record, document and page)")
+        for bk in ("below", "above"):
+            if bk in w and (not isinstance(w[bk], str) or not w[bk].strip()):
+                bad.append(f"{where}: write.{bk} must be a message name on the same circuit")
+    if "stored_only" in e:
+        if not isinstance(e["stored_only"], bool) or e.get("family") != "program":
+            bad.append(f"{where}: stored_only is a boolean for program families only")
+    if "part_of" in e and (not isinstance(e["part_of"], str) or not e.get("family")
+                           or "pointer" in e or "stored_only" in e or "group_label" in e):
+        bad.append(f"{where}: part_of is a message name (template on the groups of the pattern) "
+                   "on an entry with a family, without pointer, stored_only or group_label")
+    if "pointer" in e:
+        p = e["pointer"]
+        if (not isinstance(p, dict) or e.get("family") != "fault_history"
+                or not isinstance(p.get("message"), str) or not isinstance(p.get("field"), str)
+                or isinstance(p.get("base"), bool) or not isinstance(p.get("base"), int)
+                or isinstance(p.get("step"), bool) or not isinstance(p.get("step"), int) or p.get("step", 0) <= 0):
+            bad.append(f"{where}: pointer must be {{message, field, base, step}} on a fault_history family")
+    fs = e.get("fields")
+    if fs is not None and fs not in fieldsets:
+        bad.append(f"{where}: field set '{fs}' does not exist")
+        fs = None
+    return True, texts, fs, bad
+
+
+def _check_entry_message(key, m, n, e, where, c, dev, groups, days, fs, fieldsets, device_of, msgs, texts, rx,
+                         target_langs):
+    """Resolve and validate a single matched message for an entry. Returns (resolved_record, bad)."""
+    bad = []
+    try:
+        r = {"entry": n, "device": dev, "e": e, "groups": groups,
+             "label": fmt(e["label"], groups, days, target_langs)}
+        if "group_label" in e:
+            r["group_label"] = fmt(e["group_label"], groups, days, target_langs)
+        r["group_id"] = e.get("group_id", e.get("family", "")).format(**groups)
+        if isinstance(e.get("part_of"), str):
+            r["part_of"] = f"{c}/{e['part_of'].format(**groups)}"
+    except (ValueError, KeyError) as err:
+        return None, [f"{where}: {err}"]
+
+    w = e.get("write")
+    ev = e.get("evidence", [])
+    # write conditions follow the CSV, both ways
+    if m["write"] and w is None and "shared_with" not in e:
+        bad.append(f"{key}: written in the lot, no write conditions in the metadata")
+    if w is not None and not m["write"]:
+        bad.append(f"{key}: write conditions, but the lot does not write it")
+    if w is not None and w.get("proof") == "family" and (
+            f"{c}/{w.get('proof_slot')}" not in msgs or rx is None or not rx.fullmatch(w.get("proof_slot", ""))):
+        bad.append(f"{key}: write.proof_slot must name a slot of the same entry and circuit")
+    if w is not None:
+        for bk in ("below", "above"):
+            if bk in w and (f"{c}/{w[bk]}" not in msgs or w[bk] == m["name"]):
+                bad.append(f"{key}: write.{bk} '{w[bk]}' must name another message in circuit {c}")
+    if "pointer" in e and isinstance(e["pointer"], dict):
+        pm = f"{c}/{e['pointer'].get('message')}"
+        pf = e["pointer"].get("field")
+        if pm not in msgs or not any(f["name"] == pf for f in msgs[pm]["fields"]):
+            bad.append(f"{key}: pointer {pm}.{pf} does not exist in circuit {c}")
+    if w is not None and m["write"] and not any(re.search(rf"\b{re.escape(m['name'])}\b", t) for t in texts):
+        bad.append(f"{key}: written, but none of its evidence records ({', '.join(ev)}) names it")
+    if m["passive"] and "poll" in e:
+        bad.append(f"{key}: passive message, poll must be absent")
+    if any(k in e for k in ("range", "step")) and any("min" in f for f in m["fields"]):
+        bad.append(f"{key}: the CSV already has a range, the metadata must not repeat one")
+    if w is not None and any(k in w for k in WRITE_RANGE) and any(
+            k in f for f in m["fields"] for k in WRITE_RANGE if k in w):
+        bad.append(f"{key}: write range repeats a bound the CSV already has")
+    bad += off_fits(key, m, e if fs is None else {})
+    real = [f for f in m["fields"] if not f["type"].startswith("IGN")]
+    for ak in ("absent", "absent_below", "off"):
+        if ak in e and (len(real) != 1 or fs is not None):
+            bad.append(f"{key}: {ak} on the entry needs a message of one field; put it on the field set")
+    if "absent_below" in e and fs is None:
+        bad += absent_below_fits(key, next(iter(real), None), e["absent_below"])
+    if "same_as" in e and e["same_as"].format(circuit=c, name=m["name"]) not in msgs:
+        bad.append(f"{key}: same_as names a message that does not exist")
+    if "renamed_from" in e and e["renamed_from"].format(circuit=c, name=m["name"]) in msgs:
+        bad.append(f"{key}: renamed_from names a message that still exists")
+    if "shared_with" in e:
+        t = e["shared_with"].format(circuit=c, name=m["name"])
+        if t not in msgs:
+            bad.append(f"{key}: shared_with names a message that does not exist")
+        elif device_of.get(t.split("/")[0]) == dev:
+            bad.append(f"{key}: shared_with must name a message of another device (use same_as)")
         if w is not None:
-            if e.get("kind") not in WRITABLE_KINDS:
-                bad.append(f"{where}: written but kind is not one of {', '.join(WRITABLE_KINDS)}")
-            if w.get("proof") == "family" and e.get("kind") != "program_slot":
-                bad.append(f"{where}: proof family is for program slots only")
-            if w.get("proof") == "family" and not w.get("proof_slot"):
-                bad.append(f"{where}: proof family without write.proof_slot (the captured slot)")
-            if not re.fullmatch(r"[0-9a-f]{2}", str(w.get("source", ""))):
-                bad.append(f"{where}: write.source must be a source address, two hex digits")
-            if w.get("risk") not in RISKS:
-                bad.append(f"{where}: write.risk must be one of {', '.join(RISKS)}")
-            if w.get("proof") not in PROOFS:
-                bad.append(f"{where}: write.proof must be one of {', '.join(PROOFS)}")
-            for k in WRITE_RANGE:
-                if k in w and (isinstance(w[k], bool) or not isinstance(w[k], (int, float))):
-                    bad.append(f"{where}: write.{k} must be a number")
-            if ("min" in w) != ("max" in w):
-                bad.append(f"{where}: write.min and write.max go together")
-            elif "min" in w and not w["min"] < w["max"]:
-                bad.append(f"{where}: write.min must be below write.max")
-            if any(k in w for k in WRITE_RANGE) and not w.get("range_source"):
-                bad.append(f"{where}: write range without write.range_source (record, document and page)")
-            for bk in ("below", "above"):
-                if bk in w and (not isinstance(w[bk], str) or not w[bk].strip()):
-                    bad.append(f"{where}: write.{bk} must be a message name on the same circuit")
-        if "stored_only" in e:
-            if not isinstance(e["stored_only"], bool) or e.get("family") != "program":
-                bad.append(f"{where}: stored_only is a boolean for program families only")
-        if "part_of" in e and (not isinstance(e["part_of"], str) or not e.get("family")
-                               or "pointer" in e or "stored_only" in e or "group_label" in e):
-            bad.append(f"{where}: part_of is a message name (template on the groups of the pattern) "
-                       "on an entry with a family, without pointer, stored_only or group_label")
-        if "pointer" in e:
-            p = e["pointer"]
-            if (not isinstance(p, dict) or e.get("family") != "fault_history"
-                    or not isinstance(p.get("message"), str) or not isinstance(p.get("field"), str)
-                    or isinstance(p.get("base"), bool) or not isinstance(p.get("base"), int)
-                    or isinstance(p.get("step"), bool) or not isinstance(p.get("step"), int) or p.get("step", 0) <= 0):
-                bad.append(f"{where}: pointer must be {{message, field, base, step}} on a fault_history family")
-        fs = e.get("fields")
-        if fs is not None and fs not in fieldsets:
-            bad.append(f"{where}: field set '{fs}' does not exist"); fs = None
-        rx = re.compile(e["pattern"]) if "pattern" in e else None
-        for c in e["circuits"]:
-            if c not in circuits:
-                bad.append(f"{where}: circuit {c} has no lot file"); continue
-            if rx is None:
-                hits = [(f"{c}/{e['message']}", {})] if f"{c}/{e['message']}" in msgs else []
-                if not hits:
-                    bad.append(f"{where}: no message {e['message']} in circuit {c}")
-            else:
-                hits = []
-                for key, m in msgs.items():
-                    mm = rx.fullmatch(m["name"]) if m["circuit"] == c else None
-                    if mm:
-                        hits.append((key, mm.groupdict()))
-                if len(hits) != e.get("count"):
-                    bad.append(f"{where}: matches {len(hits)} messages in circuit {c}, count says {e.get('count')}")
-            dev = device_of.get(c)
-            typ = devices.get(dev, {}).get("type")
-            if e.get("menu") not in menus.get(typ, {}):
-                bad.append(f"{where}: menu '{e.get('menu')}' does not exist for device type '{typ}' (circuit {c})")
-            used_menus.add((typ, e.get("menu")))
-            for key, groups in hits:
-                m = msgs[key]
-                if key in resolved:
-                    bad.append(f"{key}: matched by entry {resolved[key]['entry']} and entry {n}"); continue
-                try:
-                    r = {"entry": n, "device": dev, "e": e, "groups": groups,
-                         "label": fmt(e["label"], groups, days)}
-                    if "group_label" in e:
-                        r["group_label"] = fmt(e["group_label"], groups, days)
-                    r["group_id"] = e.get("group_id", e.get("family", "")).format(**groups)
-                    if isinstance(e.get("part_of"), str):
-                        r["part_of"] = f"{c}/{e['part_of'].format(**groups)}"
-                except (ValueError, KeyError) as err:
-                    bad.append(f"{where}: {err}"); continue
-                resolved[key] = r
-                # write conditions follow the CSV, both ways
-                if m["write"] and w is None and "shared_with" not in e:
-                    bad.append(f"{key}: written in the lot, no write conditions in the metadata")
-                if w is not None and not m["write"]:
-                    bad.append(f"{key}: write conditions, but the lot does not write it")
-                if w is not None and w.get("proof") == "family" and (
-                        f"{c}/{w.get('proof_slot')}" not in msgs or rx is None or not rx.fullmatch(w.get("proof_slot", ""))):
-                    bad.append(f"{key}: write.proof_slot must name a slot of the same entry and circuit")
-                if w is not None:
-                    for bk in ("below", "above"):
-                        if bk in w and (f"{c}/{w[bk]}" not in msgs or w[bk] == m["name"]):
-                            bad.append(f"{key}: write.{bk} '{w[bk]}' must name another message in circuit {c}")
-                if "pointer" in e and isinstance(e["pointer"], dict):
-                    pm = f"{c}/{e['pointer'].get('message')}"
-                    pf = e["pointer"].get("field")
-                    if pm not in msgs or not any(f["name"] == pf for f in msgs[pm]["fields"]):
-                        bad.append(f"{key}: pointer {pm}.{pf} does not exist in circuit {c}")
-                if w is not None and m["write"] and not any(
-                        re.search(rf"\b{re.escape(m['name'])}\b", t) for t in texts):
-                    bad.append(f"{key}: written, but none of its evidence records ({', '.join(ev)}) names it")
-                if m["passive"] and "poll" in e:
-                    bad.append(f"{key}: passive message, poll must be absent")
-                if any(k in e for k in ("range", "step")) and any("min" in f for f in m["fields"]):
-                    bad.append(f"{key}: the CSV already has a range, the metadata must not repeat one")
-                if w is not None and any(k in w for k in WRITE_RANGE) and any(
-                        k in f for f in m["fields"] for k in WRITE_RANGE if k in w):
-                    bad.append(f"{key}: write range repeats a bound the CSV already has")
-                bad += off_fits(key, m, e if fs is None else {})
-                for ak in ("absent", "absent_below", "off"):
-                    if ak in e and (len([f for f in m["fields"] if not f["type"].startswith("IGN")]) != 1 or fs is not None):
-                        bad.append(f"{key}: {ak} on the entry needs a message of one field; put it on the field set")
-                if "absent_below" in e and fs is None:
-                    bad += absent_below_fits(key, next((f for f in m["fields"] if not f["type"].startswith("IGN")), None),
-                                             e["absent_below"])
-                if "same_as" in e and e["same_as"].format(circuit=c, name=m["name"]) not in msgs:
-                    bad.append(f"{key}: same_as names a message that does not exist")
-                if "renamed_from" in e and e["renamed_from"].format(circuit=c, name=m["name"]) in msgs:
-                    bad.append(f"{key}: renamed_from names a message that still exists")
-                if "shared_with" in e:
-                    t = e["shared_with"].format(circuit=c, name=m["name"])
-                    if t not in msgs:
-                        bad.append(f"{key}: shared_with names a message that does not exist")
-                    elif device_of.get(t.split("/")[0]) == dev:
-                        bad.append(f"{key}: shared_with must name a message of another device (use same_as)")
-                    if w is not None:
-                        bad.append(f"{key}: shared_with, so no write conditions: the value is written on {t}")
-                # fields
-                real = [f for f in m["fields"] if not f["type"].startswith("IGN")]
-                if fs is None:
-                    if len(real) > 1:
-                        bad.append(f"{key}: {len(real)} fields and no field set")
-                    continue
-                hit_keys = set()
-                for f in real:
-                    ks = [k for k in fieldsets[fs] if re.fullmatch(k, f["name"])]
-                    if len(ks) != 1:
-                        bad.append(f"{key}: field {f['name']} matches {len(ks)} keys of field set {fs}")
-                    hit_keys.update(ks)
-                    if len(ks) == 1 and "absent_below" in fieldsets[fs][ks[0]]:
-                        bad += absent_below_fits(key, f, fieldsets[fs][ks[0]]["absent_below"])
-                    rf = fieldsets[fs][ks[0]].get("renamed_from") if len(ks) == 1 else None
-                    if rf is not None:
-                        old = re.fullmatch(ks[0], f["name"]).expand(rf) if isinstance(rf, str) else ""
-                        if not re.fullmatch(r"[a-z][a-z0-9_]*", old):
-                            bad.append(f"{key}: field {f['name']}: renamed_from must give a field name, got '{old}'")
-                        elif old in {g["name"] for g in m["fields"]}:
-                            bad.append(f"{key}: field {f['name']}: renamed_from '{old}' is a field the message still has")
-                for k in set(fieldsets[fs]) - hit_keys:
-                    bad.append(f"{key}: field set {fs} has '{k}', the message has no such field")
+            bad.append(f"{key}: shared_with, so no write conditions: the value is written on {t}")
+    if fs is None:
+        if len(real) > 1:
+            bad.append(f"{key}: {len(real)} fields and no field set")
+        return r, bad
+    hit_keys = set()
+    for f in real:
+        ks = [k for k in fieldsets[fs] if re.fullmatch(k, f["name"])]
+        if len(ks) != 1:
+            bad.append(f"{key}: field {f['name']} matches {len(ks)} keys of field set {fs}")
+        hit_keys.update(ks)
+        if len(ks) == 1 and "absent_below" in fieldsets[fs][ks[0]]:
+            bad += absent_below_fits(key, f, fieldsets[fs][ks[0]]["absent_below"])
+        rf = fieldsets[fs][ks[0]].get("renamed_from") if len(ks) == 1 else None
+        if rf is not None:
+            old = re.fullmatch(ks[0], f["name"]).expand(rf) if isinstance(rf, str) else ""
+            if not re.fullmatch(r"[a-z][a-z0-9_]*", old):
+                bad.append(f"{key}: field {f['name']}: renamed_from must give a field name, got '{old}'")
+            elif old in {g["name"] for g in m["fields"]}:
+                bad.append(f"{key}: field {f['name']}: renamed_from '{old}' is a field the message still has")
+    for k in set(fieldsets[fs]) - hit_keys:
+        bad.append(f"{key}: field set {fs} has '{k}', the message has no such field")
+    return r, bad
+
+
+def _check_post_resolve(side, msgs, resolved, used_menus, target_langs):
+    """Validate global coverage, part_of links, fieldsets, unused menus, and sub-validators."""
+    bad = []
+    fieldsets = side.get("fields", {})
+    menus = side.get("menus", {})
     for key in msgs:
         if key not in resolved:
             bad.append(f"{key}: no metadata")
@@ -956,7 +967,8 @@ def resolve(side, msgs):
             continue
         t, rt = r["part_of"], resolved.get(r["part_of"])
         if rt is None or t == key:
-            bad.append(f"{key}: part_of {t} is not another message with metadata"); continue
+            bad.append(f"{key}: part_of {t} is not another message with metadata")
+            continue
         if "part_of" in rt or rt["e"].get("family") != r["e"].get("family") or rt["group_id"] != r["group_id"] \
                 or rt["groups"] != r["groups"]:
             bad.append(f"{key}: part_of {t} must name a member of the same family, group and position")
@@ -972,8 +984,8 @@ def resolve(side, msgs):
         for k, f in table.items():
             if f.get("skip"):
                 continue
-            if not has_langs(f.get("label")):
-                bad.append(f"fields.{fs}.{k}: label needs {' and '.join(LANGS)}, or skip = true")
+            if not has_langs(f.get("label"), target_langs):
+                bad.append(f"fields.{fs}.{k}: label needs {' and '.join(target_langs)}, or skip = true")
             if "kind" in f and f["kind"] not in KINDS:
                 bad.append(f"fields.{fs}.{k}: kind must be one of {', '.join(KINDS)}")
     for typ, tree in menus.items():
@@ -987,6 +999,60 @@ def resolve(side, msgs):
     bad += curves(side, msgs)[2]
     # hypotheses: only on the test channel, read only, each with its record (scripts/hypotheses.py)
     bad += hy.check_entries(side, msgs, resolved)
+    return bad
+
+
+def resolve(side, msgs):
+    """Matches entries and messages. Returns ({key: resolved metadata}, problems).
+    Carriers (composite reads) are not published, so they are excluded from matching and from
+    the coverage check."""
+    msgs = {k: v for k, v in msgs.items() if not is_carrier(v)}
+    target_langs = _langs_of(side)
+    bad = _check_header(side, target_langs)
+    days = side.get("days", {})
+    devices = side.get("devices", {})
+    menus = side.get("menus", {})
+    fieldsets = side.get("fields", {})
+    device_of, circuits, dev_bad = _check_devices_and_menus(side, msgs, target_langs)
+    bad += dev_bad
+
+    resolved, used_menus = {}, set()
+    for n, e in enumerate(side.get("entry", []), 1):
+        where = f"entry {n} ({e.get('message') or e.get('pattern')})"
+        ok, texts, fs, head_bad = _check_entry_head(e, where, target_langs, fieldsets)
+        bad += head_bad
+        if not ok:
+            continue
+        rx = re.compile(e["pattern"]) if "pattern" in e else None
+        for c in e["circuits"]:
+            if c not in circuits:
+                bad.append(f"{where}: circuit {c} has no lot file")
+                continue
+            if rx is None:
+                hits = [(f"{c}/{e['message']}", {})] if f"{c}/{e['message']}" in msgs else []
+                if not hits:
+                    bad.append(f"{where}: no message {e['message']} in circuit {c}")
+            else:
+                hits = [(key, mm.groupdict()) for key, m in msgs.items()
+                        if m["circuit"] == c and (mm := rx.fullmatch(m["name"]))]
+                if len(hits) != e.get("count"):
+                    bad.append(f"{where}: matches {len(hits)} messages in circuit {c}, count says {e.get('count')}")
+            dev = device_of.get(c)
+            typ = devices.get(dev, {}).get("type")
+            if e.get("menu") not in menus.get(typ, {}):
+                bad.append(f"{where}: menu '{e.get('menu')}' does not exist for device type '{typ}' (circuit {c})")
+            used_menus.add((typ, e.get("menu")))
+            for key, groups in hits:
+                if key in resolved:
+                    bad.append(f"{key}: matched by entry {resolved[key]['entry']} and entry {n}")
+                    continue
+                r, msg_bad = _check_entry_message(
+                    key, msgs[key], n, e, where, c, dev, groups, days, fs, fieldsets, device_of, msgs, texts, rx,
+                    target_langs)
+                bad += msg_bad
+                if r is not None:
+                    resolved[key] = r
+    bad += _check_post_resolve(side, msgs, resolved, used_menus, target_langs)
     return resolved, bad
 
 
@@ -1027,8 +1093,60 @@ def absent_below_fits(key, f, threshold):
     return []
 
 
+def _assemble_fields(key, m, e, langs, fieldsets, days, vlabels, vfield, clfield, target_langs):
+    """Build the published field list for one message."""
+    fields = []
+    real = [f for f in m["fields"] if not f["type"].startswith("IGN")]
+    for i, f in enumerate(m["fields"]):
+        if f["type"].startswith("IGN"):
+            continue
+        o = {k: f[k] for k in ("name", "type", "divisor", "unit", "values", "min", "max", "step") if k in f}
+        if "values" in f:
+            o["value_labels"] = {raw: vlabels[name] for raw, name in f["values"].items()}
+        fdesc = {lang: tree[key]["fields"][i]["comment"] for lang, tree in langs.items()}
+        if any(fdesc.values()):
+            o["description"] = fdesc
+        if e.get("fields"):
+            table = fieldsets[e["fields"]]
+            k = next(k for k in table if re.fullmatch(k, f["name"]))
+            meta = table[k]
+            mm = re.fullmatch(k, f["name"])
+            if meta.get("skip"):
+                o["skip"] = True
+            else:
+                o["label"] = fmt(meta["label"], mm.groupdict(), days, target_langs)
+                o["kind"] = meta.get("kind", e["kind"])
+            if meta.get("renamed_from"):
+                o["renamed_from"] = mm.expand(meta["renamed_from"])
+            if meta.get("guard"):
+                o["guard"] = True
+            if meta.get("absent") is not None:
+                o["absent"] = float(meta["absent"])
+            if meta.get("absent_below") is not None:
+                o["absent_below"] = float(meta["absent_below"])
+            if mm.groupdict():
+                o["group"] = group_values(mm.groupdict(), days)
+        if len(real) == 1 and "min" not in f and e.get("range"):
+            o["min"], o["max"] = e["range"]
+        if len(real) == 1 and e.get("absent") is not None:
+            o["absent"] = float(e["absent"])
+        if len(real) == 1 and e.get("absent_below") is not None:
+            o["absent_below"] = float(e["absent_below"])
+        if len(real) == 1 and e.get("off") is not None:
+            o["off"] = float(e["off"])
+        if len(real) == 1 and "step" not in f and e.get("step") is not None:
+            o["step"] = e["step"]
+        if f["name"] in vfield.get(key, {}):
+            o["vendor_codes"] = vfield[key][f["name"]]
+        if f["name"] in clfield.get(key, {}):
+            o["code_lists"] = clfield[key][f["name"]]
+        fields.append(o)
+    return fields
+
+
 def assemble(side, msgs, resolved, langs):
     """The metadata of a release, as a plain structure. langs: {lang: messages of that tree}."""
+    target_langs = _langs_of(side)
     days = side.get("days", {})
     fieldsets = side.get("fields", {})
     vlabels, vprovisional, _ = value_labels(side, msgs)
@@ -1048,52 +1166,7 @@ def assemble(side, msgs, resolved, langs):
         else:
             poll, basis = None, None
         description = {lang: tree[key]["comment"] for lang, tree in langs.items()}
-        fields = []
-        real = [f for f in m["fields"] if not f["type"].startswith("IGN")]
-        for i, f in enumerate(m["fields"]):
-            if f["type"].startswith("IGN"):
-                continue
-            o = {k: f[k] for k in ("name", "type", "divisor", "unit", "values", "min", "max", "step") if k in f}
-            if "values" in f:
-                o["value_labels"] = {raw: vlabels[name] for raw, name in f["values"].items()}
-            fdesc = {lang: tree[key]["fields"][i]["comment"] for lang, tree in langs.items()}
-            if any(fdesc.values()):
-                o["description"] = fdesc
-            if e.get("fields"):
-                table = fieldsets[e["fields"]]
-                k = next(k for k in table if re.fullmatch(k, f["name"]))
-                meta = table[k]
-                mm = re.fullmatch(k, f["name"])
-                if meta.get("skip"):
-                    o["skip"] = True
-                else:
-                    o["label"] = fmt(meta["label"], mm.groupdict(), days)
-                    o["kind"] = meta.get("kind", e["kind"])
-                if meta.get("renamed_from"):
-                    o["renamed_from"] = mm.expand(meta["renamed_from"])
-                if meta.get("guard"):
-                    o["guard"] = True
-                if meta.get("absent") is not None:
-                    o["absent"] = float(meta["absent"])
-                if meta.get("absent_below") is not None:
-                    o["absent_below"] = float(meta["absent_below"])
-                if mm.groupdict():
-                    o["group"] = group_values(mm.groupdict(), days)
-            if len(real) == 1 and "min" not in f and e.get("range"):
-                o["min"], o["max"] = e["range"]
-            if len(real) == 1 and e.get("absent") is not None:
-                o["absent"] = float(e["absent"])
-            if len(real) == 1 and e.get("absent_below") is not None:
-                o["absent_below"] = float(e["absent_below"])
-            if len(real) == 1 and e.get("off") is not None:
-                o["off"] = float(e["off"])
-            if len(real) == 1 and "step" not in f and e.get("step") is not None:
-                o["step"] = e["step"]
-            if f["name"] in vfield.get(key, {}):
-                o["vendor_codes"] = vfield[key][f["name"]]
-            if f["name"] in clfield.get(key, {}):
-                o["code_lists"] = clfield[key][f["name"]]
-            fields.append(o)
+        fields = _assemble_fields(key, m, e, langs, fieldsets, days, vlabels, vfield, clfield, target_langs)
         o = {
             "circuit": m["circuit"], "name": m["name"], "address": m["address"], "device": r["device"],
             "menu": e["menu"], "kind": e["kind"], "label": r["label"], "description": description,
