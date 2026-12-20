@@ -230,8 +230,9 @@ def register_of(msg):
     rid = msg.get("ids", {}).get("r", "").lower()
     if rid.startswith("5022") and len(rid) == 10:
         return int(rid[8:10] + rid[6:8], 16)
-    if rid.startswith("0902") and len(rid) >= 10:
-        return int(rid[8:10] + rid[6:8], 16)
+    if rid.startswith("0902") and len(rid) == 10 and rid[8:10] == "02":
+        # 09 02, data <lo> <hi> 02 (the length byte 03 is not part of the ID)
+        return int(rid[6:8] + rid[4:6], 16)
     return None
 
 
