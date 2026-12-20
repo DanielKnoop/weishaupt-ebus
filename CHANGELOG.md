@@ -55,9 +55,14 @@ What a user or client must change:
   from `find`, `read`, MQTT and Home Assistant discovery unless the client is granted that level.
   The metadata marks each `status: "hypothesis"` with what to compare on the panel; value labels
   are provisional. A confirmed one loses the level in a later release, a refuted one is removed.
+  Also at the level, on `bc1`–`bc4` (software 1104): five memory reads (`50 00`) of the WTC-GB
+  automat R5 (records h026 to h030), named by the vendor tool's symbol table and answered by both
+  test boilers: the hot-water demand and heating release bits, the current fault code, the
+  hot-water temperature, and the manufacturer settings (S codes, EEPROM 0x02 to 0x17, raw).
 - **Metadata: two optional keys** (schema still 1, `docs/companion-contract.md`): `write.level`
   (`install`) on a write line that carries it, and the message's `level`
-  (`NOT_YET_CONFIRMED`) on a hypothesis.
+  (`NOT_YET_CONFIRMED`) on a hypothesis. The published `hypothesis` object names what it reads:
+  `register`, or for a memory read `memory` (`area`, `address`, `length`, `mask`).
 - **Polish and Italian.** Two more archives, `-pl` and `-it`, with the comments in Polish and
   Italian (`src/pl.yaml`, `src/it.yaml` on the integration branch), and every label of the
   metadata in both: `languages` is `["en", "fr", "de", "nl", "pl", "it"]`, `status.languages`

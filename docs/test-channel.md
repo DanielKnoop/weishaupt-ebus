@@ -28,7 +28,10 @@ A hypothesis is a message that
   sidecar, not a passive message), so that reading it on any installation is as safe as the
   stable definitions (AGENTS.md rule 7);
 - reads **one register** with `50 22` (the service `09 02` answers the same, evidence
-  `ebusd-test-session-2026-12-18`);
+  `ebusd-test-session-2026-12-18`), or from 4.0.0 **one range of a boiler automat's memory**
+  with `50 00` in one telegram (record key `memory`: area, first address, length, and a bit mask
+  when the claim is about bits of one byte; the checks compare the bytes the message's ID asks
+  for with the range);
 - needs **no prior write**: never the history selector 2970 nor the entries 2971–2979 it
   selects (room unit, system manager, WRSol), nor the WRSol's daily and monthly yields 1620 and
   1640, which the tool reads only after writing a selector (`scripts/hypotheses.py`,
@@ -53,9 +56,9 @@ message stays unchanged and public, the twin carries the level. Only for the reg
 system manager, the modules and the room units, where that equivalence is established; not for
 the boilers' memory (`50 00`).
 
-Memory bytes of the boiler automats (`50 00`, RAM and EEPROM) are left for a later batch: the
-checks know single registers only, and a byte of a block needs a record format of its own
-(address, area, byte within the answer).
+Memory bytes of the boiler automats (`50 00`, RAM, EEPROM, XRAM) enter from 4.0.0 with the record
+key `memory`, on the same conditions; a byte of a block an established message already reads
+stays out (a level covers a message, and there is no twin form for memory).
 
 ## Where things live
 
