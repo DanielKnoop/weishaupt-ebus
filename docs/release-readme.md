@@ -29,7 +29,8 @@ room units, one of them addressed for heating circuits 1 and 2; three heating ci
 equipment may answer differently. The file of the oil boiler WTC-OB (`08.w.ob.HW5103`, from
 2.4.0, read only) rests on third-party data: the reads one owner of a WTC-OB 35-B reported, see
 "Known limits". So do the files of the gas boilers of the WTC-A series (`08.w.ga12.SW1200`,
-`08.w.ga315.SW0315`, from 3.1.0, read only): captures and reads of three other installations.
+`08.w.ga315.SW0315`, from 3.1.0, and `08.w.ga306.SW0306`, from 4.0.0, read only): captures and
+reads of four other installations.
 
 **Your responsibility.** Reading changes nothing. Writing changes the settings of a gas heating
 appliance: do it only if you understand the setting, note its value first, and expect no help
@@ -53,9 +54,11 @@ updates to a candidate by itself; each of the three ways below is a choice, and 
 - **Add-on Weishaupt2MQTT 0.6.1 or later** (0.6.0 carries no candidate): switch its option
   `definitions_preview` on (off by default) and restart the add-on: it then runs the release
   candidate it bundles instead of the stable definitions; the log's first lines say which set runs.
-  Back: switch the option off and restart.
-- **Home Assistant integration**: the candidate's metadata comes with the integration's beta,
-  2.7.0b1 (tag `v2.7.0b1`): show the beta versions of the integration in the Marketplace and install that one.
+  Each add-on release bundles one candidate and its release notes name it: take the one that
+  names @VERSION@. Back: switch the option off and restart.
+- **Home Assistant integration**: the candidate's metadata comes with a beta of the integration
+  (2.7.0b1 and later; each beta's release notes name the candidate it carries): show the beta
+  versions of the integration in the Marketplace and install the one that names @VERSION@.
 
 Reports on a candidate, good or bad, are what decide the final release: see "Report a problem"
 (the add-on's GitHub report gathers everything a report needs).
@@ -407,7 +410,7 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   scan with software `1104`; `SW1104` in the name makes ebusd load them for that software only.
   A WTC 25-A (software `0315`) is reported to answer the memory reads of `InstallerParameters1`
   to `5` with other contents, and the registers of other software are not established. An
-  automat with another software (except 1200 and 0315, below) gets, at `08`, the upstream Wolf file `08..hc` (Wolf
+  automat with another software (except 1200, 0315 and 0306, below) gets, at `08`, the upstream Wolf file `08..hc` (Wolf
   definitions, which decode nothing of a Weishaupt automat), at `18` no file. Renaming the file
   to drop `SW1104` loads it again, unchecked: compare each value with the boiler's display first,
   and report it (see "Report a problem"). From the vendor service tool's symbol tables (static
@@ -438,6 +441,15 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   and, from 3.5.0, P20 and P30 from memory too, compared with the display of one WTC 25-A; from
   3.6.0 also P31 and P41 from memory, compared with the same display (the requests for P31 and
   P41 have not been seen answered yet). The flue gas byte of the broadcast is not established on these boilers.
+- **Gas boiler automat software 03.06 (`08.w.ga306.SW0306`, from 4.0.0), read only, third-party
+  data.** Loaded at `08` for software `0306` (seen on WTC 15-A), in place of upstream's `08..hc`;
+  its reads go to `f6`, the automat's second participant. It sends only the three memory
+  reads one WTC 15-A owner sent to `f6`, and reads only what that owner compared with the panel
+  by changing the setting and restoring it: P31, P41, P51, P52 and the counters I40 / I41 (both
+  since a reset; I40 runs to 999, I41 was not seen above 255). No status broadcast of this
+  software is on record, so it has none. On a single boiler without a device that addresses `08`,
+  ebusd may not scan `08` at all and so not load the file: start it with `--scanconfig=08` there
+  (the same holds for the other WTC-A files).
 - **Oil boiler WTC-OB (`08.w.ob.HW5103`), read only, third-party data.** This project has no
   oil boiler. The file rests on the reads that the owner of one WTC-OB 35-B (automat software
   05.20, hardware 5103, single boiler without system manager) reported on
@@ -562,7 +574,9 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   automats 1 and 2, software 1104), `38.w.bc3.SW1104`, `78.w.bc4.SW1104` (boiler automats 3 and
   4 of a cascade, addresses C and D, from 3.3.0), `08.w.ob.HW5103` (oil boiler automat WTC-OB, hardware 5103,
   read only, from 2.4.0), `08.w.ga12.SW1200` and `08.w.ga315.SW0315` (gas boiler automats of the
-  WTC-A series, software 12.00 and 03.15, read only, third-party data, from 3.1.0), `15.w.ka`
+  WTC-A series, software 12.00 and 03.15, read only, third-party data, from 3.1.0),
+  `08.w.ga306.SW0306` (gas boiler automat of the WTC-A series, software 03.06, its reads sent to
+  the second participant `f6`, read only, third-party data, from 4.0.0), `15.w.ka`
   (system manager), `50.w.em1` (heating circuit 1, the system manager's own direct
   circuit), `51.w.em2`, `52.w.em3` (heating modules EM#2 and EM#3, circuits 2 and 3), `53.w.em4` to
   `57.w.em8` (heating modules EM#4 to EM#8, circuits 4 to 8, settings read only, from 3.3.0), `35.w.fs1`,
@@ -676,6 +690,8 @@ The history of every release is in
   Weishaupt2MQTT 0.6.0 (bridge 0.5.0) and the integration 2.7.0. The test channel
   ends here: its hypotheses are in this release. Polish and Italian: an archive each (`-pl`,
   `-it`) and labels in the metadata file (`languages` gains `pl` and `it`), proposed.
+  A new read-only file for the gas automat with software 03.06, `08.w.ga306.SW0306` (from
+  4.0.0-rc.3; see "Known limits").
 - **Since 3.9.0, 25 read-only settings** the vendor service tool reads on its screens: on the
   system manager `ka` (hot-water maximum and maximum load, the functions of outputs MFA 1, MFA 2,
   VA and inputs H1, N1, the cascade's sequence change), the heating modules `em2` / `em3` (normal

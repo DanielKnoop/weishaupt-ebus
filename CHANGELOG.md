@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 4.0.0 (prepared 2026-12-20, not released; candidates 4.0.0-rc.1 and 4.0.0-rc.2)
+## 4.0.0 (prepared 2026-12-20, not released; candidates 4.0.0-rc.1, 4.0.0-rc.2 and 4.0.0-rc.3)
 
 4.0.0: breaking, so a major version. The definitions carry ebusd access levels: the installer
 settings are written only by a client granted the level `install`, and the hypotheses (read-only
@@ -51,6 +51,17 @@ What a user or client must change:
   unchanged (a write at 75 still lands in the same store); `fs2/HolidayTempLevel` keeps its
   write. A client that offered the `fs2` dates as settings shows them read only, as copies of
   `fs1` (the integration's six `room_unit_2_holiday_*` number entities go).
+- **WTC 15-A with automat software 03.06 (new file, from 4.0.0-rc.3).** `08.w.ga306.SW0306`,
+  circuit `ga306`, read only, for the gas automat that scans with software 0306 and hardware 0301,
+  in place of upstream's `08..hc`; its reads go to the automat's second participant `f6`, where
+  they were read. Three memory reads, each the request a WTC 15-A
+  owner sent, every field compared with the panel by a change made there and restored
+  (`evidence/wtc15a-sw0306-third-party-reads.md`, third-party data): `InstallerParameters6` (P31
+  maximum flow temperature at `0x17`, P41 pump run-on in `0x1f`, P51 hot-water switching
+  difference in `0x22`, shown as the panel shows it, -3 to -10 K), `InstallerParameters7` (P52
+  maximum hot-water load time at `0x27`), `Counters` (I40 burner starts and I41 burner hours,
+  both since a reset). No status broadcast of that software is on record, so the file has none.
+  Same device in the metadata as the other WTC-A automats.
 - **Hypotheses at level `NOT_YET_CONFIRMED`.** 41 read-only messages (records h001 to h025 of
   `hypotheses/test-channel.toml`) whose meaning comes from the vendor service tool's forms, each
   answered on the bus through ebusd, none established by a display comparison: on `ka` the

@@ -318,7 +318,16 @@ Release candidates first (owner, 2026-12-20): `weishaupt-4.0.0-rc.1` (rc.2… if
 final 4.0.0. rc.1 published 2026-12-20. rc.2 prepared the same day: `weishaupt-4.0` rebased on `weishaupt`
 `dc8625c` (one holiday period for `fs1` and `fs2`), Polish and Italian labels on the six `fs2` date
 entries, settings table of the notice regenerated (87 settings). A candidate is a GitHub pre-release (`--prerelease --latest=false`); 3.9.0 stays
-Latest. `scripts/release.sh` takes `<x.y.z>-rc.<n>` only from a branch other than `weishaupt` and
+Latest. rc.3 prepared 2026-12-20 (owner: what contributors sent that day goes into 4.0.0), built
+locally, not published: fork branch `rc3-contrib` on `weishaupt-4.0` `9cd0184` adds
+`08.w.ga306.SW0306` (WTC 15-A automat 03.06, reads at `f6`: P31, P41, P51, P52, I40 / I41, each beside a
+panel change; DanielKnoop, `aghulas/weishaupt-ebus#5`;
+[record](../evidence/wtc15a-sw0306-third-party-reads.md), bench `wtc15a-0306`); kneschi2's
+three WRSol 2422 files (#635, #14) give no display value, so a note in
+[sol-identification](../evidence/sol-identification.md) and no definition change. Open: the
+owner's acceptance of the I40 / I41 labels and of two entry labels (metadata comments); P20,
+P36, P37, P38, P50 on 03.06 (no panel comparison); whether 03.06 answers the same reads at `08` (the file sends them to `f6`);
+a 03.06 status broadcast. `scripts/release.sh` takes `<x.y.z>-rc.<n>` only from a branch other than `weishaupt` and
 `*-test`, and its notice carries the section "Testing the release candidate" (stock ebusd: the
 pre-release's archive as `--configpath`; add-on: `definitions_preview`, off by default; integration:
 2.7.0b1 as a beta, tag `v2.7.0b1`; add-on 0.6.1 bundles the candidate). Branch policy, proposed: the 4.0 content goes to the fork as
