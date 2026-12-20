@@ -109,3 +109,327 @@ sources = [
 expect = { values = { 0 = "Off", 1 = "Functional heating", 2 = "Curing heating", 3 = "Functional then curing heating" }, read_here = "0 on 75" }
 compare = { what = "screed drying function of the heating circuit", level = "installer", menu = "room unit, installer level, screed drying", code = "P441 (circuit 1), P481 (circuit 2)" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "only an installation drying a screed shows a value other than off; reading off on the panel with 0 here is a weak confirmation" }
+
+# --- batch 2 (2026-12-20): registers the vendor tool asks for, read through ebusd with an
+# answer on 2026-12-18 and 2026-12-19 (09 02), whose meaning only the tool's forms give; from
+# the candidate catalogue evidence/vendor-tool-hypotheses-2026-12-19.toml (ids b5-*)
+
+[[hypothesis]]
+id = "h006"
+status = "open"
+batch = 2
+circuits = ["ka"]
+message = "BufferTopTemp"
+register = 118
+claim = "Register 118 of the system manager holds the buffer temperature at the top in signed tenths of a degree, and -100.0 when no buffer sensor is fitted."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-15-118: system manager form, buffer temperature top, SIN factor 0.1, °C (the solar controller's form names the same register buffer top B10 and shows -100 as --)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "15 answered 18 fc (-100.0) in both rounds" },
+]
+expect = { range = [-20.0, 110.0], unit = "°C", read_here = "-100.0 (no buffer sensor fitted)" }
+compare = { what = "buffer temperature at the top shown by the system manager, on an installation with a buffer sensor", level = "display", menu = "system manager, temperatures" }
+targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "an installation with a buffer sensor at the system manager settles it" }
+
+[[hypothesis]]
+id = "h007"
+status = "open"
+batch = 2
+circuits = ["ka"]
+message = "BufferBottomTemp"
+register = 120
+claim = "Register 120 of the system manager holds the buffer temperature at the bottom in signed tenths of a degree, and -100.0 when no buffer sensor is fitted."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-15-120: system manager form, buffer temperature bottom, SIN factor 0.1, °C (the solar controller's form names the same register buffer bottom B11)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "15 answered 18 fc (-100.0) in both rounds" },
+]
+expect = { range = [-20.0, 110.0], unit = "°C", read_here = "-100.0 (no buffer sensor fitted)" }
+compare = { what = "buffer temperature at the bottom shown by the system manager, on an installation with a buffer sensor", level = "display", menu = "system manager, temperatures" }
+targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "an installation with a buffer sensor at the system manager settles it" }
+
+[[hypothesis]]
+id = "h008"
+status = "open"
+batch = 2
+circuits = ["ka"]
+message = "InputN1Voltage"
+register = 425
+claim = "Register 425 of the system manager holds the control voltage at its input N1 in tenths of a volt."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-15-425: system manager form, control voltage, UIN factor 0.1, V" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "15 answered 00 00 (0.0) in three rounds; input N1 is set to 2-10 V and nothing is connected" },
+]
+expect = { range = [0.0, 10.0], unit = "V", read_here = "0.0 (input not used)" }
+compare = { what = "voltage applied at input N1 (an external setpoint signal), measured or shown on the system manager", level = "display", menu = "system manager, inputs", code = "P525 (input N1 type)" }
+targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "an installation with an external 0-10 V signal at N1 settles it" }
+
+[[hypothesis]]
+id = "h009"
+status = "open"
+batch = 2
+circuits = ["ka"]
+message = "InputN1Current"
+register = 426
+claim = "Register 426 of the system manager holds the control current at its input N1 in tenths of a milliampere."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-15-426: system manager form, control current, UIN factor 0.1, mA" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "15 answered 00 00 (0.0) in three rounds; nothing is connected at N1" },
+]
+expect = { range = [0.0, 20.0], unit = "mA", read_here = "0.0 (input not used)" }
+compare = { what = "current signal at input N1, on an installation where N1 is set to a current input", level = "display", menu = "system manager, inputs", code = "P525 (input N1 type)" }
+targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "an installation with a current signal at N1 settles it" }
+
+[[hypothesis]]
+id = "h010"
+status = "open"
+batch = 2
+circuits = ["ka"]
+message = "InputH1State"
+register = 2600
+claim = "Register 2600 of the system manager holds the state of its input H1, 1 when the contact is closed."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-15-2600: system manager form, H1, UIN, shown as an input state" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "15 answered 00 00 (0) in three rounds" },
+]
+expect = { values = { 0 = "Open", 1 = "Closed" }, read_here = "0" }
+compare = { what = "input H1 of the system manager (set to special level here) and whether its contact is closed", level = "display", menu = "system manager, inputs and outputs", code = "P303 / P523 (function of input H1)" }
+targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "a reading while H1 is closed settles it" }
+
+[[hypothesis]]
+id = "h011"
+status = "open"
+batch = 2
+circuits = ["ka"]
+message = "OutputMFA1State"
+register = 65010
+claim = "Register 65010 of the system manager holds the state of its multifunction output MFA 1, 1 when the output is on."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-15-65010: system manager form, MFA 1, UIN, shown as an output state" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "15 answered 01 00 (1) in two rounds; MFA 1 is set to feed pump (register 65011)" },
+]
+expect = { values = { 0 = "Off", 1 = "On" }, read_here = "1" }
+compare = { what = "whether the pump on output MFA 1 (the feed pump here) runs at the same moment", level = "display", menu = "system manager, inputs and outputs", code = "P301 / P521 (function of output MFA 1)" }
+targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "a reading while the output is off settles it" }
+
+[[hypothesis]]
+id = "h012"
+status = "open"
+batch = 2
+circuits = ["ka"]
+message = "OutputMFA2State"
+register = 2702
+claim = "Register 2702 of the system manager holds the state of its multifunction output MFA 2, 1 when the output is on."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-15-2702: system manager form, MFA 2, UIN, shown as an output state" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "15 answered 00 00 (0) in three rounds; MFA 2 is set to circulation pump (register 64932)" },
+]
+expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0" }
+compare = { what = "whether the pump on output MFA 2 (the circulation pump here) runs at the same moment", level = "display", menu = "system manager, inputs and outputs", code = "P522 (function of output MFA 2)" }
+targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "a reading while the output is on settles it" }
+
+[[hypothesis]]
+id = "h013"
+status = "open"
+batch = 2
+circuits = ["ka"]
+message = "OutputVAState"
+register = 65008
+claim = "Register 65008 of the system manager holds the state of its variable output VA, 1 when the output is on."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-15-65008: system manager form, VA, UIN, shown as an output state" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "15 answered 00 00 (0) in two rounds; VA is set to DHW pump (register 65009)" },
+]
+expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0" }
+compare = { what = "whether the pump on output VA (the DHW pump here) runs at the same moment", level = "display", menu = "system manager, inputs and outputs", code = "P302 / P522 (function of output VA)" }
+targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "a reading during a DHW load settles it" }
+
+[[hypothesis]]
+id = "h014"
+status = "open"
+batch = 2
+circuits = ["em2", "em3"]
+message = "SolarSetpointReduction"
+register = 129
+claim = "Register 129 of a WCM-EM module holds the reduction of the room setpoint while there is a solar yield (P114), in tenths of a kelvin, 0 = off."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-35-129: room unit form with its modules, setpoint reduction while solar yield, UIN factor 0.1, K, 0 off, 0.1 to 10.0 K (parameter 114)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "modules 51 and 52 answered 00 00 (0.0); the room units answer no value (00 80): the setting is held on the module" },
+]
+expect = { range = [0.0, 10.0], unit = "K", read_here = "0.0 on both modules" }
+compare = { what = "setpoint reduction while solar yield of the heating circuit", level = "user", menu = "room unit, heating circuit", code = "P114" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a circuit with a reduction set (not off) settles the scale" }
+
+[[hypothesis]]
+id = "h015"
+status = "open"
+batch = 2
+circuits = ["em2", "em3"]
+message = "RoomInfluenceP"
+register = 271
+claim = "Register 271 of a WCM-EM module holds the proportional room influence (P508) as the index, 1 to 20, of the vendor form's list."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-35-271: room unit form with its modules, room influence P, UIN, a list of 20 entries indexed by value 1 to 20 (parameter 508)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "modules 51 and 52 answered 05 00 (5); the room units answer no value (00 80)" },
+]
+expect = { range = [1, 20], unit = "", read_here = "5 on both modules" }
+compare = { what = "room influence P of the heating circuit, and which entry of the list the value 5 is", level = "installer", menu = "room unit, installer level, heating circuit", code = "P508" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the panel value of P508 next to a reading names the list" }
+
+[[hypothesis]]
+id = "h016"
+status = "open"
+batch = 2
+circuits = ["em2", "em3"]
+message = "Adaptation"
+register = 277
+claim = "Register 277 of a WCM-EM module holds the adaptation of its heating circuit (P507), 0 off and 1 on."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-35-277: room unit form with its modules, adaptation, UIN, 0 off, 1 on (parameter 507)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "modules 51 and 52 answered 00 00 (0); the room units answer no value (00 80)" },
+]
+expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0 on both modules" }
+compare = { what = "adaptation of the heating circuit", level = "installer", menu = "room unit, installer level, heating circuit", code = "P507" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a circuit with adaptation on settles it" }
+
+[[hypothesis]]
+id = "h017"
+status = "open"
+batch = 2
+circuits = ["em2", "em3"]
+message = "OutsideSensorCorrection"
+register = 3103
+claim = "Register 3103 of a WCM-EM module holds the correction of the outside sensor (P405) in signed tenths of a kelvin, -4.0 to 4.0."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-75-3103: room unit form with its modules, outside sensor correction, SIN factor 0.1 at the module, K, -4.0 to 4.0 (parameter 405)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "modules 51 and 52 answered 00 00 (0.0); room unit 75 answers no value (00 80)" },
+]
+expect = { range = [-4.0, 4.0], unit = "K", read_here = "0.0 on both modules" }
+compare = { what = "outside sensor correction of the heating circuit", level = "installer", menu = "room unit, installer level", code = "P405" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a circuit with a correction set (not 0) settles the scale and the sign" }
+
+[[hypothesis]]
+id = "h018"
+status = "open"
+batch = 2
+circuits = ["em2", "em3"]
+message = "PumpSpeedVariant"
+register = 3105
+claim = "Register 3105 of a WCM-EM module holds how its heating-circuit pump speed is set (P469): 0 by operating level, 1 by curve."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-75-3105: room unit form with its modules, pump speed variant, UIN, 0 by operating level, 1 by curve (parameter 469; 429 on the other circuit)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "modules 51 and 52 answered 00 00 (0); room unit 75 answers no value (00 80)" },
+]
+expect = { values = { 0 = "By operating level", 1 = "By curve" }, read_here = "0 on both modules" }
+compare = { what = "pump speed variant of the heating circuit", level = "installer", menu = "room unit, installer level, heating circuit", code = "P469" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a circuit set to 'by curve' settles it" }
+
+[[hypothesis]]
+id = "h019"
+status = "open"
+batch = 2
+circuits = ["em2", "em3"]
+message = "MixerOpening"
+register = 86
+claim = "Register 86 of a WCM-EM module is 1 while its mixer motor is driven open."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-35-86: room unit form with its modules, mixer opening, UIN, an output state read at the module" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "modules 51 and 52 answered 00 00 (0); module 52 also on 2026-12-18" },
+]
+expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0 on both modules" }
+compare = { what = "whether the mixer of the circuit is moving open at the same moment", level = "display", menu = "room unit, info, heating circuit" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a reading while the mixer opens (after a raise of the flow setpoint) settles it" }
+
+[[hypothesis]]
+id = "h020"
+status = "open"
+batch = 2
+circuits = ["em2", "em3"]
+message = "MixerClosing"
+register = 87
+claim = "Register 87 of a WCM-EM module is 1 while its mixer motor is driven closed."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-35-87: room unit form with its modules, mixer closing (not captioned on the form; the register after mixer opening), UIN, an output state read at the module" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "modules 51 and 52 answered 00 00 (0); module 52 also on 2026-12-18" },
+]
+expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0 on both modules" }
+compare = { what = "whether the mixer of the circuit is moving closed at the same moment", level = "display", menu = "room unit, info, heating circuit" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a reading while the mixer closes settles it" }
+
+[[hypothesis]]
+id = "h021"
+status = "open"
+batch = 2
+circuits = ["em3"]
+message = "VoltageOutputState"
+register = 65019
+claim = "Register 65019 of a WCM-EM module holds the state of its switched output (captioned 'voltage' on the form): 0 manual off, 1 manual on, 2 automatic off, 3 automatic on."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-52-65019: room unit form with its modules, 'voltage', UIN, 0 manual off, 1 manual on, 2 Auto off, 3 Auto on, read at the module" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "module 52 answered 02 00 (2) in two rounds; room unit 35 answered no value (00 80)" },
+]
+expect = { values = { 0 = "Manual off", 1 = "Manual on", 2 = "Automatic off", 3 = "Automatic on" }, read_here = "2 on module 52" }
+compare = { what = "which output of the module this is, and its state in the room unit's info or relay test", level = "display", menu = "room unit, info" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a reading while the output is on, or in manual mode, settles it" }
+
+[[hypothesis]]
+id = "h022"
+status = "open"
+batch = 2
+circuits = ["em3"]
+message = "OutsideTemp"
+register = 12
+claim = "Register 12 of a WCM-EM module holds the outside temperature at its own sensor input in signed tenths of a degree, and -100.0 when no sensor is fitted there."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-52-12: room unit form with its modules, outside sensor / outside temperature, SIN factor 0.1, °C, -100 shown as --, read at the module" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "module 52 answered 18 fc (-100.0) in both rounds" },
+]
+expect = { range = [-40.0, 50.0], unit = "°C", read_here = "-100.0 on module 52 (no sensor at the module)" }
+compare = { what = "outside temperature on the room unit's info, on an installation whose outside sensor is wired to the module", level = "display", menu = "room unit, info" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a module with an outside sensor fitted settles it" }
+
+[[hypothesis]]
+id = "h023"
+status = "open"
+batch = 2
+circuits = ["fs1", "fs3"]
+message = "ErrorStatus"
+register = 1
+claim = "Register 1 of a WCM-FS room unit holds the fault code it shows, 0 when no fault is pending, as register 1 of the system manager does."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-35-1: room unit form with its modules, fault, UIN, read at the unit" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "room units 35 and f5 answered 00 00 (0) in two rounds" },
+]
+expect = { range = [0, 65534], unit = "", read_here = "0 on 35 and f5" }
+compare = { what = "fault code shown on the room unit's display at the same moment", level = "display", menu = "room unit display" }
+targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "a reading while the unit shows a fault settles it" }
+
+[[hypothesis]]
+id = "h024"
+status = "open"
+batch = 2
+circuits = ["fs1", "fs2"]
+message = "SwitchOnAdvance"
+register = 2418
+claim = "Register 2418 of a WCM-FS room unit holds the switch-on advance (P161), shown by the vendor form as the raw value times 0.2, 0 = off."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-35-2418: room unit form with its modules, switch-on advance, UIN factor 0.2, 0 off, no unit (parameter 161)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "room units 35 and 75 answered 14 00 (raw 20, 4.0 by the form's factor)" },
+]
+expect = { range = [0.0, 13107.0], unit = "", read_here = "4.0 (raw 20) on 35 and 75" }
+compare = { what = "switch-on advance of the room unit, and its unit", level = "user", menu = "room unit, user level", code = "P161" }
+targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "the panel value of P161 next to a reading settles the scale and the unit" }
+
+[[hypothesis]]
+id = "h025"
+status = "open"
+batch = 2
+circuits = ["fs3"]
+message = "CurrentStartOptimisation"
+register = 315
+claim = "Register 315 of a WCM-FS room unit holds the start optimisation it currently applies (P503), in minutes; 65535 is shown as --."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-f5-315: room unit form with its modules, current start optimisation, UIN, minutes, 65535 shown as -- (parameter 503)" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "room unit f5 answered 0e 00 (14) in two rounds" },
+]
+expect = { range = [0, 65534], unit = "min", read_here = "14 on f5" }
+compare = { what = "current start optimisation shown on the room unit", level = "installer", menu = "room unit, installer level", code = "P503" }
+targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "the panel value of P503 next to a reading settles it" }
