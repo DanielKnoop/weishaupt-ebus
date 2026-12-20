@@ -43,6 +43,7 @@ register = {register}
 claim = "Register 274 holds the operating mode of the system manager."
 sources = [
   {{ kind = "{kind}", ref = "evidence/register-candidates.csv", note = "the form's list" }},
+  {answer}
 ]
 expect = {{ values = {{ 11 = "Automatic" }}, read_here = "11" }}
 compare = {{ what = "operating mode on the display", level = "display" }}
@@ -51,8 +52,12 @@ targets = {{ devices = ["WCM-KA system manager"], software = ["any"] }}
 """
 
 
-def record(status="open", message="Mode", register=274, kind="vendor-tool", extra=""):
-    return RECORD.format(status=status, message=message, register=register, kind=kind, extra=extra)
+ANSWER = '{ kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "answered 0b 00" },'
+
+
+def record(status="open", message="Mode", register=274, kind="vendor-tool", extra="", answer=ANSWER):
+    return RECORD.format(status=status, message=message, register=register, kind=kind, extra=extra,
+                         answer=answer)
 
 
 class TestHypotheses(unittest.TestCase):
@@ -63,6 +68,8 @@ class TestHypotheses(unittest.TestCase):
         os.makedirs(self.ev_dir)
         with open(os.path.join(self.ev_dir, "sample.md"), "w", encoding="utf-8") as f:
             f.write("BlockingTime PumpState\n")
+        with open(os.path.join(self.ev_dir, "ebusd-test-session-2026-12-18.md"), "w", encoding="utf-8") as f:
+            f.write("Params\n")
         self.en_tree = os.path.join(self.root, "en")
         self.fr_tree = os.path.join(self.root, "fr")
         self.sidecar = os.path.join(self.root, "weishaupt.toml")
@@ -170,6 +177,50 @@ class TestHypotheses(unittest.TestCase):
         self.assertEqual(hy.memory_of({"ids": {"r": "500035012101 25".replace(" ", "")}}), {(1, 0x21), (1, 0x25)})
         self.assertEqual(hy.memory_of({"ids": {"r": "5000d40601d2d8"}}), {(2, a) for a in range(0x1d8, 0x1e6)})
         self.assertIsNone(hy.memory_of({"ids": {"r": "5022091201"}}))
+
+    # --- decodes: an answer on record, or unread for a memory item (owner, 2026-12-20) ---------
+
+    EST_CSV = "r,ka,,Params,parameters,,15,5000,c6b202,value,,UCH,,,,\n"
+    EST_ENTRY = """
+[[entry]]
+circuits = ["ka"]
+message = "Params"
+menu = "settings"
+kind = "setting"
+label = { en = "Parameters", fr = "Paramètres" }
+evidence = ["ebusd-test-session-2026-12-18"]
+"""
+    UNREAD_CSV = "r,ka,,Mode,demand bit; hypothesis,,15,5000,7d0121,value,,UCH,,,,\n"
+    UNREAD = 'unread = { established = "Params", evidence = "ebusd-test-session-2026-12-18", note = "never read" }'
+
+    def unread_record(self, unread=UNREAD, memory='{ area = "ram", address = 0x21, length = 1 }'):
+        return record(answer="", extra=unread).replace("register = 274", "memory = " + memory)
+
+    def test_a_record_without_an_answer_is_refused(self):
+        self.assertProblem(hy.record_problems(__import__("tomllib").loads(record(answer=""))["hypothesis"][0]),
+                           "no answer on record")
+
+    def test_an_unread_memory_item_leans_on_the_established_read(self):
+        p = self.problems("test", csv_extra=self.EST_CSV + self.UNREAD_CSV, entry=ENTRY + self.EST_ENTRY,
+                          records=self.unread_record())
+        self.assertEqual(p, [])
+
+    def test_unread_needs_an_established_memory_read_with_its_evidence(self):
+        csv = self.EST_CSV.replace("5000,c6b202", "5022,091201") + self.UNREAD_CSV
+        p = self.problems("test", csv_extra=csv, entry=ENTRY + self.EST_ENTRY, records=self.unread_record())
+        self.assertProblem(p, "no memory read (50 00)")
+        rec = self.unread_record(self.UNREAD.replace("ebusd-test-session-2026-12-18", "wtc45a-third-party-data"))
+        p = self.problems("test", csv_extra=self.EST_CSV + self.UNREAD_CSV, entry=ENTRY + self.EST_ENTRY, records=rec)
+        self.assertProblem(p, "does not cite")
+        p = self.problems("test", csv_extra=self.UNREAD_CSV, records=self.unread_record())
+        self.assertProblem(p, "which is no message")
+
+    def test_unread_only_on_memory_and_not_with_an_answer(self):
+        tl = __import__("tomllib")
+        rec = tl.loads(record(answer="", extra=self.UNREAD))["hypothesis"][0]
+        self.assertProblem(hy.record_problems(rec), "only on a memory record")
+        rec = tl.loads(self.unread_record().replace('{ kind = "vendor-tool"', ANSWER + '\n  { kind = "vendor-tool"'))["hypothesis"][0]
+        self.assertProblem(hy.record_problems(rec), "drop unread")
 
     def test_record_must_name_the_same_message(self):
         self.assertProblem(self.problems("test", records=record(message="Other")), "hypothesis h001 ['ka']/Other")
@@ -288,7 +339,8 @@ class TestHypotheses(unittest.TestCase):
         self.assertEqual(m["evidence"], [])
         self.assertEqual(m["hypothesis"]["id"], "h001")
         self.assertEqual(m["hypothesis"]["register"], 274)
-        self.assertEqual(m["hypothesis"]["sources"], [{"kind": "vendor-tool", "note": "the form's list"}])
+        self.assertEqual(m["hypothesis"]["sources"], [{"kind": "vendor-tool", "note": "the form's list"},
+                                                      {"kind": "bus-read", "note": "answered 0b 00"}])
         self.assertEqual(doc["open"]["hypotheses"], ["ka/Mode"])
         self.assertNotIn("status", doc["messages"]["ka/PumpState"])
         v = subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate-schema.py"),
