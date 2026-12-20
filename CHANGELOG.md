@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 4.0.0 (prepared 2026-12-20, not released)
+## 4.0.0 (prepared 2026-12-20, not released; candidates 4.0.0-rc.1 and 4.0.0-rc.2)
 
 4.0.0: breaking, so a major version. The definitions carry ebusd access levels: the installer
 settings are written only by a client granted the level `install`, and the hypotheses (read-only
@@ -42,6 +42,15 @@ What a user or client must change:
 - **Risk classes follow the panels' levels (metadata).** The holiday dates and level of
   `fs1`–`fs3` (P141, P142 on the user level) are `comfort`; the system manager's hot-water
   setpoint `ka/DHWSetpoint` (installer level) is `regulation`. Same registers and bytes.
+- **Room units: one holiday period for heating circuits 1 and 2 (metadata, from 4.0.0-rc.2).** The
+  room unit of circuits 1 and 2 answers at 35 and 75 and keeps one holiday period: writes from
+  `ff` to 35 were read at 75 13 s later with no write to 75, and a write to 75 moved 35; the
+  unit at `f5` (`fs3`) kept its own period (`evidence/room-units-shared-store.md`). The six date
+  messages of `fs2` (`HolidayStartDay` … `HolidayEndYear`) now carry `shared_with = "fs1/{name}"`
+  and no write conditions, so that a client shows one period and writes it on `fs1`. The CSV is
+  unchanged (a write at 75 still lands in the same store); `fs2/HolidayTempLevel` keeps its
+  write. A client that offered the `fs2` dates as settings shows them read only, as copies of
+  `fs1` (the integration's six `room_unit_2_holiday_*` number entities go).
 - **Hypotheses at level `NOT_YET_CONFIRMED`.** 41 read-only messages (records h001 to h025 of
   `hypotheses/test-channel.toml`) whose meaning comes from the vendor service tool's forms, each
   answered on the bus through ebusd, none established by a display comparison: on `ka` the
