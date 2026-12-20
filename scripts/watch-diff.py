@@ -67,12 +67,17 @@ def issue(ref):
 
 
 def repo_activity(repo):
-    """New issues/PRs and the last push of a repository."""
+    """New issues/PRs, the last comments on any of them, and the last push of a repository.
+
+    The last five comments cover the threads that have no source of their own (a closed issue
+    reopened by a comment, an issue opened after the sources were listed)."""
     r = gh("api", f"repos/{repo}")
     items = gh("api", f"repos/{repo}/issues?state=all&sort=created&direction=desc&per_page=1")
     top = items[0] if items else None
+    notes = gh("api", f"repos/{repo}/issues/comments?sort=created&direction=desc&per_page=5")
     return {"pushed_at": r["pushed_at"], "newest": top["number"] if top else None,
-            "newest_by": top["user"]["login"] if top else None}
+            "newest_by": top["user"]["login"] if top else None,
+            "comments": [f'{c["user"]["login"]} {c["html_url"]}' for c in notes]}
 
 
 def discussion(ref):
