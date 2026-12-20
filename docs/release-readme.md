@@ -90,7 +90,7 @@ or with ebusd's own MQTT or `ebusctl`.
 ### Read with a plain ebusd
 
 1. Download `@BASE@.tar.gz` (English comments) or the same name ending in `-fr` (French comments)
-   or `-de` (German comments) or `-nl` (Dutch comments) and `sha256sums-@VERSION@.txt` from the release page, check and unpack (this notice uses
+   or `-de` (German comments) or `-nl` (Dutch comments) or `-pl` (Polish comments) or `-it` (Italian comments) and `sha256sums-@VERSION@.txt` from the release page, check and unpack (this notice uses
    `@NAME@`, the archive it came in):
 
    ```sh
@@ -349,8 +349,8 @@ npm install   # not "npm ci": the branch has no lock file
 npx tsp compile --emit @ebusd/ebus-typespec --option @ebusd/ebus-typespec.translations=src/fr.yaml src/main.tsp --output-dir outcsv.fr
 ```
 
-(`npm run compile-en` builds English into `outcsv`; `src/de.yaml`, `src/nl.yaml` the other
-languages.) Then point ebusd's `--configpath` at the `@ebusd/ebus-typespec` folder of the output,
+(`npm run compile-en` builds English into `outcsv`; `src/de.yaml`, `src/nl.yaml`, `src/pl.yaml`,
+`src/it.yaml` the other languages.) Then point ebusd's `--configpath` at the `@ebusd/ebus-typespec` folder of the output,
 after copying its folder `wolf` to `kromschroeder` next to it: the devices identify as manufacturer
 Kromschröder, so ebusd looks for their files in `kromschroeder/`, while the sources keep them in the
 Wolf folder of upstream (the release archives hold the copy already).
@@ -583,20 +583,24 @@ telegrams with their decoded values), and `sha256sums-@VERSION@.txt`. ebusd need
 One archive per language, with the same files, message, field and circuit names, value-list
 entries (e.g. `BurnerInOperation`) and units: `@BASE@.tar.gz` with English comments, the same
 name ending in `-fr` with French comments, `-de` with German comments, `-nl` with Dutch
-comments. `read`, `write`, MQTT topics and automations work the same with any of them. French,
+comments, and from 4.0.0 `-pl` with Polish and `-it` with Italian comments. `read`, `write`, MQTT topics and automations work the same with any of them. French,
 German and Dutch terms follow the vendor's manuals in that language where they print one; the
 Dutch ones are those of the vendor's Belgian Dutch editions ("vertrektemperatuur",
-"stookkring").@PROVISIONAL_SENTENCE@ Wolf messages and the general files carry the comments of
+"stookkring"). Polish and Italian are written by the project in ordinary heating vocabulary: no
+Polish or Italian edition of the manuals was read.@PROVISIONAL_SENTENCE@ Wolf messages and the general files carry the comments of
 the official configuration: English in `-fr`, German in `-de` where its German translation file
-has a key for them, English in `-nl` except where a key of the Dutch file equals their
-comment ("temperature", "date", "time", "hours", "minutes", "outside temperature", "percent":
+has a key for them, English in `-nl`, `-pl` and `-it` except where a key of that language's
+file equals their comment ("temperature", "date", "time", "hours", "minutes", "outside temperature", "percent":
 one line of `broadcast.csv`, a few lines of `kromschroeder/broadcast.csv` and of
 `kromschroeder/08..hc.csv`).
 
 The metadata file has every label (devices, menus, messages, fields, value-list entries, fault
-codes) in the same four languages since 3.0.1. German and Dutch labels are proposed
-(`status.languages`): they follow the same manuals but no German- or Dutch-speaking reader has
-checked them yet; corrections are welcome as an issue or a pull request.
+codes) in the same languages: English, French, German and Dutch since 3.0.1, Polish and Italian
+since 4.0.0. German, Dutch, Polish and Italian labels are proposed (`status.languages`): the
+German and Dutch ones follow the same manuals, the Polish and Italian ones no manual; no German-,
+Dutch-, Polish- or Italian-speaking reader has checked them yet; corrections are welcome as an
+issue or a pull request. A client without texts of its own in a language shows English there
+(the Home Assistant integration up to 2.6.0 knows en, fr, de and nl).
 
 ## Glossary
 
@@ -638,7 +642,8 @@ The history of every release is in
   `write.level` and `level`. Clients that accept definitions below 4.0 only (Home Assistant
   integration up to 2.6.0, MQTT bridge up to 0.4.7) need their next release: the add-on
   Weishaupt2MQTT 0.6.0 (bridge 0.5.0) and the integration 2.7.0. The test channel
-  ends here: its hypotheses are in this release.
+  ends here: its hypotheses are in this release. Polish and Italian: an archive each (`-pl`,
+  `-it`) and labels in the metadata file (`languages` gains `pl` and `it`), proposed.
 - **Since 3.9.0, 25 read-only settings** the vendor service tool reads on its screens: on the
   system manager `ka` (hot-water maximum and maximum load, the functions of outputs MFA 1, MFA 2,
   VA and inputs H1, N1, the cascade's sequence change), the heating modules `em2` / `em3` (normal

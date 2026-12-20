@@ -384,6 +384,125 @@ status.
 | oil boiler info values: combustion-chamber pressure, diverter valve, oil solenoid valves, combustion air temperature, oil consumption, burner run time before the fault, burner starts since the previous fault, flame losses; counter of flame losses (i48) | vuurhaarddruk, drie-weg-ventiel, stookoliemagneetventiel, verbrandingsluchttemperatuur, stookolieteller, branderlooptijd tot storing, branderstart sinds laatste fout, vlamuitval; teller vlamuitval | OB-nl p. 44, 45 (i 48), 101 | vendor |
 | failed ignitions; operating statistics | mislukte ontstekingen; bedrijfsstatistiek | none | provisional |
 
+## Polish terms
+
+These terms are proposed by the project; they are not taken from a Polish vendor manual and have not yet been read by a Polish-speaking reader.
+
+| English | Polish | Status |
+|---|---|---|
+| heating circuit | obieg grzewczy | proposed |
+| direct circuit | obieg bezpośredni | proposed |
+| flow temperature | temperatura zasilania | proposed |
+| return temperature | temperatura powrotu | proposed |
+| flow setpoint | zadana temperatura zasilania | proposed |
+| setpoint | wartość zadana / zadana temperatura | proposed |
+| domestic hot water (DHW), hot water | ciepła woda użytkowa (CWU) | proposed |
+| hot-water load | ładowanie CWU | proposed |
+| heating curve | krzywa grzewcza | proposed |
+| heating curve steepness | nachylenie krzywej grzewczej | proposed |
+| setback | obniżenie / tryb obniżony | proposed |
+| frost protection | ochrona przed zamarzaniem | proposed |
+| room unit | moduł pokojowy | proposed |
+| heating module, extension module | moduł rozszerzający | proposed |
+| system manager, cascade manager | menedżer systemu / menedżer kaskady | proposed |
+| cascade | kaskada | proposed |
+| boiler | kocioł | proposed |
+| boiler automat | automat kotła | proposed |
+| burner | palnik | proposed |
+| burner load, rating | moc palnika, moc | proposed |
+| modulation | modulacja | proposed |
+| sensor | czujnik | proposed |
+| outside sensor | czujnik zewnętrzny | proposed |
+| mixer | zawór mieszający | proposed |
+| diverter valve | zawór przełączający | proposed |
+| circulation pump | pompa cyrkulacyjna | proposed |
+| pump run-on | wybieg pompy | proposed |
+| hydraulic separator, de-couple | sprzęgło hydrauliczne, sprzęgło | proposed |
+| plate exchanger | wymiennik płytowy | proposed |
+| calorifier, storage tank | zasobnik | proposed |
+| buffer | bufor | proposed |
+| switching differential | histereza | proposed |
+| excess (temperature boost) | podwyższenie | proposed |
+| fault | usterka | proposed |
+| warning | ostrzeżenie | proposed |
+| fault history | pamięć błędów | proposed |
+| fault log | historia usterek | proposed |
+| heating program | program grzewczy | proposed |
+| heating phase | faza grzewcza | proposed |
+| time slot | przedział czasowy | proposed |
+| operating phase | faza pracy | proposed |
+| prepurge / post-purge | przewietrzanie wstępne / końcowe | proposed |
+| flue gas, flue-gas damper | spaliny, klapa spalin | proposed |
+| air pressure switch | presostat powietrza | proposed |
+| condensate lifting unit | pompka kondensatu | proposed |
+| screed drying | suszenie jastrychu | proposed |
+| legionella protection | ochrona przed legionellą | proposed |
+| heating-specialist parameters | parametry serwisowe | proposed |
+| info value | wartość informacyjna | proposed |
+| holiday | urlop | proposed |
+| standby | czuwanie | proposed |
+| on / off | zał. / wył. | proposed |
+| hypothesis, not established | hipoteza, nieustalona | proposed |
+
+## Italian terms
+
+These terms are proposed by the project, not taken from an Italian vendor manual, and not yet read by an Italian-speaking reader.
+
+| English | Italian | Status |
+|---|---|---|
+| heating circuit | circuito di riscaldamento | proposed |
+| flow temperature | temperatura di mandata | proposed |
+| return temperature | temperatura di ritorno | proposed |
+| flue gas temperature | temperatura fumi | proposed |
+| outside temperature | temperatura esterna | proposed |
+| room temperature | temperatura ambiente | proposed |
+| setpoint | setpoint | proposed |
+| domestic hot water (DHW), hot water | acqua calda sanitaria (ACS) | proposed |
+| hot-water load(ing) | carica ACS | proposed |
+| heating curve | curva climatica | proposed |
+| steepness / gradient of the heating curve | pendenza della curva climatica | proposed |
+| setback | funzionamento ridotto / ridotto | proposed |
+| frost protection | protezione antigelo | proposed |
+| room unit | unità ambiente | proposed |
+| extension module, heating module | modulo di espansione | proposed |
+| system manager | gestore di sistema | proposed |
+| cascade manager | gestore di cascata | proposed |
+| cascade | cascata | proposed |
+| boiler | caldaia | proposed |
+| boiler automat | automatismo caldaia | proposed |
+| burner | bruciatore | proposed |
+| burner load / rating | potenza bruciatore | proposed |
+| burner starts | avviamenti bruciatore | proposed |
+| burner stage | stadio | proposed |
+| modulation | modulazione | proposed |
+| sensor | sonda | proposed |
+| mixer | miscelatrice | proposed |
+| circulation pump | pompa di ricircolo | proposed |
+| pump run-on | postcircolazione pompa | proposed |
+| hydraulic separator, de-couple | separatore idraulico, separatore | proposed |
+| plate exchanger | scambiatore a piastre | proposed |
+| calorifier / storage tank | bollitore | proposed |
+| buffer | accumulo | proposed |
+| fault history | memoria guasti | proposed |
+| fault log | registro guasti | proposed |
+| fault | guasto | proposed |
+| warning | avviso | proposed |
+| heating program | programma di riscaldamento | proposed |
+| time slot | fascia oraria | proposed |
+| heating phase | fase di riscaldamento | proposed |
+| operating phase | fase di funzionamento | proposed |
+| prepurge / post-purge | preventilazione / postventilazione | proposed |
+| flue-gas damper | serranda fumi | proposed |
+| air pressure switch | pressostato aria | proposed |
+| diverter valve | valvola deviatrice | proposed |
+| legionella protection | protezione antilegionella | proposed |
+| screed drying | asciugatura massetto | proposed |
+| condensate lifting unit | pompa di sollevamento condensa | proposed |
+| heating-specialist parameters | parametri del tecnico | proposed |
+| vendor tool | strumento del costruttore | proposed |
+| read only | sola lettura | proposed |
+| hypothesis, not established | ipotesi, non accertata | proposed |
+
 ## Coverage of `src/nl.yaml`
 
 At `weishaupt` (local, 2026-12-14): 606 comment strings of the lot files, all with a key, none

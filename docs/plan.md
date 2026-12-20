@@ -1299,6 +1299,17 @@ answer "no value" everywhere (2204–2210, 2417 and 271 at the units) or are ref
 form). The remote-control files `*.HW0000` (branch `file-layout`) are a layout change, not a
 hypothesis: owner's call.
 
+Owner's decisions on the items left out (2026-12-20, "a dans 4.0.0 / b ok / C dans 4.0.0"):
+- **into 4.0.0:** the boiler-memory records (`50 00`), with a record format for a memory item
+  (area, address, mask) in `hypotheses/`, read only at `NOT_YET_CONFIRMED`; and the
+  remote-control files `35.w.fs1.HW0000` / `75.w.fs2.HW0000`, what is established without a
+  level (its evidence cited), what comes from the vendor tool alone at `NOT_YET_CONFIRMED`;
+- **never:** 2970–2979, 1620 and 1640 (they need a prior write, rule 7);
+- **dropped:** 65006 at `15` (refuted); 309, 645, 1711, 2585 and 5105 (no caption: nothing
+  to claim);
+- **out until a read gives a decodable answer:** the never-read registers (the `ka`
+  programs, 320, 671) and those answering "no value" (2204–2210, the FS 96.31/96.33 items).
+
 Order. The add-on must grant the levels before a definitions release carries them, or the 41
 installer settings stop being writable on an installation that updates the definitions alone;
 and the bridge 0.4.7 and the integration 2.6.0 accept definitions below 4.0 only (bridge:
@@ -1394,24 +1405,25 @@ P462, P461; `fs3` / `em3` P117, P119; `fs3`, `em3` P111. Built on fork branch `f
 site with the owner: `DHWLoadingPriority` of `fs1` / `fs2`, `fs3/HeatingCircuitType`,
 `OperatingMode` of `fs2` / `em2`; `ka/DHWLoadingPriority` stays a mismatch.
 
-## More label languages (after 4.0.0)
+## More label languages (pl and it in 4.0.0, the others after)
 
 Decided by the owner on 2026-12-19: more metadata label languages, first earmarked for v4.0.0;
-on 2026-12-20 asked into 4.0.0. We write the labels ourselves; the vendor tool is an index and a
-terminology check only, never a source of text.
+on 2026-12-20 "pl et it en 4.0.0". We write the labels ourselves; the vendor tool is an index and
+a terminology check only, never a source of text.
 
-Where it stands for 4.0.0 (2026-12-20): 4.0.0 ships en, fr, de and nl, the four languages of
-3.9.0, de and nl complete (every label and every comment, `status.languages` "proposed"). The
-format already takes more: `localizedString` accepts any two-letter key, `status.languages` one
-entry per language, the integration shows a label in the user's language when it is one of its
-own (`LANGUAGES = en, fr, de, nl`) and English otherwise, and the bridge names entities from
-`en`. So a further language needs no schema change and breaks no client; it is a compatible
-release (4.x.0). What one language costs: about 900 labels of the metadata and about 730
-comments of `src/<lang>.yaml` (the archive of that language), with the checks extended
-(`scripts/check.sh` translations, `i18n-patterns.py` day names and phrases, `RELEASE_LANGS`).
-Nine languages are about 14 000 texts: not written in one release without a reader. Proposed:
-pl and it in 4.1.0, then the others in the order below, each "proposed" until a reader checks it;
-the integration adds a language to its own `LANGUAGES` when it ships one.
+4.0.0 ships six languages: en, fr, de, nl as in 3.9.0, and Polish and Italian, complete (every
+label of the metadata, every comment of the lot, an archive each), `status.languages`
+"proposed": written in ordinary heating vocabulary, no Polish or Italian manual read, no reader
+yet; terms in `evidence/terms.md`. The format needed no change: `localizedString` takes any
+two-letter key, `status.languages` one entry per language; the integration (up to 2.6.0,
+`LANGUAGES = en, fr, de, nl`) shows English to a Polish or Italian user until it adds them to
+its own languages and translations (owner's call, integration 2.7.0 or later); the bridge names
+entities from `en`. The German was compared with upstream's `src/de.yaml` for the core terms
+(Vorlauf-, Rücklauf-, Außen-, Raumtemperatur, Heizkreis, Frostschutz, Betriebsart, Sollwert,
+Mischer, Zirkulationspumpe, Zündung): the same; where ours differs (Heizkennlinie, Anlagendruck,
+Fernbedienstation) it is the vendor's German manual's term. Still to come, each a compatible
+release (4.x.0): hu, hr, es, da, sv (ru, no, sl only on request), each with a reader if
+possible.
 
 ### More label languages (2026-12-19, read only)
 

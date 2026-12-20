@@ -58,6 +58,14 @@ What a user or client must change:
 - **Metadata: two optional keys** (schema still 1, `docs/companion-contract.md`): `write.level`
   (`install`) on a write line that carries it, and the message's `level`
   (`NOT_YET_CONFIRMED`) on a hypothesis.
+- **Polish and Italian.** Two more archives, `-pl` and `-it`, with the comments in Polish and
+  Italian (`src/pl.yaml`, `src/it.yaml` on the integration branch), and every label of the
+  metadata in both: `languages` is `["en", "fr", "de", "nl", "pl", "it"]`, `status.languages`
+  gives both as `proposed`. Written by the project in ordinary heating vocabulary: no Polish or
+  Italian edition of the vendor's manuals was read and no Polish- or Italian-speaking reader has
+  checked them yet; the terms are in `evidence/terms.md`. Compatible for clients: a client shows
+  English where it has no text of its own in a language (the integration up to 2.6.0 knows en,
+  fr, de and nl; the bridge names its topics in English).
 
 ## 3.9.0 (2026-12-19)
 
