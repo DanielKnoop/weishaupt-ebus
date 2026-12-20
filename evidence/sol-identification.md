@@ -593,6 +593,40 @@ addresses (`ebusctl hex fc09000384f402` for `0xf484`, and so on) next to the dis
 hydraulic variant number (asked on `aghulas/weishaupt-ebus#13`; a comment on
 john30/ebusd-configuration#635 is approved for 2026-12-19).
 
+**kneschi2's files (2026-12-20).** The owner of a WRSol 2.0 at `fc` (software 2422, display "SW
+2.41, variant 57"; buffer tank, solar thermal, a gas boiler of another make feeding the buffer)
+attached three files to john30/ebusd-configuration#635
+([comment](https://github.com/john30/ebusd-configuration/issues/635#issuecomment-7891411565),
+2026-12-20 17:40 UTC), read here the same day:
+
+1. `Ram Adressen.xlsx`: one snapshot of 41 RAM addresses of his unit, under the vendor map's
+   names, with the `ebusctl hex fc090003…` request, the answer, his own decoding (always ÷ 10)
+   and a mark column without legend; a second sheet scans `fc 09 00` byte by byte over `0xf4xx`
+   and `0xf5xx` at other moments. **No display value anywhere.**
+2. `wrsol-ebus.pdf`: five scanned pages of the vendor chapter 11 "WRSol" (address `f7`, `07 00`,
+   `09 00`, the RAM table): the document of "Vendor RAM map" above, not an independent source.
+3. The WRSol 2.0 user manual (83054401, 02/2006), section 6.2: the values the display shows,
+   with their units (partial yield in kWh, total yield in MWh, pump hours in h).
+
+What they establish, and what not:
+- **The snapshot decodes with the file's codecs**, as 16-bit values: `0xf484` `0x02c0` → 70.4 °C,
+  `0xf488` `0x022b` → 55.5, `0xf51c` `0x00cd` → 20.5, `0xf58a` `0x02ac` → 68.4,
+  `0xf530` `0x03e8` → 100.0 %, `0xf532` `0x003b` → 5.9 %, `0xf53e` `0x03bb` → 95.5 MWh. Plausible
+  values from a 2422 unit at the addresses of the file, but none compared with the display: the
+  file stays unconfirmed, no fixture and no bench answer (the table gives the values turned, so
+  its bytes are not the wire's).
+- **Scale disagreements, noted.** His ÷ 10 on `0xf53a` (`0x15be` = 5566, his 556.6) and `0xf540`
+  (`0x4d3b` = 19771, his 1977.1) is his own guess; the manual gives the partial yield in kWh and
+  the pump hours in h, as the file reads them (5566 kWh, 19771 h; with 95.5 MWh in total, about
+  4.8 kW per pump hour, plausible). Not changed.
+- **Buffer pair.** TPO / TPU (`0xf4f2`, `0xf4f4`) both read `0x0258` = 60.0, the manual's value
+  for an absent sensor: nothing to define.
+- `0xf530` at 100 % beside a collector at 20.5 °C: an output test or another moment; it says
+  nothing on the speed's scale.
+
+Asked of him on `aghulas/weishaupt-ebus#14` (2026-12-20): the display value beside the raw answer
+of seven of these addresses, and the meaning of his marks.
+
 ### Other versions: what published sources hold (third party, read 2026-12-18)
 
 The sources were read in full by this project's WRSol contact session:
