@@ -147,7 +147,7 @@ def memory_items(items):
     out, high = [], 0
     if len(items) % 2:
         return None
-    for code, low in zip(items[0::2], items[1::2]):
+    for code, low in zip(items[0::2], items[1::2], strict=False):
         if code == 0x06:
             high = low
             continue

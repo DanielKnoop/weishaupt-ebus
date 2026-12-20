@@ -151,7 +151,7 @@ class Device:
         try:
             self.slave = int(d["slave"], 16)
         except (KeyError, ValueError) as e:
-            raise ProfileError(f"{where}: slave address needed ({e})")
+            raise ProfileError(f"{where}: slave address needed ({e})") from e
         self.name = d.get("name", f"{self.slave:02x}")
         ident = hexbytes(d["ident"]) if d.get("ident") else None
         if ident is not None and (not ident or ident[0] != len(ident) - 1):
@@ -426,7 +426,7 @@ class Bus:
         same = [k for k in dev.answers if k[:2] == key[:2]]
         if not same:
             return None
-        return max(same, key=lambda k: sum(a == b for a, b in zip(k[2:], key[2:])))
+        return max(same, key=lambda k: sum(a == b for a, b in zip(k[2:], key[2:], strict=False)))
 
     def _from_ebusd(self, data, pending):
         pending += data
@@ -520,7 +520,7 @@ class TcpAdapter:
             conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             self.conn = conn
             self.bus.note("ebusd connected")
-            self.bus.serve(conn.sendall, lambda: conn.recv(256))
+            self.bus.serve(conn.sendall, lambda c=conn: c.recv(256))
             conn.close()
 
     def stop(self):

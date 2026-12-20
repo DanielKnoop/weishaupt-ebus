@@ -16,7 +16,7 @@ LOG = """\
 2026-12-18 16:00:02.200 [step 1: FS#1+2 Engineer HC: 341 8.0 -> 23.4] cyclic ka/Status (ka-status)
 2026-12-18 16:00:03.000 [step 1: FS#1+2 Engineer HC: 341 8.0 -> 23.4] ff 35 0902 03 0f 01 02  / 02 00 80  read 271 (09 02); unknown register 271 (0x010f) answered 8000
 2026-12-18 16:00:03.100 [step 1: FS#1+2 Engineer HC: 341 8.0 -> 23.4] ff 35 0902 03 0f 01 02  / 02 00 80  read 271 (09 02); unknown register 271 (0x010f) answered 8000
-2026-12-18 16:00:04.000 [step 1: FS#1+2 Engineer HC: 341 8.0 -> 23.4] --- step 1 end: 
+2026-12-18 16:00:04.000 [step 1: FS#1+2 Engineer HC: 341 8.0 -> 23.4] --- step 1 end:\x20
 2026-12-18 16:00:05.000 [-] ff 35 0903 04 2b 01 50 00  / 00   WRITE 299 (0x012b) = 80 (0x0050) (09 03), was 00ea
 2026-12-18 16:00:06.000 [-] --- step 2 start: FS#1+2 Heating 1: Mon 1 on 06:30 -> 12:30
 2026-12-18 16:00:07.000 [step 2: FS#1+2 Heating 1: Mon 1 on 06:30 -> 12:30] ff 35 0903 04 10 14 48 32  / 00   WRITE 5136 (0x1410) = 12872 (0x3248) (09 03), was 1a48

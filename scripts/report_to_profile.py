@@ -423,7 +423,7 @@ def _collect_devices(report, msgs, on_record, codes, fx):
                 review.append(f"{addr}:{req['id']}: {len(req['values'])} values for {len(fields)} fields of "
                               f"{req['definition']}: no fixture")
                 continue
-            expect = {f["name"]: "-" if v == "-" else fx.typed(v, f) for f, v in zip(fields, req["values"])}
+            expect = {f["name"]: "-" if v == "-" else fx.typed(v, f) for f, v in zip(fields, req["values"], strict=False)}
             key = (circuit, message, spaced(data), spaced(req["answer"]))
             if key in on_record:
                 already.setdefault(on_record[key], []).append(req["definition"])

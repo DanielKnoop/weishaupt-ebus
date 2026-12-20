@@ -135,13 +135,13 @@ def compare(tree, other):
             bad.append(f"{rel}: {len(ra)} lines in English, {len(rb)} translated")
             continue
         mc, fc, stride = comment_cols(ra[0]) if ra else (4, 15, 7)
-        for n, (x, y) in enumerate(zip(ra, rb), 1):
+        for n, (x, y) in enumerate(zip(ra, rb, strict=False), 1):
             if x == y:
                 total += rel in lot
                 continue
             data = n > 1 and x and not x[0].startswith(("*", "#")) and len(x) >= 9
             where = {mc} | set(range(fc, max(len(x), len(y)), stride)) if data else set()
-            if len(x) != len(y) or any(p != q and i not in where for i, (p, q) in enumerate(zip(x, y))):
+            if len(x) != len(y) or any(p != q and i not in where for i, (p, q) in enumerate(zip(x, y, strict=False))):
                 bad.append(f"{rel}:{n}: differs outside the comment columns")
             elif any(x[i].startswith(MARKER) != y[i].startswith(MARKER) for i in where if i < len(x)):
                 bad.append(f"{rel}:{n}: {MARKER.strip()} marker lost or added")

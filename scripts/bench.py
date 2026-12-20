@@ -220,7 +220,7 @@ def settle(ebusd, want, minimum=25, quiet=15, maximum=240):
     last, since = None, time.monotonic()
     while time.monotonic() - start < maximum:
         addrs = info_addresses(ebusd.ask("info"))
-        state = sorted((a, loaded_file(l), "scanned" in l) for a, l in addrs.items())
+        state = sorted((a, loaded_file(log), "scanned" in log) for a, log in addrs.items())
         if state != last:
             last, since = state, time.monotonic()
         done = want and all(loaded_file(addrs.get(a)) == f for a, f in want.items() if f)
@@ -287,7 +287,7 @@ def check_run(ebusd, profile, run, tree, msgs):
     addrs = settle(ebusd, want)
     log = ebusd.logs()
     bad = []
-    loaded = {a: loaded_file(l) for a, l in addrs.items()}
+    loaded = {a: loaded_file(log) for a, log in addrs.items()}
     for a, f in sorted(want.items()):
         got = loaded.get(a, "")
         if got != f:
@@ -344,7 +344,7 @@ def check_run(ebusd, profile, run, tree, msgs):
         "reads_failed": len(read_bad),
         "status_holders": holders,
         "errors": errors[:50],
-        "retries": len([l for l in log_text.splitlines() if l.rstrip().endswith(", retry")]),
+        "retries": len([line for line in log_text.splitlines() if line.rstrip().endswith(", retry")]),
     }
     return result, bad
 

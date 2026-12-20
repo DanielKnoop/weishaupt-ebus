@@ -196,7 +196,7 @@ def read_tree(tree):
         group = header[fstart:] or ["*name", "part", "type", "divisor/values", "range", "unit", "comment"]
         stride = len(group)
 
-        def _off(name, default):
+        def _off(name, default, group=group):
             return group.index(name) if name in group else default
         o_type = _off("type", 2)
         o_div = _off("divisor/values", 3)
@@ -256,8 +256,9 @@ def read_tree(tree):
                            "zz": (row[6] or address).lower()}
                     first["also"].append(alt)
                 alt["ids"][kind] = row[7] + row[8]
-                same = lambda fs: [(f["name"], f["type"], f.get("divisor"), f.get("values"), f.get("unit"),
-                                    f["comment"]) for f in fs]
+                def same(fs):
+                    return [(f["name"], f["type"], f.get("divisor"), f.get("values"), f.get("unit"),
+                             f["comment"]) for f in fs]
                 if same(fields) != same(first["fields"]) or comment != first["comment"]:
                     problems.append(f"{key}: {base} defines it otherwise than {first['file']}.csv")
                 if kind not in first["ids"]:
@@ -288,7 +289,7 @@ def read_tree(tree):
         ranges = msg.pop("ranges", {})
         if "r" in ranges and "w" in ranges and ranges["r"] != ranges["w"]:
             msg["read_ranges"] = ranges["r"]
-            for fld, (lo, hi, st) in zip(msg["fields"], ranges["w"]):
+            for fld, (lo, hi, st) in zip(msg["fields"], ranges["w"], strict=False):
                 for k, v in (("min", lo), ("max", hi), ("step", st)):
                     if v is None:
                         fld.pop(k, None)
@@ -354,7 +355,7 @@ def fmt(label, groups, days, langs=None):
         try:
             out[lang] = label[lang].format(**g)
         except (KeyError, IndexError) as e:
-            raise ValueError(f"label '{label[lang]}' uses {e}, which the pattern does not give")
+            raise ValueError(f"label '{label[lang]}' uses {e}, which the pattern does not give") from e
     return out
 
 
@@ -642,7 +643,8 @@ def curves(side, msgs):
     """Curve formulas and the curve of each circuit (from 3.0.1).
     Returns ({formula id: published formula}, {circuit: published curve}, problems)."""
     bad, texts, formulas, out = [], {}, {}, {}
-    pair = lambda v: isinstance(v, list) and len(v) == 2 and all(is_number(x) for x in v) and v[0] < v[1]
+    def pair(v):
+        return isinstance(v, list) and len(v) == 2 and all(is_number(x) for x in v) and v[0] < v[1]
     for fid, f in side.get("curve_formulas", {}).items():
         where = f"curve_formulas.{fid}"
         if not re.fullmatch(r"[a-z][a-z0-9_]*", fid):

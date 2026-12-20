@@ -136,7 +136,7 @@ def lot_files(lot):
 def combinations(files):
     addrs = sorted(files)
     for pick in itertools.product(*(files[a] for a in addrs)):
-        yield dict(zip(addrs, pick))
+        yield dict(zip(addrs, pick, strict=False))
 
 
 def rows(path):
@@ -194,7 +194,7 @@ def expected_status(statuses, picked):
             for _, c, msg, qq, _ in statuses:
                 if c == circuit and qq:
                     return f"{c}/{msg}"
-    for name, c, msg, qq, _ in statuses:
+    for _name, c, msg, qq, _ in statuses:
         if c in circuits and qq:
             return f"{c}/{msg}"
     for name, c, msg, qq, conds in statuses:
@@ -205,7 +205,7 @@ def expected_status(statuses, picked):
 
 def last_line(path):
     with open(path, encoding="utf-8") as f:
-        lines = [l for l in f.read().splitlines() if l.strip()]
+        lines = [line for line in f.read().splitlines() if line.strip()]
     return len(lines), lines[-1].split(",")[3] if lines else ""
 
 
@@ -257,8 +257,8 @@ def run(binary, cfg, injects):
                 time.sleep(2)  # the scan files load right after the start
                 ask(sock, f"inject {STATUS_TELEGRAM}")
                 found = ask(sock, "find -d -p Status")
-                holder = [f"{l.split()[0].lower()}/{l.split()[1]}" for l in found.splitlines()
-                          if " = " in l and l.split()[1] in ("Status", "KaStatus")]
+                holder = [f"{line.split()[0].lower()}/{line.split()[1]}" for line in found.splitlines()
+                          if " = " in line and line.split()[1] in ("Status", "KaStatus")]
                 sock.close()
         finally:
             p.terminate()

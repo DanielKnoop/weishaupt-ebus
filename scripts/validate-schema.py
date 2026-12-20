@@ -33,7 +33,7 @@ def main():
         have = data.get("schema")
         if want is not None and have != want:
             sys.exit(f"FAIL: {args.data}: schema is {have}, expected {want}")
-        print(f"schema: ok (basic check only, install jsonschema for full Draft 2020-12 validation)")
+        print("schema: ok (basic check only, install jsonschema for full Draft 2020-12 validation)")
         return
 
     cls = jsonschema.validators.validator_for(schema)

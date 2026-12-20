@@ -334,7 +334,7 @@ readings = [
 ]
 """
         msgs, _, _ = md.read_tree(self.en)
-        for value, ok in (('["nope"]', False), ('["ka"]', False)):
+        for value, _ok in (('["nope"]', False), ('["ka"]', False)):
             with open(toml_path, "w", encoding="utf-8") as f:
                 f.write(body % value)
             _, bad = fx.structure(fx.load(toml_path), msgs)

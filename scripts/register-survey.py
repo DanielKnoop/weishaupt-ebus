@@ -16,7 +16,9 @@ Each request reads four registers in one `50 22` telegram (ID `<crc>` plus four 
 checksum over the eight address bytes, as ebusd's own four-register reads on this bus), one on
 the boilers. Output: one CSV row per request, grouped in chunks of at most CHUNK requests.
 """
-import csv, os, sys
+import csv
+import os
+import sys
 
 CHUNK = 480          # 20 minutes at one request every 2.5 s
 GAP_S = 2.5

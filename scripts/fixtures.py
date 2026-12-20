@@ -437,7 +437,7 @@ def decode(items, binary, tree):
         key = ({"read": "r", "write": "w", "passive": "u"}[it["type"]], it["message"])
         return any(n.split(".")[2] == it["circuit"] and key in held[n] for n in names if n not in exclude)
 
-    for exclude, chosen in sets:
+    for exclude, _chosen in sets:
         group = [it for it in left if fits(it, exclude)]
         left = [it for it in left if it not in group]
         for without in sorted({tuple(it.get("without", ())) for it in group}):

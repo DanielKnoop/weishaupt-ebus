@@ -9,7 +9,9 @@ answers within the catalogue's range, answers outside it), then the registers th
 something other than `00 80` and have no catalogue row. Boiler rows of the catalogue are memory
 reads (`50 00`), not registers: the boilers are listed by register only.
 """
-import csv, sys, collections
+import csv
+import sys
+import collections
 
 SURVEYED = {"system manager (KA)": "15", "room unit FS 2.0 with its modules": "35"}
 MODULE = "51"   # the catalogue's rows read "at module" are heating-module registers
