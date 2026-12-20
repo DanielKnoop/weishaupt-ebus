@@ -215,7 +215,7 @@ def memory_of(msg):
     if len(data) % 2:
         return None
     out, high = set(), 0
-    for code, addr in zip(data[0::2], data[1::2]):
+    for code, addr in zip(data[0::2], data[1::2], strict=False):
         if code == 0x06:
             high = addr; continue
         area, n = code & 0x0f, (code >> 4) + 1

@@ -78,7 +78,8 @@ class TestSubsetFiles(unittest.TestCase):
         self.assertEqual(md.subset_files(msgs), {})
 
     def test_writes_are_those_with_a_write_line_in_the_second_file(self):
-        also = lambda ids: [{"file": "35.w.fs1.HW0000", "address": "35", "ids": ids}]
+        def also(ids):
+            return [{"file": "35.w.fs1.HW0000", "address": "35", "ids": ids}]
         own = {"file": "35.w.fs1", "address": "35", "ids": {"r": "0"}}
         msgs = {"fs1/A": {"circuit": "fs1", "name": "A", **own, "also": also({"r": "1", "w": "2"})},
                 "fs1/B": {"circuit": "fs1", "name": "B", **own, "also": also({"r": "3"})},
