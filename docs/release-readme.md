@@ -216,8 +216,8 @@ ebusd options**), or grant `install` to one user in an ACL file (`--aclfile`) an
 Home Assistant discovery (`mqtt-hassio.cfg`) also filters on the level: with
 `filter-level = ^$` (the file's default) it announces no line with a level, so to get these
 settings as entities change it to `filter-level = ^$|install`, besides `filter-direction`. The
-MQTT bridge's add-on starts its ebusd with `--accesslevel=install` from 0.5.3; its installer
-switch stays the gate.
+MQTT bridge's add-on (Weishaupt2MQTT) grants its ebusd `install` from 0.6.0 (bridge 0.5.0), the
+first version to take definitions 4.x; its installer switch stays the gate.
 
 **How to write.**
 
@@ -636,7 +636,8 @@ The history of every release is in
   them on `<circuit>/set`, no longer on `installer/set`), and the system manager's
   `DHWSetpoint` is a regulation setting behind the installer switch; new optional keys
   `write.level` and `level`. Clients that accept definitions below 4.0 only (Home Assistant
-  integration up to 2.6.0, MQTT bridge up to 0.4.7) need their next release. The test channel
+  integration up to 2.6.0, MQTT bridge up to 0.4.7) need their next release: the add-on
+  Weishaupt2MQTT 0.6.0 (bridge 0.5.0) and the integration 2.7.0. The test channel
   ends here: its hypotheses are in this release.
 - **Since 3.9.0, 25 read-only settings** the vendor service tool reads on its screens: on the
   system manager `ka` (hot-water maximum and maximum load, the functions of outputs MFA 1, MFA 2,
