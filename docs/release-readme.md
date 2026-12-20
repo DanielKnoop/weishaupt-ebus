@@ -320,15 +320,19 @@ the workbench.
 ### Hypotheses (level NOT_YET_CONFIRMED)
 
 Some read-only messages are in the archive at the ebusd access level `NOT_YET_CONFIRMED`: their
-meaning comes from the vendor's service tool alone (its forms), and each answered on the test
-installation, but no display comparison has established it. ebusd hides them from every client
+meaning comes from the vendor's service tool alone (its forms and symbol files), and no display
+comparison has established it. Most answered on the test installation. The RAM bytes of the older
+gas automats (`ga315`, software 03.15; `ga12`, 12.00) were **never read anywhere**: no test
+installation has these automats, and the only ground is that they answer the established
+`50 00` reads of their EEPROM. If you own one, your read is the first. ebusd hides them from every client
 not granted that level (`find`, `read`, MQTT, Home Assistant discovery), so an installation sees
 nothing of them unless its owner asks. Their comments end with "hypothesis, not established";
 the metadata gives each one `status: "hypothesis"` and what to compare on the panel.
 
 To check one against your panel: start ebusd with `--accesslevel=install;NOT_YET_CONFIRMED`
 (or `NOT_YET_CONFIRMED` alone), read the message (`ebusctl read -f -c em2 Adaptation`), compare
-with the value the panel shows, and report it (see "Report a problem"). A confirmed hypothesis
+with the value the panel shows, and report it (see "Report a problem"; with the add-on 0.6.0, its
+GitHub report carries the experimental reads). A confirmed hypothesis
 loses the level in a later release; a refuted one is removed. Name, list and scale may change.
 
 ### Report a problem

@@ -17,7 +17,9 @@ branch names one by `hypothesis = "<id>"` and carries `status = "hypothesis"`. s
 uses this module:
 
   - on every channel, the records are checked (keys, status, sources that exist in this
-    repository, at least one primary source);
+    repository, at least one primary source, and an answer on record: a source of kind bus-read
+    or simulator, or for a memory record of an automat never read, `unread`, the established
+    `50 00` read of the same file that shows the automat answers that service);
   - an entry with status "hypothesis" must name an open record of the same message and
     circuits, read only (no write line, no write conditions, not passive), and not one of the
     registers that need a write first (HISTORY_SELECTOR and the WRSol yield reads); every open
@@ -47,7 +49,7 @@ STATUSES = ("open", "confirmed", "refuted")
 # others only support one (the bytes a device answered, a manual page).
 PRIMARY = ("vendor-tool", "simulator", "vendor-memory-map")
 SUPPORT = ("bus-read", "manual", "report")
-KEYS = {"id", "status", "batch", "circuits", "message", "register", "memory", "claim", "sources", "expect",
+KEYS = {"id", "status", "batch", "circuits", "message", "register", "memory", "unread", "claim", "sources", "expect",
         "compare", "targets", "outcome", "note"}
 REQUIRED = ("id", "status", "circuits", "message", "claim", "sources", "expect", "compare", "targets")
 # What a hypothesis reads: one register (`register`), or a range of a boiler automat's memory
@@ -137,6 +139,21 @@ def record_problems(h):
             bad.append(f"sources[{i}]: {ref} is not a file of this repository")
     if sources and not kinds & set(PRIMARY):
         bad.append(f"sources: none of {', '.join(PRIMARY)}")
+    # decodes: an answer to the request on record (docs/test-channel.md); for a memory item of an
+    # automat no one has read, the established 50 00 read of its file stands in (owner, 2026-12-20)
+    unread = h.get("unread")
+    if unread is not None:
+        if "memory" not in h:
+            bad.append("unread: only on a memory record (50 00)")
+        elif not isinstance(unread, dict) or set(unread) != {"established", "evidence", "note"} or \
+                not all(isinstance(unread[k], str) and unread[k] for k in unread):
+            bad.append("unread: {established = <message of the same file read with 50 00>, evidence, note}")
+        elif not os.path.exists(os.path.join(ROOT, "evidence", unread["evidence"] + ".md")):
+            bad.append(f"unread.evidence: evidence/{unread['evidence']}.md does not exist")
+        if kinds & {"bus-read", "simulator"}:
+            bad.append("unread: the record cites an answer, so it is read: drop unread")
+    elif sources and not kinds & {"bus-read", "simulator"}:
+        bad.append("sources: no answer on record (a bus-read or simulator source), and no unread")
     expect = h.get("expect")
     if not isinstance(expect, dict) or not ({"range", "values"} & set(expect)):
         bad.append("expect: a table with range = [min, max] (and unit) or values = {raw = meaning}")
@@ -258,6 +275,8 @@ def check_entries(side, msgs, resolved):
             if ch != "test" and any(lv != UNCONFIRMED for lv in m.get("levels", {}).values()):
                 bad.append(f"{key}: a hypothesis on the {ch} channel needs the level {UNCONFIRMED} on every line, "
                            "so that only a client granted it sees the message (docs/test-channel.md)")
+            if "unread" in h and isinstance(h["unread"], dict):
+                bad += [f"{key}: {b}" for b in unread_problems(side, msgs, c, h["unread"], hid)]
             if "memory" in h:
                 got = memory_of(m)
                 if got is None:
@@ -282,6 +301,27 @@ def check_entries(side, msgs, resolved):
     for hid, ns in used.items():
         if len(ns) > 1:
             bad.append(f"hypothesis {hid} is on entries {', '.join(map(str, ns))}: one entry per hypothesis")
+    return bad
+
+
+def unread_problems(side, msgs, circuit, unread, hid):
+    """The established read an `unread` record leans on: a public 50 00 read of the same circuit
+    (the same automat file), with the evidence the record names."""
+    key = f"{circuit}/{unread.get('established')}"
+    m = msgs.get(key)
+    if m is None:
+        return [f"hypothesis {hid} leans on {key}, which is no message"]
+    bad = []
+    if memory_of(m) is None:
+        bad.append(f"hypothesis {hid} leans on {key}, which is no memory read (50 00)")
+    if any(m.get("levels", {}).values()) or m["write"]:
+        bad.append(f"hypothesis {hid} leans on {key}, which is not an established public read")
+    entries = [e for e in side.get("entry", []) if e.get("message") == unread.get("established")
+               and circuit in e.get("circuits", [])]
+    if not entries or any(e.get("status") == "hypothesis" for e in entries):
+        bad.append(f"hypothesis {hid} leans on {key}, which has no established entry")
+    elif not any(unread.get("evidence") in e.get("evidence", []) for e in entries):
+        bad.append(f"hypothesis {hid} leans on {key}, whose entry does not cite {unread.get('evidence')}")
     return bad
 
 

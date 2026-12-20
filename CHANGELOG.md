@@ -59,6 +59,13 @@ What a user or client must change:
   automat R5 (records h026 to h030), named by the vendor tool's symbol table and answered by both
   test boilers: the hot-water demand and heating release bits, the current fault code, the
   hot-water temperature, and the manufacturer settings (S codes, EEPROM 0x02 to 0x17, raw).
+  And, never read anywhere, on the older gas automats `ga315` (software 03.15) and `ga12`
+  (12.00): 25 RAM bytes of the vendor tool's boiler window (records h031 to h055): inputs H1,
+  H2 and flame, gas valves, pump, outputs MFA and VA, ignition, demand and release bits,
+  outside, flue gas, flow and buffer temperatures. No installation of ours has these automats;
+  the only ground is the vendor's symbol files and the automats' answers to established `50 00`
+  reads of their EEPROM. **Owners of a WTC with automat 03.xx or 12.xx: please grant the level,
+  compare with the display, and send what you see through the add-on 0.6.0 GitHub report.**
 - **Metadata: two optional keys** (schema still 1, `docs/companion-contract.md`): `write.level`
   (`install`) on a write line that carries it, and the message's `level`
   (`NOT_YET_CONFIRMED`) on a hypothesis. The published `hypothesis` object names what it reads:
