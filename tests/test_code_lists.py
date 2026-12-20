@@ -112,7 +112,8 @@ class TestCodeLists(unittest.TestCase):
                             "--lang", f"fr={self.fr_tree}"], capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("code lists boiler-faults (2), wcm-faults (1) on 1 fields", r.stdout)
-        doc = json.load(open(out, encoding="utf-8"))
+        with open(out, encoding="utf-8") as f:
+            doc = json.load(f)
         bl = doc["vendor_code_lists"]["boiler-faults"]
         self.assertEqual(bl["scheme"], "wtc-gb")
         self.assertEqual(bl["status"], "proposed")

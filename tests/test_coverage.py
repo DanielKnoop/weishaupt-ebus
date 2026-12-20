@@ -265,11 +265,11 @@ class TestFixturesInProcess(unittest.TestCase):
         write_wolf(self.en, "15.w.ka.csv", RICH_CSV_KA_QUOTED)
         self.orig_ev = md.EVIDENCE
         md.EVIDENCE = self.ev
-        fx.record_lines.__defaults__[0].clear()
+        fx.record_lines.cache_clear()
 
     def tearDown(self):
         md.EVIDENCE = self.orig_ev
-        fx.record_lines.__defaults__[0].clear()
+        fx.record_lines.cache_clear()
         self.tmp.cleanup()
 
     def test_load_structure_decode16_and_coverage(self):

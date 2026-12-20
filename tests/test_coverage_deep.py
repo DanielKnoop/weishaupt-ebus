@@ -220,11 +220,11 @@ readings = [
 """)
         self.orig_ev = md.EVIDENCE
         md.EVIDENCE = self.ev
-        fx.record_lines.__defaults__[0].clear()
+        fx.record_lines.cache_clear()
 
     def tearDown(self):
         md.EVIDENCE = self.orig_ev
-        fx.record_lines.__defaults__[0].clear()
+        fx.record_lines.cache_clear()
         self.tmp.cleanup()
 
     def test_decode_with_mocked_ebusd_and_build_cli(self):

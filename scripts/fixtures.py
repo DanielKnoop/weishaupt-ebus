@@ -46,6 +46,7 @@ build runs the same check and writes the fixtures file; format in docs/companion
 EVIDENCE_DIR  folder of the evidence records (default: evidence/ of the workbench)
 """
 import csv
+import functools
 import json
 import itertools
 import os
@@ -90,16 +91,21 @@ def load(path):
     return out
 
 
-def record_lines(name, cache={}):
+@functools.lru_cache(maxsize=None)
+def _record_lines(name, evidence_dir):
+    p = os.path.join(evidence_dir, name + ".md")
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding="utf-8") as f:
+        return [re.sub(r"\s+", " ", re.sub(r"[`|]", " ", line)).strip() for line in f]
+
+
+def record_lines(name):
     """Lines of an evidence record, table bars and code marks removed."""
-    if name not in cache:
-        p = os.path.join(md.EVIDENCE, name + ".md")
-        if not os.path.exists(p):
-            cache[name] = None
-        else:
-            with open(p, encoding="utf-8") as f:
-                cache[name] = [re.sub(r"\s+", " ", re.sub(r"[`|]", " ", line)).strip() for line in f]
-    return cache[name]
+    return _record_lines(name, md.EVIDENCE)
+
+
+record_lines.cache_clear = _record_lines.cache_clear
 
 
 def holds(text, hexbytes):

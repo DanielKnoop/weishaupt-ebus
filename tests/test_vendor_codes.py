@@ -123,7 +123,8 @@ class TestVendorCodes(unittest.TestCase):
                             self.en_tree, out, "--version", "1.0.0", "--commit", "abcdef1",
                             "--lang", f"fr={self.fr_tree}"], capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        doc = json.load(open(out, encoding="utf-8"))
+        with open(out, encoding="utf-8") as f:
+            doc = json.load(f)
         self.assertEqual(doc["vendor_schemes"]["wcm-ka-3"],
                          {"label": {"en": "WCM-KA 3.0 system manager", "fr": "Manager de cascade WCM-KA 3.0"},
                           "document": "83258404"})

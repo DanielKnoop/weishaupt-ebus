@@ -44,8 +44,6 @@ Supplement (TOML), every entry with a `reason`:
 Exit status: 0 written, 1 the report cannot make a profile (the reason is printed), 2 usage.
 """
 import argparse
-import datetime
-import glob
 import json
 import os
 import re
@@ -367,21 +365,12 @@ def seen_addresses(devices, traffic, msgs, scan):
     return seen
 
 
-def build(report, tree, msgs, name, source, supplement, link_evidence, fixtures_path):
-    """(profile text, record text, fixtures text, notes for the reviewer). Refused when the report
-    and the supplement leave a reported device unreachable."""
-    import fixtures as fx
-    codes = manufacturers(tree)
-    notes, review = [], []
-    existing = fx.load(fixtures_path) if os.path.exists(fixtures_path) else []
-    on_record = {(r.get("circuit"), r.get("message"), r.get("master"), r.get("slave")): r.get("evidence")
-                 for r in existing}
+def _collect_devices(report, msgs, on_record, codes, fx):
+    """Build device entries, raw answers, fixture readings, and notes from the report."""
     by_address = {}
     for req in report["requests"]:
         by_address.setdefault(req["address"], []).append(req)
-    devices = {}
-    record_rows, readings = [], {}
-    already = {}
+    devices, record_rows, readings, already, notes, review = {}, [], {}, {}, [], []
     for addr, dev in sorted(report["devices"].items()):
         if dev["manufacturer"] is None and dev["ident"] is None and dev["software"] is None:
             notes.append(f"{addr}: listed by ebusd without a scan answer (did not answer): no device")
@@ -434,9 +423,7 @@ def build(report, tree, msgs, name, source, supplement, link_evidence, fixtures_
                 review.append(f"{addr}:{req['id']}: {len(req['values'])} values for {len(fields)} fields of "
                               f"{req['definition']}: no fixture")
                 continue
-            expect = {}
-            for f, v in zip(fields, req["values"]):
-                expect[f["name"]] = "-" if v == "-" else fx.typed(v, f)
+            expect = {f["name"]: "-" if v == "-" else fx.typed(v, f) for f, v in zip(fields, req["values"])}
             key = (circuit, message, spaced(data), spaced(req["answer"]))
             if key in on_record:
                 already.setdefault(on_record[key], []).append(req["definition"])
@@ -447,17 +434,13 @@ def build(report, tree, msgs, name, source, supplement, link_evidence, fixtures_
             if circuit not in entry["circuits"]:
                 entry["circuits"].append(circuit)
         devices[addr] = entry
-    for rec, defs in sorted(already.items()):
-        if rec in link_evidence:
-            notes.append(f"{len(defs)} read(s) already on record in {rec}, linked (--link-evidence): its readings "
-                         f"of these circuits answer too")
-        else:
-            notes.append(f"{len(defs)} read(s) already on record in {rec} ({', '.join(sorted(set(defs))[:4])}…): "
-                         f"not repeated; --link-evidence {rec} replays that record's readings")
-    evidence_only = [name] + [r for r in link_evidence if r != name]
-    # files per address: the report's (integration), or the release's file of each reported circuit
+    return devices, record_rows, readings, already, notes, review
+
+
+def _resolve_files(report, devices, tree, notes, review):
+    """Map each reported device address to the scan file expected in the release under test."""
     files = {}
-    for addr, entry in devices.items():
+    for addr in devices:
         dev = report["devices"][addr]
         reported = report["files"].get(addr)
         if reported is None:
@@ -488,14 +471,16 @@ def build(report, tree, msgs, name, source, supplement, link_evidence, fixtures_
         if len(kept) > 1:
             review.append(f"{addr}: ebusd loaded {len(kept)} files there; the bench checks the first")
         files[addr] = kept[0] if kept else ""
-    # traffic and runs: the report has none; the supplement gives them
-    traffic = list((supplement or {}).get("traffic", []))
+    return files
+
+
+def _build_runs(devices, files, traffic, msgs, supplement, notes):
+    """Compute per-scan-option expectations and validate reachability against traffic."""
     runs = list((supplement or {}).get("runs", [""]))
     overrides = {r.get("scan", ""): r for r in (supplement or {}).get("run", [])}
-    run_specs = []
-    unreachable = set()
+    run_specs, unreachable = [], set()
     for scan in runs:
-        seen = seen_addresses({a: d for a, d in devices.items()}, traffic, msgs, scan)
+        seen = seen_addresses(dict(devices), traffic, msgs, scan)
         run = {"scan": scan, "files": {}, "allowed": [], "status": None}
         for addr in sorted(devices):
             if int(addr, 16) in seen:
@@ -538,7 +523,11 @@ def build(report, tree, msgs, name, source, supplement, link_evidence, fixtures_
     for t in traffic:
         if not t.get("reason"):
             raise Refused("every [[traffic]] of the supplement needs a reason")
-    # text
+    return run_specs
+
+
+def _format_profile(name, source, report, devices, evidence_only, traffic, run_specs, supplement):
+    """Render the TOML bench profile text."""
     equipment = ", ".join(
         f"{a} {DISPLAY.get(report['devices'][a]['manufacturer'], '?')} {(report['devices'][a]['ident'] or '').strip()}".rstrip()
         + (f" SW {report['devices'][a]['software']}" if report['devices'][a]['software'] else "")
@@ -585,7 +574,30 @@ def build(report, tree, msgs, name, source, supplement, link_evidence, fixtures_
         lines.append("[run.status]")
         lines.append(f"message = {toml_str(run['status'])}")
         lines.append("")
-    profile = "\n".join(lines).rstrip() + "\n"
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def build(report, tree, msgs, name, source, supplement, link_evidence, fixtures_path):
+    """(profile text, record text, fixtures text, notes for the reviewer). Refused when the report
+    and the supplement leave a reported device unreachable."""
+    import fixtures as fx
+    codes = manufacturers(tree)
+    existing = fx.load(fixtures_path) if os.path.exists(fixtures_path) else []
+    on_record = {(r.get("circuit"), r.get("message"), r.get("master"), r.get("slave")): r.get("evidence")
+                 for r in existing}
+    devices, record_rows, readings, already, notes, review = _collect_devices(report, msgs, on_record, codes, fx)
+    for rec, defs in sorted(already.items()):
+        if rec in link_evidence:
+            notes.append(f"{len(defs)} read(s) already on record in {rec}, linked (--link-evidence): its readings "
+                         f"of these circuits answer too")
+        else:
+            notes.append(f"{len(defs)} read(s) already on record in {rec} ({', '.join(sorted(set(defs))[:4])}…): "
+                         f"not repeated; --link-evidence {rec} replays that record's readings")
+    evidence_only = [name] + [r for r in link_evidence if r != name]
+    files = _resolve_files(report, devices, tree, notes, review)
+    traffic = list((supplement or {}).get("traffic", []))
+    run_specs = _build_runs(devices, files, traffic, msgs, supplement, notes)
+    profile = _format_profile(name, source, report, devices, evidence_only, traffic, run_specs, supplement)
     record = record_text(report, name, source, record_rows, devices, notes, review)
     fixtures_text = fixtures_block(name, source, report["date"], readings)
     return profile, record, fixtures_text, notes, review

@@ -472,16 +472,14 @@ class StepMarkers(unittest.TestCase):
     def test_markers_logged_state_unchanged(self):
         bus, devices, log, port = self._server({"127.0.0.1"})
         before = {a: d.state() for a, d in devices.items()}
-        c = socket.create_connection(("127.0.0.1", port), timeout=2)
-        f = c.makefile("rb")
-        c.sendall(b"step 1 start FS#1+2 User: holiday start 24.12.26\n")
-        self.assertEqual(f.readline(), b"ok\n")
-        self.assertEqual(bus.marker, "step 1: FS#1+2 User: holiday start 24.12.26")
-        c.sendall(b"set 35 reg 274 14\n")
-        self.assertEqual(f.readline(), b"?\n")
-        c.sendall(b"step 1 end\n")
-        self.assertEqual(f.readline(), b"ok\n")
-        c.close()
+        with socket.create_connection(("127.0.0.1", port), timeout=2) as c, c.makefile("rb") as f:
+            c.sendall(b"step 1 start FS#1+2 User: holiday start 24.12.26\n")
+            self.assertEqual(f.readline(), b"ok\n")
+            self.assertEqual(bus.marker, "step 1: FS#1+2 User: holiday start 24.12.26")
+            c.sendall(b"set 35 reg 274 14\n")
+            self.assertEqual(f.readline(), b"?\n")
+            c.sendall(b"step 1 end\n")
+            self.assertEqual(f.readline(), b"ok\n")
         self.assertEqual(bus.marker, "-")
         text = log.getvalue()
         self.assertIn("--- step 1 start: FS#1+2 User: holiday start 24.12.26", text)
@@ -504,7 +502,8 @@ class StepMarkers(unittest.TestCase):
 
 class ListenerSerial(unittest.TestCase):
     def test_no_serial_port(self):
-        src = open(toolsim.__file__).read()
+        with open(toolsim.__file__, encoding="utf-8") as f:
+            src = f.read()
         self.assertNotIn("import serial", src)
 
 

@@ -682,31 +682,35 @@ def serve_tcp(bus, host, port, allow):
         raise SystemExit("--bind: one address of this machine, never all interfaces")
     if not allow:
         raise SystemExit("--allow: the address of the tool's PC is required")
-    server = socket.create_server((host, port))
-    bus.note(f"listening on {host}:{port}, accepting {', '.join(sorted(allow))} only")
-    while not bus.stopped.is_set():
-        conn, peer = server.accept()
-        if peer[0] not in allow:
-            bus.note(f"REFUSED a connection from {peer[0]} (not in --allow)")
+    with socket.create_server((host, port)) as server:
+        server.settimeout(0.2)
+        bus.note(f"listening on {host}:{port}, accepting {', '.join(sorted(allow))} only")
+        while not bus.stopped.is_set():
+            try:
+                conn, peer = server.accept()
+            except socket.timeout:
+                continue
+            if peer[0] not in allow:
+                bus.note(f"REFUSED a connection from {peer[0]} (not in --allow)")
+                conn.close()
+                continue
+            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            bus.note(f"tool connected from {peer[0]}")
+            bus.write = conn.sendall
+            bus._release()
+            link = ActiveLink(bus)
+            try:
+                while True:
+                    data = conn.recv(256)
+                    if not data:
+                        break
+                    link.received(data)
+            except OSError:
+                pass
+            bus.running.clear()
+            bus.write = None
+            bus.note("tool disconnected")
             conn.close()
-            continue
-        conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        bus.note(f"tool connected from {peer[0]}")
-        bus.write = conn.sendall
-        bus._release()
-        link = ActiveLink(bus)
-        try:
-            while True:
-                data = conn.recv(256)
-                if not data:
-                    break
-                link.received(data)
-        except OSError:
-            pass
-        bus.running.clear()
-        bus.write = None
-        bus.note("tool disconnected")
-        conn.close()
 
 
 STEP_LINE = 200  # the longest marker line taken
@@ -732,15 +736,19 @@ def serve_steps(bus, host, port, allow):
     """Step markers: same address and peers as the tool; marker lines only, never a state change."""
     if host in WILDCARDS:
         raise SystemExit("--bind: one address of this machine, never all interfaces")
-    server = socket.create_server((host, port))
-    bus.note(f"step markers on {host}:{port}, accepting {', '.join(sorted(allow))} only")
-    while not bus.stopped.is_set():
-        conn, peer = server.accept()
-        if peer[0] not in allow:
-            bus.note(f"REFUSED a step-marker connection from {peer[0]} (not in --allow)")
-            conn.close()
-            continue
-        threading.Thread(target=_steps_from, args=(bus, conn), daemon=True).start()
+    with socket.create_server((host, port)) as server:
+        server.settimeout(0.2)
+        bus.note(f"step markers on {host}:{port}, accepting {', '.join(sorted(allow))} only")
+        while not bus.stopped.is_set():
+            try:
+                conn, peer = server.accept()
+            except socket.timeout:
+                continue
+            if peer[0] not in allow:
+                bus.note(f"REFUSED a step-marker connection from {peer[0]} (not in --allow)")
+                conn.close()
+                continue
+            threading.Thread(target=_steps_from, args=(bus, conn), daemon=True).start()
 
 
 def _steps_from(bus, conn):
