@@ -136,6 +136,41 @@ class TestHypotheses(unittest.TestCase):
 
     # --- records ------------------------------------------------------------------------------
 
+    # --- memory ranges (50 00), from 4.0.0 ----------------------------------------------------
+
+    MEM_CSV = "r,ka,,Mode,manufacturer block; hypothesis of the test channel,,15,5000,c6b202,value,,UCH,,,,\n"
+
+    def mem_record(self, memory):
+        return record().replace("register = 274", "memory = " + memory)
+
+    def test_a_memory_range_is_taken(self):
+        recs = self.mem_record('{ area = "eeprom", address = 0x02, length = 12 }')
+        self.assertEqual(self.problems("test", csv_extra=self.MEM_CSV, records=recs), [])
+
+    def test_a_memory_range_must_match_the_message(self):
+        recs = self.mem_record('{ area = "eeprom", address = 0x02, length = 11 }')
+        self.assertProblem(self.problems("test", csv_extra=self.MEM_CSV, records=recs), "other memory bytes")
+        recs = self.mem_record('{ area = "ram", address = 0x02, length = 12 }')
+        self.assertProblem(self.problems("test", csv_extra=self.MEM_CSV, records=recs), "other memory bytes")
+
+    def test_a_memory_record_on_a_register_read(self):
+        recs = self.mem_record('{ area = "ram", address = 0x21, length = 1, mask = 0x02 }')
+        self.assertProblem(self.problems("test", records=recs), "no memory read")
+
+    def test_register_and_memory_exclude_each_other(self):
+        both = record(extra='memory = { area = "ram", address = 0x21, length = 1 }')
+        self.assertProblem(hy.record_problems(__import__("tomllib").loads(both)["hypothesis"][0]), "one of the two")
+
+    def test_a_mask_needs_a_single_byte(self):
+        self.assertProblem(hy.memory_problems({"area": "ram", "address": 0x20, "length": 2, "mask": 2}),
+                           "a range of one byte")
+
+    def test_memory_of_reads_items_and_the_high_byte(self):
+        self.assertEqual(hy.memory_of({"ids": {"r": "5000c6b202"}}), {(2, a) for a in range(0x02, 0x0e)})
+        self.assertEqual(hy.memory_of({"ids": {"r": "500035012101 25".replace(" ", "")}}), {(1, 0x21), (1, 0x25)})
+        self.assertEqual(hy.memory_of({"ids": {"r": "5000d40601d2d8"}}), {(2, a) for a in range(0x1d8, 0x1e6)})
+        self.assertIsNone(hy.memory_of({"ids": {"r": "5022091201"}}))
+
     def test_record_must_name_the_same_message(self):
         self.assertProblem(self.problems("test", records=record(message="Other")), "hypothesis h001 ['ka']/Other")
 
@@ -161,7 +196,7 @@ class TestHypotheses(unittest.TestCase):
         records, bad = hy.load(hy.DEFAULT_FILE)
         self.assertEqual(bad, [])
         self.assertTrue(records)
-        self.assertTrue(all(h["register"] not in hy.NEEDS_WRITE for h in records.values()))
+        self.assertTrue(all(h.get("register") not in hy.NEEDS_WRITE for h in records.values()))
 
     # --- levels (AGENTS.md rule 3: a hypothesis on weishaupt at NOT_YET_CONFIRMED) -------------
 

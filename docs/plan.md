@@ -274,6 +274,18 @@ Owner's decisions on the items left out (2026-12-20, "a dans 4.0.0 / b ok / C da
 - **out until a read gives a decodable answer:** the never-read registers (the `ka`
   programs, 320, 671) and those answering "no value" (2204–2210, the FS 96.31/96.33 items).
 
+Done for (a), 2026-12-20: record key `memory` (area, address, length, mask; `scripts/hypotheses.py`
+compares it with the bytes the message's ID asks for; schema and contract updated), batch 3 =
+h026–h030, the five R5 items with answers on record (RAM 0x21, 0x25, 0x65, 0x6a; EEPROM 0x02–0x17)
+on `bc1`–`bc4`. The other 100 memory candidates (automats 03.15, 04.xx, 12.00, controller `f6`)
+have no answer on record ("decodes" fails): held until a contributor reads them, question to the
+owner whether 03.15/12.00 may rely on their established `50 00` reads instead. Bytes 0x09 and 0x13
+of the S block pack several codes in bit groups the TypeSpec library has no type for (bits 5–6,
+4–7): they are published whole, the layout in the comment.
+Real-bus read pass before 4.0.0 (owner, 2026-12-20, "Avant la 4.0.0"): the `ka` time programs
+5904–6770 and 320, 671, read with the vendor tool on the service PC; what decodes enters with
+evidence and no level, the rest stays out.
+
 Order. The add-on must grant the levels before a definitions release carries them, or the 41
 installer settings stop being writable on an installation that updates the definitions alone;
 and the bridge 0.4.7 and the integration 2.6.0 accept definitions below 4.0 only (bridge:

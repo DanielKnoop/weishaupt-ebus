@@ -47,10 +47,13 @@ STATUSES = ("open", "confirmed", "refuted")
 # others only support one (the bytes a device answered, a manual page).
 PRIMARY = ("vendor-tool", "simulator", "vendor-memory-map")
 SUPPORT = ("bus-read", "manual", "report")
-KEYS = {"id", "status", "batch", "circuits", "message", "register", "claim", "sources", "expect",
+KEYS = {"id", "status", "batch", "circuits", "message", "register", "memory", "claim", "sources", "expect",
         "compare", "targets", "outcome", "note"}
-REQUIRED = ("id", "status", "circuits", "message", "register", "claim", "sources", "expect", "compare",
-            "targets")
+REQUIRED = ("id", "status", "circuits", "message", "claim", "sources", "expect", "compare", "targets")
+# What a hypothesis reads: one register (`register`), or a range of a boiler automat's memory
+# (`memory`, from 4.0.0: area, first address, length, and a bit mask when the claim is about
+# bits of a single byte), read with 50 00 in one telegram.
+AREAS = {"ram": 1, "eeprom": 2, "xram": 3}
 ID_RE = re.compile(r"h[0-9]{3}")
 # ebusd user levels of the definitions (a line's level column; a client sees a line only when
 # granted its level): install on the write line of a setting the panel shows only on its
@@ -108,11 +111,16 @@ def record_problems(h):
         bad.append("circuits: a list of circuit names")
     if not isinstance(h.get("message"), str) or not h.get("message"):
         bad.append("message: the ebusd message name")
-    reg = h.get("register")
-    if isinstance(reg, bool) or not isinstance(reg, int) or not 0 <= reg <= 0xffff:
-        bad.append("register: the register number (0-65535)")
-    elif reg in NEEDS_WRITE:
-        bad.append(f"register {reg} is answered only after a write of the tool: not a hypothesis of the test channel")
+    if ("register" in h) == ("memory" in h):
+        bad.append("register or memory: one of the two, what the message reads")
+    elif "register" in h:
+        reg = h.get("register")
+        if isinstance(reg, bool) or not isinstance(reg, int) or not 0 <= reg <= 0xffff:
+            bad.append("register: the register number (0-65535)")
+        elif reg in NEEDS_WRITE:
+            bad.append(f"register {reg} is answered only after a write of the tool: not a hypothesis of the test channel")
+    else:
+        bad += memory_problems(h["memory"])
     if not isinstance(h.get("claim"), str) or len(h.get("claim", "").split()) < 4:
         bad.append("claim: what is assumed, in a sentence")
     sources = h.get("sources")
@@ -152,6 +160,52 @@ def record_problems(h):
     elif outcome is not None:
         bad.append("outcome: only on a confirmed or refuted hypothesis")
     return bad
+
+
+def memory_problems(mem):
+    """Problems of a record's `memory` table: {area, address, length[, mask]}."""
+    if not isinstance(mem, dict) or set(mem) - {"area", "address", "length", "mask"}:
+        return ["memory: a table {area, address, length, mask}"]
+    bad = []
+    if mem.get("area") not in AREAS:
+        bad.append(f"memory.area: one of {', '.join(AREAS)}")
+    ints = {k: mem.get(k) for k in ("address", "length")}
+    if any(isinstance(v, bool) or not isinstance(v, int) for v in ints.values()):
+        return bad + ["memory.address, memory.length: integers"]
+    if not 0 <= ints["address"] <= 0xffff or not 1 <= ints["length"] <= 64 or ints["address"] + ints["length"] > 0x10000:
+        bad.append("memory: address 0-0xffff, length 1-64, within the area")
+    if "mask" in mem:
+        m = mem["mask"]
+        if isinstance(m, bool) or not isinstance(m, int) or not 1 <= m <= 0xff or ints["length"] != 1:
+            bad.append("memory.mask: a bit mask 0x01-0xff, on a range of one byte")
+    return bad
+
+
+def memory_bytes(mem):
+    """The (area code, address) of every byte of a record's `memory` table."""
+    return {(AREAS[mem["area"]], mem["address"] + i) for i in range(mem["length"])}
+
+
+def memory_of(msg):
+    """The (area code, address) of every byte a memory read (50 00) of the CSV asks for, or None.
+    Its ID is a check byte followed by items "code, address": the code's high nibble is the
+    number of bytes minus one, its low nibble the area; code 0x06 sets the high byte of the
+    addresses that follow (src/wolf/wtc_inc.tsp, model memr)."""
+    rid = msg.get("ids", {}).get("r", "").lower()
+    if not rid.startswith("5000") or len(rid) < 10 or len(rid) % 2:
+        return None
+    data = bytes.fromhex(rid[6:])
+    if len(data) % 2:
+        return None
+    out, high = set(), 0
+    for code, addr in zip(data[0::2], data[1::2]):
+        if code == 0x06:
+            high = addr; continue
+        area, n = code & 0x0f, (code >> 4) + 1
+        if area not in AREAS.values():
+            return None
+        out |= {(area, (high << 8) + addr + i) for i in range(n)}
+    return out
 
 
 def register_of(msg):
@@ -204,6 +258,13 @@ def check_entries(side, msgs, resolved):
             if ch != "test" and any(lv != UNCONFIRMED for lv in m.get("levels", {}).values()):
                 bad.append(f"{key}: a hypothesis on the {ch} channel needs the level {UNCONFIRMED} on every line, "
                            "so that only a client granted it sees the message (docs/test-channel.md)")
+            if "memory" in h:
+                got = memory_of(m)
+                if got is None:
+                    bad.append(f"{key}: hypothesis {hid} reads memory, the message is no memory read (50 00)")
+                elif not memory_problems(h["memory"]) and got != memory_bytes(h["memory"]):
+                    bad.append(f"{key}: reads other memory bytes than hypothesis {hid} names")
+                continue
             reg = register_of(m)
             if reg is None:
                 bad.append(f"{key}: a hypothesis reads one register (50 22 or 09 02)")
@@ -253,9 +314,13 @@ def level_problems(side, msgs, resolved):
 
 def published(h):
     """The part of a record a release carries on its message (docs/companion-contract.md)."""
-    out = {"id": h["id"], "claim": h["claim"], "register": h["register"], "expect": h["expect"],
+    out = {"id": h["id"], "claim": h["claim"], "expect": h["expect"],
            "compare": h["compare"], "targets": h["targets"],
            "sources": [{"kind": s["kind"], "note": s["note"]} for s in h["sources"]]}
+    if "memory" in h:
+        out["memory"] = dict(h["memory"])
+    else:
+        out["register"] = h["register"]
     return out
 
 
@@ -273,7 +338,7 @@ def main():
         sys.exit(1)
     if args[0] == "list":
         for hid, h in records.items():
-            print(f"{hid} {h['status']:9} {'/'.join(h['circuits'])} {h['message']} (register {h['register']})")
+            print(f"{hid} {h['status']:9} {'/'.join(h['circuits'])} {h['message']} ({'register ' + str(h['register']) if 'register' in h else 'memory ' + h['memory']['area'] + ' ' + hex(h['memory']['address'])})")
     counts = {s: sum(1 for h in records.values() if h["status"] == s) for s in STATUSES}
     print(f"{name}: ok, {len(records)} hypotheses ({', '.join(f'{v} {k}' for k, v in counts.items())})")
 

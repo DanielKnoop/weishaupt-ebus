@@ -433,3 +433,89 @@ sources = [
 expect = { range = [0, 65534], unit = "min", read_here = "14 on f5" }
 compare = { what = "current start optimisation shown on the room unit", level = "installer", menu = "room unit, installer level", code = "P503" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "the panel value of P503 next to a reading settles it" }
+
+# --- batch 3 (2026-12-20): memory of the WTC-GB boiler automat R5 (50 00), record key memory.
+# From the candidate catalogue evidence/vendor-tool-hypotheses-2026-12-19.toml (ids r5-*): the
+# items of the vendor tool's boiler window whose bytes both test boilers answered on 2026-12-18.
+# The other memory candidates (automats 03.xx, 04.xx, 12.xx and the controller at f6) have no
+# answer on record and stay out until a read (docs/plan.md).
+
+[[hypothesis]]
+id = "h026"
+status = "open"
+batch = 3
+circuits = ["bc1", "bc2", "bc3", "bc4"]
+message = "AutomatDHWDemand"
+memory = { area = "ram", address = 0x21, length = 1, mask = 0x02 }
+claim = "Bit 1 of RAM byte 0x21 of the R5 boiler automat is set while the boiler has a hot-water demand."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "r5-ram-21: boiler window, process values, DHW demand (bit), symbol WW_ANF, symbol file WH11928" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "boilers 08 and 18 answered 60 (bit 1 clear) in three rounds, no hot-water demand" },
+]
+expect = { values = { 0 = "no hot-water demand", 1 = "hot-water demand" }, read_here = "0 on 08 and 18" }
+compare = { what = "hot-water demand shown on the boiler display, at the same moment", level = "display" }
+targets = { devices = ["WTC-GB with the R5 automat"], software = ["1104"], note = "symbol file WH11928; other R5 versions have their own WHss928 file" }
+
+[[hypothesis]]
+id = "h027"
+status = "open"
+batch = 3
+circuits = ["bc1", "bc2", "bc3", "bc4"]
+message = "AutomatHeatingRelease"
+memory = { area = "ram", address = 0x25, length = 1, mask = 0x02 }
+claim = "Bit 1 of RAM byte 0x25 of the R5 boiler automat is set while the boiler has a heating release."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "r5-ram-25: boiler window, process values, heating release, symbol HZ_frei, symbol file WH11928" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "boilers 08 and 18 answered 80 (bit 1 clear) in three rounds" },
+]
+expect = { values = { 0 = "no heating release", 1 = "heating release" }, read_here = "0 on 08 and 18" }
+compare = { what = "heating release (effective heat demand) shown on the boiler display, at the same moment", level = "display" }
+targets = { devices = ["WTC-GB with the R5 automat"], software = ["1104"], note = "symbol file WH11928" }
+
+[[hypothesis]]
+id = "h028"
+status = "open"
+batch = 3
+circuits = ["bc1", "bc2", "bc3", "bc4"]
+message = "AutomatFaultCode"
+memory = { area = "ram", address = 0x65, length = 1 }
+claim = "RAM byte 0x65 of the R5 boiler automat holds the number of the current fault or warning code, 0 when none is pending."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "r5-ram-65: RAM symbol F_CODE at 0x65, symbol file WH11928" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "boilers 08 and 18 answered 00, no fault pending" },
+]
+expect = { range = [0, 255], unit = "", read_here = "0 on 08 and 18" }
+compare = { what = "the F or W code on the boiler display during a fault", level = "display" }
+targets = { devices = ["WTC-GB with the R5 automat"], software = ["1104"], note = "symbol file WH11928" }
+
+[[hypothesis]]
+id = "h029"
+status = "open"
+batch = 3
+circuits = ["bc1", "bc2", "bc3", "bc4"]
+message = "AutomatDHWTemp"
+memory = { area = "ram", address = 0x6a, length = 1 }
+claim = "RAM byte 0x6a of the R5 boiler automat holds the hot-water temperature in degrees, signed, -40 without a sensor."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "r5-ram-6a: boiler window, process values, DHW actual temperature, symbol TWWIST, SCH" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "boilers 08 and 18 answered d8 (-40), as their hot-water register reads without a sensor" },
+]
+expect = { range = [-40, 120], unit = "°C", read_here = "-40 on 08 and 18 (no sensor fitted)" }
+compare = { what = "hot-water temperature on the boiler display (info value i34) on a boiler with a hot-water sensor", level = "display", code = "i34" }
+targets = { devices = ["WTC-GB with the R5 automat"], software = ["1104"], note = "symbol file WH11928" }
+
+[[hypothesis]]
+id = "h030"
+status = "open"
+batch = 3
+circuits = ["bc1", "bc2", "bc3", "bc4"]
+message = "ManufacturerSettings"
+memory = { area = "eeprom", address = 0x02, length = 22 }
+claim = "EEPROM 0x02 to 0x17 of the R5 boiler automat hold its manufacturer settings (S codes) in the order of the vendor tool's manufacturer tab, as raw bytes."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "r5-eeprom-02 to r5-eeprom-17: boiler window, manufacturer tab, constants block EEA_CONST_ANF 0x02 to EEA_CONST_CRC 0x18, symbol file WH11928" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "boilers 08 and 18 answered the same bytes: 47 32 23 50 64 2c 28 c2 60 78 69 5f and 1e 14 28 05 05 60 03 01 05 15" },
+]
+expect = { range = [0, 255], unit = "", read_here = "S12 = 105 and S13 = 95 as raw bytes, S34 = 5, S55 = 2, the same on 08 and 18" }
+compare = { what = "the S codes of the manufacturer level on the boiler display, where it shows them; the same fields read from RAM 0x2f to 0x44 in the vendor tool", level = "manufacturer" }
+targets = { devices = ["WTC-GB with the R5 automat"], software = ["1104"], note = "symbol file WH11928; the units and scales of the raw bytes are not given by the tool's record" }
