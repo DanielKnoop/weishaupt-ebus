@@ -121,6 +121,10 @@ loaded file has no write line for, before sending anything.
   ([third-party-forum-and-repositories.md](third-party-forum-and-repositories.md), section 7).
   J0EK3R's `09 02` reads at `35` (a `2633` unit) are counted there without their bytes. So these
   files may read nothing on a remote control.
+  J0EK3R's posts in the FHEM thread (msg540892, msg541352, msg542282, December 2016, when the
+  units at `35` and `75` of that installation were `2633` remote controls) say these units answer
+  `09 02` reliably only from source `ff` or `00`; they quote no request or answer bytes, so they
+  support the read service but give no answer to decode.
 - Write acceptance (the source byte `0xff`, the ranges) is an FS 2.0 observation; it is why the
   files are read only.
 - The doc comments are copied from `35.w.fs1` / `75.w.fs2`, so the metadata needs no new label.
