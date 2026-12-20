@@ -80,7 +80,7 @@ stays out (a level covers a message, and there is no twin form for memory).
 | The records | `hypotheses/test-channel.toml` of this repository |
 | The definitions | branch `weishaupt` of the configuration fork |
 | Templates | `src/wolf/hypotheses_inc.tsp` |
-| Messages | in the circuit file of their address, in a block at the start of the namespace (a second file at one address would break the scan selection), each with `@auth("NOT_YET_CONFIRMED")` |
+| Messages | in the circuit file of their address, in a block at the start of the namespace (a second file at one address would break the scan selection), each with `@auth("NOT_YET_CONFIRMED")`; one exception, the remote controls WCM-FB (batch 5): a file of their own keyed by hardware, `35.w.fs1.HW0000` / `75.w.fs2.HW0000`, which ebusd loads for a remote control only: every public message of the room-unit file unchanged, then the hypotheses as `Fb<name>`, read with the service `09 02` (another ID than the public `50 22` read of the same register) |
 | Sidecar entries | `metadata/weishaupt.toml`, block "hypotheses, level NOT_YET_CONFIRMED", each with `status = "hypothesis"` and `hypothesis = "<id>"` |
 
 Every hypothesis message carries a comment that ends with "hypothesis, not established", so
