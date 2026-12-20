@@ -1304,20 +1304,20 @@ installer settings stop being writable on an installation that updates the defin
 and the bridge 0.4.7 and the integration 2.6.0 accept definitions below 4.0 only (bridge:
 warning; integration: refuses the metadata file and falls back to its bundled 3.9.0, whose
 holiday and hot-water risk classes then disagree with the bridge's):
-1. add-on 0.5.3: the internal ebusd always started with `--accesslevel=install` (local commit
-   on `ha-addons` branch `addon-0.5.3`); bridge 0.4.7 unchanged, definitions 3.9.0. The level
-   has no effect on 3.9.0. The bridge's installer switch stays the gate (the switch changes at
-   run time; ebusd's level cannot follow it without a restart);
+1. add-on **0.6.0** with bridge **0.5.0** (owner, 2026-12-20; prepared by its own session in
+   `weishaupt2mqtt` and `ha-addons`; replaces the add-on 0.5.3 first planned): the internal
+   ebusd granted `install` (the bridge's installer switch stays the gate: the switch changes at
+   run time, ebusd's level cannot follow it without a restart), an opt-in for experimental reads
+   (`install;NOT_YET_CONFIRMED`) replacing `definitions_channel`, results reported to GitHub;
+   the bridge accepts definitions `<5.0`. Must ship before definitions 4.0.0. It reads
+   `write.level` and the message's `level` as `docs/companion-contract.md` ("Access levels")
+   and `schemas/metadata.schema.json` give them;
 2. definitions **4.0.0** (fork commits 2349fe6, fb665a1, e63c82e, 913c96d on `b02cfe0`), with the
    notes for stock ebusd users (`--accesslevel=install`, `filter-level`, how to see the
    hypotheses);
-3. bridge 0.4.8 or 0.5.0: accepts `<5.0`, ships the 4.0.0 metadata; later the installer gate
-   from `write.level` (fallback `risk`) and an option for experimental reads
-   (`install;NOT_YET_CONFIRMED`) replacing `definitions_channel`; hypotheses read only, never
-   polled;
-4. the HA integration 2.7.0: accepts `<5.0`, bundles the 4.0.0 metadata; holiday entities on
+3. the HA integration 2.7.0: accepts `<5.0`, bundles the 4.0.0 metadata; holiday entities on
    the user side, `ka/DHWSetpoint` on the installer side; hypotheses disabled by default;
-5. add-on rebuilt with bridge (3) and definitions 4.0.0, installed together with (4).
+4. the add-on rebuilt with definitions 4.0.0, installed together with (3).
 
 ### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18) — released as 3.7.0
 
