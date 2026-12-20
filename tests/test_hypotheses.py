@@ -174,6 +174,13 @@ class TestHypotheses(unittest.TestCase):
 
     def test_memory_of_reads_items_and_the_high_byte(self):
         self.assertEqual(hy.memory_of({"ids": {"r": "5000c6b202"}}), {(2, a) for a in range(0x02, 0x0e)})
+
+    def test_register_of_the_two_reads(self):
+        # 50 22: check byte, low, high; 09 02: low, high, length 02 (ff 35 09 02 03 be 02 02 reads 702)
+        self.assertEqual(hy.register_of({"ids": {"r": "5022701a0a"}}), 0x0a1a)
+        self.assertEqual(hy.register_of({"ids": {"r": "0902be0202"}}), 702)
+        self.assertEqual(hy.register_of({"ids": {"r": "0902050002"}}), 5)
+        self.assertIsNone(hy.register_of({"ids": {"r": "090205000204"}}))
         self.assertEqual(hy.memory_of({"ids": {"r": "500035012101 25".replace(" ", "")}}), {(1, 0x21), (1, 0x25)})
         self.assertEqual(hy.memory_of({"ids": {"r": "5000d40601d2d8"}}), {(2, a) for a in range(0x1d8, 0x1e6)})
         self.assertIsNone(hy.memory_of({"ids": {"r": "5022091201"}}))
