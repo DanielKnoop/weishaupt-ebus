@@ -255,10 +255,19 @@ vendor table `0003362` for the WTC 25-A `0315/0301`:
 - **A prediction confirmed.** Our record predicted P20 (outside sensor correction, signed) at
   `0x2e` from the vendor table. DanielKnoop reads P20 there and marks it confirmed on their
   boiler.
-- **One conflict.** `0x21` is the maximum pump rating P43 in the vendor table, and a third party
-  saw it follow a write of P43 on the WTC 25-A; DanielKnoop names it P52, the maximum hot-water
-  charging time, as a plausible (unconfirmed) assignment. Mask widths also differ: P41 four
-  bits against six, P51 four bits against three.
+- **One conflict, settled on one side (2026-12-20).** `0x21` is the maximum pump rating P43 in
+  the vendor table, and a third party saw it follow a write of P43 on the WTC 25-A; DanielKnoop
+  first named it P52, the maximum hot-water charging time, as a plausible assignment. Tested on
+  their boiler ([`aghulas/weishaupt-ebus#5`](https://github.com/aghulas/weishaupt-ebus/issues/5#issuecomment-7890308220),
+  fork commit `3cc9aa2`): P52 changed on the panel from 60 to 55 min and back, `Fachmann2`
+  (`31 f6 50 00 03 e7 b2 23`) answered `0d 00 0f 7f 04 00 37 50 51 34 0f 8f 09 01` at 55 and
+  `... 3c ...` at 60: **P52 is at `0x27`, raw minutes**. `Fachmann1` (`31 f6 50 00 03 d3 b2 17`)
+  answered `0d 00 23 02 ef 6e 82 54 54 54 43 1e 3c 62` at both values: **`0x21` stayed `0x3c`,
+  so it is not P52** (60 min against `0x3c` was a coincidence). P42, P43 and P45 are hidden on
+  that panel, so `0x21` as P43 stays unconfirmed on a 03.06 boiler. Mask widths: P41 changed
+  3 to 4 min moved `0x1f` from `0x43` to `0x44`, P51 changed -5 to -6 K moved `0x22` from `0x62`
+  to `0x63`; both fit the table's six and three bits and do not exclude four, a one-step change
+  cannot tell them apart.
 - **Scale.** They store rating parameters as the percentage × 2.55, rounded down; the vendor form
   gives raw × 0.390625 + 0.39. The two differ by at most one percent.
 - **Counters I40 / I41.** Burner starts and hours since reset at offsets `0xf4`–`0xf6` of page 3;
@@ -271,8 +280,7 @@ vendor table `0003362` for the WTC 25-A `0315/0301`:
 By the selection rule of [automat-firmware-tables.md](automat-firmware-tables.md) (hardware
 major 3, minor 1), software 03.06 / hardware 03.01 also gets `0003362`; the vendor tool itself
 was not run. So a second board of that table agrees with it on the block bounds and on eight
-parameter places (six of them confirmed by DanielKnoop, among them P20), and contradicts it on one byte that the table and a write test already
-support. Our boiler files stay limited to software 1104; nothing here changes them.
+parameter places (six of them confirmed by DanielKnoop, among them P20), and does not contradict it on the one byte in dispute: `0x21` is not P52, which the table and a write test already support (section 5, 2026-12-20). Our boiler files stay limited to software 1104; nothing here changes them.
 
 ## 6. Names of the status bits
 
@@ -425,5 +433,5 @@ anyone is the owner's call (rule 8).
 - dnai92 and EOSSCHFRE (issue #6, WTC-OB 20-A and 18-B H-O; EOSSCHFRE first wrote "14"), who both offered to test: answers of
   `0x0c7c` … `0x0ed1` on an oil boiler.
 - benoti: the operating phases 13, 14 and 16 against the panel's state.
-- DanielKnoop: the answer of `0x21` on the WTC 15-A against the panel's P43 / P52.
+- DanielKnoop: answered 2026-12-20 (section 5): `0x21` is not P52; P43 would need a panel that shows it.
 - baba: whether the WCM-FS 2.0 has a room sensor.
