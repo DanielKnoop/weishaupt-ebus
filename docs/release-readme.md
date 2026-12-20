@@ -36,6 +36,30 @@ appliance: do it only if you understand the setting, note its value first, and e
 from the manufacturer for an installation changed this way. When in doubt, leave settings to
 your heating installer.
 
+<!-- RC-BEGIN -->
+## Testing the release candidate
+
+This is a release candidate, @VERSION@: a GitHub pre-release, not the Latest release. The Latest
+release stays the previous stable one until the final release of the same number, which follows
+when the candidates bring no report that needs a change (a second candidate otherwise). Nothing
+updates to a candidate by itself; each of the three ways below is a choice, and undone the same way.
+
+- **Stock ebusd** (or the Home Assistant ebusd add-on): download the archive of this pre-release
+  from its release page,
+  `https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-@VERSION@`, and point
+  `--configpath` at the unpacked folder, as described in "Read with a plain ebusd" and "Read with
+  the Home Assistant ebusd add-on" below. Back: point `--configpath` at the folder of the Latest
+  release again.
+- **Add-on Weishaupt2MQTT 0.6.0 or later**: switch its option `definitions_preview` on (off by
+  default) and restart the add-on: it then runs the newest release candidate instead of the
+  definitions it was built with. Back: switch the option off and restart.
+- **Home Assistant integration**: the candidate's metadata comes with the integration's beta,
+  2.7.0-beta.1: show the beta versions of the integration in the Marketplace and install that one.
+
+Reports on a candidate, good or bad, are what decide the final release: see "Report a problem"
+(the add-on's GitHub report gathers everything a report needs).
+<!-- RC-END -->
+
 ## Use
 
 Two ways. In Home Assistant, the MQTT bridge described first below, which needs nothing from this
