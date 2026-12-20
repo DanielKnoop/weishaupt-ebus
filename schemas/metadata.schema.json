@@ -439,12 +439,25 @@
     "hypothesis": {
       "description": "Test channel only: the record of hypotheses/test-channel.toml of the workbench, as a release publishes it (docs/test-channel.md).",
       "type": "object",
-      "required": ["id", "claim", "register", "expect", "compare", "targets", "sources"],
+      "required": ["id", "claim", "expect", "compare", "targets", "sources"],
+      "oneOf": [{ "required": ["register"] }, { "required": ["memory"] }],
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "pattern": "^h[0-9]{3}$" },
         "claim": { "type": "string", "minLength": 1 },
         "register": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "memory": {
+          "description": "From 4.0.0: a range of a boiler automat's memory, read with 50 00 in one telegram; mask when the claim is about bits of a single byte.",
+          "type": "object",
+          "required": ["area", "address", "length"],
+          "additionalProperties": false,
+          "properties": {
+            "area": { "enum": ["ram", "eeprom", "xram"] },
+            "address": { "type": "integer", "minimum": 0, "maximum": 65535 },
+            "length": { "type": "integer", "minimum": 1, "maximum": 64 },
+            "mask": { "type": "integer", "minimum": 1, "maximum": 255 }
+          }
+        },
         "expect": {
           "type": "object",
           "minProperties": 1,

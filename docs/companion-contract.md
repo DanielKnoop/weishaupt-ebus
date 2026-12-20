@@ -639,7 +639,9 @@ the level. The file has:
 - `definitions.channel`: `"test"` on a test pre-release only.
 - on each such message `status: "hypothesis"`, `level: "NOT_YET_CONFIRMED"` (on the stable
   release), and `hypothesis`: `id` (`h001` …), `claim` (one
-  sentence, English), `register`, `expect` (`range` with `unit`, or `values` raw → meaning;
+  sentence, English), what it reads: `register`, or from 4.0.0 `memory` (`area` `ram`,
+  `eeprom` or `xram`, `address`, `length`, and `mask` when the claim is about bits of one byte:
+  a range of a boiler automat's memory read with `50 00`), `expect` (`range` with `unit`, or `values` raw → meaning;
   `read_here`: what the test installation answered), `compare` (`what` to compare on the panel,
   with `level`, `menu`, `code` where known), `targets` (`devices`, `software`, `note`), and
   `sources` (`kind`: `vendor-tool`, `simulator`, `vendor-memory-map`, `bus-read`, `manual`,
