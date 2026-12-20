@@ -163,7 +163,8 @@ ebusd's command port, writes included, to your whole network.
 
 With the MQTT integration file the add-on seeds (`mqtt-hassio.cfg`, `filter-direction = r|u`),
 Home Assistant gets read-only entities; writable messages become entities only if you change
-that filter (see "Write" below before enabling writes).
+that filter (see "Write" below before enabling writes), and from 4.0.0 the installer settings
+only if `filter-level` takes `install` too (see "Access levels" under "Write").
 
 ### Write
 
@@ -203,6 +204,20 @@ you start is the one whose checksum matches the release's `sha256sums.txt`
 (`sha256sum /path/to/ebusd`). The Home Assistant integration tells the two builds apart by
 itself, without sending anything: the attribute `run_time_checksum` of its write switch reads
 `present` with the build and `absent` with a stock ebusd.
+
+**Access levels (from 4.0.0).** The settings the room unit, the heating module and the system
+manager show only on their installer level (menu key held 3 s) have their write line at the
+ebusd access level `install`: the column *Level* of the table below, 41 write lines. ebusd
+hides a line with a level from every client not granted it, so without it `ebusctl find -w`
+does not list these settings and `ebusctl write` answers `ERR: element not found` and sends
+nothing (also `write -h` with the bytes). Reading them needs no level. To write them, start
+ebusd with `--accesslevel=install` (plain ebusd, or one more entry in the add-on's **Additional
+ebusd options**), or grant `install` to one user in an ACL file (`--aclfile`) and use that user.
+Home Assistant discovery (`mqtt-hassio.cfg`) also filters on the level: with
+`filter-level = ^$` (the file's default) it announces no line with a level, so to get these
+settings as entities change it to `filter-level = ^$|install`, besides `filter-direction`. The
+MQTT bridge's add-on starts its ebusd with `--accesslevel=install` from 0.5.3; its installer
+switch stays the gate.
 
 **How to write.**
 
@@ -256,49 +271,65 @@ element not found`). `*`: the range is in the metadata only (the CSV cannot carr
 not refuse a value outside it. Until 3.8.0 the holiday years had no range (`none`); the Home
 Assistant integration did not offer these six in its 2.x versions. *Step*: the step of
 the setting; ebusd does not refuse a value off the step. *Source*: `ff` = `-s ff`, `31` = ebusd's
-own address. Generated from `weishaupt-metadata-@VERSION@.json` by `scripts/settings-table.py` of
+own address. *Level*: `install` = written only by an ebusd client granted that access level (see
+"Access levels" under "Write"). Generated from `weishaupt-metadata-@VERSION@.json` by `scripts/settings-table.py` of
 the workbench.
 
 <!-- SETTINGS-TABLE-BEGIN -->
-| Circuits | Message | Values | Step | Unit | Source |
-|---|---|---|---|---|---|
-| ka | `BlockingTime` | 0 to 30 | 1 | min | `ff` |
-| ka | `CalorifierSwitchDiff` | 1 to 7 | 0.5 | K | `ff` |
-| ka | `ChangeOverTime` | 0 to 250 | 1 | h | `ff` |
-| ka | `CircWithLegionella` | off, on |  |  | `ff` |
-| ka | `DHWLegionellaDay` | off, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday |  |  | `ff` |
-| ka | `DHWLoadTime` | 0 to 180 | 10 | min | `ff` |
-| ka, fs1, fs2, fs3 | `DHWSetpoint` | 40 to 60 | 0.5 | °C | `ff` |
-| ka | `DHWSwitchDiff` | -10 to -1 | 0.5 | K | `ff` |
-| ka | `DeCoupleMaxTemp` | 8 to 78 | 0.5 | °C | `ff` |
-| ka | `DeCoupleMinTemp` | 8 to 78 | 0.5 | °C | `ff` |
-| ka | `LegionellaCirculationTime` | 180 to 1200 | 60 | s | `ff` |
-| ka | `LegionellaSetpoint` | 40 to 80 | 0.5 | °C | `ff` |
-| ka | `ModulationMax` | 30 to 100 | 1 | % | `ff` |
-| ka | `ModulationMin` | 30 to 100 | 1 | % | `ff` |
-| ka | `RegulationI` | 10 to 200 | 1 |  | `ff` |
-| ka | `RegulationP` | 10 to 300 | 1 |  | `ff` |
-| ka, em1, fs1, fs2, fs3 | `SupplyMaxTemp` | 8 to 82 | 0.5 | °C | `ff` |
-| em1, em2, em3, fs1, fs2, fs3 | `GradientCurve` | 2.5 to 40 * | 0.5 |  | `ff` |
-| em1, em2, em3, fs1, fs3 | `RoomFrostProtectionTemp` | 4 to 16 | 0.5 | °C | `ff` |
-| em1, em2, em3, fs1, fs2, fs3 | `RoomNormalTemp` | 16 to 35 | 0.5 | °C | `ff` |
-| em1, em2, em3, fs1, fs3 | `RoomSetbackTemp` | 10 to 21.5 * | 0.5 | °C | `ff` |
-| em1, em2, em3, fs1, fs2, fs3 | `SummerWinterChangeOverTemp` | 8 to 30 | 0.5 | °C | `ff` |
-| em1, fs1, fs2, fs3 | `SupplyMinTemp` | 8 to 82 | 0.5 | °C | `ff` |
-| em2, em3 | `SupplyMaxTemp` | 8 to 82 | 0.5 | °C | `31` |
-| em2, em3 | `SupplyMinTemp` | 8 to 82 | 0.5 | °C | `31` |
-| fs1, fs2, fs3 | `BoilerMCBoostTemp` | 0 to 20 | 0.5 | K | `ff` |
-| fs1, fs2, fs3 | `ControlVariation` | ConstantFlow, Outside, OutsideAndRoom, Room |  |  | `ff` |
-| fs1, fs2, fs3 | `FrostProtectionLimitTemp` | -20 to 0 | 0.5 | °C | `ff` |
-| fs1, fs2, fs3 | `HolidayEndDay` | 1 to 31 | 1 |  | `ff` |
-| fs1, fs2, fs3 | `HolidayEndMonth` | 1 to 12 | 1 |  | `ff` |
-| fs1, fs2, fs3 | `HolidayEndYear` | 0 to 99 | 1 |  | `ff` |
-| fs1, fs2, fs3 | `HolidayStartDay` | 1 to 31 | 1 |  | `ff` |
-| fs1, fs2, fs3 | `HolidayStartMonth` | 1 to 12 | 1 |  | `ff` |
-| fs1, fs2, fs3 | `HolidayStartYear` | 0 to 99 | 1 |  | `ff` |
-| fs1, fs2, fs3 | `HolidayTempLevel` | Antifreeze, Setback |  |  | `ff` |
-| fs1, fs2, fs3 | `SwitchOnRuntime` | 0 to 240 | 15 | min | `ff` |
+| Circuits | Message | Values | Step | Unit | Source | Level |
+|---|---|---|---|---|---|---|
+| ka | `BlockingTime` | 0 to 30 | 1 | min | `ff` | `install` |
+| ka | `CalorifierSwitchDiff` | 1 to 7 | 0.5 | K | `ff` | `install` |
+| ka | `ChangeOverTime` | 0 to 250 | 1 | h | `ff` | `install` |
+| ka | `CircWithLegionella` | off, on |  |  | `ff` | `install` |
+| ka | `DHWLegionellaDay` | off, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday |  |  | `ff` | `install` |
+| ka | `DHWLoadTime` | 0 to 180 | 10 | min | `ff` | `install` |
+| ka | `DHWSetpoint` | 40 to 60 | 0.5 | °C | `ff` | `install` |
+| ka | `DHWSwitchDiff` | -10 to -1 | 0.5 | K | `ff` | `install` |
+| ka | `DeCoupleMaxTemp` | 8 to 78 | 0.5 | °C | `ff` | `install` |
+| ka | `DeCoupleMinTemp` | 8 to 78 | 0.5 | °C | `ff` | `install` |
+| ka | `LegionellaCirculationTime` | 180 to 1200 | 60 | s | `ff` | `install` |
+| ka | `LegionellaSetpoint` | 40 to 80 | 0.5 | °C | `ff` | `install` |
+| ka | `ModulationMax` | 30 to 100 | 1 | % | `ff` | `install` |
+| ka | `ModulationMin` | 30 to 100 | 1 | % | `ff` | `install` |
+| ka | `RegulationI` | 10 to 200 | 1 |  | `ff` | `install` |
+| ka | `RegulationP` | 10 to 300 | 1 |  | `ff` | `install` |
+| ka, em1, fs1, fs2, fs3 | `SupplyMaxTemp` | 8 to 82 | 0.5 | °C | `ff` | `install` |
+| em1, em2, em3, fs1, fs2, fs3 | `GradientCurve` | 2.5 to 40 * | 0.5 |  | `ff` |  |
+| em1, em2, em3, fs1, fs3 | `RoomFrostProtectionTemp` | 4 to 16 | 0.5 | °C | `ff` |  |
+| em1, em2, em3, fs1, fs2, fs3 | `RoomNormalTemp` | 16 to 35 | 0.5 | °C | `ff` |  |
+| em1, em2, em3, fs1, fs3 | `RoomSetbackTemp` | 10 to 21.5 * | 0.5 | °C | `ff` |  |
+| em1, em2, em3, fs1, fs2, fs3 | `SummerWinterChangeOverTemp` | 8 to 30 | 0.5 | °C | `ff` |  |
+| em1, fs1, fs2, fs3 | `SupplyMinTemp` | 8 to 82 | 0.5 | °C | `ff` | `install` |
+| em2, em3 | `SupplyMaxTemp` | 8 to 82 | 0.5 | °C | `31` | `install` |
+| em2, em3 | `SupplyMinTemp` | 8 to 82 | 0.5 | °C | `31` | `install` |
+| fs1, fs2, fs3 | `BoilerMCBoostTemp` | 0 to 20 | 0.5 | K | `ff` | `install` |
+| fs1, fs2, fs3 | `ControlVariation` | ConstantFlow, Outside, OutsideAndRoom, Room |  |  | `ff` | `install` |
+| fs1, fs2, fs3 | `DHWSetpoint` | 40 to 60 | 0.5 | °C | `ff` |  |
+| fs1, fs2, fs3 | `FrostProtectionLimitTemp` | -20 to 0 | 0.5 | °C | `ff` | `install` |
+| fs1, fs2, fs3 | `HolidayEndDay` | 1 to 31 | 1 |  | `ff` |  |
+| fs1, fs2, fs3 | `HolidayEndMonth` | 1 to 12 | 1 |  | `ff` |  |
+| fs1, fs2, fs3 | `HolidayEndYear` | 0 to 99 | 1 |  | `ff` |  |
+| fs1, fs2, fs3 | `HolidayStartDay` | 1 to 31 | 1 |  | `ff` |  |
+| fs1, fs2, fs3 | `HolidayStartMonth` | 1 to 12 | 1 |  | `ff` |  |
+| fs1, fs2, fs3 | `HolidayStartYear` | 0 to 99 | 1 |  | `ff` |  |
+| fs1, fs2, fs3 | `HolidayTempLevel` | Antifreeze, Setback |  |  | `ff` |  |
+| fs1, fs2, fs3 | `SwitchOnRuntime` | 0 to 240 | 15 | min | `ff` | `install` |
 <!-- SETTINGS-TABLE-END -->
+
+### Hypotheses (level NOT_YET_CONFIRMED)
+
+Some read-only messages are in the archive at the ebusd access level `NOT_YET_CONFIRMED`: their
+meaning comes from the vendor's service tool alone (its forms), and each answered on the test
+installation, but no display comparison has established it. ebusd hides them from every client
+not granted that level (`find`, `read`, MQTT, Home Assistant discovery), so an installation sees
+nothing of them unless its owner asks. Their comments end with "hypothesis, not established";
+the metadata gives each one `status: "hypothesis"` and what to compare on the panel.
+
+To check one against your panel: start ebusd with `--accesslevel=install;NOT_YET_CONFIRMED`
+(or `NOT_YET_CONFIRMED` alone), read the message (`ebusctl read -f -c em2 Adaptation`), compare
+with the value the panel shows, and report it (see "Report a problem"). A confirmed hypothesis
+loses the level in a later release; a refuted one is removed. Name, list and scale may change.
 
 ### Report a problem
 
@@ -597,6 +628,16 @@ checked them yet; corrections are welcome as an issue or a pull request.
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **Since 4.0.0, access levels (breaking).** The 41 installer settings are written only by an
+  ebusd client granted `install` (`--accesslevel=install`; Home Assistant discovery also needs
+  `filter-level = ^$|install`); reading them needs nothing. 41 read-only hypothesis messages
+  are in the archive at `NOT_YET_CONFIRMED`, hidden unless granted (see "Hypotheses"). In the
+  metadata the room units' holiday dates and level are a comfort setting (the MQTT bridge takes
+  them on `<circuit>/set`, no longer on `installer/set`), and the system manager's
+  `DHWSetpoint` is a regulation setting behind the installer switch; new optional keys
+  `write.level` and `level`. Clients that accept definitions below 4.0 only (Home Assistant
+  integration up to 2.6.0, MQTT bridge up to 0.4.7) need their next release. The test channel
+  ends here: its hypotheses are in this release.
 - **Since 3.9.0, 25 read-only settings** the vendor service tool reads on its screens: on the
   system manager `ka` (hot-water maximum and maximum load, the functions of outputs MFA 1, MFA 2,
   VA and inputs H1, N1, the cascade's sequence change), the heating modules `em2` / `em3` (normal

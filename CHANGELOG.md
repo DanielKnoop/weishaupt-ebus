@@ -3,6 +3,61 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## 4.0.0 (prepared 2026-12-20, not released)
+
+4.0.0: breaking, so a major version. The definitions carry ebusd access levels: the installer
+settings are written only by a client granted the level `install`, and the hypotheses (read-only
+messages whose meaning comes from the vendor service tool alone) are seen only by a client
+granted `NOT_YET_CONFIRMED`. Two risk classes of the metadata change sides. Nothing is renamed or
+removed; every read that worked with 3.9.0 still works without a level. The test channel
+(`weishaupt-test`, pre-releases `weishaupt-<x.y.z>-test.<n>`) ends with this release: none was
+published, and its hypotheses are here at the level. Same library as 3.9.0
+(`v0.31.0-weishaupt.3`).
+
+The Home Assistant integration up to 2.6.0 and the MQTT bridge up to 0.4.7 accept definitions
+below 4.0 only: releases that accept 4.x come with this one (see `docs/plan.md`).
+
+What a user or client must change:
+
+| With 3.9.0 | From 4.0.0 | Who |
+|---|---|---|
+| any ebusd client writes the installer settings | ebusd started with `--accesslevel=install` (or an ACL granting `install`); without it `find -w` and `write` answer `ERR: element not found` for these 41 write lines and nothing is sent, by name or as `write -h` | plain ebusd, the ebusd add-on, the MQTT bridge's ebusd |
+| Home Assistant discovery of ebusd (`mqtt-hassio.cfg`) announces the write lines once `filter-direction` takes `w` | it also needs `filter-level` to take `install` (`^$\|install`); the stock `filter-level = ^$` leaves the installer settings read only | stock ebusd with MQTT discovery |
+| holiday dates and level (`Holiday*` of `fs1`–`fs3`) are risk `regulation`: the bridge writes them on `<circuit>/installer/set`, behind its installer switch and a confirmation | risk `comfort`: written on `<circuit>/set`; the bridge refuses the installer topic for them | MQTT bridge, Home Assistant integration, automations that write holidays |
+| `ka/DHWSetpoint` is risk `comfort`, written on `ka/set` | risk `regulation` and level `install`: behind the installer switch, on `ka/installer/set` with a confirmation | MQTT bridge, Home Assistant integration |
+| the hypotheses are on the test channel only | in the release, at `NOT_YET_CONFIRMED`: no client sees them unless granted that level | anyone who wants to check one against a panel |
+
+- **Installer settings at level `install` (breaking).** The settings the room unit, the heating
+  module and the system manager show only on their installer level (menu key held 3 s; manuals
+  83277504 p. 30 and 34, 83258404) have their write line at the ebusd level `install`: the 17
+  writes of `ka` (with `DHWSetpoint`), `SupplyMaxTemp` and `SupplyMinTemp` of `em1`–`em3` and
+  `fs1`–`fs3`, and `BoilerMCBoostTemp`, `ControlVariation`, `FrostProtectionLimitTemp` and
+  `SwitchOnRuntime` of `fs1`–`fs3`: 41 write lines. Their read lines carry no level, so every
+  reading is unchanged. The settings of the user level (slope, room frost protection, summer /
+  winter changeover, holidays, date and time) keep no level. Measured on the test bench with
+  stock `ebusd 26.1` and the fork's build: without a level, `find -w` and `write` of
+  `ka/SupplyMaxTemp` give `ERR: element not found` and no telegram; with `install` the write is
+  sent; the user-level writes are sent in both cases.
+- **Risk classes follow the panels' levels (metadata).** The holiday dates and level of
+  `fs1`–`fs3` (P141, P142 on the user level) are `comfort`; the system manager's hot-water
+  setpoint `ka/DHWSetpoint` (installer level) is `regulation`. Same registers and bytes.
+- **Hypotheses at level `NOT_YET_CONFIRMED`.** 41 read-only messages (records h001 to h025 of
+  `hypotheses/test-channel.toml`) whose meaning comes from the vendor service tool's forms, each
+  answered on the bus through ebusd, none established by a display comparison: on `ka` the
+  operating mode, the buffer temperatures, the N1 voltage and current, the states of H1,
+  MFA 1, MFA 2 and VA; on `em2` / `em3` the room thermostat function, the setpoint reduction with
+  solar yield, room influence P, adaptation, the outside sensor correction, the pump speed
+  variant, mixer opening and closing (and on `em3` the switched output and the module's outside
+  sensor input); on the room units the input H1 function, the WTC delay, the screed drying
+  function, the fault code, the switch-on advance and the current start optimisation. Every line
+  of each carries `NOT_YET_CONFIRMED`, as upstream's unconfirmed definitions do: ebusd hides them
+  from `find`, `read`, MQTT and Home Assistant discovery unless the client is granted that level.
+  The metadata marks each `status: "hypothesis"` with what to compare on the panel; value labels
+  are provisional. A confirmed one loses the level in a later release, a refuted one is removed.
+- **Metadata: two optional keys** (schema still 1, `docs/companion-contract.md`): `write.level`
+  (`install`) on a write line that carries it, and the message's `level`
+  (`NOT_YET_CONFIRMED`) on a hypothesis.
+
 ## 3.9.0 (2026-12-19)
 
 3.9.0: compatible with 3.8.0, with one rename. 27 read-only messages are added (17 names) on the

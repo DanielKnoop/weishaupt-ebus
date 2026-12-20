@@ -231,7 +231,7 @@ Owed in passing (from earlier items): announce 3.6.0 on `#1`; francisdb's repair
 write) wait for a capture; the bridge / integration installation reports aim WRSol reads at `15`
 only and should follow the scanned address (`fc`, `06`, `16`).
 
-### Access levels (decided 2026-12-19; fork branch `study/auth-levels`, not pushed, not released)
+### Access levels (decided 2026-12-19; definitions 4.0.0, fork branch `study/auth-levels`, prepared 2026-12-20, not pushed, not released)
 
 The owner's decisions on the study of 2026-12-19 (four tiers, from the panels' own levels: the
 room unit, module and system manager open a user level on a short press of the menu key and an
@@ -242,27 +242,46 @@ installer level when it is held 3 s, no code; manuals 83277504 p. 30/34, 8325840
 | user | reads, comfort settings, programs, holiday dates and level (now comfort) | none |
 | settings | slope, frost room temperature, summer / winter changeover, date and time (39 rows; regulation, confirmation as today) | none |
 | installer | the 40 settings behind the 3 s hold and `ka/DHWSetpoint` (572, now regulation) | `install`, write lines only (`crcwi`, Vaillant's `wi_1`) |
-| experimental | hypotheses h001–h005, whole message | `NOT_YET_CONFIRMED` |
+| experimental | hypotheses h001–h025 (41 messages), whole message | `NOT_YET_CONFIRMED` |
 
 `service` stays free for the boiler's code 11 (nothing writable behind it today). Rule 3 now
 lets a read-only hypothesis onto `weishaupt` at `NOT_YET_CONFIRMED` (AGENTS.md, test-channel.md);
-`weishaupt-test` retires with the transition release, 3.10.0 itself. A hypothesis about a field of an
+`weishaupt-test` retires with the transition release, 4.0.0 itself. A hypothesis about a field of an
 established WCM register uses the service read `09 02` under another ID. `scripts/check.sh`
 step 5 loads the tree without `--checkconfig` (`fixtures.py load`): a duplicate ID fails there.
 Metadata: `write.level` (`install`) and the message's `level` (`NOT_YET_CONFIRMED`), optional,
 derived from the CSV.
 
-Order (the add-on must grant the levels before a definitions release carries them, or the 41
-installer settings stop being writable on an installation that updates the definitions alone):
-1. bridge: start the internal ebusd with `--accesslevel=install` when installer writes are on,
-   `install;NOT_YET_CONFIRMED` with a new option for experimental reads (replacing
-   `definitions_channel`); installer gate on `write.level == "install"` (fallback `risk` for an
-   older file); hypotheses read only, never polled; add-on release;
-2. the HA integration: installer entities from `write.level`; holiday entities move to the user
-   side (risk comfort), `ka/DHWSetpoint` to the installer side; hypotheses disabled by default;
-3. definitions **3.10.0** (fork commits 2349fe6, fb665a1, e63c82e on `b02cfe0`) with release
-   notes for stock ebusd users (`--accesslevel=install` for installer writes, how to see the
-   hypotheses).
+Version (owner, 2026-12-20): **4.0.0**, with the access levels and every hypothesis that fits
+rule 3, ending the test channel. Batch 2 (h006–h025) comes from the candidate catalogue
+`evidence/vendor-tool-hypotheses-2026-12-19.toml`: the registers that answered with a value
+through ebusd and are not defined yet. Left out, for the owner (inventory in the shared notes):
+the 129 memory records (`50 00`, no record format), the never-read program registers of `ka`,
+the FS 96.31/96.33 items (no answer on record; `35.w.fs1` also serves FS 2.0), the registers that
+answer "no value" everywhere (2204–2210, 2417 and 271 at the units) or are refuted (65006 at
+`15`), those without a caption (645, 1711, 2585, 309) and 5105 (no caption on the manager's
+form). The remote-control files `*.HW0000` (branch `file-layout`) are a layout change, not a
+hypothesis: owner's call.
+
+Order. The add-on must grant the levels before a definitions release carries them, or the 41
+installer settings stop being writable on an installation that updates the definitions alone;
+and the bridge 0.4.7 and the integration 2.6.0 accept definitions below 4.0 only (bridge:
+warning; integration: refuses the metadata file and falls back to its bundled 3.9.0, whose
+holiday and hot-water risk classes then disagree with the bridge's):
+1. add-on 0.5.3: the internal ebusd always started with `--accesslevel=install` (local commit
+   on `ha-addons` branch `addon-0.5.3`); bridge 0.4.7 unchanged, definitions 3.9.0. The level
+   has no effect on 3.9.0. The bridge's installer switch stays the gate (the switch changes at
+   run time; ebusd's level cannot follow it without a restart);
+2. definitions **4.0.0** (fork commits 2349fe6, fb665a1, e63c82e, 913c96d on `b02cfe0`), with the
+   notes for stock ebusd users (`--accesslevel=install`, `filter-level`, how to see the
+   hypotheses);
+3. bridge 0.4.8 or 0.5.0: accepts `<5.0`, ships the 4.0.0 metadata; later the installer gate
+   from `write.level` (fallback `risk`) and an option for experimental reads
+   (`install;NOT_YET_CONFIRMED`) replacing `definitions_channel`; hypotheses read only, never
+   polled;
+4. the HA integration 2.7.0: accepts `<5.0`, bundles the 4.0.0 metadata; holiday entities on
+   the user side, `ka/DHWSetpoint` on the installer side; hypotheses disabled by default;
+5. add-on rebuilt with bridge (3) and definitions 4.0.0, installed together with (4).
 
 ### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18) — released as 3.7.0
 
@@ -339,11 +358,24 @@ P462, P461; `fs3` / `em3` P117, P119; `fs3`, `em3` P111. Built on fork branch `f
 site with the owner: `DHWLoadingPriority` of `fs1` / `fs2`, `fs3/HeatingCircuitType`,
 `OperatingMode` of `fs2` / `em2`; `ka/DHWLoadingPriority` stays a mismatch.
 
-## v4.0.0
+## More label languages (after 4.0.0)
 
-Decided by the owner on 2026-12-19: more metadata label languages, for later, in v4.0.0. We write
-the labels ourselves; the vendor tool is an index and a terminology check only, never a source of
-text.
+Decided by the owner on 2026-12-19: more metadata label languages, first earmarked for v4.0.0;
+on 2026-12-20 asked into 4.0.0. We write the labels ourselves; the vendor tool is an index and a
+terminology check only, never a source of text.
+
+Where it stands for 4.0.0 (2026-12-20): 4.0.0 ships en, fr, de and nl, the four languages of
+3.9.0, de and nl complete (every label and every comment, `status.languages` "proposed"). The
+format already takes more: `localizedString` accepts any two-letter key, `status.languages` one
+entry per language, the integration shows a label in the user's language when it is one of its
+own (`LANGUAGES = en, fr, de, nl`) and English otherwise, and the bridge names entities from
+`en`. So a further language needs no schema change and breaks no client; it is a compatible
+release (4.x.0). What one language costs: about 900 labels of the metadata and about 730
+comments of `src/<lang>.yaml` (the archive of that language), with the checks extended
+(`scripts/check.sh` translations, `i18n-patterns.py` day names and phrases, `RELEASE_LANGS`).
+Nine languages are about 14 000 texts: not written in one release without a reader. Proposed:
+pl and it in 4.1.0, then the others in the order below, each "proposed" until a reader checks it;
+the integration adds a language to its own `LANGUAGES` when it ships one.
 
 ### More label languages (2026-12-19, read only)
 
@@ -514,7 +546,7 @@ records for the test channel) and [report](../evidence/vendor-tool-hypotheses-20
 R5 `F_CODE` and its constants block); five open questions. The format of the records waits for
 `docs/test-channel.md`.
 
-### Test channel for hypotheses (2026-12-19, on `main`; fork, bridge and add-on branches not pushed; on 3.9.0)
+### Test channel for hypotheses (2026-12-19; superseded 2026-12-20: ends with 4.0.0, no pre-release published)
 
 What the vendor's software tells (tool code and forms, simulator, memory maps) is published as
 read-only **hypotheses** on a test channel for contributors to check, before an evidence record
