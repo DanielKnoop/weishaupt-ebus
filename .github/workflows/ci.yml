@@ -21,8 +21,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install schema validator dependency
-        run: pip install --quiet jsonschema
+      - name: Install Python dev dependencies
+        run: pip install --quiet jsonschema ruff
+
+      - name: Lint (ruff)
+        run: ruff check scripts tests
 
       - name: Unit tests
         run: python3 -m unittest discover -s tests -v

@@ -1,0 +1,26 @@
+[project]
+name = "weishaupt-ebus"
+version = "0.0.0"
+description = "Workbench for Weishaupt eBUS message definitions for ebusd"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "jsonschema>=4.0",
+  "ruff>=0.8",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = [
+  "E402",  # sys.path.insert before local script imports
+  "E501",  # line length managed by convention, not hard 120-char limit
+  "E701",  # single-line if/for statements used in concise helpers
+  "E702",  # multiple statements on one line used in concise helpers
+]
