@@ -16,9 +16,9 @@ same way.
 **Transition.** Until the access levels, hypotheses lived on a test channel only: the branch
 `weishaupt-test` of the fork and its pre-releases `weishaupt-<x.y.z>-test.<n>` (batch 1, h001 to
 h005, prepared on `weishaupt-test`; no test pre-release was published). The transition release
-is the first stable release with the levels (4.0.0): it carries batch 1 at the level, and the
-branch retires once it is out. Until then the checks keep taking an unleveled hypothesis on a
-branch `*-test` (`DEFS_CHANNEL=test`).
+is the first stable release with the levels (4.0.0, 2026-12-21): it carries batch 1 at the level,
+and the branch retired with it (deleted the same day; it was never pushed). The checks still take
+an unleveled hypothesis on a branch `*-test` (`DEFS_CHANNEL=test`), a path no branch uses now.
 
 ## What may enter
 
@@ -132,7 +132,7 @@ A release publishes, on the message, `status: "hypothesis"` and `hypothesis` wit
 ## Releases
 
 A stable release carries the open hypotheses at the level; its notes list them with what to
-compare, and how to grant the level. The test pre-releases below end with the transition release
+compare, and how to grant the level. The test pre-releases below ended with the transition release
 (4.0.0); none was published. The rest of this section describes them as they were.
 
 A test release is a **GitHub pre-release** of the fork named `weishaupt-<x.y.z>-test.<n>`, where

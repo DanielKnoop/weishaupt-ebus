@@ -246,7 +246,7 @@ installer level when it is held 3 s, no code; manuals 83277504 p. 30/34, 8325840
 
 `service` stays free for the boiler's code 11 (nothing writable behind it today). Rule 3 now
 lets a read-only hypothesis onto `weishaupt` at `NOT_YET_CONFIRMED` (AGENTS.md, test-channel.md);
-`weishaupt-test` retires with the transition release, 4.0.0 itself. A hypothesis about a field of an
+`weishaupt-test` retired with the transition release, 4.0.0 itself (deleted 2026-12-21). A hypothesis about a field of an
 established WCM register uses the service read `09 02` under another ID. `scripts/check.sh`
 step 5 loads the tree without `--checkconfig` (`fixtures.py load`): a duplicate ID fails there.
 Metadata: `write.level` (`install`) and the message's `level` (`NOT_YET_CONFIRMED`), optional,
@@ -347,6 +347,11 @@ lines of `35.w.fs1` / `75.w.fs2` (the two `HW0000` files go), the recorded readi
 rc.4 published 2026-12-21 and run on the test site (add-on 0.6.3): 51 hypotheses listed, no
 `Fb` with FS 2.0, 41 installer settings. Final 4.0.0 decided the same day (owner: publish, then
 patch releases on users' reports), with the add-on 0.7.0 and the integration 2.7.0.
+
+4.0.0 published 2026-12-21 as the Latest release (fork `weishaupt` `75288ee`, tag `weishaupt-4.0.0` on
+both repositories), with the integration 2.7.0 (Latest) and the add-on 0.7.0. Branches cleaned the
+same day: `weishaupt-4.0` deleted in the fork and here, the test channel `weishaupt-test` retired.
+Next: patch releases 4.0.x on users' reports.
 
 ### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18) — released as 3.7.0
 

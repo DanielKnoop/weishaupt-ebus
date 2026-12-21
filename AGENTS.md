@@ -54,8 +54,8 @@ as to a definition.
    line. The checks refuse an unleveled message without evidence, a leveled message that is not
    a hypothesis, and a hypothesis that writes. Promotion removes the level and adds the
    evidence record. The test channel (branch `weishaupt-test`, pre-releases
-   `weishaupt-<x.y.z>-test.<n>`) retires with the transition release, the first stable release
-   that carries its hypotheses at the level.
+   `weishaupt-<x.y.z>-test.<n>`) retired with the transition release 4.0.0, the first stable
+   release that carries its hypotheses at the level.
 4. **Nothing site-specific.** No building, organisation or person names, no IP addresses, host names,
    credentials or serial numbers, in files, commit messages or pull request texts. Describe the test
    site only by its equipment. One exception: an outside contributor is credited by their public
