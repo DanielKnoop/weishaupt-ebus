@@ -155,32 +155,55 @@ own_csv() {
   done
 }
 
-# checkconfig <csv tree> <name>: loads the root files and the lot folder of the tree in ebusd.
-# Log in out/<name>.log; returns 0 when ebusd ran, the caller reads the log.
+# ebusd_binary <release>: the fork's ebusd of that release in out/, downloaded once, checked
+# against sha256sums.txt of the same release. Sets EBUSD_BIN; prints FAIL and returns 1 otherwise.
+ebusd_binary() {
+  local rel="$1" arch sums want have bfail=0
+  case "$(uname -m)" in arm64|aarch64) arch=aarch64 ;; *) arch=amd64 ;; esac
+  EBUSD_BIN="$OUT/ebusd-$rel-$arch"
+  sums="$OUT/sha256sums-$rel.txt"
+  [ -s "$EBUSD_BIN" ] || gh release download "$rel" -R "$FORK" -p "ebusd-$arch" -O "$EBUSD_BIN" || bfail=1
+  [ -s "$sums" ] || gh release download "$rel" -R "$FORK" -p sha256sums.txt -O "$sums" || bfail=1
+  # The binary, freshly downloaded or cached, must match sha256sums.txt of the same release.
+  want=$(awk -v f="ebusd-$arch" '$2 == f || $2 == "*" f {print $1}' "$sums" 2>/dev/null)
+  have=$( { sha256sum "$EBUSD_BIN" 2>/dev/null || shasum -a 256 "$EBUSD_BIN" 2>/dev/null; } | awk '{print $1}')
+  if [ -z "$want" ] || [ "$have" != "$want" ]; then
+    echo "FAIL: sha256 of out/$(basename "$EBUSD_BIN") is ${have:-unknown}, sha256sums.txt says ${want:-nothing} (delete both files in out/ to download again)"
+    return 1
+  fi
+  chmod +x "$EBUSD_BIN" 2>/dev/null
+  return "$bfail"
+}
+
+# make_cfg <csv tree> <config folder>: the root files, the lot folder and the OWN_FILES, as ebusd
+# loads them.
+make_cfg() {
+  rm -rf "${2:?}" && mkdir -p "$2" && COPYFILE_DISABLE=1 cp "$1"/*.csv "$2/" && COPYFILE_DISABLE=1 cp -r "$1/$LOT" "$2/" \
+    && own_csv "$1" "$2" && find "$2" -name '._*' -delete
+}
+
+# checkconfig <csv tree> <name> [prepared]: loads the root files and the lot folder of the tree in
+# ebusd; its config folder is out/<name, cfg for checkconfig>, built here unless "prepared".
+# Log in out/<name>.log; returns 0 when ebusd ran and its log has no error line. Locally, a log
+# that passed is kept in the result cache (scripts/check_cache.py), keyed on the config folder,
+# the binary, the Docker image and this script; a hit restores the log and says "[cached]".
 checkconfig() {
-  local csv="$1" name="$2" cfail=0 arch bin sums want have payload label run
+  local csv="$1" name="$2" prepared="${3:-}" cfail=0 key="" cached=0 payload label run
   local log="$OUT/$name.log" cfg="$OUT/${name/checkconfig/cfg}"
   rm -f "$log"
   if [ ! -d "$csv/$LOT" ]; then
     echo "FAIL: nothing compiled for $LOT"; cfail=1
   elif [ "$mode" = local ]; then
-    case "$(uname -m)" in arm64|aarch64) arch=aarch64 ;; *) arch=amd64 ;; esac
-    bin="$OUT/ebusd-$RELEASE-$arch"
-    sums="$OUT/sha256sums-$RELEASE.txt"
-    [ -s "$bin" ] || gh release download "$RELEASE" -R "$FORK" -p "ebusd-$arch" -O "$bin" || cfail=1
-    [ -s "$sums" ] || gh release download "$RELEASE" -R "$FORK" -p sha256sums.txt -O "$sums" || cfail=1
-    # The binary, freshly downloaded or cached, must match sha256sums.txt of the same release.
-    want=$(awk -v f="ebusd-$arch" '$2 == f || $2 == "*" f {print $1}' "$sums" 2>/dev/null)
-    have=$( { sha256sum "$bin" 2>/dev/null || shasum -a 256 "$bin" 2>/dev/null; } | awk '{print $1}')
-    if [ -z "$want" ] || [ "$have" != "$want" ]; then
-      echo "FAIL: sha256 of out/$(basename "$bin") is ${have:-unknown}, sha256sums.txt says ${want:-nothing} (delete both files in out/ to download again)"
-      cfail=1
-    else
-      chmod +x "$bin" 2>/dev/null
-      rm -rf "$cfg" && mkdir -p "$cfg" && COPYFILE_DISABLE=1 cp "$csv"/*.csv "$cfg/" && COPYFILE_DISABLE=1 cp -r "$csv/$LOT" "$cfg/" && own_csv "$csv" "$cfg" && find "$cfg" -name '._*' -delete
-      docker run --rm -v "$bin":/ebusd:ro -v "$cfg":/cfg:ro debian:trixie-slim \
-        /ebusd --checkconfig --configpath=/cfg >"$log" 2>&1 || cfail=1
-    fi
+    if ebusd_binary "$RELEASE"; then
+      [ -n "$prepared" ] || make_cfg "$csv" "$cfg" || cfail=1
+      key=$(python3 "$ROOT/scripts/check_cache.py" key checkconfig --path "$cfg" --path "$EBUSD_BIN" \
+              --path "$ROOT/scripts/check.sh" --image debian:trixie-slim)
+      if python3 "$ROOT/scripts/check_cache.py" get "$key" --log "$log"; then cached=1
+      else
+        docker run --rm -v "$EBUSD_BIN":/ebusd:ro -v "$cfg":/cfg:ro debian:trixie-slim \
+          /ebusd --checkconfig --configpath=/cfg >"$log" 2>&1 || cfail=1
+      fi
+    else cfail=1; fi
   else
     # CSV root files and the lot folder only, sent as a workflow input: nothing is pushed.
     payload=$(cd "$csv" && COPYFILE_DISABLE=1 tar czf - ./*.csv "$LOT" $(own_list "$csv") | base64 | tr -d '\n')
@@ -197,12 +220,40 @@ checkconfig() {
       else
         echo "run: https://github.com/$WORKBENCH/actions/runs/$run"
         gh run watch "$run" -R "$WORKBENCH" --exit-status >/dev/null 2>&1 || cfail=1
-        rm -rf "$OUT/checkconfig" && gh run download "$run" -R "$WORKBENCH" -n checkconfig -D "$OUT/checkconfig" >/dev/null 2>&1 \
-          && cp "$OUT/checkconfig/checkconfig.log" "$log"
+        # one download folder per name: the runs of steps 5 and 6 go at once
+        rm -rf "${OUT:?}/${name:?}.d" && gh run download "$run" -R "$WORKBENCH" -n checkconfig -D "$OUT/$name.d" >/dev/null 2>&1 \
+          && cp "$OUT/$name.d/checkconfig.log" "$log"
       fi
     else echo "FAIL: could not start the workflow (gh auth status?)"; cfail=1; fi
   fi
-  [ -s "$log" ] && ! grep -Eq '\[(main|network|bus|device|update|other) error\]|\bERR:' "$log" && [ "$cfail" -eq 0 ]
+  [ -s "$log" ] && ! grep -Eq '\[(main|network|bus|device|update|other) error\]|\bERR:' "$log" && [ "$cfail" -eq 0 ] || return 1
+  [ "$cached" = 1 ] || [ -z "$key" ] || python3 "$ROOT/scripts/check_cache.py" put "$key" --log "$log"
+}
+
+# Jobs: steps 5 to 7 run at once once the compile is done, and so do the runs within them. A job's
+# output goes to a file and is printed when its step is reported, in the order of the steps; its
+# exit status is read with wait.
+JOBS_DIR="$OUT/check-jobs.$$"
+# start <job> <command...>: runs the command in the background.
+start() {
+  local job="$1"; shift
+  ( "$@" ) >"$JOBS_DIR/$job.out" 2>&1 &
+  printf -v "PID_$job" %s "$!"
+}
+# finish <job>: waits for it, prints its output, returns its exit status.
+finish() {
+  local job="$1" pid rc=0
+  pid="PID_$job"
+  wait "${!pid}" || rc=$?
+  cat "$JOBS_DIR/$job.out"
+  return "$rc"
+}
+# cached_run <step> [check_cache.py inputs] -- <command...>: locally, the command through the
+# result cache (scripts/check_cache.py hashes every path the command names, plus the inputs given);
+# with CHECKCONFIG=actions, the command alone.
+cached_run() {
+  if [ "$mode" = local ]; then python3 "$ROOT/scripts/check_cache.py" run "$@"
+  else while [ "$1" != -- ]; do shift; done; shift; "$@"; fi
 }
 
 if [ "$only" = hygiene ] && [ "${WORKBENCH_ONLY:-0}" = 1 ]; then
@@ -273,92 +324,179 @@ fi
 csv="$OUT/csv/@ebusd/ebus-typespec"
 mode="${CHECKCONFIG:-}"
 [ -n "$mode" ] || { docker info >/dev/null 2>&1 && mode=local || mode=actions; }
+rm -rf "${JOBS_DIR:?}" && mkdir -p "$JOBS_DIR"
+trap 'rm -rf "${JOBS_DIR:?}"' EXIT
+# Inputs of the cached fixtures besides the paths their command names (scripts/check_cache.py):
+# what scripts/fixtures.py, metadata.py and hypotheses.py read without being told.
+WB_IN=(--path "${EVIDENCE_DIR:-$ROOT/evidence}" --path "${BENCH_PROFILES:-$ROOT/bench/profiles}"
+       --path "${HYPOTHESES_FILE:-$ROOT/hypotheses}" --path "$ROOT/scripts/metadata.py"
+       --path "$ROOT/scripts/hypotheses.py" --image debian:trixie-slim
+       --env LOT_DIR --env LOT_BROADCAST --env OWN_FILES --env EVIDENCE_DIR --env BENCH_PROFILES
+       --env DEFS_CHANNEL --env HYPOTHESES_FILE)
+
 step "5/7 ebusd --checkconfig (on $STD_RELEASE and $RELEASE, $mode)"
 count=""
-t=$SECONDS
-# Guarantee: the unified CSV tree must load on a standard ebusd that rejects >7-byte IDs.
-if ( RELEASE="$STD_RELEASE"; checkconfig "$csv" checkconfig-std ); then
-  scount=$(grep -o 'found messages: [0-9]*' "$OUT/checkconfig-std.log" | tail -1)
-  echo "on $STD_RELEASE: ${scount:-ok}"
-else echo "FAIL: CSV tree must load on standard ebusd ($STD_RELEASE) — see out/checkconfig-std.log"; tail -5 "$OUT/checkconfig-std.log" 2>/dev/null; fail=1; fi
-lap "checkconfig $STD_RELEASE" "$t"; t=$SECONDS
-# And on the extension build ($RELEASE).
-if checkconfig "$csv" checkconfig; then
-  count=$(grep -o 'found messages: [0-9]*' "$OUT/checkconfig.log" | tail -1)
-  echo "on $RELEASE: ${count:-ok}"
-else echo "FAIL: see out/checkconfig.log"; tail -5 "$OUT/checkconfig.log" 2>/dev/null; fail=1; fi
-lap "checkconfig $RELEASE" "$t"; t=$SECONDS
+t5=$SECONDS
+# Before the jobs start: the binaries (two jobs must not download the same file; a failure is
+# reported by the jobs), and the config folders (the scan check reads out/cfg while ebusd loads it).
+if [ "$mode" = local ]; then
+  ebusd_binary "$STD_RELEASE" >/dev/null || true
+  ebusd_binary "$RELEASE" >/dev/null || true
+fi
+if [ -d "$csv/$LOT" ]; then
+  { make_cfg "$csv" "$OUT/cfg-std" && make_cfg "$csv" "$OUT/cfg"; } || { echo "FAIL: could not build out/cfg"; fail=1; }
+fi
+
+job_std() { t=$SECONDS; RELEASE="$STD_RELEASE"; checkconfig "$csv" checkconfig-std prepared; local rc=$?; lap "checkconfig $STD_RELEASE" "$t"; return "$rc"; }
+job_ext() { t=$SECONDS; checkconfig "$csv" checkconfig prepared; local rc=$?; lap "checkconfig $RELEASE" "$t"; return "$rc"; }
 # Scan mode: one file per address as after a scan, where ebusd refuses a message whose key is
 # already loaded and stops reading that file, the OWN_FILES each with its own scan answer
 # (scripts/scancheck.py). Local only.
-if [ "$mode" = local ]; then
-  case "$(uname -m)" in arm64|aarch64) sarch=aarch64 ;; *) sarch=amd64 ;; esac
-  python3 "$ROOT/scripts/scancheck.py" "$OUT/cfg" --ebusd "$OUT/ebusd-$RELEASE-$sarch" --lot "$LOT" || fail=1
-  lap "scan selection" "$t"; t=$SECONDS
-  # Plain load: --checkconfig skips ebusd's duplicate check, so a second message on the ID of
-  # another (a twin at another level, AGENTS.md rule 3) passes above and stops every real ebusd
-  # from loading its files. Every set of lot files a scan loads together, with the root and own
-  # files, loaded as an installation does, every level granted (scripts/fixtures.py load).
-  python3 "$ROOT/scripts/fixtures.py" load "$csv" --ebusd "$OUT/ebusd-$RELEASE-$sarch" || fail=1
-  lap "plain load" "$t"; t=$SECONDS
-else echo "scan selection and plain load: not checked (local mode only)"; fi
+job_scan() {
+  local rc=0
+  t=$SECONDS
+  ebusd_binary "$RELEASE" >/dev/null
+  cached_run scancheck --image debian:trixie-slim -- \
+    python3 "$ROOT/scripts/scancheck.py" "$OUT/cfg" --ebusd "$EBUSD_BIN" --lot "$LOT" || rc=1
+  lap "scan selection" "$t"
+  return "$rc"
+}
+# Plain load: --checkconfig skips ebusd's duplicate check, so a second message on the ID of
+# another (a twin at another level, AGENTS.md rule 3) passes above and stops every real ebusd
+# from loading its files. Every set of lot files a scan loads together, with the root and own
+# files, loaded as an installation does, every level granted (scripts/fixtures.py load). Local only.
+job_load() {
+  local rc=0
+  t=$SECONDS
+  ebusd_binary "$RELEASE" >/dev/null
+  cached_run plainload "${WB_IN[@]}" -- \
+    python3 "$ROOT/scripts/fixtures.py" load "$csv" --ebusd "$EBUSD_BIN" || rc=1
+  lap "plain load" "$t"
+  return "$rc"
+}
 # Stock Home Assistant discovery of ebusd (mqtt-hassio.cfg): no field may get a device class its
 # unit does not fit, as a name containing "temp" with a unit in bar did (scripts/hassio-classes.py).
-hrep=$(python3 "$ROOT/scripts/hassio-classes.py" "$csv") || fail=1
-grep -v '^note: ' <<<"$hrep" || true
+job_hassio() {
+  local hrep rc=0
+  hrep=$(python3 "$ROOT/scripts/hassio-classes.py" "$csv") || rc=1
+  grep -v '^note: ' <<<"$hrep" || true
+  return "$rc"
+}
 
-step "6/7 translations"
-rm -rf "$OUT"/csv.?? "$OUT"/cfg.?? "$OUT"/checkconfig.??.log "$OUT"/base.??.yaml
-found=0
-for y in src/??.yaml; do
-  [ -f "$y" ] || continue
-  lang=$(basename "$y" .yaml)
-  [ "$lang" = en ] && continue
+# Step 6, one job per language. A translation file the base ref does not have belongs to the
+# fork: its keys must all match. One the base has (de.yaml of upstream): the keys the fork added
+# must match, upstream's are only counted. Either way, a language with keys of the lot files must
+# have them all. The message count is compared with the English one when the step is reported;
+# the job leaves it in the jobs folder (count.<lang>).
+job_lang() {
+  local y="$1" lang="$2" opt=--strict rep lcount lfail=0
   t=$SECONDS
-  found=1
-  # A translation file the base ref does not have belongs to the fork: its keys must all match.
-  # One the base has (de.yaml of upstream): the keys the fork added must match, upstream's are
-  # only counted. Either way, a language with keys of the lot files must have them all.
-  opt=--strict
   if [ -n "$base" ] && git cat-file -e "$base:$y" 2>/dev/null; then
     git show "$base:$y" >"$OUT/base.$lang.yaml"
     opt="--base=$OUT/base.$lang.yaml"
   fi
-  rep=$(python3 "$ROOT/scripts/i18n-keys.py" "$csv" check "$y" $opt --complete) || { echo "$rep"; fail=1; continue; }
+  rep=$(python3 "$ROOT/scripts/i18n-keys.py" "$csv" check "$y" $opt --complete) || { echo "$rep"; lap "$lang" "$t"; return 1; }
   echo "$rep"
-  case "$rep" in *" keys, 0 for the "*) continue ;; esac
+  case "$rep" in *" keys, 0 for the "*) lap "$lang" "$t"; return 0 ;; esac
   if ! { npx tsp compile src/main.tsp --emit @ebusd/ebus-typespec \
            --option @ebusd/ebus-typespec.withMinMax=true \
            --option "@ebusd/ebus-typespec.translations=$y" --output-dir "$OUT/csv.$lang" >"$OUT/compile.$lang.log" 2>&1 \
          && ! grep -qE '^(warning|error) |Found [0-9]+ (warning|error)' "$OUT/compile.$lang.log"; }; then
-    echo "$lang: FAIL: see out/compile.$lang.log"; tail -5 "$OUT/compile.$lang.log"; fail=1; continue
+    echo "$lang: FAIL: see out/compile.$lang.log"; tail -5 "$OUT/compile.$lang.log"; lap "$lang" "$t"; return 1
   fi
   python3 "$ROOT/scripts/i18n-keys.py" "$csv" compare "$OUT/csv.$lang/@ebusd/ebus-typespec" | sed "s/^/$lang: /"
-  [ "${PIPESTATUS[0]}" -eq 0 ] || fail=1
+  [ "${PIPESTATUS[0]}" -eq 0 ] || lfail=1
   if checkconfig "$OUT/csv.$lang/@ebusd/ebus-typespec" "checkconfig.$lang"; then
     lcount=$(grep -o 'found messages: [0-9]*' "$OUT/checkconfig.$lang.log" | tail -1)
+    printf '%s\n' "$lcount" >"$JOBS_DIR/count.$lang"
+  else echo "$lang: FAIL: see out/checkconfig.$lang.log"; tail -5 "$OUT/checkconfig.$lang.log" 2>/dev/null; lfail=1; fi
+  lap "$lang" "$t"
+  return "$lfail"
+}
+
+# Step 7. Locally, the fixtures are decoded by the binary verified above; a missing one is a failure.
+job_meta() {
+  local mfail=0
+  t=$SECONDS
+  python3 "$ROOT/scripts/hypotheses.py" check || mfail=1
+  python3 "$ROOT/scripts/metadata.py" check metadata/weishaupt.toml "$csv" || mfail=1
+  lap "hypotheses and metadata" "$t"; t=$SECONDS
+  if [ "$mode" = local ]; then ebusd_binary "$RELEASE" >/dev/null
+  else case "$(uname -m)" in arm64|aarch64) EBUSD_BIN="$OUT/ebusd-$RELEASE-aarch64" ;; *) EBUSD_BIN="$OUT/ebusd-$RELEASE-amd64" ;; esac; fi
+  cached_run fixtures "${WB_IN[@]}" -- \
+    python3 "$ROOT/scripts/fixtures.py" check "$ROOT/evidence/fixtures.toml" "$csv" \
+      --sidecar metadata/weishaupt.toml --ebusd "$EBUSD_BIN" --release "$RELEASE" \
+      --examples "src/$LOT" $([ "$mode" = local ] && echo --require-ebusd) || mfail=1
+  lap fixtures "$t"
+  return "$mfail"
+}
+
+start std job_std
+start ext job_ext
+[ "$mode" = local ] && start scan job_scan
+[ "$mode" = local ] && start load job_load
+start hassio job_hassio
+rm -rf "$OUT"/csv.?? "$OUT"/cfg.?? "$OUT"/checkconfig.??.log "$OUT"/base.??.yaml
+langs=""
+for y in src/??.yaml; do
+  [ -f "$y" ] || continue
+  lang=$(basename "$y" .yaml)
+  [ "$lang" = en ] && continue
+  langs="$langs $lang"
+  start "lang_$lang" job_lang "$y" "$lang"
+done
+[ -f metadata/weishaupt.toml ] && start meta job_meta
+
+# Guarantee: the unified CSV tree must load on a standard ebusd that rejects >7-byte IDs.
+# (Each checkconfig job's own lines, then its result, then its time.)
+if finish std >"$JOBS_DIR/std.shown"; then
+  grep -v '^-- ' "$JOBS_DIR/std.shown"
+  scount=$(grep -o 'found messages: [0-9]*' "$OUT/checkconfig-std.log" | tail -1)
+  echo "on $STD_RELEASE: ${scount:-ok}"
+else
+  grep -v '^-- ' "$JOBS_DIR/std.shown"
+  echo "FAIL: CSV tree must load on standard ebusd ($STD_RELEASE) — see out/checkconfig-std.log"; tail -5 "$OUT/checkconfig-std.log" 2>/dev/null; fail=1
+fi
+grep '^-- ' "$JOBS_DIR/std.shown"
+# And on the extension build ($RELEASE).
+if finish ext >"$JOBS_DIR/ext.shown"; then
+  grep -v '^-- ' "$JOBS_DIR/ext.shown"
+  count=$(grep -o 'found messages: [0-9]*' "$OUT/checkconfig.log" | tail -1)
+  echo "on $RELEASE: ${count:-ok}"
+else
+  grep -v '^-- ' "$JOBS_DIR/ext.shown"
+  echo "FAIL: see out/checkconfig.log"; tail -5 "$OUT/checkconfig.log" 2>/dev/null; fail=1
+fi
+grep '^-- ' "$JOBS_DIR/ext.shown"
+if [ "$mode" = local ]; then
+  finish scan || fail=1
+  finish load || fail=1
+else echo "scan selection and plain load: not checked (local mode only)"; fi
+finish hassio || fail=1
+echo "-- 5/7: $((SECONDS - t5)) s"
+
+STEP_NAME=""
+step "6/7 translations"
+for lang in $langs; do
+  finish "lang_$lang" || fail=1
+  if [ -f "$JOBS_DIR/count.$lang" ]; then
+    lcount=$(cat "$JOBS_DIR/count.$lang")
     if [ "$lcount" = "$count" ]; then echo "$lang: ${lcount:-ok}, as in English"
     else echo "$lang: FAIL: ${lcount:-no count}, English has ${count:-none}"; fail=1; fi
-  else echo "$lang: FAIL: see out/checkconfig.$lang.log"; tail -5 "$OUT/checkconfig.$lang.log" 2>/dev/null; fail=1; fi
-  lap "$lang" "$t"
+  fi
 done
-[ "$found" -eq 1 ] || echo "ok (no translation file)"
+[ -n "$langs" ] || echo "ok (no translation file)"
+echo "-- 6/7: $((SECONDS - t5)) s, from the start of step 5 (steps 5 to 7 run at once)"
 
+STEP_NAME=""
 step "7/7 metadata and fixtures (${DEFS_CHANNEL:-stable} channel)"
 if [ -f metadata/weishaupt.toml ]; then
-  t=$SECONDS
-  python3 "$ROOT/scripts/hypotheses.py" check || fail=1
-  python3 "$ROOT/scripts/metadata.py" check metadata/weishaupt.toml "$csv" || fail=1
-  lap "hypotheses and metadata" "$t"; t=$SECONDS
-  case "$(uname -m)" in arm64|aarch64) farch=aarch64 ;; *) farch=amd64 ;; esac
-  # local: the binary step 5 downloaded and verified; a missing one is a failure
-  python3 "$ROOT/scripts/fixtures.py" check "$ROOT/evidence/fixtures.toml" "$csv" \
-    --sidecar metadata/weishaupt.toml --ebusd "$OUT/ebusd-$RELEASE-$farch" --release "$RELEASE" \
-    --examples "src/$LOT" $([ "$mode" = local ] && echo --require-ebusd) || fail=1
-  lap fixtures "$t"
+  finish meta || fail=1
 elif [ "${METADATA:-}" = required ]; then
   echo "FAIL: no metadata/weishaupt.toml on this branch"; fail=1
 else echo "ok (no metadata file on this branch: metadata and fixtures not checked)"; fi
+echo "-- 7/7: $((SECONDS - t5)) s, from the start of step 5"
+STEP_NAME=""
 
 step_end
 lap total "$T_START"
