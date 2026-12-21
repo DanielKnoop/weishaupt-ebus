@@ -36,6 +36,10 @@ runs. Each scan container gets the port Docker chooses, a unique name and the la
 `weishaupt-scancheck.session`, so that two checks running at once (two sessions, two checkouts)
 do not meet; each fixtures run gets a config folder of its own under `out/`.
 
+A check that is stopped (Ctrl-C, SIGTERM, SIGHUP) stops its jobs and what they started; the scan
+check removes its containers, and the next one removes those older than ten minutes that a check
+killed outright left (label `weishaupt-scancheck.started`).
+
 ## Result cache
 
 `scripts/check_cache.py` keeps the result of a run that passed, in `out/check-cache/` of the
@@ -79,8 +83,11 @@ old, and the line `node_modules: reused, installed <date>` says so. `NPM_REUSE=0
 
 | Branch | Before | Empty caches | Second run |
 |---|---|---|---|
-| `weishaupt` (10 scan runs, 3 languages) | 50 s | 14 s | 7 to 9 s |
-| `weishaupt-4.0` (42 scan runs, 5 languages, with the 4.0 workbench) | see the report | 30 s | 11 s |
+| `weishaupt` (10 scan runs, 3 languages) | 50 s (scan check 28 s) | 14 s | 7 to 9 s |
+| `weishaupt-4.0` with the 4.0 workbench (42 scan runs, 5 languages) | 155 s (scan check about 120 s, metadata 11 s) | 26 to 32 s | 11 s |
+
+The `weishaupt` time before was measured while another session's bench ran; on 4.0, the metadata
+check took 11 s because it read the hypothesis records once per entry, now once.
 
 What is left on a second run: the main compile and one compile per language (about 2 s each,
 at once), the hygiene, the copy of the worktree. Caching the compile is possible (its key would be
