@@ -1,7 +1,7 @@
 """A second file of a circuit at the same address, keyed by hardware, that holds part of its
-messages (35.w.fs1.HW0000 beside 35.w.fs1, the remote control WCM-FB): the unkeyed file stays the
-messages' file, the device keeps its one entry, and `subset_files` lists what the keyed file holds and
-writes."""
+messages (ZZ.w.<circuit>.HWxxxx beside ZZ.w.<circuit>, as the remote control WCM-FB's files were until
+4.0.0): the unkeyed file stays the messages' file, the device keeps its one entry, and `subset_files`
+lists what the keyed file holds and writes."""
 import json
 import os
 import subprocess
@@ -31,7 +31,7 @@ class TestFileKeyed(unittest.TestCase):
         for lang, base, keyed in (("en", SAMPLE_CSV_KA, KEYED), ("fr", SAMPLE_CSV_KA_FR, KEYED_FR)):
             tree = os.path.join(self.root, lang)
             write_tree(tree, base)
-            with open(os.path.join(tree, "wolf", "15.w.ka.HW0000.csv"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tree, "wolf", "15.w.ka.HW0102.csv"), "w", encoding="utf-8") as f:
                 f.write(keyed)
             self.trees[lang] = tree
         self.sidecar = os.path.join(self.root, "weishaupt.toml")
@@ -46,7 +46,7 @@ class TestFileKeyed(unittest.TestCase):
         self.assertEqual(problems, [])
         m = msgs["ka/PumpState"]
         self.assertEqual(m["file"], "15.w.ka")
-        self.assertEqual([a["file"] for a in m["also"]], ["15.w.ka.HW0000"])
+        self.assertEqual([a["file"] for a in m["also"]], ["15.w.ka.HW0102"])
         self.assertEqual(msgs["ka/BlockingTime"]["ids"], {"r": "50222500", "w": "50232500"})
 
     def test_subset_files_lists_what_the_keyed_file_holds_and_writes(self):
@@ -61,7 +61,7 @@ class TestFileKeyed(unittest.TestCase):
             data = json.load(f)
         self.assertEqual(data["devices"]["manager"]["circuits"], [{"circuit": "ka", "address": "15", "file": "15.w.ka"}])
         self.assertEqual(data["subset_files"], {
-            "15.w.ka.HW0000": {"circuit": "ka", "address": "15", "holds": ["PumpState"], "writes": []}})
+            "15.w.ka.HW0102": {"circuit": "ka", "address": "15", "holds": ["PumpState"], "writes": []}})
         self.assertEqual(data["messages"]["ka/BlockingTime"]["write"]["risk"], "regulation")
         r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate-schema.py"),
                             os.path.join(SCHEMAS, "metadata.schema.json"), out, "--require-jsonschema"],
@@ -79,20 +79,20 @@ class TestSubsetFiles(unittest.TestCase):
 
     def test_writes_are_those_with_a_write_line_in_the_second_file(self):
         def also(ids):
-            return [{"file": "35.w.fs1.HW0000", "address": "35", "ids": ids}]
+            return [{"file": "35.w.fs1.HW0102", "address": "35", "ids": ids}]
         own = {"file": "35.w.fs1", "address": "35", "ids": {"r": "0"}}
         msgs = {"fs1/A": {"circuit": "fs1", "name": "A", **own, "also": also({"r": "1", "w": "2"})},
                 "fs1/B": {"circuit": "fs1", "name": "B", **own, "also": also({"r": "3"})},
                 "fs1/C": {"circuit": "fs1", "name": "C", **own}}
-        self.assertEqual(md.subset_files(msgs), {"35.w.fs1.HW0000": {
+        self.assertEqual(md.subset_files(msgs), {"35.w.fs1.HW0102": {
             "circuit": "fs1", "address": "35", "holds": ["A", "B"], "writes": ["A"]}})
 
     def test_a_second_file_with_messages_of_its_own(self):
-        # the remote control's file: hidden Fb<name> messages, none of the room unit's
+        # a file for another hardware: messages of its own, none of the unkeyed file's
         msgs = {"fs1/A": {"circuit": "fs1", "name": "A", "file": "35.w.fs1", "address": "35", "ids": {"r": "0", "w": "1"}},
-                "fs1/FbA": {"circuit": "fs1", "name": "FbA", "file": "35.w.fs1.HW0000", "address": "35",
+                "fs1/FbA": {"circuit": "fs1", "name": "FbA", "file": "35.w.fs1.HW0102", "address": "35",
                             "ids": {"r": "2"}}}
-        self.assertEqual(md.subset_files(msgs), {"35.w.fs1.HW0000": {
+        self.assertEqual(md.subset_files(msgs), {"35.w.fs1.HW0102": {
             "circuit": "fs1", "address": "35", "holds": ["FbA"], "writes": []}})
 
     def test_the_broadcast_file_is_no_second_file(self):

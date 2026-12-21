@@ -98,7 +98,7 @@
       "additionalProperties": { "$ref": "#/$defs/curveFormula" }
     },
     "subset_files": {
-      "description": "A second file of a circuit at the same address that holds part of its messages (35.w.fs1.HW0000, the remote control WCM-FB): where ebusd loaded it, a message of the circuit it does not hold is left out on purpose",
+      "description": "A second file of a circuit at the same address that holds part of its messages (keyed by software or hardware, or at another address: fc..wrsol.SW2422): where ebusd loaded it, a message of the circuit it does not hold is left out on purpose",
       "type": "object",
       "additionalProperties": {
         "type": "object",

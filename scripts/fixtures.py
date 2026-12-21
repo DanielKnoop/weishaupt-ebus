@@ -435,7 +435,7 @@ def decode(items, binary, tree):
     bad, left = [], list(items)
     lot = os.path.join(tree, md.LOT)
     names = [n for n in os.listdir(lot) if re.fullmatch(r"..\.w\..*\.csv", n)]
-    # A circuit can have two files at one address (35.w.fs1 and 35.w.fs1.HW0000, one per hardware),
+    # A circuit can have two files at one address (ZZ.w.<circuit> and ZZ.w.<circuit>.HWxxxx, one per hardware),
     # the second with part of the messages of the first: a reading goes to a set whose file of its
     # circuit has its message, of the same kind (read, write or passive).
     held = {}

@@ -164,8 +164,8 @@ def subset_files(msgs):
     """The second files of a circuit that hold part of its messages: file -> circuit, address,
     the names it holds and those it writes. A second file is any file of the circuit but the one
     of its first message: one that repeats messages of the first (`also`, as the WRSol's at
-    `fc`), or one with messages of its own (35.w.fs1.HW0000, the remote control WCM-FB beside
-    35.w.fs1, whose messages are the hidden Fb<name> hypotheses). A second file with every message
+    `fc`), or one with messages of its own (as the remote control WCM-FB's files beside 35.w.fs1
+    and 75.w.fs2 were until 4.0.0, which hold its hypotheses by a hardware condition). A second file with every message
     of its circuit is not listed, nor a file that is no device file of the circuit (`broadcast`,
     where a message of `ka` is defined). A top-level key, so that a consumer of `devices` before
     it reads the file unchanged."""
@@ -195,8 +195,8 @@ def subset_files(msgs):
 def read_tree(tree):
     """Messages of the lot files: {key: message}, key = <circuit>/<name>, in file order.
     The read and the write line of a setting are one message."""
-    # A file keyed by software or hardware (35.w.fs1.HW0000) after the file of its circuit
-    # without a key (35.w.fs1), which then gives the message its address, file and IDs.
+    # A file keyed by software or hardware (ZZ.w.<circuit>.HWxxxx) after the file of its circuit
+    # without a key (ZZ.w.<circuit>), which then gives the message its address, file and IDs.
     files = sorted(glob.glob(os.path.join(tree, LOT, "??.w.*.csv")),
                    key=lambda f: (os.path.basename(f).split(".")[:3], os.path.basename(f).count("."), f))
     if not files:

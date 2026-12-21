@@ -3,8 +3,10 @@
 ## What
 
 Which messages of the room-unit files `35.w.fs1` and `75.w.fs2` also fit a remote control WCM-FB
-(software `26xx`), and how ebusd can load a file of its own for it. The basis of the files
-`35.w.fs1.HW0000` and `75.w.fs2.HW0000` of the configuration fork, and of the comparisons in
+(software `26xx`), and how ebusd can tell it from an FS 2.0 room unit. The basis of the remote
+control's hypotheses in `35.w.fs1` and `75.w.fs2` of the configuration fork (from 4.0.0 on the
+condition that the scan answer gives hardware `0000`; up to 4.0.0-rc.3 in files of their own,
+keyed `HW0000`), and of the comparisons in
 [file-layout-proposal.md](../docs/file-layout-proposal.md). **Nothing was read on a remote
 control.** The register list is the vendor service tool's, not a bus read.
 
@@ -34,7 +36,9 @@ control.** The register list is the vendor service tool's, not a bus read.
      longer name wins.
 
    So a file `35.w.fs1.HW0000` matches a remote control (hardware `00 00`) and wins over
-   `35.w.fs1`, while an FS 2.0 unit (hardware `ff ff`, 65535) matches only `35.w.fs1`.
+   `35.w.fs1`, while an FS 2.0 unit (hardware `ff ff`, 65535) matches only `35.w.fs1` (the
+   layout up to 4.0.0-rc.3). A message condition on the scan's hardware (`[id_hw=0]`, from
+   4.0.0) compares the same value: met for `00 00`, not for `ff ff`.
 
 ## Equipment
 
@@ -54,7 +58,7 @@ Every FS 2.0 room unit and module on record answers hardware `ff ff` (`2724`, `2
 
 ## Result
 
-**Kept** in `35.w.fs1.HW0000` (120 messages) and `75.w.fs2.HW0000` (120): `HeatDemandTemp` (2,
+**Kept** as hypotheses of the remote control, 120 in `35.w.fs1` and 120 in `75.w.fs2`: `HeatDemandTemp` (2,
 `UIN` tenths in our file and on the form), `OutsideMixedTemp` (2586), `DHWLegionellaDay` (257),
 the settings `RoomNormalTemp` (5), `RoomSetbackTemp` (8), `RoomFrostProtectionTemp` (2580),
 `GradientCurve` (270), `SummerWinterChangeOverTemp` (278), `SupplyMaxTemp` (40),
@@ -62,14 +66,18 @@ the settings `RoomNormalTemp` (5), `RoomSetbackTemp` (8), `RoomFrostProtectionTe
 `HolidayEndDay` / `Month` (286, 287), and every weekly-program slot of the two files.
 
 **All read only.** The room-unit files write these settings and (`fs1`) the program slots; the
-`HW0000` files read each with its precomputed checksum (`@ext`, the bytes of the room-unit
-file's read line) and have no write line. A write enters there only with a remote control's
+remote control's hypotheses read each with its precomputed checksum (`@ext`, the bytes of the
+room-unit file's read line) and have no write line. A write enters there only with a remote control's
 answer on record.
 
 **In 4.0.0 (owner's decision, 2026-12-20, "Variante 09 02").** A remote control keeps what it
-sees today: `35.w.fs1.HW0000` / `75.w.fs2.HW0000` first hold every message of `35.w.fs1` /
-`75.w.fs2` unchanged, writes included (the compiled lines are the same as the room-unit file's).
-The 120 registers above follow as hypotheses: each read with the service `09 02` (the one the
+sees today: every message of `35.w.fs1` / `75.w.fs2`, writes included. Up to 4.0.0-rc.3 that was
+a copy of each file keyed `HW0000`; from 4.0.0 (owner, 2026-12-21) the remote control loads the
+room-unit file itself, as an FS 2.0 does, and the 120 registers above are messages of that file
+on the condition that the scan answer gives hardware `0000` (ebusd v26.1, stock and fork, in scan
+mode with injected answers: an FS 2.0 lists none of them without `find -a`, a remote control all
+120; the workbench's scan-selection check and test bench assert both). The registers are
+hypotheses: each read with the service `09 02` (the one the
 third-party record gives for the `26xx` units, below, "Not verified"), named `Fb<name>` (the
 room-unit message's name with `Fb` in front), read only, at the ebusd level `NOT_YET_CONFIRMED`,
 so that only a client granted that level sees it. `09 02` is another ID than the public `50 22`

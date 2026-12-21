@@ -124,10 +124,12 @@ the device lists the first file only. When the second file lacks messages of the
 its comparison with `find -f`, and its entities are gone on that installation. A setting not in
 `writes` is not offered for writing: ebusd has no write line for it, and refuses a write. In
 4.0.0 one file is listed: the WRSol's at `fc` (`fc..wrsol.SW2422`), which lacks `CollectorPower`.
-The remote-control files `35.w.fs1.HW0000` / `75.w.fs2.HW0000` (WCM-FB, software 26xx, hardware
-`00 00`; the FS 2.0 room unit, hardware `ff ff`, keeps `35.w.fs1` / `75.w.fs2`) hold every
-message of their circuit, plus hidden hypotheses of their own (`Fb<name>`, status `hypothesis`,
-level `NOT_YET_CONFIRMED`), so they are not listed. `subset_files` is a top-level key, so a
+The remote control WCM-FB (software 26xx, hardware `00 00`) has no file of its own: ebusd loads
+`35.w.fs1` / `75.w.fs2` for it as for the FS 2.0 room unit (hardware `ff ff`), and its hidden
+hypotheses (`Fb<name>`, status `hypothesis`, level `NOT_YET_CONFIRMED`) are messages of that
+file on the condition that the scan answer gives hardware `0000`: ebusd lists them (`find`, without
+`-a`) only for a remote control. A consumer tells the two by the hardware of the scan answer in
+`info`, not by the file name. `subset_files` is a top-level key, so a
 consumer that does not know it reads the rest of the file as before; the schema lists it.
 
 Devices of one type share their names: a message name (and a field name in it) has one label

@@ -1,7 +1,10 @@
 # Definition files by device family: what ebusd can separate, and a proposal
 
 Status: proposal, 2026-12-18. Prototype on the local fork branch `file-layout` (one commit on
-top of the 3.8.0 preparation, not pushed). The owner decides what goes into a release.
+top of the 3.8.0 preparation, not pushed). The owner decides what goes into a release. Update
+2026-12-21: from 4.0.0 the remote control WCM-FB has no file of its own; its hypotheses are in
+`35.w.fs1` / `75.w.fs2` on a hardware condition ([typespec-decorators.md](typespec-decorators.md)).
+The `HW0000` files below are the layout up to 4.0.0-rc.3.
 
 Source: the vendor tool's bus scan ([vendor-tool-bus-scan.md](../evidence/vendor-tool-bus-scan.md),
 workbench branch `vendor-tool-bus-scan`) and its register catalogue

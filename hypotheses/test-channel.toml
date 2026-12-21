@@ -927,7 +927,8 @@ compare = { what = "the same value on the boiler display or in the vendor tool a
 targets = { devices = ["WTC-A with the gas automat 12.xx (board 366)"], software = ["1200"], note = "a read of this automat by its owner settles it; reports through the add-on's GitHub report" }
 # --- batch 5 (2026-12-20): remote controls WCM-FB, the room-unit registers their vendor form
 # shows with the same type and factor, read at 35 / 75 with the service 09 02 under the names
-# Fb<name>, in the files keyed by hardware 0000 (beside every public room-unit message, unchanged).
+# Fb<name>, in the room-unit files on the condition hardware 0000 (from 4.0.0; before, in files of
+# their own keyed by hardware 0000).
 # No remote control was read: no answer of one is on record (owner, 2026-12-20, "Variante 09 02").
 
 [[hypothesis]]
@@ -948,7 +949,7 @@ sources = [
 expect = { range = [0.0, 90.0], unit = "°C", note = "plausible range, the form gives none" }
 compare = { what = "Requested flow temperature, as the remote control shows it", level = "display", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h301"
@@ -968,7 +969,7 @@ sources = [
 expect = { range = [-30.0, 45.0], unit = "°C", note = "plausible range, the form gives none" }
 compare = { what = "Outside temperature, mixed, as the remote control shows it", level = "display", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h302"
@@ -988,7 +989,7 @@ sources = [
 expect = { values = { "0" = "off", "1" = "Monday", "2" = "Tuesday", "3" = "Wednesday", "4" = "Thursday", "5" = "Friday", "6" = "Saturday", "7" = "Sunday", "8" = "daily" } }
 compare = { what = "Legionella day (stored), as the remote control shows it", level = "installer", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h303"
@@ -1008,7 +1009,7 @@ sources = [
 expect = { range = [5.0, 35.0], unit = "°C" }
 compare = { what = "Normal room temperature, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h304"
@@ -1028,7 +1029,7 @@ sources = [
 expect = { range = [5.0, 35.0], unit = "°C" }
 compare = { what = "Setback room temperature, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h305"
@@ -1048,7 +1049,7 @@ sources = [
 expect = { range = [5.0, 35.0], unit = "°C" }
 compare = { what = "Frost protection room temperature, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h306"
@@ -1068,7 +1069,7 @@ sources = [
 expect = { range = [2.5, 40.0] }
 compare = { what = "Heating curve gradient, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h307"
@@ -1088,7 +1089,7 @@ sources = [
 expect = { range = [8.0, 30.0], unit = "°C" }
 compare = { what = "Summer / winter changeover, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h308"
@@ -1108,7 +1109,7 @@ sources = [
 expect = { range = [8.0, 85.0], unit = "°C" }
 compare = { what = "Maximum flow temperature, as the remote control shows it", level = "installer", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h309"
@@ -1128,7 +1129,7 @@ sources = [
 expect = { range = [8.0, 85.0], unit = "°C" }
 compare = { what = "Minimum flow temperature, as the remote control shows it", level = "installer", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h310"
@@ -1148,7 +1149,7 @@ sources = [
 expect = { range = [8.0, 80.0], unit = "°C" }
 compare = { what = "Hot water setpoint, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h311"
@@ -1168,7 +1169,7 @@ sources = [
 expect = { values = { "32 items, index" = "value: 01 … 31" } }
 compare = { what = "Holiday start day, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h312"
@@ -1188,7 +1189,7 @@ sources = [
 expect = { values = { "13 items, index" = "value: Jan … Dec" } }
 compare = { what = "Holiday start month, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h313"
@@ -1208,7 +1209,7 @@ sources = [
 expect = { values = { "32 items, index" = "value: 01 … 31" } }
 compare = { what = "Holiday end day, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h314"
@@ -1228,7 +1229,7 @@ sources = [
 expect = { values = { "13 items, index" = "value: Jan … Dec" } }
 compare = { what = "Holiday end month, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h315"
@@ -1248,7 +1249,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Monday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h316"
@@ -1268,7 +1269,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Monday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h317"
@@ -1288,7 +1289,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Monday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h318"
@@ -1308,7 +1309,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Tuesday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h319"
@@ -1328,7 +1329,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Tuesday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h320"
@@ -1348,7 +1349,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Tuesday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h321"
@@ -1368,7 +1369,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Wednesday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h322"
@@ -1388,7 +1389,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Wednesday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h323"
@@ -1408,7 +1409,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Wednesday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h324"
@@ -1428,7 +1429,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Thursday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h325"
@@ -1448,7 +1449,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Thursday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h326"
@@ -1468,7 +1469,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Thursday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h327"
@@ -1488,7 +1489,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Friday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h328"
@@ -1508,7 +1509,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Friday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h329"
@@ -1528,7 +1529,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Friday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h330"
@@ -1548,7 +1549,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Saturday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h331"
@@ -1568,7 +1569,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Saturday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h332"
@@ -1588,7 +1589,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Saturday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h333"
@@ -1608,7 +1609,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Sunday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h334"
@@ -1628,7 +1629,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Sunday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h335"
@@ -1648,7 +1649,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 1, Sunday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h336"
@@ -1668,7 +1669,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Monday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h337"
@@ -1688,7 +1689,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Monday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h338"
@@ -1708,7 +1709,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Monday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h339"
@@ -1728,7 +1729,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Tuesday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h340"
@@ -1748,7 +1749,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Tuesday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h341"
@@ -1768,7 +1769,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Tuesday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h342"
@@ -1788,7 +1789,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Wednesday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h343"
@@ -1808,7 +1809,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Wednesday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h344"
@@ -1828,7 +1829,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Wednesday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h345"
@@ -1848,7 +1849,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Thursday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h346"
@@ -1868,7 +1869,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Thursday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h347"
@@ -1888,7 +1889,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Thursday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h348"
@@ -1908,7 +1909,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Friday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h349"
@@ -1928,7 +1929,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Friday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h350"
@@ -1948,7 +1949,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Friday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h351"
@@ -1968,7 +1969,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Saturday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h352"
@@ -1988,7 +1989,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Saturday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h353"
@@ -2008,7 +2009,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Saturday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h354"
@@ -2028,7 +2029,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Sunday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h355"
@@ -2048,7 +2049,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Sunday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h356"
@@ -2068,7 +2069,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 2, Sunday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h357"
@@ -2088,7 +2089,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Monday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h358"
@@ -2108,7 +2109,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Monday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h359"
@@ -2128,7 +2129,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Monday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h360"
@@ -2148,7 +2149,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Tuesday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h361"
@@ -2168,7 +2169,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Tuesday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h362"
@@ -2188,7 +2189,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Tuesday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h363"
@@ -2208,7 +2209,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Wednesday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h364"
@@ -2228,7 +2229,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Wednesday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h365"
@@ -2248,7 +2249,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Wednesday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h366"
@@ -2268,7 +2269,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Thursday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h367"
@@ -2288,7 +2289,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Thursday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h368"
@@ -2308,7 +2309,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Thursday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h369"
@@ -2328,7 +2329,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Friday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h370"
@@ -2348,7 +2349,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Friday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h371"
@@ -2368,7 +2369,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Friday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h372"
@@ -2388,7 +2389,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Saturday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h373"
@@ -2408,7 +2409,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Saturday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h374"
@@ -2428,7 +2429,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Saturday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h375"
@@ -2448,7 +2449,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Sunday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h376"
@@ -2468,7 +2469,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Sunday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h377"
@@ -2488,7 +2489,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Heating program 3, Sunday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h378"
@@ -2508,7 +2509,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Monday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h379"
@@ -2528,7 +2529,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Monday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h380"
@@ -2548,7 +2549,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Monday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h381"
@@ -2568,7 +2569,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Tuesday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h382"
@@ -2588,7 +2589,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Tuesday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h383"
@@ -2608,7 +2609,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Tuesday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h384"
@@ -2628,7 +2629,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Wednesday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h385"
@@ -2648,7 +2649,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Wednesday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h386"
@@ -2668,7 +2669,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Wednesday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h387"
@@ -2688,7 +2689,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Thursday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h388"
@@ -2708,7 +2709,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Thursday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h389"
@@ -2728,7 +2729,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Thursday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h390"
@@ -2748,7 +2749,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Friday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h391"
@@ -2768,7 +2769,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Friday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h392"
@@ -2788,7 +2789,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Friday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h393"
@@ -2808,7 +2809,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Saturday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h394"
@@ -2828,7 +2829,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Saturday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h395"
@@ -2848,7 +2849,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Saturday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h396"
@@ -2868,7 +2869,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Sunday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h397"
@@ -2888,7 +2889,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Sunday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h398"
@@ -2908,7 +2909,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored hot water program, Sunday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h399"
@@ -2928,7 +2929,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Monday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h400"
@@ -2948,7 +2949,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Monday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h401"
@@ -2968,7 +2969,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Monday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h402"
@@ -2988,7 +2989,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Tuesday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h403"
@@ -3008,7 +3009,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Tuesday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h404"
@@ -3028,7 +3029,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Tuesday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h405"
@@ -3048,7 +3049,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Wednesday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h406"
@@ -3068,7 +3069,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Wednesday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h407"
@@ -3088,7 +3089,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Wednesday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h408"
@@ -3108,7 +3109,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Thursday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h409"
@@ -3128,7 +3129,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Thursday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h410"
@@ -3148,7 +3149,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Thursday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h411"
@@ -3168,7 +3169,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Friday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h412"
@@ -3188,7 +3189,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Friday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h413"
@@ -3208,7 +3209,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Friday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h414"
@@ -3228,7 +3229,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Saturday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h415"
@@ -3248,7 +3249,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Saturday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h416"
@@ -3268,7 +3269,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Saturday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h417"
@@ -3288,7 +3289,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Sunday slot 1, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h418"
@@ -3308,7 +3309,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Sunday slot 2, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
 
 [[hypothesis]]
 id = "h419"
@@ -3328,4 +3329,4 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, times of day in quarter hours" }
 compare = { what = "Stored circulation program, Sunday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
-note = "Remote-control files 35.w.fs1.HW0000 / 75.w.fs2.HW0000, after the public room-unit messages (evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
