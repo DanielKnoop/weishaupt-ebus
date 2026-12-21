@@ -16,7 +16,8 @@
 #
 # Last, the test bench (scripts/bench.sh, docs/bench.md) runs the installations of bench/profiles/
 # end to end on the English archive, with stock ebusd and the fork's build: a failure means the
-# archives are not to be published.
+# archives are not to be published. Always the full bench; a run that passed on the same CSV tree
+# (BENCH=full scripts/integrate.sh before) is reported as cached, BENCH_CACHE=0 runs it again.
 #
 # RELEASE_LANGS  languages with an archive of their own (default: fr de nl; empty: English only)
 # BENCH=0        skip the test bench (for a trial build only)

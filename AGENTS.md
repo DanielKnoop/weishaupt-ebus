@@ -80,7 +80,9 @@ as to a definition.
    worktree) and `python3 -m unittest discover -s tests -v` when workbench scripts or schemas
    change. Fix until clean. `BENCH=1 scripts/integrate.sh` adds the test bench
    (`docs/bench.md`): the installations of `bench/profiles/` run end to end on a simulated bus,
-   with stock and fork ebusd; `scripts/release.sh` runs it on the archive before any release.
+   with stock and fork ebusd, those the changed CSV files can reach (`BENCH=full`: all);
+   `scripts/release.sh` runs it in full on the archive before any release (runs that passed on
+   the same tree are cached).
    A new installation met in the field (a contributor's scan and reads, an installation report)
    gets a profile there, its bytes cited from its evidence record.
 5. Update `docs/plan.md` (and `CHANGELOG.md` on release) in the same session.

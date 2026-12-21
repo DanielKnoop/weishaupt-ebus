@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import busim  # noqa: E402
 import bench  # noqa: E402
+import bench_cache  # noqa: E402
 
 PROFILES = sorted(glob.glob(os.path.join(ROOT, "bench", "profiles", "*.toml")))
 
@@ -340,6 +341,170 @@ class Cleanup(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             bench._exit_on_signal(15, None)
         self.assertEqual(e.exception.code, 143)
+
+
+class Cache(unittest.TestCase):
+    """Result cache: the key of a run, what is stored, what a release archive hashes to."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        patcher = mock.patch.dict(os.environ, {"BENCH_CACHE_DIR": os.path.join(self.tmp.name, "cache")})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def write(self, root, files):
+        for rel, text in files.items():
+            os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+            with open(os.path.join(root, rel), "w") as f:
+                f.write(text)
+
+    def test_archive_and_compiled_tree_hash_the_same(self):
+        # out/cfg (lot as wolf/) and the archive made from it (kromschroeder/, notice, sums)
+        csv = {"broadcast.csv": "b", "wolf/08.w.ob.HW5103.csv": "x", "tem/15..wrsol.SW2522.csv": "t"}
+        compiled = os.path.join(self.tmp.name, "cfg")
+        self.write(compiled, csv)
+        archive = os.path.join(self.tmp.name, "rel", "weishaupt-ebusd-config-1.0.0")
+        self.write(archive, {"broadcast.csv": "b", "kromschroeder/08.w.ob.HW5103.csv": "x",
+                             "tem/15..wrsol.SW2522.csv": "t", "README.md": "n", "sha256sums.txt": "s"})
+        with tempfile.TemporaryDirectory() as into:
+            tree = bench.unpack(compiled, into)
+            self.assertEqual(bench_cache.manifest_hash(bench_cache.tree_manifest(tree)),
+                             bench_cache.manifest_hash(bench_cache.tree_manifest(archive)))
+        self.write(archive, {"kromschroeder/08.w.ob.HW5103.csv": "y"})
+        self.assertNotEqual(bench_cache.manifest_hash(bench_cache.tree_manifest(archive)),
+                            bench_cache.manifest_hash({"broadcast.csv": "b"}))
+
+    def test_key_changes_with_each_part(self):
+        prof = write_profile("name = 'k'\n")
+        args = (prof, 1, "image sha256:a", "code", "fixtures")
+        key = bench_cache.base_key(*args)
+        for i, other in ((1, 2), (2, "image sha256:b"), (3, "code2"), (4, "fixtures2")):
+            changed = list(args)
+            changed[i] = other
+            self.assertNotEqual(bench_cache.base_key(*changed), key)
+        with open(prof, "a") as f:
+            f.write("# changed\n")
+        self.assertNotEqual(bench_cache.base_key(*args), key)
+
+    def test_only_a_passing_run_is_stored(self):
+        bench_cache.store("b", "t", {"a.csv": "1"}, {"problems": ["address 08: no file loaded"]})
+        self.assertIsNone(bench_cache.lookup("b", "t"))
+        bench_cache.store("b", "t", {"a.csv": "1"}, {"problems": [], "skipped": "not affected"})
+        self.assertIsNone(bench_cache.lookup("b", "t"))
+        bench_cache.store("b", "t", {"a.csv": "1"}, {"problems": [], "reads": 3})
+        self.assertEqual(bench_cache.lookup("b", "t")["result"]["reads"], 3)
+        self.assertIsNone(bench_cache.lookup("b", "other tree"))
+        self.assertEqual(bench_cache.last_pass("b")["manifest"], {"a.csv": "1"})
+        self.assertIsNone(bench_cache.last_pass("other base"))
+
+    def test_no_identity_without_the_image(self):
+        no = mock.Mock(returncode=1, stdout="")
+        self.assertIsNone(bench_cache.ebusd_identity("stock", "img", None, run=lambda *a, **k: no))
+        yes = mock.Mock(returncode=0, stdout="sha256:abc\n")
+        self.assertEqual(bench_cache.ebusd_identity("stock", "img", None, run=lambda *a, **k: yes),
+                         "image sha256:abc")
+
+
+class Selection(unittest.TestCase):
+    """--select affected: which changed files can reach a run."""
+
+    def test_a_scan_file_reaches_only_its_address(self):
+        changes = ["kromschroeder/51.w.em2.csv", "tem/15..wrsol.SW2522.csv"]
+        self.assertEqual(bench_cache.affected(changes, {"08", "35", "f1"}), [])
+        self.assertEqual(bench_cache.affected(changes, {"08", "51"}), ["kromschroeder/51.w.em2.csv"])
+        self.assertEqual(bench_cache.affected(changes, {"15"}), ["tem/15..wrsol.SW2522.csv"])
+
+    def test_other_files_reach_every_run(self):
+        for path in ("broadcast.csv", "kromschroeder/_templates.csv", "memory.csv"):
+            self.assertEqual(bench_cache.affected([path], set()), [path])
+
+    def test_added_and_removed_files_count(self):
+        old, new = {"a.csv": "1", "x/08.y.csv": "2"}, {"a.csv": "1", "x/f6.z.csv": "3"}
+        self.assertEqual(bench_cache.changed_files(old, new), ["x/08.y.csv", "x/f6.z.csv"])
+        self.assertEqual(bench_cache.affected(bench_cache.changed_files(old, new), {"f6"}), ["x/f6.z.csv"])
+
+    def test_profile_addresses(self):
+        path = write_profile("""
+name = "t"
+[[device]]
+slave = "08"
+ident = "0a 50 57 23 20 20 20 05 20 51 03"
+[[traffic]]
+telegram = "f1fe500a0101"
+[[run]]
+scan = "06"
+[run.files]
+"75" = ""
+""")
+        p = busim.Profile(path)
+        p.traffic = [(20, 2, [0xF1, 0xFE, 0x50, 0x0A], "t")]
+        self.assertEqual(bench_cache.profile_addresses(p, p.doc["run"][0]),
+                         {"08", "03", "f1", "fe", "f6", "06", "75"})
+
+
+class EarlySettle(unittest.TestCase):
+    """settle's early stop: only for runs whose every expectation shows up."""
+
+    class P:
+        traffic = [(20, 2, [], "a"), (600, 8, [], "b")]
+
+    def test_runs_that_keep_the_minimum(self):
+        for run in ({}, {"files": {"08": ""}}, {"files": {"08": "k/08.csv", "f6": ""}},
+                    {"files": {"08": "k/08.csv"}, "status": {"message": ""}}):
+            with self.subTest(run):
+                self.assertIsNone(bench.early_stop(self.P(), run))
+
+    def test_not_before_the_last_first_telegram(self):
+        not_before, _ = bench.early_stop(self.P(), {"files": {"08": "k/08.csv"}})
+        self.assertEqual(not_before, 13)
+        P = type("P", (), {"traffic": [(60, 42, [], "late")]})
+        self.assertEqual(bench.early_stop(P(), {"files": {"08": "k/08.csv"}})[0], 25)
+
+    def test_check_needs_files_scan_and_status(self):
+        _, check = bench.early_stop(self.P(), {"files": {"08": "k/08.csv"}, "scanned": {"15": "TEM"},
+                                               "status": {"message": "ob/Status"}})
+        ebusd = mock.Mock()
+        ebusd.ask.return_value = "ob Status = 1"
+        both = {"08": 'scanned "MF=Kromschroeder;ID=W"; loaded "k/08.csv"', "15": 'scanned "MF=TEM;ID=x"'}
+        self.assertTrue(check(ebusd, both))
+        self.assertFalse(check(ebusd, {"08": both["08"]}))
+        self.assertFalse(check(ebusd, dict(both, **{"08": 'scanned "MF=K"'})))
+        ebusd.ask.return_value = "ob Status = no data stored"
+        self.assertFalse(check(ebusd, both))
+
+    def test_settle_stops_early_when_the_check_holds(self):
+        ebusd = mock.Mock()
+        ebusd.ask.return_value = 'address 08: slave, scanned "MF=K"; loaded "k/08.csv"'
+        clock = iter(range(0, 1000, 1))
+        with mock.patch.object(bench.time, "monotonic", lambda: next(clock)), \
+                mock.patch.object(bench.time, "sleep", lambda s: None):
+            addrs = bench.settle(ebusd, {"08": "k/08.csv"}, early=(0, lambda e, a: True))
+        self.assertIn("08", addrs)
+        self.assertLess(ebusd.ask.call_count, 8)  # well before the 25 s minimum
+
+
+class Parallel(unittest.TestCase):
+    def test_default_jobs(self):
+        with mock.patch.dict(os.environ, {"BENCH_JOBS": "3"}):
+            self.assertEqual(bench.default_jobs(), 3)
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("BENCH_JOBS", None)
+            with mock.patch.object(bench.os, "cpu_count", lambda: 32):
+                self.assertEqual(bench.default_jobs(), 6)
+            with mock.patch.object(bench.os, "cpu_count", lambda: 2):
+                self.assertEqual(bench.default_jobs(), 1)
+
+    def test_cached_line_says_so(self):
+        line = bench.summary_lines("p / run 1", {"files": {"08": "x"}, "reads": 2, "problems": [],
+                                                 "seconds": 30}, {}, cached="2026-12-21 10:00:00")[0]
+        self.assertTrue(line.startswith("ok   p / run 1"))
+        self.assertIn("[cached: passed 2026-12-21 10:00:00, not run again]", line)
+        self.assertNotIn("30 s", line)
+
+    def test_log_names_carry_the_build(self):
+        self.assertEqual(bench.build_tag("stock"), "stock")
+        self.assertEqual(bench.build_tag("/x/ebusd-v26.1 test"), "ebusd-v26.1_test")
 
 
 if __name__ == "__main__":
