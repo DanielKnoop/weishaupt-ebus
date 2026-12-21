@@ -39,19 +39,28 @@ with each value those conditions test, as another answer at its address: the sam
 loaded, and the messages of that condition must be available (ebusd's `find`, every level) exactly
 where the answer matches it.
 
+The runs go through a pool (CHECK_JOBS at a time, default the number of processors, at most 8);
+the problems are reported in the order of the runs. Each container gets a port Docker chooses and
+a unique name with the label weishaupt-scancheck.session, so that two checks running at once do
+not meet; the containers of a check that is stopped (SIGTERM, SIGHUP) are removed.
+
 Nothing is sent to a bus.
 """
 import argparse
+import concurrent.futures
 import csv
 import itertools
 import os
 import re
 import shutil
+import signal
 import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import uuid
 
 NAME = re.compile(r"(?P<zz>[0-9a-f]{2})\.w\.(?P<circuit>[^.]+)(?:\.SW(?P<sw>\d{4}))?(?:\.HW(?P<hw>\d{4}))?\.csv")
 # Any scan file: ZZ.<ID>.<circuit>[.SWxxxx][.HWxxxx].csv (ID empty: every ID).
@@ -289,10 +298,48 @@ def ask(sock, command):
     return data.decode(errors="replace").strip()
 
 
+SESSION_LABEL = "weishaupt-scancheck.session"
+SESSION = uuid.uuid4().hex[:12]
+_ports_lock = threading.Lock()
+_ports_used = set()
+
+
 def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    """A free local port for a native ebusd, never the same twice in this process."""
+    with _ports_lock:
+        while True:
+            with socket.socket() as s:
+                s.bind(("127.0.0.1", 0))
+                port = s.getsockname()[1]
+            if port not in _ports_used:
+                _ports_used.add(port)
+                return port
+
+
+def docker_port(name, p):
+    """The local port Docker gave the container's 8888, or None once the container is gone."""
+    for _ in range(120):
+        if p.poll() is not None:
+            return None
+        q = subprocess.run(["docker", "port", name, "8888/tcp"], capture_output=True, text=True)
+        m = re.search(r"127\.0\.0\.1:(\d+)", q.stdout)
+        if m:
+            return int(m.group(1))
+        time.sleep(0.25)
+    return None
+
+
+def remove_session_containers():
+    p = subprocess.run(["docker", "ps", "-aq", "--filter", f"label={SESSION_LABEL}={SESSION}"],
+                       capture_output=True, text=True)
+    ids = p.stdout.split()
+    if ids:
+        subprocess.run(["docker", "rm", "-f", *ids], capture_output=True)
+
+
+def _exit_on_signal(signum, _frame):
+    remove_session_containers()
+    sys.exit(128 + signum)
 
 
 def run(binary, cfg, injects, queries=None):
@@ -300,18 +347,24 @@ def run(binary, cfg, injects, queries=None):
     broadcast once the files are loaded. Returns (log, circuit/name of the message holding it, and
     the answers to `queries`: {key: command})."""
     opts = ["-f", "--scanconfig", "-d", "/dev/null", "--enablehex", "--log=all:notice", "--inject"]
-    port = free_port()
+    name = None
     if sys.platform.startswith("linux") and os.access(binary, os.X_OK):
+        port = free_port()
         cmd = [binary, f"--configpath={cfg}", f"--port={port}"] + opts
     else:
-        cmd = ["docker", "run", "--rm", "-p", f"127.0.0.1:{port}:8888", "-v", f"{os.path.abspath(binary)}:/ebusd:ro",
+        port = None
+        name = f"scancheck-{SESSION}-{uuid.uuid4().hex[:8]}"
+        cmd = ["docker", "run", "--rm", "--name", name, "--label", f"{SESSION_LABEL}={SESSION}",
+               "-p", "127.0.0.1::8888", "-v", f"{os.path.abspath(binary)}:/ebusd:ro",
                "-v", f"{cfg}:/cfg:ro", "debian:trixie-slim", "/ebusd", "--configpath=/cfg"] + opts
     with tempfile.TemporaryFile("w+") as log:
         p = subprocess.Popen(cmd + injects, stdout=log, stderr=subprocess.STDOUT, text=True)
         holder, answers = None, {}
         try:
+            if name:
+                port = docker_port(name, p)
             sock = None
-            for _ in range(60):
+            for _ in range(60 if port else 0):
                 try:
                     sock = socket.create_connection(("127.0.0.1", port), timeout=10)
                     if ask(sock, "info").startswith("version"):
@@ -336,6 +389,9 @@ def run(binary, cfg, injects, queries=None):
                 p.wait(timeout=30)
             except subprocess.TimeoutExpired:
                 p.kill()
+                p.wait()
+            if name:
+                subprocess.run(["docker", "rm", "-f", name], capture_output=True)
         log.seek(0)
         return log.read(), holder, answers
 
@@ -366,8 +422,16 @@ def problems(log, cfg, picked, label):
     return bad
 
 
-def check(tree, binary, lot="wolf"):
+def default_jobs():
+    try:
+        return max(1, int(os.environ.get("CHECK_JOBS", "")))
+    except ValueError:
+        return min(8, os.cpu_count() or 2)
+
+
+def check(tree, binary, lot="wolf", jobs=None):
     """Returns (number of runs, problems)."""
+    jobs = jobs or default_jobs()
     try:
         files = lot_files(os.path.join(tree, lot))
     except ValueError as err:
@@ -386,40 +450,50 @@ def check(tree, binary, lot="wolf"):
         shutil.copytree(os.path.join(tree, lot), os.path.join(cfg, LOT_FOLDER))
         for folder in sorted({o[0] for o in own}):
             shutil.copytree(os.path.join(tree, folder), os.path.join(cfg, folder))
+        # The runs: (label, injects, files that must load, files the status holder follows).
+        runs = []
         for folder, name, zz, ident, sw, hw in own:
             # One run per own file: its scan answer, the first combination of the lot at the other
             # addresses (a device of another manufacturer takes its address).
-            n += 1
             label = f"{folder}/{name}"
             if folder not in codes:
-                bad.append(f"{label}: no manufacturer named {folder} in broadcast.csv, scan answer unknown")
+                runs.append((label, None, None, None, None, None))
                 continue
             pick = {a: f for a, f in next(combinations(files), {}).items() if a != zz}
             injects = [f"ff{a}070400/{answer(s, h)}" for a, (_, s, h, _) in pick.items()]
             injects.append(f"ff{zz}070400/{answer(sw, hw, codes[folder], ident or '00000')}")
-            log, holder, _ = run(binary, cfg, injects)
-            bad += problems(log, cfg, [f"{LOT_FOLDER}/{f[0]}" for f in pick.values()] + [label], label)
-            want = expected_status(statuses, {f[0] for f in pick.values()})
-            if holder != [want]:
-                bad.append(f"{label}: the status broadcast from f1 goes to {', '.join(holder or ['nothing'])}, "
-                           f"expected {want}")
+            runs.append((label, injects, [f"{LOT_FOLDER}/{f[0]}" for f in pick.values()] + [label],
+                         {f[0] for f in pick.values()}, None, None))
         for combo in combinations(files):
             for k in range(len(optional) + 1):
                 for left_out in itertools.combinations(optional, k):
                     pick = {zz: f for zz, f in combo.items() if zz not in left_out}
-                    n += 1
                     injects = [f"ff{zz}070400/{answer(sw, hw)}" for zz, (_, sw, hw, _) in pick.items()]
                     queries = {zz: f"find -f -l * -c {NAME.fullmatch(e[0])['circuit']}" for zz, e in pick.items()
                                if any(v[3] for v in files[zz])}
-                    log, holder, answers = run(binary, cfg, injects, queries)
                     label = (" + ".join(entry_label(e) for zz, e in pick.items() if len(files[zz]) > 1) or "all") \
                         + "".join(f", no {zz}" for zz in left_out)
-                    bad += problems(log, cfg, [f"{LOT_FOLDER}/{e[0]}" for e in pick.values()], label)
-                    bad += condition_problems(answers, os.path.join(tree, lot), pick, label)
-                    want = expected_status(statuses, {e[0] for e in pick.values()})
-                    if holder != [want]:
-                        bad.append(f"{label}: the status broadcast from f1 goes to {', '.join(holder or ['nothing'])}, "
-                                   f"expected {want}")
+                    runs.append((label, injects, [f"{LOT_FOLDER}/{e[0]}" for e in pick.values()],
+                                 {e[0] for e in pick.values()}, queries, pick))
+
+        def one(r):
+            label, injects, must, picked, queries, pick = r
+            if injects is None:
+                return [f"{label}: no manufacturer named {label.split('/')[0]} in broadcast.csv, scan answer unknown"]
+            log, holder, answers = run(binary, cfg, injects, queries)
+            out = problems(log, cfg, must, label)
+            if pick is not None:
+                out += condition_problems(answers, os.path.join(tree, lot), pick, label)
+            want = expected_status(statuses, picked)
+            if holder != [want]:
+                out.append(f"{label}: the status broadcast from f1 goes to {', '.join(holder or ['nothing'])}, "
+                           f"expected {want}")
+            return out
+
+        n = len(runs)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+            for out in pool.map(one, runs):
+                bad += out
     return n, bad
 
 
@@ -428,8 +502,11 @@ def main():
     ap.add_argument("tree")
     ap.add_argument("--ebusd", required=True)
     ap.add_argument("--lot", default="wolf")
+    ap.add_argument("--jobs", type=int, help="runs at a time (default CHECK_JOBS, else the processors, at most 8)")
     a = ap.parse_args()
-    n, bad = check(a.tree, a.ebusd, a.lot)
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, _exit_on_signal)
+    n, bad = check(a.tree, a.ebusd, a.lot, a.jobs)
     if bad:
         print(f"scan selection: FAIL, {len(bad)} problems in {n} runs")
         for b in bad:
