@@ -198,3 +198,84 @@ examples go there.
 PASSED, step 7 reporting "6 in src/wolf, each a reading above"; the compiled CSV tree is
 identical (`diff -r`) to the one of `weishaupt-4.0`. A first try with the bare `@example` failed
 to compile (`ambiguous-symbol`). Unit tests: OK.
+
+## Decided and done (owner, 2026-12-21)
+
+`@poll` is set aside for now; 1, 2 and 3 of the ranking were carried out, all local, nothing
+pushed or released.
+
+### 1. Examples on every Weishaupt file
+
+Fork branch `decorators-example`, fast-forwarded into the local `weishaupt-4.0` up to `f3a386f`.
+Every message of the lot with a reading in `evidence/fixtures.toml` carries one example: its first
+read (or the first reading of a write or passive message), and a second only where a later
+reading of the same kind changed the value and carries a note (a change beside the panel). A
+numbered family of one circuit (program slots, fault counters, fault-history slots, parameter
+blocks) has examples on its first member only. 454 examples (6 on `ga306`, 448 on 440 messages of
+13 other files), 964 added lines; the description is the reading's note or the decoded values.
+The WRSol files (`tem/`) are left out (not Weishaupt). `check.sh`: ALL CHECKS PASSED, step 7
+"@example: 454 in src/wolf, each a reading above", the CSV tree unchanged.
+
+### 2. Hardware condition in place of the `HW0000` files (trial)
+
+Fork branch `condition-hw-trial` (from `f3a386f`, commit `b47bdae`), workbench branch
+`condition-hw-trial` (from `745806c`, commit `28943f8`). The 120 `Fb` hypotheses of each
+remote-control file move into `35.w.fs1` / `75.w.fs2` under `@condition(Id.Id.hw, "0")`, emitted
+as `[id_hw=0]` on the scan's `HW` field of the file's own address; the two `HW0000` files go.
+
+What ebusd does with it, v26.1 stock and fork build, scan mode with injected scan answers (no bus):
+
+| Device at 35 / 75 | `find -f -c fs1/fs2` | `find -f -l * …` | `Fb` at their level | `find -a … Fb` |
+|---|---|---|---|---|
+| FS 2.0 (HW `ff ff`, read `-`), files | 168 / 163 | 173 / 167 | none | none |
+| FS 2.0, condition | 168 / 163 | 173 / 167 | none | 120 (listed as conditional) |
+| WCM-FB (HW `00 00`), files | 168 / 163 | 293 / 287 | 120 | 120 |
+| WCM-FB, condition | 168 / 163 | 293 / 287 | 120 | 120 |
+
+The condition resolves per address: an FS 2.0 at 35 with a WCM-FB at 75, and the reverse, give
+each address its own counts. Checks: `integrate.sh` ALL CHECKS PASSED (metadata, hypotheses,
+translations and fixtures unchanged in result; 1693 CSV lines instead of 2174, 1329 messages
+either way); `BENCH=1`: 24 of 24 runs on stock and on fork ebusd. The bench got a `finds`
+assertion (an ebusd find and the number of messages it must list): the test installation's FS 2.0
+units list no `Fb`, the WCM-FB profile lists 120 at 35 and at 75.
+
+Assessment. For ebusd and for a client that lists with `find` (without `-a`) the two layouts are
+equal; the condition removes 481 duplicated CSV lines and two source files. Against it:
+
+- `info` names `35.w.fs1.csv` for a WCM-FB as for an FS 2.0: a consumer that tells the remote
+  control by its file loses that signal and must read the scan's hardware instead. Whether the
+  bridge and the companion do (the bridge's 51 / 291 count) is for their sessions to say; the
+  counts above are what ebusd lists.
+- `scripts/scancheck.py` no longer exercises the WCM-FB answer (12 runs instead of 42: no address
+  has two files); the bench's `finds` and the probe above cover it, scancheck would need a run per
+  condition to do so itself.
+- On an FS 2.0, `find -a` shows the 120 hypotheses as conditional entries.
+- Adoption would also rewrite the texts that name the files: 120 hypothesis notes, the comments
+  of `metadata/weishaupt.toml` and the five translation files, `companion-contract.md`, the
+  docstrings of `metadata.py`, `fixtures.py` and `scancheck.py`, `tests/test_file_keyed.py`.
+
+Not better than the split by file for what ebusd does, simpler in the source. Keep the trial as
+proof; adopt only if the bridge and the companion do not key the remote control on its file.
+
+### 3. `BI0_3` in the library fork, P51 on three bits
+
+Library: branch `bi0-3-type` of `aghulas/ebus-typespec` (worktree
+`~/dev/_sessions/typespec-bi03`, from `weishaupt` `0989629`), commit `7e664b3`: `BI0_3`
+(`@Internal.maxBits(3)`, emitted `BI0:3`) beside `BI0_4`, the emitter test of bit ranges extended;
+`npm run build` clean, `npm test` 94 of 94. Fork: commit `5190d70` on `decorators-example` (not
+in `weishaupt-4.0`): `DHWSwitchDiff: BI0_3` in `08.w.ga306.SW0306`. The only CSV change is
+`BI0:4` → `BI0:3` on that field; the request is unchanged; the six recorded answers decode as
+before (bit 3 was 0 in each); `--checkconfig` loads it on stock and fork ebusd.
+
+A local library in the checks: `LIB_PACKAGE=none TYPESPEC=<built checkout> scripts/integrate.sh`
+installs the checkout over the pin (`npm install --no-save`, with the compiler version the
+library names); the checkout must be built first (`npm ci && npm run build`). Without it, the
+branch fails to compile on the pinned `0.31.0-weishaupt.3` (no `BI0_3`).
+
+For a release: `release.sh` runs `integrate.sh` and records the library version of
+`out/integration`, so it must use a pinned build, not a local checkout. Needed, in order: the
+library commit onto `weishaupt` of `aghulas/ebus-typespec` and a version commit
+`0.31.0-weishaupt.4` (as `0989629` was for `.3`); its packed tarball published as a GitHub release
+of the library fork; a fork commit that moves the pin in `package.json` / `package-lock.json` to
+that tarball, then the P51 commit. Upstream, the type is one more line beside the others of
+`lib/types.tsp`, for a pull request when the maintainer takes the earlier ones.
