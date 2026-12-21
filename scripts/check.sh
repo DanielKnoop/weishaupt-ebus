@@ -318,6 +318,12 @@ mode="${CHECKCONFIG:-}"
 [ -n "$mode" ] || { docker info >/dev/null 2>&1 && mode=local || mode=actions; }
 rm -rf "${JOBS_DIR:?}" && mkdir -p "$JOBS_DIR"
 trap 'rm -rf "${JOBS_DIR:?}"' EXIT
+# Stopped (Ctrl-C, SIGTERM, SIGHUP): the jobs and everything they started go too, deepest first,
+# so that scancheck.py removes its containers.
+kill_tree() { local c; for c in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$c"; done; kill -TERM "$1" 2>/dev/null; }
+stop_jobs() { local p; for p in $(jobs -p); do kill_tree "$p"; done; }
+trap 'stop_jobs; exit 130' INT
+trap 'stop_jobs; exit 143' TERM HUP
 # Inputs of the cached fixtures besides the paths their command names (scripts/check_cache.py):
 # what scripts/fixtures.py, metadata.py and hypotheses.py read without being told.
 WB_IN=(--path "${EVIDENCE_DIR:-$ROOT/evidence}" --path "${BENCH_PROFILES:-$ROOT/bench/profiles}"

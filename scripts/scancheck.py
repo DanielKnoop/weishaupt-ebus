@@ -36,7 +36,8 @@ loads the file, so such a file is always refused ("duplicate ID") on an installa
 The runs go through a pool (CHECK_JOBS at a time, default the number of processors, at most 8);
 the problems are reported in the order of the runs. Each container gets a port Docker chooses and
 a unique name with the label weishaupt-scancheck.session, so that two checks running at once do
-not meet; the containers of a check that is stopped (SIGTERM, SIGHUP) are removed.
+not meet; the containers of a check that is stopped (SIGTERM, SIGHUP) are removed, and those of a
+check killed outright (label weishaupt-scancheck.started) by the next check, after 10 minutes.
 
 Nothing is sent to a bus.
 """
@@ -261,17 +262,50 @@ def docker_port(name, p):
     return None
 
 
+STARTED_LABEL = "weishaupt-scancheck.started"
+STALE = 600  # s: a run takes seconds; an older container is left by a check that was killed
+
+
 def remove_session_containers():
-    p = subprocess.run(["docker", "ps", "-aq", "--filter", f"label={SESSION_LABEL}={SESSION}"],
-                       capture_output=True, text=True)
-    ids = p.stdout.split()
-    if ids:
-        subprocess.run(["docker", "rm", "-f", *ids], capture_output=True)
+    """Removes the containers of this check. Repeated until two sweeps in a row find none: a
+    container whose docker run was under way at the first sweep is created after it."""
+    quiet = 0
+    for _ in range(20):
+        p = subprocess.run(["docker", "ps", "-aq", "--filter", f"label={SESSION_LABEL}={SESSION}"],
+                           capture_output=True, text=True)
+        ids = p.stdout.split()
+        if ids:
+            quiet = 0
+            subprocess.run(["docker", "rm", "-f", *ids], capture_output=True)
+        else:
+            quiet += 1
+            if quiet == 2:
+                return
+        time.sleep(1)
+
+
+def remove_stale_containers(now=None):
+    """Removes the scan check containers started more than STALE seconds ago (by a check killed
+    outright); younger ones may belong to a check of another session."""
+    now = now or time.time()
+    p = subprocess.run(["docker", "ps", "-a", "--filter", f"label={STARTED_LABEL}",
+                        "--format", "{{.ID}} {{.Label \"" + STARTED_LABEL + "\"}}"], capture_output=True, text=True)
+    old = [cid for cid, _, started in (line.partition(" ") for line in p.stdout.splitlines())
+           if started.isdigit() and now - int(started) > STALE]
+    if old:
+        subprocess.run(["docker", "rm", "-f", *old], capture_output=True)
+
+
+_tmp_dirs = []
 
 
 def _exit_on_signal(signum, _frame):
+    """Stopped: the containers of this check and its config copy go, then the process, at once
+    (sys.exit would wait for the runs of the pool)."""
     remove_session_containers()
-    sys.exit(128 + signum)
+    for d in _tmp_dirs:
+        shutil.rmtree(d, ignore_errors=True)
+    os._exit(128 + signum)
 
 
 def run(binary, cfg, injects):
@@ -286,6 +320,7 @@ def run(binary, cfg, injects):
         port = None
         name = f"scancheck-{SESSION}-{uuid.uuid4().hex[:8]}"
         cmd = ["docker", "run", "--rm", "--name", name, "--label", f"{SESSION_LABEL}={SESSION}",
+               "--label", f"{STARTED_LABEL}={int(time.time())}",
                "-p", "127.0.0.1::8888", "-v", f"{os.path.abspath(binary)}:/ebusd:ro",
                "-v", f"{cfg}:/cfg:ro", "debian:trixie-slim", "/ebusd", "--configpath=/cfg"] + opts
     with tempfile.TemporaryFile("w+") as log:
@@ -369,6 +404,7 @@ def check(tree, binary, lot="wolf", jobs=None):
     codes = manufacturers(tree)
     bad, n = static_problems(tree, lot), 0
     with tempfile.TemporaryDirectory() as tmp:
+        _tmp_dirs.append(tmp)
         cfg = os.path.join(tmp, "cfg")
         os.makedirs(cfg)
         for name in os.listdir(tree):
@@ -429,6 +465,8 @@ def main():
     a = ap.parse_args()
     for sig in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, _exit_on_signal)
+    if not sys.platform.startswith("linux"):
+        remove_stale_containers()
     n, bad = check(a.tree, a.ebusd, a.lot, a.jobs)
     if bad:
         print(f"scan selection: FAIL, {len(bad)} problems in {n} runs")
