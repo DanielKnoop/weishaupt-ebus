@@ -261,12 +261,13 @@ the FS 96.31/96.33 items (no answer on record; `35.w.fs1` also serves FS 2.0), t
 answer "no value" everywhere (2204–2210, 2417 and 271 at the units) or are refuted (65006 at
 `15`), those without a caption (645, 1711, 2585, 309) and 5105 (no caption on the manager's
 form). The remote-control files `*.HW0000` (branch `file-layout`) are a layout change, not a
-hypothesis: owner's call.
+hypothesis: owner's call (from 4.0.0 a hardware condition in the room-unit files instead).
 
 Owner's decisions on the items left out (2026-12-20, "a dans 4.0.0 / b ok / C dans 4.0.0"):
 - **into 4.0.0:** the boiler-memory records (`50 00`), with a record format for a memory item
   (area, address, mask) in `hypotheses/`, read only at `NOT_YET_CONFIRMED`; and the
-  remote-control files `35.w.fs1.HW0000` / `75.w.fs2.HW0000`, what is established without a
+  remote-control files `35.w.fs1.HW0000` / `75.w.fs2.HW0000` (by a hardware condition in the
+  room-unit files instead, 2026-12-21), what is established without a
   level (its evidence cited), what comes from the vendor tool alone at `NOT_YET_CONFIRMED`;
 - **never:** 2970–2979, 1620 and 1640 (they need a prior write, rule 7);
 - **dropped:** 65006 at `15` (refuted); 309, 645, 1711, 2585 and 5105 (no caption: nothing
@@ -475,7 +476,7 @@ new top-level key `subset_files` (what it holds and writes; companion contract),
 integration branch `file-keyed-subset` (local): no `definitions_mismatch`, the left-out entities
 removed, no write offered. ebusd refuses a write without a write line before sending (simulated
 bus, stock and fork). The bench profile `wtc25a-0216-two-fb-modules` asserts the `HW0000` files
-and lands with the fork commit, not before. Landing order: fork commit, integration release
+(from 4.0.0 the room-unit files and their 120 `Fb` each, `finds`) and lands with the fork commit, not before. Landing order: fork commit, integration release
 (before or with the definitions release that has the files), workbench commits.
 **Owner:** whether it goes into a release, and which number (the files and `subset_files` are
 additions); the integration release that reads `subset_files`; the module at `f5` (rank 2).
@@ -483,19 +484,23 @@ Contributor requests at the end of the proposal (J0EK3R / misc2000, dnai92, a WT
 
 ## Open
 
-### Unused ebus-typespec decorators (2026-12-21, study; fork branch `decorators-example`, workbench branch `decorators-audit`, local, not pushed)
+### Unused ebus-typespec decorators (2026-12-21; fork `weishaupt-4.0` and branch `bi0-3-pin`, workbench branch `decorators-audit`, library branch `bi0-3-type`, local, not pushed)
 
-Audit in [typespec-decorators.md](typespec-decorators.md). Ranked: `@Ebus.example` from fixture
-readings only (prototyped on `08.w.ga306.SW0306`, checked by `fixtures.py --examples`; CSV
-unchanged); `@condition(Id.Id.hw, "0")` as a trial in place of `35.w.fs1.HW0000`; `BI0_3` in the
-library fork for P51; `@poll` set aside for now (owner's decision, 2026-12-21); `@constValue`, `@chain`, `@readonly`, `@prefixName`, `@attr` not useful; no
-`@unit` missing. Decided 2026-12-21 (owner): do 1, 2 and 3 (examples extended to the other
-files, a `@condition` trial for the `HW0000` files, `BI0_3` in the library fork). Done the same day, local:
-454 examples on local `weishaupt-4.0` (fork `f3a386f`); the condition trial (fork and workbench
-branches `condition-hw-trial`) equals the split for ebusd, the bridge (51 listed, unchanged) and the
-companion, bench 24/24 on both builds, kept on its branches until adopted; `BI0_3` on library branch
-`bi0-3-type` (`7e664b3`), P51 on it in fork `5190d70`. **Owner:** adopt the condition or keep the
-files; publish library `0.31.0-weishaupt.4` and move the pin before the P51 commit lands; push.
+Audit in [typespec-decorators.md](typespec-decorators.md). `@poll` set aside for now (owner,
+2026-12-21); `@constValue`, `@chain`, `@readonly`, `@prefixName`, `@attr` not useful; no `@unit`
+missing. Owner, 2026-12-21: « on finit les décorateurs ». Done, local:
+- **`@Ebus.example`:** 454 examples from fixture readings only, on every Weishaupt file (fork
+  `83ea9a3`, `f3a386f`), checked by `fixtures.py --examples` (check step 7); CSV unchanged.
+- **`@condition`, adopted for 4.0.0:** the remote control's 120 `Fb` hypotheses per room unit in
+  `35.w.fs1` / `75.w.fs2` on the condition hardware `0000`, the two `HW0000` files removed (fork
+  `139993e`). Same for ebusd (stock and fork), the bridge (51 hypotheses listed on the test
+  installation, unchanged) and the companion (both take the circuit of a loaded file); the
+  scan-selection check tries each file with the hardware its conditions test, the bench asserts
+  the 120 with `finds`. Texts that named the files rewritten (hypothesis notes, companion contract,
+  schema, CHANGELOG, notice, evidence).
+- **`BI0_3`:** library `7e664b3` and version `0.31.0-weishaupt.4` on `bi0-3-type`; fork branch
+  `bi0-3-pin` (pin, then P51 as three bits). **Owner:** publish the library release, then push
+  `bi0-3-pin` onto `weishaupt-4.0` (order in typespec-decorators.md).
 
 ### Holiday period of the unit for circuits 1 and 2 (2026-12-19, fork branch `holiday-shared`, not pushed)
 

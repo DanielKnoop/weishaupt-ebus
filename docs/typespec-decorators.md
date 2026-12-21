@@ -17,8 +17,8 @@ for any of them; `scripts/check.sh` accepts every one that compiles without a di
 | # | Decorator | Value | Risk | Recommendation |
 |---|---|---|---|---|
 | 1 | `@Ebus.example` | evidence bytes beside the definition, visible in an upstream pull request; no self-test of its own (the fixtures are the test) | none: not emitted, CSV unchanged | adopt, written qualified, with the workbench check that each one is a fixture reading (prototyped) |
-| 2 | `@condition(Id.Id.sw/hw, …)` | one file per family instead of near-duplicate files; the upstream idiom for firmware variants | medium: changes what loads at a scan; needs scancheck and bench | evaluate for `35.w.fs1.HW0000` only, keep the other file splits |
-| 3 | `BI0_3` (library, `@Internal.maxBits`) | exact 3-bit P51 field of `ga306` (an in-file scalar compiles but is ignored) | low, but a library release and pin | propose in the library fork when it is next released |
+| 2 | `@condition(Id.Id.sw/hw, …)` | one file per family instead of near-duplicate files; the upstream idiom for firmware variants | medium: changes what loads at a scan; needs scancheck and bench | adopted for the remote control WCM-FB (4.0.0, owner, 2026-12-21); the other file splits stay |
+| 3 | `BI0_3` (library, `@Internal.maxBits`) | exact 3-bit P51 field of `ga306` (an in-file scalar compiles but is ignored) | low, but a library release and pin | prepared: library `0.31.0-weishaupt.4`, fork branch `bi0-3-pin` |
 | 4 | `@poll` | values for stock ebusd users without asking | bus load, unrelated to the bridge | set aside for now (owner, 2026-12-21) |
 | 5 | `@chain` | one message for a multi-telegram block (parameter blocks, fault history) | medium: no bus saving, new names in metadata | not now |
 | 6 | `@constValue` | none on reads as emitted | — | no |
@@ -201,8 +201,9 @@ to compile (`ambiguous-symbol`). Unit tests: OK.
 
 ## Decided and done (owner, 2026-12-21)
 
-`@poll` is set aside for now; 1, 2 and 3 of the ranking were carried out, all local, nothing
-pushed or released.
+`@poll` is set aside for now; 1, 2 and 3 of the ranking were carried out. Then « on finit les
+décorateurs » (owner, 2026-12-21): the examples and the condition go into 4.0.0, `BI0_3` is
+prepared for the next library release. All local until pushed.
 
 ### 1. Examples on every Weishaupt file
 
@@ -216,10 +217,9 @@ blocks) has examples on its first member only. 454 examples (6 on `ga306`, 448 o
 The WRSol files (`tem/`) are left out (not Weishaupt). `check.sh`: ALL CHECKS PASSED, step 7
 "@example: 454 in src/wolf, each a reading above", the CSV tree unchanged.
 
-### 2. Hardware condition in place of the `HW0000` files (trial)
+### 2. Hardware condition in place of the `HW0000` files (adopted for 4.0.0)
 
-Fork branch `condition-hw-trial` (from `f3a386f`, commit `b47bdae`), workbench branch
-`condition-hw-trial` (from `745806c`, commit `28943f8`). The 120 `Fb` hypotheses of each
+Fork `weishaupt-4.0` commit `139993e` (after `f3a386f`). The 120 `Fb` hypotheses of each
 remote-control file move into `35.w.fs1` / `75.w.fs2` under `@condition(Id.Id.hw, "0")`, emitted
 as `[id_hw=0]` on the scan's `HW` field of the file's own address; the two `HW0000` files go.
 
@@ -251,17 +251,24 @@ equal; the condition removes 481 duplicated CSV lines and two source files. Agai
   installation (bc1 5, bc2 5, em2 8, em3 10, fs1 5, fs2 4, fs3 5, ka 9; field reading of
   2026-12-21) is therefore unchanged. The metadata would carry one file per remote-control
   circuit instead of two (`room1`, `room2`).
-- `scripts/scancheck.py` no longer exercises the WCM-FB answer (12 runs instead of 42: no address
-  has two files); the bench's `finds` and the probe above cover it, scancheck would need a run per
-  condition to do so itself.
+- `scripts/scancheck.py` no longer had a WCM-FB answer to try (no address has two files). It now
+  tries each lot file once more with each software or hardware value its own scan conditions test
+  (`35.w.fs1` and `75.w.fs2` at hardware `0000`), in every combination as for two files, and
+  checks with `find -f -l *` that the conditioned messages are available exactly where the answer
+  meets the condition. The bench keeps its `finds`.
 - On an FS 2.0, `find -a` shows the 120 hypotheses as conditional entries.
-- Adoption would also rewrite the texts that name the files: 120 hypothesis notes, the comments
-  of `metadata/weishaupt.toml` and the five translation files, `companion-contract.md`, the
-  docstrings of `metadata.py`, `fixtures.py` and `scancheck.py`, `tests/test_file_keyed.py`.
+- The texts that named the files were rewritten: 120 hypothesis notes, the comments of
+  `metadata/weishaupt.toml` and the five translation files (fork, same commit),
+  `companion-contract.md`, the schema, the docstrings of `metadata.py`, `fixtures.py` and
+  `scancheck.py`, `tests/test_file_keyed.py`, the CHANGELOG and notice of 4.0.0, the evidence
+  record `remote-control-registers` (the earlier layout kept as history).
 
-Equal to the split by file for ebusd, the bridge and the companion, simpler in the source; the
-costs are the scancheck coverage, `find -a` on an FS 2.0 and the texts to rewrite. Adoption is
-the owner's choice; until then the trial stays on its branches as proof.
+Equal to the split by file for ebusd, the bridge and the companion, simpler in the source.
+Adopted for 4.0.0 (owner, 2026-12-21). Checks on fork `weishaupt-4.0` at `139993e`: `integrate.sh` with
+`METADATA=required` ALL CHECKS PASSED (scan selection 42 runs, with the hardware-`0000` answers);
+`BENCH=full` 48 of 48 runs on stock and fork ebusd; unit tests 316, OK. The CSV against the
+4.0.0-rc.3 archive: every file identical but `35.w.fs1` / `75.w.fs2`, each the rc.3 file plus the
+condition line and the 120 lines the `HW0000` file added, now prefixed `[id_hw=0]`.
 
 ### 3. `BI0_3` in the library fork, P51 on three bits
 
@@ -279,9 +286,18 @@ library names); the checkout must be built first (`npm ci && npm run build`). Wi
 branch fails to compile on the pinned `0.31.0-weishaupt.3` (no `BI0_3`).
 
 For a release: `release.sh` runs `integrate.sh` and records the library version of
-`out/integration`, so it must use a pinned build, not a local checkout. Needed, in order: the
-library commit onto `weishaupt` of `aghulas/ebus-typespec` and a version commit
-`0.31.0-weishaupt.4` (as `0989629` was for `.3`); its packed tarball published as a GitHub release
-of the library fork; a fork commit that moves the pin in `package.json` / `package-lock.json` to
-that tarball, then the P51 commit. Upstream, the type is one more line beside the others of
+`out/integration`, so it must use a pinned build, not a local checkout. Prepared (2026-12-21,
+local): the version commit `9aa7689` "version 0.31.0-weishaupt.4" on `bi0-3-type` (as `0989629`
+was for `.3`), its `npm pack` tarball `ebusd-ebus-typespec-0.31.0-weishaupt.4.tgz` (sha256
+`9b40d5c8…7c6ebe`) with `typespec-sha256sums.txt` and the release notes, outside the repositories
+in `~/dev/_sessions/typespec-bi03-pack/`; and the fork branch `bi0-3-pin` on `weishaupt-4.0`:
+`3e88f27` moves the pin in `package.json` to
+`releases/download/v0.31.0-weishaupt.4/ebusd-ebus-typespec-0.31.0-weishaupt.4.tgz` (the fork
+commits no lock file), then `75288ee`, P51 as three bits. Order: the library branch onto
+`weishaupt` of `aghulas/ebus-typespec`, the tag `v0.31.0-weishaupt.4` on `9aa7689` and its
+GitHub release with the two files; only then `bi0-3-pin` onto the fork's `weishaupt-4.0`, whose
+install would otherwise fail on a missing asset (it does today: `integrate.sh` on `bi0-3-pin`
+stops at `npm install`). Checked instead on a scratch branch with the P51 commit and without the
+pin, the library checkout at `9aa7689`: ALL CHECKS PASSED, the CSV differs from `weishaupt-4.0`
+only by `dhwswitchdiff BI0:4` → `BI0:3`. Upstream, the type is one more line beside the others of
 `lib/types.tsp`, for a pull request when the maintainer takes the earlier ones.
