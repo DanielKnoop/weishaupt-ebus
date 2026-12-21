@@ -71,6 +71,14 @@ WORKBENCH="${CHECK_REPO:-aghulas/weishaupt-ebus}"
 only="${1:-}"
 fail=0
 
+# Timing: every step ends with "-- <step>: <n> s", the run with "-- total: <n> s" (one-second
+# resolution, bash's SECONDS). Steps start with "== "; these lines are separate so the result
+# lines other scripts read (scripts/release.sh) stay as they are.
+T_START=$SECONDS T_STEP=$SECONDS STEP_NAME=""
+step_end() { [ -z "$STEP_NAME" ] || echo "-- $STEP_NAME: $((SECONDS - T_STEP)) s"; STEP_NAME=""; }
+step() { step_end; STEP_NAME="${1%% *}" T_STEP=$SECONDS; echo "== $1"; }
+lap() { echo "-- $1: $((SECONDS - $2)) s"; }
+
 # Rule 9 of AGENTS.md: commit messages carry no tool trailer, tool name or session link.
 MSG_RE='co-authored-by|claude|anthropic|copilot|chatgpt|generated with|https?://[^[:space:]]*/(share|chat|sessions?)/'
 # Rule 4: obvious site data in added lines. Private or carrier-grade IPv4, MAC address, local host
@@ -208,7 +216,7 @@ want=$(tr -d 'v \r\n' <"$ROOT/.nvmrc" 2>/dev/null | cut -d. -f1)
 have=$(node -v 2>/dev/null | tr -d v | cut -d. -f1)
 [ -z "$want" ] || [ "$have" = "$want" ] || echo "WARN: Node.js ${have:-not found}, .nvmrc pins major $want"
 
-echo "== 1/7 commit hygiene (AGENTS.md rules 4 and 9)"
+step "1/7 commit hygiene (AGENTS.md rules 4 and 9)"
 base="${LOT_BASE:-}"
 if [ -z "$base" ]; then
   up=$(git remote -v | awk '$2 ~ /john30\// {print $1; exit}')
@@ -232,11 +240,11 @@ if [ "$only" = hygiene ]; then
   exit "$fail"
 fi
 
-echo "== 2/7 src/$LOT holds only .tsp and .yaml"
+step "2/7 src/$LOT holds only .tsp and .yaml"
 extra=$(find "src/$LOT/" -type f ! -name '*.tsp' ! -name '*.yaml')
 if [ -n "$extra" ]; then echo "FAIL:"; echo "$extra"; fail=1; else echo "ok"; fi
 
-echo "== 3/7 format"
+step "3/7 format"
 own_tsp=()
 for stem in $OWN; do for f in src/$stem.tsp; do [ -f "$f" ] && own_tsp+=("$f"); done; done
 if npx tsp format --check "src/$LOT/*.tsp" ${own_tsp[@]+"${own_tsp[@]}"} >"$OUT/format.log" 2>&1; then echo "ok${own_tsp[0]+ (with ${own_tsp[*]})}"
@@ -244,7 +252,7 @@ else echo "FAIL: $(grep -oE '[0-9]+ need format' "$OUT/format.log" | head -1), s
 
 # All definitions live in a single unified TypeSpec tree (src/main.tsp), with 7-byte composite-read
 # carriers that load on both stock ebusd ($STD_RELEASE) and the extension build ($RELEASE).
-echo "== 4/7 compile"
+step "4/7 compile"
 rm -rf "$OUT/csv"
 if npx tsp compile src/main.tsp --emit @ebusd/ebus-typespec \
      --option @ebusd/ebus-typespec.withMinMax=true --output-dir "$OUT/csv" >"$OUT/compile.log" 2>&1 \
@@ -257,37 +265,42 @@ fi
 csv="$OUT/csv/@ebusd/ebus-typespec"
 mode="${CHECKCONFIG:-}"
 [ -n "$mode" ] || { docker info >/dev/null 2>&1 && mode=local || mode=actions; }
-echo "== 5/7 ebusd --checkconfig (on $STD_RELEASE and $RELEASE, $mode)"
+step "5/7 ebusd --checkconfig (on $STD_RELEASE and $RELEASE, $mode)"
 count=""
+t=$SECONDS
 # Guarantee: the unified CSV tree must load on a standard ebusd that rejects >7-byte IDs.
 if ( RELEASE="$STD_RELEASE"; checkconfig "$csv" checkconfig-std ); then
   scount=$(grep -o 'found messages: [0-9]*' "$OUT/checkconfig-std.log" | tail -1)
   echo "on $STD_RELEASE: ${scount:-ok}"
 else echo "FAIL: CSV tree must load on standard ebusd ($STD_RELEASE) — see out/checkconfig-std.log"; tail -5 "$OUT/checkconfig-std.log" 2>/dev/null; fail=1; fi
+lap "checkconfig $STD_RELEASE" "$t"; t=$SECONDS
 # And on the extension build ($RELEASE).
 if checkconfig "$csv" checkconfig; then
   count=$(grep -o 'found messages: [0-9]*' "$OUT/checkconfig.log" | tail -1)
   echo "on $RELEASE: ${count:-ok}"
 else echo "FAIL: see out/checkconfig.log"; tail -5 "$OUT/checkconfig.log" 2>/dev/null; fail=1; fi
+lap "checkconfig $RELEASE" "$t"; t=$SECONDS
 # Scan mode: one file per address as after a scan, where ebusd refuses a message whose key is
 # already loaded and stops reading that file, the OWN_FILES each with its own scan answer
 # (scripts/scancheck.py). Local only.
 if [ "$mode" = local ]; then
   case "$(uname -m)" in arm64|aarch64) sarch=aarch64 ;; *) sarch=amd64 ;; esac
   python3 "$ROOT/scripts/scancheck.py" "$OUT/cfg" --ebusd "$OUT/ebusd-$RELEASE-$sarch" --lot "$LOT" || fail=1
+  lap "scan selection" "$t"; t=$SECONDS
 else echo "scan selection: not checked (local mode only)"; fi
 # Stock Home Assistant discovery of ebusd (mqtt-hassio.cfg): no field may get a device class its
 # unit does not fit, as a name containing "temp" with a unit in bar did (scripts/hassio-classes.py).
 hrep=$(python3 "$ROOT/scripts/hassio-classes.py" "$csv") || fail=1
 grep -v '^note: ' <<<"$hrep" || true
 
-echo "== 6/7 translations"
+step "6/7 translations"
 rm -rf "$OUT"/csv.?? "$OUT"/cfg.?? "$OUT"/checkconfig.??.log "$OUT"/base.??.yaml
 found=0
 for y in src/??.yaml; do
   [ -f "$y" ] || continue
   lang=$(basename "$y" .yaml)
   [ "$lang" = en ] && continue
+  t=$SECONDS
   found=1
   # A translation file the base ref does not have belongs to the fork: its keys must all match.
   # One the base has (de.yaml of upstream): the keys the fork added must match, upstream's are
@@ -313,21 +326,27 @@ for y in src/??.yaml; do
     if [ "$lcount" = "$count" ]; then echo "$lang: ${lcount:-ok}, as in English"
     else echo "$lang: FAIL: ${lcount:-no count}, English has ${count:-none}"; fail=1; fi
   else echo "$lang: FAIL: see out/checkconfig.$lang.log"; tail -5 "$OUT/checkconfig.$lang.log" 2>/dev/null; fail=1; fi
+  lap "$lang" "$t"
 done
 [ "$found" -eq 1 ] || echo "ok (no translation file)"
 
-echo "== 7/7 metadata and fixtures (${DEFS_CHANNEL:-stable} channel)"
+step "7/7 metadata and fixtures (${DEFS_CHANNEL:-stable} channel)"
 if [ -f metadata/weishaupt.toml ]; then
+  t=$SECONDS
   python3 "$ROOT/scripts/hypotheses.py" check || fail=1
   python3 "$ROOT/scripts/metadata.py" check metadata/weishaupt.toml "$csv" || fail=1
+  lap "hypotheses and metadata" "$t"; t=$SECONDS
   case "$(uname -m)" in arm64|aarch64) farch=aarch64 ;; *) farch=amd64 ;; esac
   # local: the binary step 5 downloaded and verified; a missing one is a failure
   python3 "$ROOT/scripts/fixtures.py" check "$ROOT/evidence/fixtures.toml" "$csv" \
     --sidecar metadata/weishaupt.toml --ebusd "$OUT/ebusd-$RELEASE-$farch" --release "$RELEASE" \
     $([ "$mode" = local ] && echo --require-ebusd) || fail=1
+  lap fixtures "$t"
 elif [ "${METADATA:-}" = required ]; then
   echo "FAIL: no metadata/weishaupt.toml on this branch"; fail=1
 else echo "ok (no metadata file on this branch: metadata and fixtures not checked)"; fi
 
+step_end
+lap total "$T_START"
 [ "$fail" -eq 0 ] && echo "ALL CHECKS PASSED" || echo "CHECKS FAILED"
 exit "$fail"
