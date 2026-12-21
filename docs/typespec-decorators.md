@@ -19,7 +19,7 @@ for any of them; `scripts/check.sh` accepts every one that compiles without a di
 | 1 | `@Ebus.example` | evidence bytes beside the definition, visible in an upstream pull request; no self-test of its own (the fixtures are the test) | none: not emitted, CSV unchanged | adopt, written qualified, with the workbench check that each one is a fixture reading (prototyped) |
 | 2 | `@condition(Id.Id.sw/hw, …)` | one file per family instead of near-duplicate files; the upstream idiom for firmware variants | medium: changes what loads at a scan; needs scancheck and bench | evaluate for `35.w.fs1.HW0000` only, keep the other file splits |
 | 3 | `BI0_3` (library, `@Internal.maxBits`) | exact 3-bit P51 field of `ga306` (an in-file scalar compiles but is ignored) | low, but a library release and pin | propose in the library fork when it is next released |
-| 4 | `@poll` | values for stock ebusd users without asking | bus load, unrelated to the bridge | owner's decision; at most a few status values, priority 5 or more |
+| 4 | `@poll` | values for stock ebusd users without asking | bus load, unrelated to the bridge | set aside for now (owner, 2026-12-21) |
 | 5 | `@chain` | one message for a multi-telegram block (parameter blocks, fault history) | medium: no bus saving, new names in metadata | not now |
 | 6 | `@constValue` | none on reads as emitted | — | no |
 | 7 | `@readonly`, `@prefixName`, `@attr` | none for our files | — | no |
@@ -128,7 +128,8 @@ bus with the vendor tool's and the system manager's traffic; the raw probe of 20
 shows a stock ebusd losing requests over a slow link. Priorities 1 to 4 would make stock HA
 installations read those messages more often than the bridge does.
 
-**Recommendation (not decided).** If the owner wants stock users to see live values without
+**Decision (owner, 2026-12-21): set aside for now.** 1, 2 and 3 of the ranking go ahead.
+The recommendation stands for a later decision: If the owner wants stock users to see live values without
 configuration: `@poll` only on a handful of messages whose metadata `poll` is `cyclic` with
 `poll_basis = record` (the boiler and module status and flow temperatures), at 5 or more, after a
 bench run with stock ebusd and the bridge side by side. Nothing on settings, counters or

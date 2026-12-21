@@ -488,9 +488,9 @@ Contributor requests at the end of the proposal (J0EK3R / misc2000, dnai92, a WT
 Audit in [typespec-decorators.md](typespec-decorators.md). Ranked: `@Ebus.example` from fixture
 readings only (prototyped on `08.w.ga306.SW0306`, checked by `fixtures.py --examples`; CSV
 unchanged); `@condition(Id.Id.hw, "0")` as a trial in place of `35.w.fs1.HW0000`; `BI0_3` in the
-library fork for P51; `@poll` an owner decision (stock users only, priority 5 or more, a few
-cyclic values); `@constValue`, `@chain`, `@readonly`, `@prefixName`, `@attr` not useful; no
-`@unit` missing. Open: whether to land the example check and extend examples to other files.
+library fork for P51; `@poll` set aside for now (owner's decision, 2026-12-21); `@constValue`, `@chain`, `@readonly`, `@prefixName`, `@attr` not useful; no
+`@unit` missing. Decided 2026-12-21 (owner): do 1, 2 and 3 (examples extended to the other
+files, a `@condition` trial for the `HW0000` files, `BI0_3` in the library fork).
 
 ### Holiday period of the unit for circuits 1 and 2 (2026-12-19, fork branch `holiday-shared`, not pushed)
 
