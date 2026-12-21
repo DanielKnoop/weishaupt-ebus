@@ -55,8 +55,13 @@ missing binary a failure. On Linux the binary is run directly, elsewhere in Dock
 
 build runs the same check and writes the fixtures file; format in docs/companion-contract.md.
 
+The ebusd runs (one per set of files, and one per 100 readings within a set) go at most
+CHECK_JOBS at a time (default the processors, at most 8), each with a configuration folder of its
+own under out/; their logs are read in the order of the readings, as one after the other.
+
 EVIDENCE_DIR  folder of the evidence records (default: evidence/ of the workbench)
 """
+import concurrent.futures
 import csv
 import functools
 import glob
@@ -67,6 +72,8 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import threading
 import tomllib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -364,11 +371,28 @@ def apply_conditions(lot, present):
             f.write("\n".join(out) + "\n")
 
 
+def jobs():
+    try:
+        return max(1, int(os.environ.get("CHECK_JOBS", "")))
+    except ValueError:
+        return min(8, os.cpu_count() or 2)
+
+
+_slots = threading.BoundedSemaphore(jobs())  # ebusd processes at a time, over all threads
+
+
 def run_ebusd(binary, tree, args, exclude=()):
     """Starts ebusd without a bus on the lot files of the tree, less exclude, and injects args.
     Returns its log."""
-    cfg = os.path.join(ROOT, "out", "cfg.fixtures")
-    shutil.rmtree(cfg, ignore_errors=True)
+    os.makedirs(os.path.join(ROOT, "out"), exist_ok=True)
+    cfg = tempfile.mkdtemp(prefix="cfg.fixtures.", dir=os.path.join(ROOT, "out"))
+    try:
+        return _run_ebusd(binary, tree, args, exclude, cfg)
+    finally:
+        shutil.rmtree(cfg, ignore_errors=True)
+
+
+def _run_ebusd(binary, tree, args, exclude, cfg):
     os.makedirs(os.path.join(cfg, md.LOT))
     for name in os.listdir(tree):
         if name.endswith(".csv"):
@@ -403,11 +427,15 @@ def run_ebusd(binary, tree, args, exclude=()):
     else:
         cmd = ["docker", "run", "--rm", "-v", f"{binary}:/ebusd:ro", "-v", f"{cfg}:/cfg:ro",
                "debian:trixie-slim", "/ebusd", "--configpath=/cfg"] + opts
-    out = ""
-    for i in range(0, max(len(args), 1), 200):  # two arguments per reading; one run with none
-        p = subprocess.run(cmd + args[i:i + 200], capture_output=True, text=True, timeout=300)
-        out += p.stdout + p.stderr
-    return out
+
+    def chunk(i):  # two arguments per reading; one run with none
+        with _slots:
+            p = subprocess.run(cmd + args[i:i + 200], capture_output=True, text=True, timeout=300)
+        return p.stdout + p.stderr
+
+    starts = list(range(0, max(len(args), 1), 200))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(starts))) as pool:
+        return "".join(pool.map(chunk, starts))
 
 
 def file_sets(tree):
@@ -451,13 +479,18 @@ def decode(items, binary, tree):
         key = ({"read": "r", "write": "w", "passive": "u"}[it["type"]], it["message"])
         return any(n.split(".")[2] == it["circuit"] and key in held[n] for n in names if n not in exclude)
 
+    runs = []
     for exclude, _chosen in sets:
         group = [it for it in left if fits(it, exclude)]
         left = [it for it in left if it not in group]
         for without in sorted({tuple(it.get("without", ())) for it in group}):
             sub = [it for it in group if tuple(it.get("without", ())) == without]
             gone = {n for n in names if n.split(".")[2] in without}
-            bad += decode_set(sub, binary, tree, set(exclude) | gone)
+            runs.append((sub, set(exclude) | gone))
+    # The sets hold different readings: they are decoded at once, the problems kept in their order.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(runs))) as pool:
+        for found in pool.map(lambda r: decode_set(r[0], binary, tree, r[1]), runs):
+            bad += found
     # A reading no set takes would go unchecked: name it.
     bad += [f"{it['where']}: no file of circuit {it['circuit']} has the {it['type']} message {it['message']}"
             for it in left]
@@ -631,8 +664,9 @@ def load_check(tree, binary):
     """Problems of a plain load (no --checkconfig) of every set of files a scan loads together."""
     sets, _ = file_sets(tree)
     bad = []
-    for exclude, chosen in sets:
-        log = run_ebusd(binary, tree, [], exclude)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(sets))) as pool:
+        logs = list(pool.map(lambda x: run_ebusd(binary, tree, [], x[0]), sets))
+    for (_exclude, chosen), log in zip(sets, logs, strict=True):
         if "ebusd stopped" not in log and "started" not in log:
             bad.append(f"files of {', '.join(sorted(chosen)) or 'the lot'}: ebusd did not run ({log.strip()[-200:]})")
         bad += [f"files of {', '.join(sorted(chosen)) or 'the lot'}: {line.strip()}"
