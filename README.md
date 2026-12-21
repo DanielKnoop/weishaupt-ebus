@@ -73,7 +73,7 @@ releases are published and upstream pull requests are cut on demand.
 ```sh
 scripts/setup.sh   # clones the forks under repos/
 scripts/check.sh   # commit hygiene, format check, compile, ebusd --checkconfig, i18n, metadata, fixtures
-scripts/integrate.sh   # checks `weishaupt` in a clean worktree (out/integration)
+scripts/integrate.sh   # checks `weishaupt` in a clean worktree (out/integration); jobs, timing and caches: docs/check.md
 scripts/release.sh <version>   # builds reproducible CSV archives, JSON assets and checksums under out/release/
 python3 -m unittest discover -s tests -v   # unit tests for workbench scripts and schemas
 ```

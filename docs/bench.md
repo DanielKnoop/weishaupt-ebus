@@ -15,6 +15,8 @@ BENCH=1 scripts/integrate.sh                                          # the runs
 BENCH=full scripts/integrate.sh                                       # every run, on out/cfg
 ```
 
+The checks of `scripts/check.sh` have a result cache of their own, on the same rule (`docs/check.md`).
+
 `scripts/release.sh` runs `scripts/bench.sh` on the English archive last, always the full bench;
 a failure there means the archives are not to be published (`BENCH=0` skips it, for a trial
 build only). It needs Docker; the bridge stage needs `mosquitto` and a checkout of the bridge
