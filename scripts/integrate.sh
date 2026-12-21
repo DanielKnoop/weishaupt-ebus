@@ -12,9 +12,12 @@
 # DEFS_CHANNEL stable or test (docs/test-channel.md). Default: test for a branch named *-test
 #              (weishaupt-test), stable otherwise. The test channel takes hypothesis entries; it is
 #              refused for weishaupt, and a *-test branch is never checked as stable.
-# BENCH=1      then run the test bench (scripts/bench.sh, docs/bench.md) on the checked CSV tree:
-#              the installations of bench/profiles/ end to end, a few minutes; scripts/release.sh
-#              runs it on the archive in any case.
+# BENCH=1      then run the test bench (scripts/bench.sh, docs/bench.md) on the checked CSV tree,
+#              the runs the change can reach: a run is skipped when the CSV files changed since the
+#              last tree it passed on cannot reach it (--select affected); runs that passed on this
+#              very tree are cached.
+# BENCH=full   every run of every profile (cache allowed; BENCH_CACHE=0 runs all again).
+#              scripts/release.sh runs the full bench on the archive in any case.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -61,7 +64,10 @@ else
 fi
 status=0
 CFG_REPO="$WT" METADATA=required "$ROOT/scripts/check.sh" || status=$?
-if [ "${BENCH:-0}" = 1 ]; then
-  "$ROOT/scripts/bench.sh" "$ROOT/out/cfg" || status=1
-fi
+case "${BENCH:-0}" in
+  0) ;;
+  1) "$ROOT/scripts/bench.sh" "$ROOT/out/cfg" --select affected || status=1 ;;
+  full) "$ROOT/scripts/bench.sh" "$ROOT/out/cfg" || status=1 ;;
+  *) echo "BENCH=$BENCH: 0, 1 (affected runs) or full"; status=1 ;;
+esac
 exit "$status"

@@ -9,20 +9,72 @@ simulated bus, the release, stock or fork ebusd, and optionally the MQTT bridge.
 ```sh
 scripts/bench.sh out/release/weishaupt-ebusd-config-X.Y.Z.tar.gz     # stock and fork ebusd
 scripts/bench.py <archive or tree> --ebusd stock --profile wtc-ob-alone --logs out/bench
+scripts/bench.py <archive> --ebusd stock --ebusd fork --jobs 4       # both builds, one pool
 scripts/bench.py <archive> --bridge ~/dev/weishaupt2mqtt              # + bridge and Mosquitto
-BENCH=1 scripts/integrate.sh                                          # after the checks, on out/cfg
+BENCH=1 scripts/integrate.sh                                          # the runs the change reaches
+BENCH=full scripts/integrate.sh                                       # every run, on out/cfg
 ```
 
-`scripts/release.sh` runs `scripts/bench.sh` on the English archive last; a failure there means
-the archives are not to be published (`BENCH=0` skips it, for a trial build only). It needs
-Docker; the bridge stage needs `mosquitto` and a checkout of the bridge with its `.venv`.
-Nothing is sent to a real bus or broker (rule 7): the adapter is a TCP server on the loopback
-interface, ebusd runs in a container, Mosquitto on a loopback port.
+`scripts/release.sh` runs `scripts/bench.sh` on the English archive last, always the full bench;
+a failure there means the archives are not to be published (`BENCH=0` skips it, for a trial
+build only). It needs Docker; the bridge stage needs `mosquitto` and a checkout of the bridge
+with its `.venv`. Nothing is sent to a real bus or broker (rule 7): the adapter is a TCP server
+on the loopback interface, ebusd runs in a container, Mosquitto on a loopback port.
 
 Each run removes its container when it ends, also when the bench is stopped (SIGTERM, SIGHUP).
 A run killed outright (SIGKILL) cannot clean up: its container carries the label
 `weishaupt-bench.started` (the start time), and the next bench removes the labelled containers
 older than 6 hours. Younger ones may belong to a run of another session and are left alone.
+Every container also carries `weishaupt-bench.session` (one value per `bench.py` invocation):
+when the bench ends or is stopped, it removes the containers of its own session, never another's.
+
+## Speed: parallel runs, cache, selection, settle
+
+A full bench is 15 profiles, 24 runs, on two builds: 48 runs, each a whole ebusd start, scan and
+read-out at the bus's real 2400 baud (the three test-site runs read 700 to 860 messages each).
+Run one after the other this took about 20 minutes per build pair. What makes it shorter, without
+any check less:
+
+- **Parallel runs.** One job per (build, profile, run), in a pool of worker processes
+  (`--jobs`, `BENCH_JOBS`; default half the processors, at most 6), both builds in one pool
+  (`--ebusd` given twice; `scripts/bench.sh` does). Each simulated bus is in its own process, so
+  that its timing (SYN every 40 ms, the bus released after 300 ms) shares no interpreter lock with
+  another's. Each run has its own adapter port (chosen by the system) and its own ebusd container
+  (unique name, command port published by Docker on a free loopback port), so a concurrent bench
+  of another session cannot clash with it. The longest runs (most reads) start first. Each run
+  prints its line when it ends (with its duration), then its problems; the scan retries stay
+  inside the run, as before; the JSON lists the runs in a fixed order (build, profile, run). Log
+  files of `--logs` carry the build (`<profile>-<run>-<build>-bus.log`).
+- **Result cache** (`scripts/bench_cache.py`, under `out/bench-cache/`, `BENCH_CACHE_DIR`). The key
+  of a run: the CSV tree under test (path and content of every `*.csv`, the lot folder as
+  `kromschroeder/`, so that `out/cfg` and the archive made from it hash the same), the profile
+  file and the run's index in it, `evidence/fixtures.toml`, the ebusd build (stock: the image ID;
+  fork: the binary's hash and the Debian image's ID) and the bench code (`bench.py`, `busim.py`,
+  `bench_cache.py`, `metadata.py`, `fixtures.py`). A run whose key passed before is not run again:
+  its line ends `[cached: passed <time>, not run again]`, its JSON entry carries `cached` (key and
+  time), the summary counts it. Only a run that passed is stored; a failed, skipped or bridge run
+  never. `--no-cache` or `BENCH_CACHE=0` runs everything again (and stores what passes). With no
+  image ID (the stock image not pulled yet) nothing of that build is cached.
+- **Selection** (`--select affected`, `BENCH=1 scripts/integrate.sh`). For each run, the last tree
+  it passed on (same key but the tree) is compared with the tree under test, file by file. A
+  scan file (`<address>.….csv`, in any folder) added, removed or changed reaches the runs whose
+  bus has that address: a device, its master, a sender or receiver of the profile's traffic, the
+  slave of a sending master, the run's scan address, an address its checks name. Any other file
+  (root files, templates, common files of the lot) reaches every run. A run no changed file
+  reaches is skipped (`skip … not affected: …`, `skipped` in the JSON, counted apart from passed
+  and cached); a run with no passing record of its own (new profile, new fixtures, new bench code,
+  another build) runs. Selection reads only the cache: the release bench never selects.
+  `scripts/release.sh` gets cached runs only where the same tree passed in full before, that is
+  after `BENCH=full scripts/integrate.sh` on the same commit; after `BENCH=1` only the runs that ran.
+- **Settle.** A run whose every expectation shows up (each address of `files` with a file, each of
+  `scanned` identified by its manufacturer, the status held by the message named, or no status
+  expectation) stops waiting once all of it is there and ebusd's addresses have not changed for
+  5 s, no sooner than 5 s after the last first telegram of the profile's traffic (by then ebusd has
+  seen every participant it will see and started their scans; never later than the 25 s minimum).
+  A run that expects no file at some address, or no status holder (known limits, a WRSol
+  identified with no file), keeps the 25 s minimum and the 15 s of quiet, so that a late load is
+  still seen. `BENCH_EARLY_SETTLE=0` turns the early stop off. Runs whose status broadcast comes
+  every 20 s still wait for the broadcast after their file loaded: the gain is mostly elsewhere.
 
 ## Pieces
 
@@ -32,8 +84,9 @@ older than 6 hours. Younger ones may belong to a run of another session and are 
 | `bench/profiles/*.toml` | One installation each: devices (slave address, identification answer, circuits whose fixtures answer, faults), periodic telegrams, and the runs with what each expects. |
 | `scripts/bench.py` | Runner: per profile and run, starts the adapter and ebusd (scan mode of the run), waits until the scan settles, checks; `--json` writes the results. |
 | `scripts/bench_bridge.py` | Bridge stage: the test site's profile, Mosquitto, the bridge of a checkout; a fresh start and two upgrade scenarios. |
-| `scripts/bench.sh` | Both ebusd builds, for `release.sh` and `integrate.sh`. |
-| `tests/test_bench.py` | The simulator without ebusd: CRC and escaping, the enhanced framing, an identification answer, a NAK fault, an unknown request, the inquiry of existence; the profiles load and name no site. |
+| `scripts/bench.sh` | Both ebusd builds in one pool, for `release.sh` and `integrate.sh`. |
+| `scripts/bench_cache.py` | Result cache and selection of affected runs (see "Speed"). |
+| `tests/test_bench.py` | The simulator without ebusd: CRC and escaping, the enhanced framing, an identification answer, a NAK fault, an unknown request, the inquiry of existence; the profiles load and name no site; the cache key and what is stored, the selection rule, the early settle. |
 
 **Where the answers come from.** Register and memory answers are the readings of
 `evidence/fixtures.toml` of the circuits a profile gives a device (rule 3: each has its record),
@@ -45,7 +98,8 @@ profile; where a record has only a scan result, the profile says the answer is c
 ## Checks of a run
 
 - **Files.** The scan file ebusd loaded at each address the run names (`""`: none), read from
-  `info` once the addresses and their files have not changed for 15 s.
+  `info` once the addresses and their files have not changed for 15 s (5 s for a run that stops
+  early, see "Settle" above).
 - **Scanned.** Each address of `scanned` must show an identification in `info`, from the
   manufacturer given (`"16" = "TEM"`): a file `""` passes also for a device ebusd never scanned.
 - **No file cut short.** Any `error reading scan config file` line fails the run, with the line.
@@ -235,7 +289,7 @@ Minimal changes per repository (for the main session to plan; nothing is changed
 - **Home Assistant integration stage.** `pytest-homeassistant` in `~/dev/ha-weishaupt` already
   replays ebusd captures; the next stage records the bench's ebusd answers (or the bridge's MQTT
   topics) and feeds them to the integration's tests. Not built.
-- **Client CI.** The bench runs locally (Docker, ~4 minutes per build). The bridge and add-on
+- **Client CI.** The bench runs locally (Docker). The bridge and add-on
   repositories could run the bridge stage on their pull requests against the latest release.
 - **Timing and noise faults.** Answers come at once; a profile cannot yet delay an answer, drop
   symbols mid-telegram or lose arbitration.
