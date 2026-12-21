@@ -542,6 +542,9 @@ which is the reason for the choice of option 2.
 3. Once the add-on has shipped the new build for one release cycle, the library stops emitting
    `[WCRC]`; the alias stays in the fork until upstream merges A, and is dropped with the first
    fork release based on an upstream with A.
+   *Not taken (2026-12-21):* the bridge and the integration find the writable register messages
+   by the `[WCRC]` marker in the comment, so the library keeps emitting it (`docs/plan.md`,
+   "Library forks: maintenance").
 
 ---
 

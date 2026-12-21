@@ -496,6 +496,36 @@ bus, stock and fork). The bench profile `wtc25a-0216-two-fb-modules` asserts the
 additions); the integration release that reads `subset_files`; the module at `f5` (rank 2).
 Contributor requests at the end of the proposal (J0EK3R / misc2000, dnai92, a WTC-A 03.06 owner).
 
+## Library forks: maintenance (decided 2026-12-21, horizon 1)
+
+The two library forks are `aghulas/ebusd` (`weishaupt`: upstream `master` `38db2d28` + 20 commits,
+release `v26.1-weishaupt.2`) and `aghulas/ebus-typespec` (`weishaupt`: upstream `main` `cc6c7ff` +
+7 commits, release `v0.31.0-weishaupt.4`). They are kept small, generic and rebased; upstream
+work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
+
+- **Rebase rule.** When upstream publishes a release (ebusd `vNN.N`, a library version on npm) or
+  `master` / `main` moves, the fork's `weishaupt` is rebased within about a week, keeping one topic
+  per commit, and released as `v<upstream>-weishaupt.1` (ebusd) or `<upstream>-weishaupt.1`
+  (library). Before the release: the unit tests of the fork's workflow, `scripts/check.sh` with the
+  new build or pin, and `BENCH=full scripts/integrate.sh`. Then the add-ons (`ebusd/` and
+  `weishaupt2mqtt/` of `aghulas/ha-addons`: `EBUSD_RELEASE`) or the pin of `ebusd-configuration`,
+  and a definitions patch release only if the CSV changes. The watch reports upstream commits; a
+  rebase, a push and a release each need the owner's word (rule 8).
+- **Library releases are normal releases.** The definitions pin a release asset by URL
+  (`package.json` of `ebusd-configuration`), so a library build that a definitions release uses is
+  published as a normal GitHub release, not a pre-release. `v0.31.0-weishaupt.4`, used by 4.0.0,
+  is to be switched to a normal release (asset and URL unchanged, no rebuild).
+- **ebusd reports its build.** The static build copies the source without `.git`, so `git describe`
+  fell back to the build date: `v26.1-weishaupt.2` reports `26.1.p20261120`. The workflow now passes
+  the tag as `GIT_REVISION` (`v26.1-weishaupt.3` reports `26.1.weishaupt.3`, a manual run
+  `26.1.g<commit>`) and the build fails if the binary does not report it (fork branch
+  `weishaupt-revision`, local). The bridge and the integration only show this string.
+- **`[WCRC]` stays.** 4.0.0 emits both the `crc` column (700 lines) and the `[WCRC]` comment marker
+  (691 lines). Step 3 of `ebusd-extension-spec.md` §6.3 (stop emitting the marker) is not taken: the
+  bridge and the integration find the writable register messages by the marker in the comment
+  (`writes.py`, `programs.py`, `WCRC_MARKER`). Dropping it would first need both clients to
+  recognise these messages another way (the `crc` attribute, if ebusd's answers carry it).
+
 ## Open
 
 ### Unused ebus-typespec decorators (2026-12-21; fork `weishaupt-4.0` and branch `bi0-3-pin`, workbench branch `decorators-audit`, library branch `bi0-3-type`, local, not pushed)
