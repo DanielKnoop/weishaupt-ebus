@@ -30,7 +30,8 @@ supervision tools — operates the heating installation exclusively through this
 |---|---|---|---|
 | `weishaupt/bridge/state` | pub | yes | Availability: `online` while values are being read, `offline` otherwise (also the LWT) |
 | `weishaupt/bridge/info` | pub | yes | Bridge health, bus signal, write budget, versions |
-| `weishaupt/bridge/metadata` | pub | yes | Schema-1 metadata for the scanned devices (ranges, units, menus, risk classes) |
+| `weishaupt/bridge/metadata` | pub | yes | Schema-1 metadata for the scanned devices (ranges, units, menus, risk classes); from 0.5.1 the index of its parts |
+| `weishaupt/bridge/metadata/<circuit>/<n>` | pub | yes | From 0.5.1: part `n` of the full messages of one circuit (see below) |
 | `weishaupt/bridge/descriptor` | pub | yes | Regulation descriptor: the control loops of every device on the bus, with where each value is read and written |
 | `weishaupt/bridge/config/set` | sub | no | Runtime bridge controls (`writes_enabled`, `sync_clock`, `refresh`) |
 | `weishaupt/bridge/result` | pub | no | Result of a `bridge/config/set` command |
@@ -44,6 +45,11 @@ supervision tools — operates the heating installation exclusively through this
 | `weishaupt/<circuit>/result` | pub | no | Outcome of any `/set`, `/program/.../set`, or `/installer/set` command |
 
 QoS 1 is recommended for all command (`/set`) and result (`/result`, `/journal`) topics.
+
+Commands (`sub` above) are published **unretained**. A command the broker delivers as retained,
+kept from before the bridge's connection, is not carried out: the bridge logs a warning and
+clears it from the broker (an empty retained message on its topic), and answers nothing. An empty
+message on a command topic is no command and gets no answer.
 
 ---
 
@@ -80,6 +86,9 @@ Published at startup and whenever any field changes (looked at after each readin
   },
   "circuits": ["bc1", "bc2", "ka", "em1", "em2", "em3", "fs1", "fs2", "fs3"],
   "circuits_waiting": [],
+  "manager_status": false,
+  "experimental_reads": {"enabled": false, "hypotheses": 23, "listed": 0},
+  "install_level_missing": false,
   "writes": {
     "enabled": true,
     "installer_enabled": false,
@@ -96,8 +105,24 @@ Published at startup and whenever any field changes (looked at after each readin
 ```
 
 - `definitions_version`: the release of the metadata the bridge reads. The bridge reads 0.6.0 up to, not
-  including, 4.0.0 (from 0.2.0 on; 0.1.12 and earlier were made for up to 2.x); another version is
-  logged at start.
+  including, 5.0.0 (0.5.0 and later; 0.2.0 to 0.4.7: up to 4.0.0; 0.1.12 and earlier were made for up to
+  2.x); another version is logged at start.
+- `experimental_reads` (from 0.5.0): the hypotheses of the definitions (4.0.0 and later, messages of
+  `status: "hypothesis"` whose lines carry the ebusd level `NOT_YET_CONFIRMED`). `enabled`: the option
+  `EXPERIMENTAL_READS` (add-on option `experimental_reads`); `hypotheses`: how many the definitions carry
+  for the devices on this bus; `listed`: how many of those ebusd lists (only an ebusd granted the level
+  does). Off, they are neither read nor published nor described, and left out of `bridge/metadata`. On,
+  they are read with the settings (once an hour), published in `<circuit>/state` and named in its
+  `_experimental`, described with `experimental`, marked `"experimental": true` (and `mqtt_level`
+  `readonly`) in `bridge/metadata`, never written, and read once more in the installation report
+  (section `hypotheses`, see "Installation report"). Only those ebusd lists are in `bridge/metadata`
+  and the descriptor (from 0.5.1; 0.5.0 put in `bridge/metadata` every hypothesis of the circuits
+  present, those of files ebusd did not load too, such as the remote controls' `Fb…` lines beside
+  room units FS 2.0).
+- `install_level_missing` (from 0.5.0): `true` when the definitions put the ebusd level `install` on
+  the write line of installer settings (4.0.0 and later) and ebusd lists none of them while it lists
+  other write lines: it was not granted the level (`--accesslevel=install`), and those settings stay
+  read only. The add-on's own ebusd is granted it; an external one needs the option. Logged once.
 - `bus_signal`: ebusd answers and says it has a signal on the bus.
 - `run_time_checksum`: whether ebusd computes the run-time checksum of a register write (`present`),
   compares it as written (`absent`), or `unknown`. Found without sending anything to the bus, from
@@ -111,6 +136,11 @@ Published at startup and whenever any field changes (looked at after each readin
   (it answers their reads `ERR: element not found` until its scan of the device succeeds). They are
   not read; each minute the bridge asks ebusd again, and a circuit that becomes readable moves to
   `circuits` and is read in full at once (live values, settings, programs, fault memory).
+- `manager_status` (from 0.4.0): `true` where a system manager and a boiler automat with a status
+  of its own (WTC-OB, WTC-A 12.00 / 03.15) are both present and ebusd lists the manager's status
+  `ka/Status` (definitions 3.2.0 and later): the bridge reads `ka/Status` and not the automat's
+  `Status`. `false` on any other bus, and where ebusd runs files before 3.2.0 (neither is read
+  there). See "Who decodes the status broadcast from f1". A bridge before 0.4.0 has no key.
 - `health.ok`: what `bridge/state` shows as `online`. When `false`, `health.reason` is one of:
 
   | `reason` | Meaning |
@@ -134,6 +164,33 @@ schema 1), filtered to the devices present on the bus (or the full document plus
 in `bridge/info`). Clients such as `ha-weishaupt` use it to build entities, labels (EN/FR), menus,
 linked bounds, `shared_with`, `stored_only` and risk classes without bundling a separate copy.
 
+**In parts, from 0.5.1.** A broker closes the connection of a client that sends a packet over its
+limit (Mosquitto logs `oversize packet`). The document of the circuits present grew to 1.8 MB with
+the definitions 4.0.0 and to 3.1 MB with the experimental reads: 0.5.0 then lost its connection a
+second after each reconnection and published nothing (Mosquitto 2.1 takes about 2 MB by default). No
+message of the bridge is now over `mqtt_max_payload` (`MQTT_MAX_PAYLOAD`, 1 900 000 bytes by
+default; a message over it is logged and not sent: lower it for a broker that takes less, EMQX 1 MB
+by default), and the document is cut into retained messages of 256 KiB at most (a quarter of
+`mqtt_max_payload` when that is less):
+
+- `weishaupt/bridge/metadata`: every part of the document but the full messages (`definitions`,
+  `devices`, `menus`, `groups`, `curves`, `open`…), as before, and `messages` as an **index**: per key
+  `circuit`, `name`, `kind`, `mqtt_level`, `experimental` (when set), `fields` reduced to `name`,
+  `kind`, `skip`, `guard`, and `part`, the name of the part that holds the full entry. `split` gives
+  `generation` (16 hex digits) and `parts`, the names of the parts in order (`bc1/1`, `fs2/1`,
+  `fs2/2`…). A client that reads only `mqtt_level`, or the kind of each field, reads this message as
+  before.
+- `weishaupt/bridge/metadata/<circuit>/<n>` (n from 1): `{"schema": 1, "generation", "circuit",
+  "part": n, "parts", "messages"}`, the full schema-1 entries of that part of the circuit's messages.
+
+The whole document is the index with each entry of `messages` replaced by the one of its part, and
+`split` taken out. The parts of one document carry the `generation` of its index; the bridge
+publishes the parts that changed first, then the index, then clears (empty retained message) the
+parts the new index no longer lists. It subscribes to `weishaupt/bridge/metadata/+/+` and clears a part
+the broker delivers retained (at subscription) that its index does not list: one of an earlier run.
+Its own parts come back to it unretained and are left. A client puts the document together
+once it holds every part its index lists with the index's `generation`.
+
 ### `weishaupt/bridge/descriptor` (retained)
 
 A second, smaller document beside `bridge/metadata`: the **regulation descriptor**. Where the
@@ -142,8 +199,8 @@ loop: setpoint, measured value, actuator) and gives, for each of its parameters,
 read and where it is written. A client can draw the view of a regulation and write a setting from
 this document alone, without a table of topics of its own.
 
-The format is specified in [`regulation-descriptor.md`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.2.1/docs/regulation-descriptor.md), with its JSON
-Schema [`regulation-descriptor.schema.json`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.2.1/docs/regulation-descriptor.schema.json) and a trimmed
+The format is specified in [`regulation-descriptor.md`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.5.1/docs/regulation-descriptor.md), with its JSON
+Schema [`regulation-descriptor.schema.json`](https://github.com/aghulas/weishaupt2mqtt/blob/v0.5.1/docs/regulation-descriptor.schema.json) and a trimmed
 example of what this bridge builds. This section says what this bridge puts in it.
 
 **Status: first version, published from 0.1.9 on.** The descriptor covers every device whose circuit
@@ -178,8 +235,10 @@ The pump and the two mixer outputs of a circuit, the burner load of a boiler, th
 boiler is asked for and the hot water pump are each one field of a message of several values, so they
 are field points (`em<n>/HcMode`, `bc<n>/Operation`, `bc<n>/PowerDemand`, `ka/Boiler<n>Status`). On a
 room unit's circuit the pump and mixer come from its heating module, filled only when
-`room_unit_modules` names it. The cascade follows the status and the load of each boiler and their
-flow and return temperatures. `parameters` of a regulation are the live values, states and settings
+`room_unit_modules` names it. The cascade follows the status and the load the manager reports
+(`ka/Boiler1…`, `ka/Boiler2…`), and the flow and return temperatures of every gas boiler of the metadata
+that answers (devices of type `boiler`: `bc1` to `bc4` from the definitions 3.3.0; before 0.4.2, `bc1`
+and `bc2` only). `parameters` of a regulation are the live values, states and settings
 of its loop; counters and diagnostics are in the document's `parameters` but in no regulation. A
 value shown under two circuits carries `same_as` (`em1/RoomNormalTemp` ↔ `ka/RoomNormalTemp`); a
 setting kept by another device carries `shared_with` and is `read_only` here.
@@ -280,10 +339,12 @@ Accepted keys (one or more per payload, optional `correlation_id`):
 }
 ```
 
-- `writes_enabled` (`bool`): global write kill-switch for *End user level* writes (persisted by
-  the bridge). Turning it off also blocks *Heating engineer level* writes.
+- `writes_enabled` (`bool`): global write kill-switch for *End user level* writes. Turning it off
+  also blocks *Heating engineer level* writes.
 - `installer_writes_enabled` (`bool`): separate switch for *Heating engineer level* writes on
-  `/installer/set` (`false` by default, persisted by the bridge).
+  `/installer/set` (`false` by default).
+- Neither switch is kept over a restart: at each start both take the value of their option
+  (`writes_enabled`, `installer_writes_enabled`, `false` by default), whatever was sent here before.
 - `sync_clock` (`true`): broadcasts the date and time of the bridge's host at second `00` of the
   next minute, with the outside temperature of the clock master's last broadcast. Needs
   `writes_enabled`, and counts as one write in the hourly budget. The result comes once the
@@ -301,6 +362,41 @@ Accepted keys (one or more per payload, optional `correlation_id`):
   "reason": …, "detail": …}`, with `reason` `invalid_payload` (not `"<circuit>/<message>"`),
   `unknown_message` (not a message of the metadata) or `read_failed` (ebusd or the device gave no
   valid value). `not_refreshed` is absent when every item was read.
+
+- `report` (`true`, alone with an optional `correlation_id`): reads the installation report's fixed
+  list once (`src/weishaupt2mqtt/report_core.py`, the same file as the companion's): read requests only
+  (`07 04`, `50 22`, `50 00` in a read area, `50 03` display slots, `09 00` / `09 02`), to the devices
+  of the scan each one is for, one every 2 s, 120 at most (99 on the largest installation the list
+  targets; past the cap, the device with the longest list gives up its last requests first). A request ebusd has a definition of is read
+  through it (`read -f`, then the bytes of that telegram from `find -e -h -vvv`); any other goes out as
+  `hex`, which the internal ebusd takes only with the add-on option `report_raw_reads` (it then starts
+  with `--enablehex`; off by default). Nothing of the request but `true` is used: no bytes can be
+  given. The read takes two to four minutes in the background; then `bridge/result` carries
+  `report`: `list_version`, `list_fingerprint` (a hash of the list, from list 2 on: the companion
+  compares it with its own copy's), `raw_reads` (`enabled`, `disabled` or `not needed`), `planned`, `sent`,
+  `not_sent_over_cap` (`<address>:<id>` of each request left out), `devices` (the scan) and `requests` (per request: `id`, `label`, `address`,
+  `telegram`, `via` `definition` or `hex`, `definition`, `sent`, `answer` = the slave's bytes `NN data`,
+  `decoded`, `error`, `at`). Refused with `invalid_payload` for anything but `true` or with other keys,
+  and `report_running` while one is being read. Bridges before 0.3.0 ignore the key.
+
+  From 0.5.0, with definitions that carry hypotheses (4.0.0 and later), `report` has a section
+  `hypotheses`, apart from the fixed list (report_core.py, the list and its fingerprint are
+  unchanged). With the experimental reads off: `{"experimental_reads": false, "level":
+  "NOT_YET_CONFIRMED", "available": [ids of the hypotheses for the devices on this bus]}`. On: after
+  the list, each hypothesis of a device on the bus is read once through its loaded definition
+  (`read -f`, then the bytes from `find -e -h -vvv`; a `50 22` register read, a `09 02` service read or a
+  `50 00` memory read of the boiler automat, never `hex`), and the section has `experimental_reads` `true`, `level`, `label`, `versions`
+  (`bridge`, `addon` when the add-on runs it, `definitions`, `ebusd`), `planned`, `read`, `answered`,
+  `entries` (per hypothesis: `id` `h001`…, `key`, `address`, `device` = `manufacturer`, `ident`,
+  `software`, `hardware` as ebusd's scan gives them, `register` or `memory` (`area`, `address`, `length`,
+  `mask`, from 4.0.0 for the memory reads), `claim`, `expect`, `compare` = what
+  to compare on the panel, `telegram`, `sent`, `answer`, `decoded`, `error`, `at`, and `panel`
+  `null`, for the owner's reading), `issue_text` (one line per hypothesis read, `- h001 ka/OperatingMode @15: Standby
+  [020b00]; panel <what>: ?`, long values and hints cut, the whole of them in the report) and `issue_url`, a link to a new issue of the installation-report form of
+  aghulas/weishaupt-ebus with the field *Values on the displays* filled in with `issue_text` (6 000
+  characters at most, shortened past that). Nothing is sent to GitHub: the owner opens the link,
+  replaces each `?` by the panel's value and attaches the report. Nothing in the section names a
+  site: no ebusd host, no name, no serial number.
 
 Outcome is published on `weishaupt/bridge/result`: `status` (`ok`, `refused` or `error`),
 `changed` (the keys that were applied), for `refresh`, `not_refreshed` (above), and, for
@@ -378,6 +474,9 @@ are aggregated under `/program/<program_id>`, and raw fault slots, which are agg
   fields).
 - Memory reads (`50 00`) with `firstbyte != 0` are discarded and never overwrite valid values.
 - Includes `"_updated"` (ISO-8601 timestamp of the last update).
+- From 0.5.0, with the experimental reads on, `"_experimental"`: the names of the values of the
+  circuit whose meaning is a hypothesis (`status: "hypothesis"` in the metadata). Not established:
+  shown apart, never as a setting one can change.
 - Published when a value changed. A device whose reads fail keeps the state retained before:
   nothing replaces it.
 - A state an earlier run left retained, which the bridge has not published on this connection yet,
@@ -515,9 +614,106 @@ only when none is loaded.
 | No manager, another boiler | `KaStatus` | – |
 | System manager and a WTC-A 12.00 / 03.15 or a WTC-OB | none | `ka/Status` (ebusd does not load it), the automat's `Status` (the manager's status with the boiler's meaning), `KaStatus` |
 
-The last combination is not established (no installation of that kind is on record): the bridge
-logs a warning, reads no status broadcast there, and takes these messages out of the states an
-earlier run left retained. The manager's other values and the automat's other values are read.
+The last combination, with definitions before 3.2.0, is not established (no installation of that
+kind is on record): the bridge logs a warning, reads no status broadcast there, and takes these
+messages out of the states an earlier run left retained. The manager's other values and the
+automat's other values are read.
+
+#### With the definitions 3.2 and later
+
+**The manager's status next to any automat.** From 3.2.0 `ka/Status` is defined in ebusd's
+broadcast file, available where a Kromschröder device answered the scan at 15, and ebusd decodes
+the manager's broadcast with it next to a WTC-OB or a WTC-A too (it prints its circuit `Ka`; its
+commands take `-c ka`). From 0.4.0 the bridge asks ebusd (`find -f -c ka`) whether it lists
+`ka/Status` there, and does not go by the version of the metadata: an external ebusd may run older
+files.
+
+| Installation | Read and published | Not read, not described |
+|---|---|---|
+| System manager and a WTC-A 12.00 / 03.15 or a WTC-OB, ebusd lists `ka/Status` (`manager_status` true) | `ka/Status` | the automat's `Status` (ebusd leaves it empty), `KaStatus` |
+| The same, ebusd on files before 3.2.0 | none, as above | `ka/Status`, the automat's `Status`, `KaStatus` |
+
+A retained `Status` of the automat is taken out at the start. The topic stays `ka/state`.
+
+**Two names of the oil boiler WTC-OB change**, both with `renamed_from` (same registers, units and
+values):
+
+| Topic | Up to 3.1.2 | From 3.2.0 |
+|---|---|---|
+| `ob/state` | `SensorValues.systempressure` | `SensorValues.waterpressure` |
+| `ob/state` | `SystemPressureMin` | `WaterPressureMin` |
+
+A retained `ob/state` of an earlier run holding the former names is republished without them at
+the start; the values come under the new names with the next reading. With an external ebusd still
+on 3.1.x the bridge reads `SystemPressureMin` there and publishes it as `WaterPressureMin`, and reads
+`SensorValues` by position. An MQTT client that names the former keys is to be edited.
+
+**3.2.1**: `DeCoupleMinTemp` of the system manager is 8.0 to 78.0 °C (0 to 50 before), step 0.5,
+heating engineer level, guarded and described with that range; `Inputs` and `Outputs` of `bc1` and
+`bc2` (the input and output bits of the gas boiler: air pressure switch, flame; gas valves,
+ignition, MFA1) are diagnostics polled `on_demand`, read as the other messages of that class (the
+pass of the settings, and `refresh` of `bridge/config/set`). The other bits are `skip` and not
+published.
+
+#### With the definitions 3.4 and later
+
+**The WRSol 2.0 solar controller** (device `solar`, type `solar`, circuit `sol` at 15, file
+`tem/15..sol.SW2522`: manufacturer TEM, software 2522, any device ID). A system manager answers at
+15 too; the file ebusd loaded there decides which device is present, and a bus has one or the other.
+
+| Topic | Values | Read |
+|---|---|---|
+| `sol/state` | `BufferTopTemp`, `BufferBottomTemp`, `CollectorTemp`, `CollectorMaxTemp` (°C) | every minute (`cyclic`) |
+| `sol/state` | `YieldPartial` (kWh), `YieldTotal` (MWh), `CollectorPumpHours` (h) | every hour: counters with no polling class, from 0.4.3 |
+
+Nothing is written: no value has write conditions, a command on `sol/set` or `sol/installer/set`
+is refused `read_only`, and the descriptor describes the device with no regulation and no write.
+From 0.4.3 the boilers' `BurnerServiceHours` (a counter with no polling class too) is read every
+hour and published on `bc1/state`, `bc2/state`…; up to 0.4.2 it was never read.
+
+#### With the definitions 3.5 and later
+
+**`HcMode` of the heating modules** (`em1`…`em8`, passive `50 14`): the room unit's part is read one
+byte later. `supplyhcsettemp` is in whole degrees and 1/256 (three decimals, e.g. `49.301`),
+`roomtemp` in signed whole degrees; a room unit without a sensor sends exactly -100, published as
+`null` (`absent_below` -50 as before). Same keys in `<em>/state` as with 3.4. The bridge takes the
+values in the order ebusd answers them: an ebusd running other definitions than the metadata's
+publishes its own decoding under these keys, so both must be of the same release.
+
+**Two settings of the automat 03.15** (`ga315`, menu `specialist`), read with the settings and never
+written: `InstallerParameters2` (`outsidetempcorrection`, K, P20) and `InstallerParameters3`
+(`supplymintemp`, °C, P30), on `ga315/state`. A command is refused `read_only`.
+
+#### With the definitions 3.7 and later
+
+**The WRSol's circuit is `wrsol`** (files `tem/15..wrsol.SW2522`, and `tem/fc..wrsol.SW2422` for the
+WRSol 2.40 at `fc`), and the two tank temperatures are renamed after the vendor's sensors TSO / TSU:
+
+| Up to 3.6 (`sol/state`) | From 3.7 (`wrsol/state`) |
+|---|---|
+| `BufferTopTemp`, `BufferBottomTemp` | `StorageTopTemp`, `StorageBottomTemp` |
+| `CollectorTemp`, `CollectorMaxTemp`, `YieldPartial`, `YieldTotal`, `CollectorPumpHours` | the same names |
+
+Every message carries `renamed_from` in `bridge/metadata` (`sol/BufferTopTemp`…).
+
+**Alias `sol` (deprecated, 0.4.5 to the 0.5 series, removed in 0.6.0).** For the clients of 3.4 to
+3.6, the bridge also publishes the WRSol's state on `sol/state` under the former names, retained,
+QoS 0 as `wrsol/state`, each time `wrsol/state` is published; `bridge/info` `circuits` lists `sol`
+after the circuits present. It is read only: `bridge/metadata` and the descriptor have no `sol`, a
+command to `sol/set` is refused, `refresh` of `sol/<former name>` reads the message of now and
+answers its key of now. A client of 3.7 and later reads `wrsol` and ignores `sol` when `bridge/info`
+lists both. The bridge and ebusd must run the same release: a
+bridge on 3.7 beside an ebusd on 3.6 or older finds no `wrsol` file and does not set the WRSol up.
+
+**Five settings of the WTC-A automats**, menu `specialist`, read with the settings and never
+written (a command is refused `read_only`): `ga12/InstallerParameters2` (`burnerblockingtime` min
+P34, `gastype` P11, `pumploadmax` % P43), `ga12/InstallerParameters3` (`loadmin`, `loadmaxheating`,
+`loadmaxdhw` %, P36 to P38), `ga315/InstallerParameters0` (`supplymaxtemp` °C, P31),
+`ga315/InstallerParameters4` (`pumprunonheating` min, P41), `ga315/InstallerParameters5` (`loadmin`,
+`loadmaxheating` %, P36 and P37); each with `firstbyte`, a diagnostic of the answer.
+
+**Operating mode 20**: `OperatingMode` of the room units and heating modules may read
+`BoilerStandby` (20).
 
 ### `weishaupt/<circuit>/program/<program_id>` (retained)
 
@@ -780,7 +976,12 @@ intended interface; until one side is changed, clients should expect the followi
 
 - **`bridge/metadata`** is the whole metadata document, not filtered to the devices present, with
   one field added to each message: `"mqtt_level"` (`user`, `installer` or `readonly`). The devices
-  present are `"circuits"` in `bridge/info`; there is no `present_circuits`.
+  present are `"circuits"` in `bridge/info`; there is no `present_circuits`. **From 0.4.2** its
+  `messages` and `groups` are those of the circuits present (`circuits` of `bridge/info`), as above,
+  in compact JSON, published again when a circuit appears; every other part (`devices`, `menus`…) is
+  the whole document's. The whole document of the definitions 3.3.0 is over 2 MB, the default
+  packet limit of a Mosquitto 2.1 broker, which closes the connection of a client that publishes
+  more.
 - **Clock.** The date and time broadcast is written from the *End user level* switch
   (`writes_enabled`) and without a confirmation, although the definitions class it as a
   *Heating engineer level* setting. This version's broadcast was tested without a bus only.
@@ -803,6 +1004,20 @@ intended interface; until one side is changed, clients should expect the followi
   Settings and counters: every hour. Programs and the fault memory: from the devices once a day.
   A setting changed on a controller itself therefore shows up to an hour later; `refresh` reads
   it at once.
+
+### Where 0.4.0 and before differ from this contract
+
+Corrected in 0.4.1 (2026-12-17).
+
+- **The write switches were kept over a restart.** A switch changed on `bridge/config/set` was
+  stored in the state file (`WEISHAUPT_STATE_FILE`, `/data/state.json` in the add-on) and won over
+  the options at the next start: a write switch turned on once stayed on after a restart or an
+  update, even with its option `false`. 0.4.1 takes the switches out of that file at start and
+  never stores them again.
+- **A retained command was carried out at each start.** A retained `{"writes_enabled": true}` on
+  `bridge/config/set` (and any other retained command) was delivered by the broker at every
+  connection and carried out, with the same effect. 0.4.1 refuses and clears retained commands. An
+  empty message on a command topic was answered `invalid_payload`; it gets no answer now.
 
 ### Where 0.2.0 differs from this contract
 
