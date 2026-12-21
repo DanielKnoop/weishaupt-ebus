@@ -344,6 +344,9 @@ prepared 2026-12-21 on fork `weishaupt-4.0` `75288ee`: the WCM-FB reads as hardw
 lines of `35.w.fs1` / `75.w.fs2` (the two `HW0000` files go), the recorded readings as
 `@Ebus.example` in the source (CSV unchanged), P51 of `ga306` as `BI0:3` with the library
 `v0.31.0-weishaupt.4` ([decorator audit](typespec-decorators.md)).
+rc.4 published 2026-12-21 and run on the test site (add-on 0.6.3): 51 hypotheses listed, no
+`Fb` with FS 2.0, 41 installer settings. Final 4.0.0 decided the same day (owner: publish, then
+patch releases on users' reports), with the add-on 0.7.0 and the integration 2.7.0.
 
 ### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18) — released as 3.7.0
 

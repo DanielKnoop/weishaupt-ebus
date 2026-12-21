@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 4.0.0 (prepared 2026-12-20, not released; candidates 4.0.0-rc.1 to 4.0.0-rc.4)
+## 4.0.0 (2026-12-21; candidates 4.0.0-rc.1 to 4.0.0-rc.4)
 
 4.0.0: breaking, so a major version. The definitions carry ebusd access levels: the installer
 settings are written only by a client granted the level `install`, and the hypotheses (read-only
@@ -16,8 +16,9 @@ published, and its hypotheses are here at the level. Built with the library
 the three-bit field type `BI0_3`, emitted as ebusd's `BI0:3`.
 
 The Home Assistant integration up to 2.6.0 and the MQTT bridge up to 0.4.7 accept definitions
-below 4.0 only. The add-on Weishaupt2MQTT 0.6.0 (bridge 0.5.0), which grants its ebusd `install`
-and accepts 4.x, ships before this release; the integration 2.7.0 with it (see `docs/plan.md`).
+below 4.0 only. The add-on Weishaupt2MQTT 0.6.0 (bridge 0.5.0) was the first to grant its ebusd
+`install` and accept 4.x; with this release, the add-on 0.7.0 (bridge 0.5.1) runs 4.0.0 as its
+stable set and the integration 2.7.0 accepts it and carries its metadata.
 
 What a user or client must change:
 
