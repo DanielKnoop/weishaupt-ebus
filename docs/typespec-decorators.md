@@ -242,10 +242,15 @@ units list no `Fb`, the WCM-FB profile lists 120 at 35 and at 75.
 Assessment. For ebusd and for a client that lists with `find` (without `-a`) the two layouts are
 equal; the condition removes 481 duplicated CSV lines and two source files. Against it:
 
-- `info` names `35.w.fs1.csv` for a WCM-FB as for an FS 2.0: a consumer that tells the remote
-  control by its file loses that signal and must read the scan's hardware instead. Whether the
-  bridge and the companion do (the bridge's 51 / 291 count) is for their sessions to say; the
-  counts above are what ebusd lists.
+- `info` names `35.w.fs1.csv` for a WCM-FB as for an FS 2.0. Neither consumer keys on that:
+  the bridge (0.5.1, `model.loaded_circuits`) and the companion take only the circuit (third part)
+  of a loaded file name; the companion's `has_file` matches `35.w.fs1` for either hardware;
+  `subset_files` holds only the WRSol file. The bridge lists the hypotheses it reads with
+  `find -f -c <circuit>` (no `-a`), at the level ebusd was granted: on an FS 2.0 the trial lists no
+  `Fb` there, as the probe shows with `-l *`. Its count of 51 hypotheses listed on the test
+  installation (bc1 5, bc2 5, em2 8, em3 10, fs1 5, fs2 4, fs3 5, ka 9; field reading of
+  2026-12-21) is therefore unchanged. The metadata would carry one file per remote-control
+  circuit instead of two (`room1`, `room2`).
 - `scripts/scancheck.py` no longer exercises the WCM-FB answer (12 runs instead of 42: no address
   has two files); the bench's `finds` and the probe above cover it, scancheck would need a run per
   condition to do so itself.
@@ -254,8 +259,9 @@ equal; the condition removes 481 duplicated CSV lines and two source files. Agai
   of `metadata/weishaupt.toml` and the five translation files, `companion-contract.md`, the
   docstrings of `metadata.py`, `fixtures.py` and `scancheck.py`, `tests/test_file_keyed.py`.
 
-Not better than the split by file for what ebusd does, simpler in the source. Keep the trial as
-proof; adopt only if the bridge and the companion do not key the remote control on its file.
+Equal to the split by file for ebusd, the bridge and the companion, simpler in the source; the
+costs are the scancheck coverage, `find -a` on an FS 2.0 and the texts to rewrite. Adoption is
+the owner's choice; until then the trial stays on its branches as proof.
 
 ### 3. `BI0_3` in the library fork, P51 on three bits
 
