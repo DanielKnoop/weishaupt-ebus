@@ -1589,13 +1589,12 @@ provisional, as all German and Dutch strings.
 
 `ReducedOperation` uses the accepted labels of `Antifreeze` (Hors-gel) and `Setback` (Réduit).
 
-## WTC 15-A automat 03.06, `08.w.ga306.SW0306` (4.0.0-rc.3, proposed 2026-12-20)
+## WTC 15-A automat 03.06, `08.w.ga306.SW0306` (4.0.0-rc.3, labels accepted 2026-12-21)
 
 Record: [wtc15a-sw0306-third-party-reads.md](wtc15a-sw0306-third-party-reads.md). P31, P41, P51
 and P52 take the labels accepted for the same parameters of `08.w.ga12` / `08.w.ga315` and
-`08.w.ob`; nothing new there. **Proposed, not yet accepted by the owner** (status `provisional`
-until then; the metadata has no per-label status for field and entry labels, so the published
-file shows them like the accepted ones):
+`08.w.ob`; nothing new there. The four new labels below were proposed on 2026-12-20 and
+accepted by the owner on 2026-12-21:
 
 | Where | en | fr | de | nl | pl | it |
 |---|---|---|---|---|---|---|
@@ -1610,4 +1609,4 @@ I40 and I41. New terms: "since reset" (« depuis la remise à zéro », "seit R�
 reset", "od resetu", "dall'azzeramento") and "info value" for I40 / I41 (« valeur
 d'information », "Anlagenwert", "installatiewaarde", "wartość informacyjna", "valore info"), the
 last as for `i40` / `i41` of `08.w.ob`. No vendor source for "since reset" in any language: the
-reporter's own wording (German "seit Reset"). Status: provisional.
+reporter's own wording (German "seit Reset"). The six comment strings stay provisional.
