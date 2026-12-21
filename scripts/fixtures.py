@@ -2,7 +2,7 @@
 """Fixtures of a release: telegrams the evidence records hold, with the value each decodes to.
 
   scripts/fixtures.py check <fixtures.toml> <english csv tree> [--sidecar <sidecar.toml>]
-                            [--ebusd <binary>] [--require-ebusd]
+                            [--ebusd <binary>] [--require-ebusd] [--examples <tsp folder>]
   scripts/fixtures.py build <fixtures.toml> <english csv tree> <out.json> --version V
                             --sidecar <sidecar.toml> --ebusd <binary> [--release NAME] [--commit C]
   scripts/fixtures.py load  <english csv tree> --ebusd <binary>
@@ -37,7 +37,11 @@ check fails (exit 1) when a reading
   - names a message whose sidecar entry is a hypothesis of the test channel (docs/test-channel.md);
   - carries `without` (circuits of lot files the installation of the capture does not have,
     such as ["ka"] for a boiler without a system manager) naming a circuit no lot file has, or
-    its own circuit. Those files are left out when ebusd decodes the reading.
+    its own circuit. Those files are left out when ebusd decodes the reading;
+  - (with --examples, the lot folder of the TypeSpec source) an `@example` of a message is not
+    one of its readings here: its query must be PB SB and the master bytes, its answer the slave
+    bytes, both without the length byte. An example is thus a copy of a recorded telegram, which
+    ebusd decodes as the reading (docs/typespec-decorators.md); the library and ebusd ignore it.
 
 Decoding is done by ebusd itself, not by this script: the binary given with --ebusd (the
 release scripts/check.sh uses) is started without a bus, loaded with the lot files of the tree
@@ -55,6 +59,7 @@ EVIDENCE_DIR  folder of the evidence records (default: evidence/ of the workbenc
 """
 import csv
 import functools
+import glob
 import json
 import itertools
 import os
@@ -559,6 +564,48 @@ def decode16(items):
     return bad, done
 
 
+EXAMPLE = re.compile(r'@(?:Ebus\.)?example\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"([0-9a-fA-F ]*)"\s*(?:,\s*"([0-9a-fA-F ]*)"\s*)?\)')
+ANY_EXAMPLE = re.compile(r"@(?:Ebus\.)?example\(")
+NAMESPACE = re.compile(r"^\s*namespace\s+([A-Za-z_][A-Za-z0-9_]*)\s*\{", re.M)
+MODEL = re.compile(r"^\s*model\s+([A-Za-z_][A-Za-z0-9_]*)", re.M)
+
+
+def examples_of(folder):
+    """(file, line, circuit/message, desc, query, answer) of every @example in the .tsp files of
+    folder. The message is the next model after the decorator, the circuit the innermost
+    `namespace x {` before it (a circuit namespace of the lot, as in the file names)."""
+    found = []
+    for path in sorted(glob.glob(os.path.join(folder, "*.tsp"))):
+        text = open(path, encoding="utf-8").read()
+        # an example the pattern cannot read (symbol arrays, a constant) is reported, not skipped
+        for m in ANY_EXAMPLE.finditer(text):
+            if not EXAMPLE.match(text, m.start()):
+                found.append((os.path.basename(path), text.count("\n", 0, m.start()) + 1, None, "", "", ""))
+        for m in EXAMPLE.finditer(text):
+            model = MODEL.search(text, m.end())
+            spaces = list(NAMESPACE.finditer(text, 0, m.start()))
+            line = text.count("\n", 0, m.start()) + 1
+            key = f"{spaces[-1].group(1) if spaces else '?'}/{model.group(1) if model else '?'}"
+            found.append((os.path.basename(path), line, key, m.group(1),
+                          m.group(2).replace(" ", "").lower(), (m.group(3) or "").replace(" ", "").lower()))
+    return found
+
+
+def check_examples(items, folder):
+    """Problems of the @example decorators of folder: each must be a reading of items."""
+    told = {(it["key"].lower(), (it["pbsb"] + it["master"].replace(" ", "")).lower(),
+             (it["slave"] or "").replace(" ", "").lower()) for it in items}
+    bad = []
+    for name, line, key, desc, query, answer in examples_of(folder):
+        if key is None:
+            bad.append(f"{name}:{line} @example: not in the form @Ebus.example(\"text\", \"hex\", \"hex\"), "
+                       f"which this check reads")
+        elif (key.lower(), query, answer) not in told:
+            bad.append(f"{name}:{line} @example \"{desc}\" of {key}: not a reading of the fixtures "
+                       f"(query PB SB master, answer slave, without length bytes)")
+    return bad, len(told)
+
+
 def coverage(items, msgs, resolved):
     """Messages with a reading against all messages, by kind and by device."""
     covered = {it["key"] for it in items}
@@ -617,6 +664,11 @@ def main():
     items, bad = structure(readings, msgs)
     blocks, pbad = parameter_blocks(readings)
     bad += pbad
+    examples = None
+    if "examples" in opt:
+        ebad, _ = check_examples(items, opt["examples"][0])
+        examples = len(examples_of(opt["examples"][0]))
+        bad += ebad
     binary = opt.get("ebusd", [None])[0]
     how = ""
     if not bad:
@@ -657,6 +709,8 @@ def main():
             print(f"  by {title}: " + ", ".join(f"{k} {v['covered']}/{v['messages']}" for k, v in table.items()))
     if blocks:
         print(f"  parameter blocks: check byte recomputed in {blocks}")
+    if examples is not None:
+        print(f"  @example: {examples} in {opt['examples'][0]}, each a reading above")
     if cov["refused_by_ebusd"]:
         print(f"  KNOWN DEFECT, ebusd refuses every recorded telegram of: {', '.join(cov['refused_by_ebusd'])}")
     if cov["not_covered"]:

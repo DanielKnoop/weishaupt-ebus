@@ -58,7 +58,9 @@
 # with the lot files just compiled (scripts/fixtures.py check). The step fails when a reading
 # names a message that does not exist or no longer decodes to the recorded value. With
 # CHECKCONFIG=actions there is no local ebusd: the structure is checked, single registers are
-# decoded by the script, and the output says the readings were not decoded by ebusd.
+# decoded by the script, and the output says the readings were not decoded by ebusd. Every
+# `@example` of the lot folder must be one of the readings (--examples): the decorator is not
+# emitted, so this is what keeps it a copy of recorded bytes (docs/typespec-decorators.md).
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -335,7 +337,7 @@ if [ -f metadata/weishaupt.toml ]; then
   # local: the binary step 5 downloaded and verified; a missing one is a failure
   python3 "$ROOT/scripts/fixtures.py" check "$ROOT/evidence/fixtures.toml" "$csv" \
     --sidecar metadata/weishaupt.toml --ebusd "$OUT/ebusd-$RELEASE-$farch" --release "$RELEASE" \
-    $([ "$mode" = local ] && echo --require-ebusd) || fail=1
+    --examples "src/$LOT" $([ "$mode" = local ] && echo --require-ebusd) || fail=1
 elif [ "${METADATA:-}" = required ]; then
   echo "FAIL: no metadata/weishaupt.toml on this branch"; fail=1
 else echo "ok (no metadata file on this branch: metadata and fixtures not checked)"; fi

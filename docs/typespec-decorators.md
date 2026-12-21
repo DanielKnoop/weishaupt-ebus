@@ -1,0 +1,199 @@
+# ebus-typespec decorators the Weishaupt files do not use
+
+Audit of 2026-12-21, fork branch `weishaupt-4.0` (`0cd1027`, the 4.0.0-rc.3 base), library
+pinned at `0.31.0-weishaupt.3`, ebusd `v26.1-weishaupt.1` / `.2`. The 25 Weishaupt files under
+`src/wolf/` (`*.w.*`, `wtc_inc.tsp`, `hypotheses_inc.tsp`, `broadcast.tsp`) never use
+`@example`, `@constValue`, `@poll`, `@condition` (only `@conditionExt`, 4×), `@chain`,
+`@readonly`, `@prefixName`, `@attr`, nor the library-internal `@Internal.maxBits`, `reverse`,
+`bcd`, `hex`; `@unit` appears 63×.
+
+What each does was read in the library (`lib/decorators.tsp`, `src/csv_emitter.ts`) and, where
+the CSV reaches ebusd, in ebusd (`src/lib/ebus/data.cpp`, `message.cpp`, `mqtthandler.cpp`).
+Neither `guidelines.md` of ebusd-configuration nor the library's style guide forbids or asks
+for any of them; `scripts/check.sh` accepts every one that compiles without a diagnostic.
+
+## Ranking
+
+| # | Decorator | Value | Risk | Recommendation |
+|---|---|---|---|---|
+| 1 | `@Ebus.example` | evidence bytes beside the definition, visible in an upstream pull request; no self-test of its own (the fixtures are the test) | none: not emitted, CSV unchanged | adopt, written qualified, with the workbench check that each one is a fixture reading (prototyped) |
+| 2 | `@condition(Id.Id.sw/hw, …)` | one file per family instead of near-duplicate files; the upstream idiom for firmware variants | medium: changes what loads at a scan; needs scancheck and bench | evaluate for `35.w.fs1.HW0000` only, keep the other file splits |
+| 3 | `BI0_3` (library, `@Internal.maxBits`) | exact 3-bit P51 field of `ga306` (an in-file scalar compiles but is ignored) | low, but a library release and pin | propose in the library fork when it is next released |
+| 4 | `@poll` | values for stock ebusd users without asking | bus load, unrelated to the bridge | owner's decision; at most a few status values, priority 5 or more |
+| 5 | `@chain` | one message for a multi-telegram block (parameter blocks, fault history) | medium: no bus saving, new names in metadata | not now |
+| 6 | `@constValue` | none on reads as emitted | — | no |
+| 7 | `@readonly`, `@prefixName`, `@attr` | none for our files | — | no |
+| — | `@reverse`, `@bcd`, `@hex` | already covered by predefined types | — | no |
+| — | `@unit` | already where a unit applies | — | nothing missing found |
+
+## `@example`
+
+**What it does.** `@example(desc, q, a)` on a model stores a telegram: `q` the query (PB, SB and
+the data bytes, without the length byte, per the library's documentation), `a` the answer data.
+The decorator validates the hex and keeps the example in the program state; the accessor
+(`geExamples`, sic) has no caller in the library, its tests, the pinned build, ebusd-configuration's
+`utils/` or ebusd. Nothing emits, decodes or tests it: the CSV is byte-identical with or without
+it (checked, see "Prototype"). No upstream file uses it (0 occurrences in `src/`).
+
+**It must be written `@Ebus.example`.** The TypeSpec compiler (1.x) has a built-in `@example` of
+its own; with `using Ebus;` the bare name is an `ambiguous-symbol` error and nothing compiles.
+This is likely why no upstream file uses it. Minor library defects for an upstream note: the
+name clash (renaming, e.g. `@telegram`, or documenting the qualified form), the accessor's name,
+and the answer stored unparsed (`a`, not `an`).
+
+**Our evidence bytes as examples.** Yes, and only through `evidence/fixtures.toml`: a reading
+there is already traced to its record (bytes and day) and decoded by ebusd to the recorded
+value (step 7 of `check.sh`). An `@example` is then a copy of a reading: `q` = PB SB of the
+definition + `master`, `a` = `slave`. Without a check it would be a second, unverified copy that
+can drift; with the check it adds no new claim and needs no new evidence (rule 3).
+
+**What it buys.** Self-testing comes from the fixtures, not from the decorator. Its value is
+for readers of the source: the upstream reviewer of a pull request sees the bytes the definition
+was established from, next to the definition, where neither `evidence/` nor `fixtures.toml`
+travels. That is real for the maintainer review (and for anyone reading the fork), and costs
+nothing at runtime.
+
+**Bench profiles.** Their bytes are cited from evidence records too, but they are not checked
+reading by reading against a definition: an example taken from a profile goes through
+`fixtures.toml` first, like any other.
+
+**Adoption rule.** Examples only from fixture readings, a few per message (the first reading and
+one that changed against the panel), never invented; the workbench check refuses any other.
+
+## `@condition`
+
+**What it does.** A condition on the message line (`[name=values]` prefix) evaluated by ebusd at
+runtime. `@condition(Id.Id.sw, ">=401")` references the scan identification of the circuit's
+own address; the emitter writes it as a condition on circuit `scan`, field `SW` (or `HW`).
+`@conditionExt` names another address. Upstream uses `@condition` 281× in 28 files, notably
+`Id.Id.sw` comparisons in Vaillant files for firmware variants of a message. A message whose
+condition is false is not available (reads and MQTT skip it).
+
+**Against our file splits.** ebusd chooses files at scan time by identification, software and
+hardware in the file name; conditions act per message after loading.
+
+- `08.w.ga306.SW0306` (reads at `f6`, keyed by the `08` scan): the split already does what a
+  condition would (`@conditionExt(Id.Id.sw, 0x08, "306")` on messages of a shared file). The file
+  loads only for that software, at zero runtime cost, and is what stock ebusd expects. Keep it.
+- `35.w.fs1.HW0000` (remote control WCM-FB) restates every message of `35.w.fs1` and adds the
+  `Fb*` hypotheses. One `35.w.fs1` with `@condition(Id.Id.hw, "0")` on the `Fb*` messages would
+  remove the duplicate file (the FS 2.0 answers hardware `ffff`, 65535, which fails the
+  condition). Costs: the `Fb*` messages then load, inactive, on every FS 2.0; `scancheck.py`,
+  the bench profiles, `fixtures.py` (file sets per address) and the metadata (file-keyed
+  entries) assume the split and must be re-checked. Worth one trial branch, not a default.
+- The files without `SW`/`HW` that load for devices the vendor tool reads otherwise (plan,
+  "Device recognition"): a condition on `sw` could gate the few messages that differ, where a
+  new file per software would duplicate the rest. Decide case by case, with the reads of such a
+  device on record.
+
+Recommendation: keep file splits for whole devices; use `@condition(Id.Id.sw/hw, …)` inside a
+file when only a few messages differ by firmware, as upstream does.
+
+## `@maxBits` and `@reverse` (P51 and I40 of `ga306`)
+
+Both are library-internal decorators (namespace `Internal`) on scalars: the library's own types carry them, a definition
+file is not meant to. Tried in a scratch compile (not committed): `@Internal.maxBits(3)
+scalar BI0_3 extends BI0_4;` in the file compiles without a diagnostic, but the CSV still says
+`BI0:4`: the emitter takes the length from the library's base type, so the narrower scalar is
+silently ignored.
+
+- **P51** (`InstallerParameters6.DHWSwitchDiff`, three bits by the vendor table): the narrowest
+  field from bit 0 is `BI0_4` (fork library), so bit 3 is read too (0 in every read; the file's
+  comment says so). A clean field needs `BI0_3` in the library itself (`@Internal.maxBits(3)`,
+  ebusd type `BI0:3`), in the library fork and later upstream, then a pin. Small, low risk; worth it
+  when the library fork is next released, not alone.
+- **I40** (`Counters.BurnerStarts`, high byte first): already `UIR`, the predefined big-endian
+  type. Nothing to do.
+- `@bcd`, `@hex`: `BCD`, `HCD`, `PIN` exist; none of our fields is BCD.
+
+## `@poll`
+
+**What it does.** `@poll(n)` makes a read line `r<n>`: ebusd polls it, one message per
+`--pollinterval` (default 5 s); a message of priority `n` is polled `1/n` as often as one of
+priority 1 (`MessageMap::getNextPoll`). The emitter drops it on messages with `@auth`. Upstream:
+13 uses, all Vaillant (yield counters at 9, a recovery unit at 2 and 9, two values at 1).
+
+**Stock ebusd.** Without `@poll` and without MQTT, nothing of ours is polled: values come only
+on request. With the stock Home Assistant MQTT configuration (`mqtt-hassio.cfg`,
+`filter-seen = 5`), every active read that passes the filters is already given priority 5 and
+polled, `@poll` or not; only `@poll(1)`…`@poll(4)` changes the order. So `@poll` matters for a
+stock MQTT user only as a priority above 5, and for a user without MQTT as "poll this at all".
+
+**Our bridge.** It polls on its own schedule (the companion contract's `poll` class: `cyclic`,
+`on_demand`, from the vendor tool's behaviour) and is unaffected by the CSV priority unless its
+bundled ebusd runs with a poll interval, which would then add bus traffic beside the bridge's.
+
+**Bus load.** One telegram per interval is little, but the WTC automats and the WCM share one
+bus with the vendor tool's and the system manager's traffic; the raw probe of 2026-12-16 (plan)
+shows a stock ebusd losing requests over a slow link. Priorities 1 to 4 would make stock HA
+installations read those messages more often than the bridge does.
+
+**Recommendation (not decided).** If the owner wants stock users to see live values without
+configuration: `@poll` only on a handful of messages whose metadata `poll` is `cyclic` with
+`poll_basis = record` (the boiler and module status and flow temperatures), at 5 or more, after a
+bench run with stock ebusd and the bridge side by side. Nothing on settings, counters or
+hypotheses.
+
+## `@constValue`
+
+The emitter writes `=<value>` in the divisor/values column (Wolf's own templates use it for the
+fixed 4-byte suffix of their register writes: `=9d010000` in the compiled CSV). ebusd treats `=`
+as a constant written on send and **not verified on receipt**; only `==` verifies, and a
+mismatch then fails the whole read (`RESULT_ERR_OUT_OF_RANGE`). The emitter never writes `==`
+(a value given as `"=x"` would produce it, outside the documented use). So on our reads it would
+hide a byte and check nothing.
+
+No fixed answer byte qualifies anyway: the first byte of a memory read (`memr.FirstByte`) is 0
+or the number of bytes asked for when the data read 0; register reads answer data only; the
+`ign` bytes of the parameter and counter blocks are unknown, not established constants. Our
+writes compute their first ID byte (`@wcrc`) and carry no fixed suffix. No use.
+
+## `@chain`
+
+Chains several request IDs (same PB SB) into one message whose answers are concatenated, each
+part up to a given length (upstream: 17 uses in 7 files, TEM and Vaillant). ebusd still sends one telegram per part: no
+bus saving. Candidates would be the five `InstallerParameters1`–`5` reads of a boiler (one block
+with its check byte) or the fault-history slots. It would rename or merge messages that the
+metadata, the fixtures, the bridge and the companion address one by one, for a cosmetic gain.
+Not now.
+
+## `@readonly`, `@prefixName`, `@attr`
+
+- `@readonly` drops the write line of a model that inherits a write template. Our read-only
+  messages inherit only the read base (`crcr`, `memr`): nothing to drop.
+- `@prefixName` prefixes field names of included models; our includes keep their field names.
+- `@attr` emits extra columns only with the emitter option `withAttributes`, which the upstream
+  compile does not set: no effect on the released CSV.
+
+## `@unit`
+
+A scan of the compiled English CSV (fields with an empty unit and no value list whose name, or
+message name for a single `value`, says temperature, time, pressure, power, speed or load; field
+groups found by their type column, since a message may carry an empty or a `crc8` column before
+its fields) finds none that misses a unit: the 63 uses
+sit on the shared scalars (`temp10`, `seconds`, `pressure10` …), which carry the unit to every
+field. What remains has no unit by nature: time-of-day fields (`TTQ`, `BTI`), status bits, counts
+(`PowerOnCount`), the `ManufacturerSettings` hypotheses of the boilers (S11 to S64, each
+documented "raw": times, temperatures and loads whose scale is not established), and `FanSpeedStage1`/`2` of the oil
+automat, a code (2700 or 3500 + 20 × value, in 1/min) that ebusd cannot scale (no offset): a unit
+on the raw value would mislead.
+
+## Prototype: `@example` on `08.w.ga306.SW0306`
+
+Fork branch `decorators-example` (local, from `weishaupt-4.0`), commit `83ea9a3`: the six readings
+of the `wtc15a-sw0306-third-party-reads` block of `evidence/fixtures.toml` as two `@Ebus.example`
+on each of `InstallerParameters6`, `InstallerParameters7` and `Counters`, byte for byte.
+
+Workbench branch `decorators-audit` (from `weishaupt-4.0`): `scripts/fixtures.py check
+--examples <lot folder>` refuses an `@Ebus.example` that is not a reading of the same circuit and
+message (query = PB SB + master, answer = slave); `check.sh` step 7 passes the lot folder; a unit
+test in `tests/test_coverage.py`. An `@Ebus.example` the check cannot read (symbol arrays,
+a constant) is reported as a problem, not skipped. The parser reads the source (the decorator is not emitted): the
+message is the next `model`, the circuit the innermost `namespace x {` before it, which holds for
+our files; a shared model in `wtc_inc.tsp` would need its circuits named another way before
+examples go there.
+
+`scripts/integrate.sh` on the prototype (`CHECKCONFIG=local`, `METADATA=required`): ALL CHECKS
+PASSED, step 7 reporting "6 in src/wolf, each a reading above"; the compiled CSV tree is
+identical (`diff -r`) to the one of `weishaupt-4.0`. A first try with the bare `@example` failed
+to compile (`ambiguous-symbol`). Unit tests: OK.

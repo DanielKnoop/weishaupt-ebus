@@ -341,6 +341,47 @@ readings = [
             self.assertTrue(any("without" in b for b in bad), (value, bad))
 
 
+class TestExamples(unittest.TestCase):
+    """@example decorators of the TypeSpec source must be readings of the fixtures."""
+
+    TSP = """namespace Wolf;
+
+@zz(0x15)
+namespace ka {
+  /** blocking time */
+  @ext(0x4c, 0x25, 0x00)
+  @example("as on the panel", "50 22 4c 25 00", "01 00")
+  @Ebus.example(
+    "not on record",
+    "50 22 4c 25 00",
+    "02 00"
+  )
+  model BlockingTime is CrcRead<UIN>;
+
+  @ext(0x4c, 0x25, 0x00)
+  @Ebus.example("symbols", #[0x50, 0x22], #[0x01])
+  model Other is CrcRead<UIN>;
+}
+"""
+
+    def test_examples_against_readings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "15.w.ka.tsp"), "w", encoding="utf-8") as f:
+                f.write(self.TSP)
+            found = fx.examples_of(tmp)
+            self.assertEqual([(e[1], e[2], e[4], e[5]) for e in found],
+                             [(16, None, "", ""),
+                              (7, "ka/BlockingTime", "50224c2500", "0100"),
+                              (8, "ka/BlockingTime", "50224c2500", "0200")])
+            items = [{"key": "ka/BlockingTime", "pbsb": "5022", "master": "4c 25 00", "slave": "01 00"}]
+            bad, n = fx.check_examples(items, tmp)
+            self.assertEqual(n, 1)
+            self.assertEqual(len(bad), 2)
+            self.assertIn("15.w.ka.tsp:16", bad[0])
+            self.assertIn("15.w.ka.tsp:8", bad[1])
+            self.assertIn("not on record", bad[1])
+
+
 class TestConditionalStatus(unittest.TestCase):
     """From 3.2.0: ka/Status in the broadcast file, conditional on a scan answer at 15, and the
     Status of a boiler file conditional on one at 08 (evidence/status-broadcast-owner.md)."""
