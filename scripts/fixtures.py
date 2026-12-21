@@ -70,6 +70,7 @@ import itertools
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -379,6 +380,13 @@ def jobs():
 
 
 _slots = threading.BoundedSemaphore(jobs())  # ebusd processes at a time, over all threads
+_cfgs = set()  # config folders of the runs under way, removed if the check is stopped
+
+
+def _exit_on_signal(signum, _frame):
+    for d in list(_cfgs):
+        shutil.rmtree(d, ignore_errors=True)
+    os._exit(128 + signum)
 
 
 def run_ebusd(binary, tree, args, exclude=()):
@@ -386,10 +394,12 @@ def run_ebusd(binary, tree, args, exclude=()):
     Returns its log."""
     os.makedirs(os.path.join(ROOT, "out"), exist_ok=True)
     cfg = tempfile.mkdtemp(prefix="cfg.fixtures.", dir=os.path.join(ROOT, "out"))
+    _cfgs.add(cfg)
     try:
         return _run_ebusd(binary, tree, args, exclude, cfg)
     finally:
         shutil.rmtree(cfg, ignore_errors=True)
+        _cfgs.discard(cfg)
 
 
 def _run_ebusd(binary, tree, args, exclude, cfg):
@@ -675,6 +685,8 @@ def load_check(tree, binary):
 
 
 def main():
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, _exit_on_signal)
     pos, opt = md.args_of([a for a in sys.argv[1:] if a != "--require-ebusd"])
     require = "--require-ebusd" in sys.argv
     if pos[:1] == ["load"]:
