@@ -33,6 +33,12 @@ its own message of that key for every address it scans (MessageMap::getScanMessa
 loads the file, so such a file is always refused ("duplicate ID") on an installation, while
 --checkconfig, which scans nothing, accepts it.
 
+A lot file whose messages carry a condition on the scan's own software or hardware (the remote
+control WCM-FB's hypotheses in 35.w.fs1 and 75.w.fs2, `[id_hw=0]`: hardware 0000) is also tried
+with each value those conditions test, as another answer at its address: the same file must be
+loaded, and the messages of that condition must be available (ebusd's `find`, every level) exactly
+where the answer matches it.
+
 Nothing is sent to a bus.
 """
 import argparse
@@ -56,6 +62,8 @@ ERROR = re.compile(r"error reading scan config file (\S+\.csv) .*?:(\d+): ERR: (
 LOT_FOLDER = "kromschroeder"
 COND_DEF = re.compile(r"^\*\[([^\]=]+)\],scan,,,,MF,([0-9a-f]{2})$", re.I)
 COND_PREFIX = re.compile(r"^((?:\[[^\]]*\])+)")
+# A condition on the scan answer of the file's own address (no address): *[id_hw],scan,,,,HW
+SCAN_COND_DEF = re.compile(r"^\*\[([^\]=]+)\],scan,,,,(SW|HW)$", re.I)
 
 # The status the automat or the system manager broadcasts every 10 to 30 s (50 0a from 0xf1 to
 # 0xfe), and one telegram of it: a WTC-OB without manager (evidence/wtc-ob-third-party-reads.md),
@@ -71,8 +79,8 @@ def answer(sw, hw, mf="50", ident="W    "):
     """Scan answer (data of 07 04): manufacturer code, five ID characters, software, hardware.
     Default: a Kromschroeder device with identification W. A file without HW in its name gets
     hardware ff ff, the answer of the FS 2.0 room units, modules and system manager: ebusd reads
-    it as 65535, which no file name can carry, so a file keyed HWxxxx at the same address (the
-    remote controls' HW0000) does not take the answer meant for the unkeyed file."""
+    it as 65535, which no file name can carry, so a file keyed HWxxxx at the same address does
+    not take the answer meant for the unkeyed file, and a condition on hardware 0000 is not met."""
     return "0a" + mf + ident.ljust(5)[:5].encode("ascii").hex() + (sw or "0000") + (hw or "ffff")
 
 
@@ -124,13 +132,73 @@ def identification_clashes(path):
     return out
 
 
+def own_conditions(path):
+    """{(field, value): {message names}} of the rows of a CSV file conditioned on the scan answer of
+    the file's own address (field SW or HW, value as four digits). A value other than plain digits
+    (a list, a range) raises ValueError: no answer is built for it."""
+    fields = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f.read().splitlines():
+            m = SCAN_COND_DEF.match(line)
+            if m:
+                fields[m.group(1).lower()] = m.group(2).upper()
+    out = {}
+    if not fields:
+        return out
+    with open(path, newline="", encoding="utf-8") as f:
+        for cells in csv.reader(f):
+            if not cells or cells[0].startswith(("*", "#", "type")) or len(cells) < 4:
+                continue
+            m = COND_PREFIX.match(cells[0])
+            for name, value in re.findall(r"\[([^\]=]+)=([^\]]*)\]", m.group(1)) if m else []:
+                field = fields.get(name.lower())
+                if field is None:
+                    continue
+                if not value.isdigit():
+                    raise ValueError(f"{os.path.basename(path)}: {cells[3]}: [{name}={value}], only a plain number "
+                                     "is tried")
+                out.setdefault((field, value.zfill(4)), set()).add(cells[3])
+    return out
+
+
 def lot_files(lot):
+    """{zz: [(file name, sw, hw, variant)]}: each file with the software and hardware of its name,
+    and once more for each value its own scan conditions test (variant "HW0000"), that value in
+    the answer."""
     files = {}
     for name in sorted(os.listdir(lot)):
         m = NAME.fullmatch(name)
         if m:
-            files.setdefault(m["zz"], []).append((name, m["sw"], m["hw"]))
+            files.setdefault(m["zz"], []).append((name, m["sw"], m["hw"], ""))
+            for field, value in sorted(own_conditions(os.path.join(lot, name))):
+                sw, hw = (value, m["hw"]) if field == "SW" else (m["sw"], value)
+                files[m["zz"]].append((name, sw, hw, f"{field}{value}"))
     return files
+
+
+def entry_label(entry):
+    name, _, _, variant = entry
+    return f"{name} at {variant}" if variant else name
+
+
+def condition_problems(answers, lot, pick, label):
+    """Messages conditioned on the scan answer of their own file's address that are available
+    where the answer does not meet the condition, or missing where it does (`answers`: zz -> the
+    answer of `find -f -l * -c <circuit>`)."""
+    bad = []
+    for zz, (name, sw, hw, _) in pick.items():
+        conds = own_conditions(os.path.join(lot, name))
+        if not conds:
+            continue
+        found = {line.split(",")[2] for line in (answers.get(zz) or "").splitlines() if line.count(",") > 2}
+        for (field, value), names in sorted(conds.items()):
+            met = (hw if field == "HW" else sw) == value
+            wrong = sorted(names - found) if met else sorted(names & found)
+            if wrong:
+                bad.append(f"{label}: {len(wrong)} messages of [{field}={value}] in {name} "
+                           f"{'missing' if met else 'available'} at {zz} ({', '.join(wrong[:3])}"
+                           f"{', ...' if len(wrong) > 3 else ''})")
+    return bad
 
 
 def combinations(files):
@@ -227,9 +295,10 @@ def free_port():
         return s.getsockname()[1]
 
 
-def run(binary, cfg, injects):
+def run(binary, cfg, injects, queries=None):
     """Starts ebusd without a bus in scan mode, the scan answers injected, then injects the status
-    broadcast once the files are loaded. Returns (log, circuit/name of the message holding it)."""
+    broadcast once the files are loaded. Returns (log, circuit/name of the message holding it, and
+    the answers to `queries`: {key: command})."""
     opts = ["-f", "--scanconfig", "-d", "/dev/null", "--enablehex", "--log=all:notice", "--inject"]
     port = free_port()
     if sys.platform.startswith("linux") and os.access(binary, os.X_OK):
@@ -239,7 +308,7 @@ def run(binary, cfg, injects):
                "-v", f"{cfg}:/cfg:ro", "debian:trixie-slim", "/ebusd", "--configpath=/cfg"] + opts
     with tempfile.TemporaryFile("w+") as log:
         p = subprocess.Popen(cmd + injects, stdout=log, stderr=subprocess.STDOUT, text=True)
-        holder = None
+        holder, answers = None, {}
         try:
             sock = None
             for _ in range(60):
@@ -259,6 +328,7 @@ def run(binary, cfg, injects):
                 found = ask(sock, "find -d -p Status")
                 holder = [f"{line.split()[0].lower()}/{line.split()[1]}" for line in found.splitlines()
                           if " = " in line and line.split()[1] in ("Status", "KaStatus")]
+                answers = {key: ask(sock, command) for key, command in (queries or {}).items()}
                 sock.close()
         finally:
             p.terminate()
@@ -267,7 +337,7 @@ def run(binary, cfg, injects):
             except subprocess.TimeoutExpired:
                 p.kill()
         log.seek(0)
-        return log.read(), holder
+        return log.read(), holder, answers
 
 
 def static_problems(tree, lot):
@@ -298,7 +368,10 @@ def problems(log, cfg, picked, label):
 
 def check(tree, binary, lot="wolf"):
     """Returns (number of runs, problems)."""
-    files = lot_files(os.path.join(tree, lot))
+    try:
+        files = lot_files(os.path.join(tree, lot))
+    except ValueError as err:
+        return 0, [str(err)]
     statuses = status_messages(os.path.join(tree, lot))
     optional = sorted(zz for zz, fs in files.items() if any(NAME.fullmatch(f[0])["circuit"] in MANAGERS for f in fs))
     own = own_files(tree, lot)
@@ -322,11 +395,11 @@ def check(tree, binary, lot="wolf"):
                 bad.append(f"{label}: no manufacturer named {folder} in broadcast.csv, scan answer unknown")
                 continue
             pick = {a: f for a, f in next(combinations(files), {}).items() if a != zz}
-            injects = [f"ff{a}070400/{answer(s, h)}" for a, (_, s, h) in pick.items()]
+            injects = [f"ff{a}070400/{answer(s, h)}" for a, (_, s, h, _) in pick.items()]
             injects.append(f"ff{zz}070400/{answer(sw, hw, codes[folder], ident or '00000')}")
-            log, holder = run(binary, cfg, injects)
-            bad += problems(log, cfg, [f"{LOT_FOLDER}/{f}" for f, _, _ in pick.values()] + [label], label)
-            want = expected_status(statuses, {f for f, _, _ in pick.values()})
+            log, holder, _ = run(binary, cfg, injects)
+            bad += problems(log, cfg, [f"{LOT_FOLDER}/{f[0]}" for f in pick.values()] + [label], label)
+            want = expected_status(statuses, {f[0] for f in pick.values()})
             if holder != [want]:
                 bad.append(f"{label}: the status broadcast from f1 goes to {', '.join(holder or ['nothing'])}, "
                            f"expected {want}")
@@ -335,12 +408,15 @@ def check(tree, binary, lot="wolf"):
                 for left_out in itertools.combinations(optional, k):
                     pick = {zz: f for zz, f in combo.items() if zz not in left_out}
                     n += 1
-                    injects = [f"ff{zz}070400/{answer(sw, hw)}" for zz, (_, sw, hw) in pick.items()]
-                    log, holder = run(binary, cfg, injects)
-                    label = (" + ".join(name for name, _, _ in pick.values() if len(files[name[:2]]) > 1) or "all") \
+                    injects = [f"ff{zz}070400/{answer(sw, hw)}" for zz, (_, sw, hw, _) in pick.items()]
+                    queries = {zz: f"find -f -l * -c {NAME.fullmatch(e[0])['circuit']}" for zz, e in pick.items()
+                               if any(v[3] for v in files[zz])}
+                    log, holder, answers = run(binary, cfg, injects, queries)
+                    label = (" + ".join(entry_label(e) for zz, e in pick.items() if len(files[zz]) > 1) or "all") \
                         + "".join(f", no {zz}" for zz in left_out)
-                    bad += problems(log, cfg, [f"{LOT_FOLDER}/{name}" for name, _, _ in pick.values()], label)
-                    want = expected_status(statuses, {name for name, _, _ in pick.values()})
+                    bad += problems(log, cfg, [f"{LOT_FOLDER}/{e[0]}" for e in pick.values()], label)
+                    bad += condition_problems(answers, os.path.join(tree, lot), pick, label)
+                    want = expected_status(statuses, {e[0] for e in pick.values()})
                     if holder != [want]:
                         bad.append(f"{label}: the status broadcast from f1 goes to {', '.join(holder or ['nothing'])}, "
                                    f"expected {want}")

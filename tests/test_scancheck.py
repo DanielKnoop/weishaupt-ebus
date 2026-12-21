@@ -31,7 +31,38 @@ class ScanCheck(unittest.TestCase):
             combos = list(sc.combinations(files))
             self.assertEqual(len(combos), 2)
             self.assertEqual({c["08"][0] for c in combos}, {"08.w.bc1.SW1104.csv", "08.w.ob.HW5103.csv"})
-            self.assertTrue(all(c["15"] == ("15.w.ka.csv", None, None) for c in combos))
+            self.assertTrue(all(c["15"] == ("15.w.ka.csv", None, None, "") for c in combos))
+
+    def test_answer_variants_of_a_hardware_condition(self):
+        hdr = "type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type\n"
+        with tempfile.TemporaryDirectory() as lot:
+            with open(os.path.join(lot, "35.w.fs1.csv"), "w") as f:
+                f.write(hdr + "*[id_hw],scan,,,,HW\nr,,,Public,x,,,5022,,s,,UCH\n"
+                        "[id_hw=0]r,,NOT_YET_CONFIRMED,FbA,x,,,0902,,s,,UCH\n"
+                        "[id_hw=0]r,,NOT_YET_CONFIRMED,FbB,x,,,0902,,s,,UCH\n")
+            open(os.path.join(lot, "15.w.ka.csv"), "w").close()
+            self.assertEqual(sc.own_conditions(os.path.join(lot, "35.w.fs1.csv")), {("HW", "0000"): {"FbA", "FbB"}})
+            files = sc.lot_files(lot)
+            self.assertEqual(files["35"], [("35.w.fs1.csv", None, None, ""), ("35.w.fs1.csv", None, "0000", "HW0000")])
+            self.assertEqual(len(list(sc.combinations(files))), 2)
+            self.assertEqual(sc.entry_label(files["35"][1]), "35.w.fs1.csv at HW0000")
+            listed = "r,fs1,Public,x,,35,5022,,s,,UCH\nr,fs1,FbA,x,,35,0902,,s,,UCH\n"
+            # the remote control (hardware 0000): FbB missing; an FS 2.0 (ff ff): FbA available
+            got = sc.condition_problems({"35": listed}, lot, {"35": files["35"][1]}, "run")
+            self.assertEqual(len(got), 1)
+            self.assertIn("1 messages of [HW=0000] in 35.w.fs1.csv missing at 35 (FbB)", got[0])
+            got = sc.condition_problems({"35": listed}, lot, {"35": files["35"][0]}, "run")
+            self.assertIn("available at 35 (FbA)", got[0])
+            self.assertEqual(sc.condition_problems({"35": "r,fs1,Public,x,,35,5022,,s,,UCH\n"}, lot,
+                                                   {"35": files["35"][0]}, "run"), [])
+
+    def test_a_condition_value_other_than_a_number_is_refused(self):
+        hdr = "type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type\n"
+        with tempfile.TemporaryDirectory() as lot:
+            with open(os.path.join(lot, "35.w.fs1.csv"), "w") as f:
+                f.write(hdr + "*[id_hw],scan,,,,HW\n[id_hw=0;1]r,,,FbA,x,,,0902,,s,,UCH\n")
+            with self.assertRaises(ValueError):
+                sc.lot_files(lot)
 
     def lot(self, d):
         hdr = "type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type\n"
