@@ -105,3 +105,9 @@ allowed_errors = [                            # 05 and f6 answer and have no fil
 "f5" = "kromschroeder/f5.w.fs3.csv"
 [run.status]                                  # the message that takes the status broadcast from f1
 message = "ka/Status"
+[[run.finds]]                                 # the FS 2.0 (hardware ff ff) lists none of the remote control's hypotheses
+query = "find -f -l * -c fs1 Fb"
+lines = 0
+[[run.finds]]
+query = "find -f -l * -c fs2 Fb"
+lines = 0

@@ -390,6 +390,12 @@ def check_run(ebusd, profile, run, tree, msgs):
         if diff:
             read_bad.append(f"{circuit}/{message} ({r['evidence']}): {'; '.join(diff)}")
     bad += read_bad
+    # finds: an ebusd find and the number of messages it must list (a condition resolved or not)
+    for f in run.get("finds", []):
+        answer = ebusd.ask(f["query"]) or ""
+        lines = [line for line in answer.splitlines() if line.strip() and not line.startswith("ERR")]
+        if len(lines) != f["lines"]:
+            bad.append(f"{f['query']}: {len(lines)} messages listed, expected {f['lines']}")
     # status broadcast from f1
     status = run.get("status", {}).get("message")
     holders = []
