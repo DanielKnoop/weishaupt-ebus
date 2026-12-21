@@ -338,6 +338,12 @@ fix in between would land on `weishaupt` and be rebased into `weishaupt-4.0`. Th
 checks: the bridge reads the first two numbers (`4.0.0-rc.1` passes); the integration
 (`metadata_file.py`) splits all three, so a candidate version breaks `version_tuple` and a
 `weishaupt-metadata-<x.y.z>-rc.<n>.json` file is not taken: 2.7.0b1 fixes that.
+rc.3 published 2026-12-21 (`0cd1027`); tested on the test site with add-on 0.6.2 (bridge 0.5.1):
+`experimental_reads` 15 min without fault, 51 hypotheses listed, 41 installer settings. rc.4
+prepared 2026-12-21 on fork `weishaupt-4.0` `75288ee`: the WCM-FB reads as hardware-conditioned
+lines of `35.w.fs1` / `75.w.fs2` (the two `HW0000` files go), the recorded readings as
+`@Ebus.example` in the source (CSV unchanged), P51 of `ga306` as `BI0:3` with the library
+`v0.31.0-weishaupt.4` ([decorator audit](typespec-decorators.md)).
 
 ### ga12 P36, P37, P38 and ga315 P36, P37 (decided 2026-12-18) — released as 3.7.0
 

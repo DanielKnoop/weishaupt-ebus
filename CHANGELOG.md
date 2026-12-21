@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 4.0.0 (prepared 2026-12-20, not released; candidates 4.0.0-rc.1, 4.0.0-rc.2 and 4.0.0-rc.3)
+## 4.0.0 (prepared 2026-12-20, not released; candidates 4.0.0-rc.1 to 4.0.0-rc.4)
 
 4.0.0: breaking, so a major version. The definitions carry ebusd access levels: the installer
 settings are written only by a client granted the level `install`, and the hypotheses (read-only
@@ -11,8 +11,9 @@ messages whose meaning comes from the vendor service tool alone) are seen only b
 granted `NOT_YET_CONFIRMED`. Two risk classes of the metadata change sides. Nothing is renamed or
 removed; every read that worked with 3.9.0 still works without a level. The test channel
 (`weishaupt-test`, pre-releases `weishaupt-<x.y.z>-test.<n>`) ends with this release: none was
-published, and its hypotheses are here at the level. Same library as 3.9.0
-(`v0.31.0-weishaupt.3`).
+published, and its hypotheses are here at the level. Built with the library
+`v0.31.0-weishaupt.4` of the `ebus-typespec` fork (from 4.0.0-rc.4): `v0.31.0-weishaupt.3` and
+the three-bit field type `BI0_3`, emitted as ebusd's `BI0:3`.
 
 The Home Assistant integration up to 2.6.0 and the MQTT bridge up to 0.4.7 accept definitions
 below 4.0 only. The add-on Weishaupt2MQTT 0.6.0 (bridge 0.5.0), which grants its ebusd `install`
@@ -58,8 +59,9 @@ What a user or client must change:
   owner sent, every field compared with the panel by a change made there and restored
   (`evidence/wtc15a-sw0306-third-party-reads.md`, third-party data): `InstallerParameters6` (P31
   maximum flow temperature at `0x17`, P41 pump run-on in `0x1f`, P51 hot-water switching
-  difference in `0x22`, shown as the panel shows it, -3 to -10 K), `InstallerParameters7` (P52
-  maximum hot-water load time at `0x27`), `Counters` (I40 burner starts and I41 burner hours,
+  difference in `0x22`, shown as the panel shows it, -3 to -10 K; from 4.0.0-rc.4 read from the
+  three bits the automat's table masks, `BI0:3`, bits 3 to 7 no longer read),
+  `InstallerParameters7` (P52 maximum hot-water load time at `0x27`), `Counters` (I40 burner starts and I41 burner hours,
   both since a reset). No status broadcast of that software is on record, so the file has none.
   Same device in the metadata as the other WTC-A automats.
 - **Hypotheses at level `NOT_YET_CONFIRMED`.** 41 read-only messages (records h001 to h025 of
@@ -89,7 +91,9 @@ What a user or client must change:
 - **Remote controls WCM-FB (software 26xx) get reads of their own.** They scan with hardware
   `0000`: the room-unit files `35.w.fs1` / `75.w.fs2`, which ebusd loads for them as before, add
   120 hidden reads each under `Fb` names in the service form `09 02`, at `NOT_YET_CONFIRMED`
-  (records h300 to h419), on the condition that the scan answer gives that hardware. Every other
+  (records h300 to h419), on the condition that the scan answer gives that hardware. Up to
+  4.0.0-rc.3 these reads came in two files of their own, `35.w.fs1.HW0000` / `75.w.fs2.HW0000`;
+  from 4.0.0-rc.4 they are conditional lines of the room-unit files, the reads unchanged. Every other
   message is unchanged (a remote control sees what it saw before). **No remote control has ever answered
   these reads:** they rest on the vendor tool's remote-control form, on a third-party note that
   26xx units are read with `09 02`, and on FS 2.0 room units answering `09 02` like `50 22`. FS 2.0
