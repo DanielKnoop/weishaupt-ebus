@@ -21,6 +21,8 @@
 #
 # RELEASE_LANGS  languages with an archive of their own (default: fr de nl pl it; empty: English only)
 # BENCH=0        skip the test bench (for a trial build only)
+# CHECK_CACHE=0  run every check of scripts/check.sh again instead of replaying the results that
+#                passed on exactly the same inputs (marked "[cached]" in out/integrate.log)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -59,7 +61,9 @@ export OWN_FILES="$OWN"
 # set their own channel: they run without this build's DEFS_CHANNEL and INTEGRATION.
 (cd "$ROOT" && env -u DEFS_CHANNEL -u INTEGRATION python3 -m unittest discover -s tests -q) || { echo "unit tests failed: no archive"; exit 1; }
 
-BENCH=0 "$ROOT/scripts/integrate.sh" | tee "$ROOT/out/integrate.log"
+# node_modules installed afresh for a release. The check results may come from the cache: a hit
+# means every input of the run was the same, the CSV tree included (scripts/check_cache.py).
+NPM_REUSE=0 BENCH=0 "$ROOT/scripts/integrate.sh" | tee "$ROOT/out/integrate.log"
 grep -q '^ALL CHECKS PASSED$' "$ROOT/out/integrate.log" || { echo "check failed: no archive"; exit 1; }
 count=$(grep -o 'found messages: [0-9]*' "$ROOT/out/integrate.log" | grep -o '[0-9]*' | tail -1)
 
