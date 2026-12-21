@@ -85,6 +85,7 @@ that, the default the owner decided for its kind (`[poll_default]`); failing tha
 EVIDENCE_DIR  folder of the evidence records (default: evidence/ of the workbench)
 """
 import csv
+import functools
 import glob
 import hashlib
 import json
@@ -1311,8 +1312,20 @@ def assemble(side, msgs, resolved, langs):
 
 
 def hypothesis_records():
-    """The records of the test channel's hypotheses, {id: record} (scripts/hypotheses.py)."""
-    return hy.load()[0]
+    """The records of the test channel's hypotheses, {id: record} (scripts/hypotheses.py), read
+    once per file and version of it: assemble asks for them once per entry."""
+    p = hy.path()
+    try:
+        st = os.stat(p)
+        stamp = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        stamp = None
+    return _hypothesis_records(p, stamp)
+
+
+@functools.lru_cache(maxsize=4)
+def _hypothesis_records(p, _stamp):
+    return hy.load(p)[0]
 
 
 def shared_names(data):
