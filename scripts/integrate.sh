@@ -27,6 +27,8 @@ LIB="${TYPESPEC:-$ROOT/repos/ebus-typespec}"
 PKG="${LIB_PACKAGE:-pinned}"
 WT="$ROOT/out/integration"
 only="${1:-}"
+T_START=$SECONDS
+lap() { echo "-- $1: $((SECONDS - $2)) s"; }
 
 case "$BRANCH" in *-test) want_channel=test ;; *) want_channel=stable ;; esac
 CHANNEL="${DEFS_CHANNEL:-$want_channel}"
@@ -48,12 +50,15 @@ else
   echo "$BRANCH: $(git rev-parse --short "$BRANCH") (no upstream/master ref)"
 fi
 
+t=$SECONDS
 git worktree remove --force "$WT" 2>/dev/null || true
 git worktree prune
 git worktree add -q --detach "$WT" "$BRANCH"
 cd "$WT"
+lap worktree "$t"
 [ "$only" = build ] && exit 0
 
+t=$SECONDS
 npm install --no-audit --no-fund >/dev/null 2>&1
 if [ "$PKG" = none ]; then
   ver=$(node -p "const p=require('$LIB/package.json'); (p.devDependencies||{})['@typespec/compiler'] || (p.peerDependencies||{})['@typespec/compiler']" | tr -d '^~')
@@ -62,12 +67,17 @@ if [ "$PKG" = none ]; then
 else
   echo "library: $(node -p "require('./node_modules/@ebusd/ebus-typespec/package.json').version") (pinned in package.json)"
 fi
+lap "npm install" "$t"
 status=0
+t=$SECONDS
 CFG_REPO="$WT" METADATA=required "$ROOT/scripts/check.sh" || status=$?
+lap check "$t"; t=$SECONDS
 case "${BENCH:-0}" in
   0) ;;
   1) "$ROOT/scripts/bench.sh" "$ROOT/out/cfg" --select affected || status=1 ;;
   full) "$ROOT/scripts/bench.sh" "$ROOT/out/cfg" || status=1 ;;
   *) echo "BENCH=$BENCH: 0, 1 (affected runs) or full"; status=1 ;;
 esac
+[ "${BENCH:-0}" = 0 ] || lap bench "$t"
+lap "integrate total" "$T_START"
 exit "$status"
