@@ -186,6 +186,49 @@ release. A corrected guess is a new hypothesis with a new id.
 **Neither** (no installation answers after a few test releases): the hypothesis stays open; the
 owner may drop it as refuted with the reason "no installation answers".
 
+## Alternate paths (level `service`, from 4.1.0)
+
+A value that a public message reads can sometimes be read by another request as well: the oil
+automat's counters, which `OperatingStatistics1` and `2` read from EEPROM, are also registers
+the panel's info values show (owner's decision, 2026-12-22: keep both paths). One value has one
+public definition; a second path, once proven, enters as an **alternate path** at the ebusd
+user level `service` on every line, so that no client sees it unless granted that level. The
+name is upstream's (the Vaillant files put their service-technician reads and writes at
+`service`); here it means only this: a proven second path to a public value.
+
+An alternate path
+
+- is **proven**: an evidence record shows each of its values against the panel or the public
+  message, and the fixtures carry those readings (no hypothesis is an alternate path: a
+  hypothesis stays at `NOT_YET_CONFIRMED`);
+- is **read only**: no write line, no write conditions, not passive;
+- names its **twin** in its sidecar entry, `alternate = { message, field, part }`: the public
+  message of the same circuit and the field it duplicates, and what it reads of it (`whole`;
+  `remainder` and `thousands` for a counter the device keeps in two registers, the remainder
+  below 1000 and the thousands; `tens` for the value in coarser steps). The twin is an
+  established read without a level, with evidence. Its comment names the twin too.
+
+ebusd decodes each register as a message of its own and cannot add two of them: a counter in
+two registers is two messages, the thousands scaled by 1000 so that the counter is their sum.
+
+The checks (`scripts/hypotheses.py`, `alternate_problems`) refuse the level `service` on a
+message without `alternate`, an `alternate` without the level on every line, a write line, a
+passive message, a hypothesis, and a twin that is missing, leveled, a hypothesis, another
+alternate, without evidence, or without the field. The metadata file publishes these messages
+under the top-level key `alternates`, never under `messages`
+([companion-contract.md](companion-contract.md), "Access levels").
+
+A client that wants them adds `service` to its levels (`--accesslevel=install;service`).
+Weishaupt2MQTT 0.7.1 does not grant it.
+
+First use (4.1.0): the seven counter registers of the oil automat (`ob/BurnerStartsRemainder`,
+`BurnerStartsThousands`, `BurnerHoursRemainder`, `BurnerHoursThousands`,
+`OilConsumptionThousands`, `OilConsumptionRemainder`, `BurnerServiceHours`), evidence
+`wtc-ob-18b-owner-reads`. Not defined: a read of both registers of a pair in one telegram
+(`09 02 03 <lo> <hi> 04`): no answer of the oil automat to the service read `09 02`, nor to a
+4-byte read, is on record, and the vendor tool does not read these registers, so it is not a
+hypothesis either (no vendor source). It needs one raw read on a WTC-OB first.
+
 ## Batch 1 (2026-12-19)
 
 Registers the vendor tool asks for on the system manager, the modules and the room units

@@ -387,6 +387,83 @@ evidence = ["ebusd-test-session-2026-12-18"]
         self.assertEqual(v.returncode, 0, v.stdout + v.stderr)
 
 
+# An alternate path (level service): the pump state of the sample by the service read 09 02, a
+# second request for the value PumpState reads.
+CSV_ALT = "r,ka,service,PumpAlt,pump status by the service read,,15,0902,260002,value,,UCH,0=off;1=on,,,pump\n"
+
+ENTRY_ALT = """
+[[entry]]
+circuits = ["ka"]
+message = "PumpAlt"
+menu = "settings"
+kind = "live"
+label = {{ en = "Pump (service read)", fr = "Pompe (lecture de service)" }}
+alternate = {alternate}
+evidence = ["sample"]
+"""
+
+ALT = '{ message = "PumpState", field = "value", part = "whole" }'
+
+
+class TestAlternates(unittest.TestCase):
+    """The level service on an alternate path (docs/test-channel.md, "Alternate paths")."""
+    setUp = TestHypotheses.setUp
+    tearDown = TestHypotheses.tearDown
+    write = TestHypotheses.write
+    problems = TestHypotheses.problems
+    assertProblem = TestHypotheses.assertProblem
+
+    def alt(self, csv=CSV_ALT, alternate=ALT, entry=None):
+        return self.problems(None, csv_extra=CSV_MODE.replace(",ka,,Mode,", ",ka,NOT_YET_CONFIRMED,Mode,") + csv,
+                             entry=ENTRY + (ENTRY_ALT.format(alternate=alternate) if entry is None else entry))
+
+    def test_an_alternate_path_is_taken(self):
+        self.assertEqual(self.alt(), [])
+
+    def test_service_without_alternate(self):
+        entry = ENTRY_ALT.format(alternate=ALT).replace("alternate = " + ALT + "\n", "")
+        self.assertProblem(self.alt(entry=entry), "ka/PumpAlt: level service on a message without `alternate`")
+
+    def test_alternate_without_the_level(self):
+        self.assertProblem(self.alt(csv=CSV_ALT.replace(",ka,service,", ",ka,,")),
+                           "ka/PumpAlt: an alternate path carries the level service on every line")
+
+    def test_alternate_is_read_only(self):
+        w = CSV_ALT.replace("r,ka,service,PumpAlt", "w,ka,service,PumpAlt").replace(",0902,", ",0903,")
+        self.assertProblem(self.alt(csv=CSV_ALT + w), "ka/PumpAlt: an alternate path is read only")
+
+    def test_alternate_names_a_public_message_and_its_field(self):
+        self.assertProblem(self.alt(alternate=ALT.replace("PumpState", "Pump")),
+                           "alternate names ka/Pump, which is no other message")
+        self.assertProblem(self.alt(alternate=ALT.replace('"value"', '"state"')),
+                           "alternate names the field state that ka/PumpState does not have")
+        self.assertProblem(self.alt(alternate=ALT.replace('"whole"', '"half"')), "part one of whole")
+        self.assertProblem(self.alt(alternate=ALT.replace("PumpState", "Mode")),
+                           "alternate names ka/Mode, which is no established public read")
+
+    def test_build_keeps_alternates_out_of_messages(self):
+        self.alt()
+        out = os.path.join(self.root, "meta.json")
+        env = dict(os.environ, EVIDENCE_DIR=self.ev_dir, HYPOTHESES_FILE=self.records)
+        env.pop("DEFS_CHANNEL", None)
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "metadata.py"), "build", self.sidecar,
+                            self.en_tree, out, "--version", "4.1.0", "--commit", "abcdef1",
+                            "--lang", f"fr={self.fr_tree}"], capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(out, encoding="utf-8") as f:
+            doc = json.load(f)
+        self.assertNotIn("ka/PumpAlt", doc["messages"])
+        self.assertFalse(any(m.get("level") == "service" for m in doc["messages"].values()))
+        a = doc["alternates"]["ka/PumpAlt"]
+        self.assertEqual(a["level"], "service")
+        self.assertEqual(a["alternate"], {"message": "ka/PumpState", "field": "value", "part": "whole"})
+        self.assertEqual(a["evidence"], ["sample"])
+        self.assertNotIn("ka/PumpAlt", doc["open"]["poll"])
+        v = subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate-schema.py"),
+                            os.path.join(SCHEMAS, "metadata.schema.json"), out], capture_output=True, text=True)
+        self.assertEqual(v.returncode, 0, v.stdout + v.stderr)
+
+
 class TestPlainLoad(unittest.TestCase):
     """scripts/fixtures.py load: ebusd started once per file set with no injection, load errors fail."""
 

@@ -15,7 +15,9 @@ For every profile under bench/profiles/ (or the ones given) and every run of it,
    - scanned: the addresses whose identification ebusd read, with the manufacturer it gives,
    - no file cut short (`error reading scan config file`), the line ebusd gives,
    - reads: every read the profile can answer (fixtures of the circuits of its devices) read by
-     ebusd itself (`read -f -v`), decoded to the value of the evidence record,
+     ebusd itself (`read -f -v`), decoded to the value of the evidence record; ebusd is granted
+     the user level service (READ_LEVELS) so that the alternate paths, which have fixtures, are
+     read too (a hypothesis has none, an install write line is not read),
    - the status broadcast from f1 decoded by the message the run names, and by it only;
    a run whose only fault is an expected file that ebusd's scan did not load (an intermittent
    miss of the bench) is run again, twice at most, each attempt checked in full and logged with
@@ -475,6 +477,12 @@ def scan_miss_retryable(bad):
     return sorted(missed)
 
 
+# The ebusd user levels the check runs grant (--accesslevel): service, the level of the alternate
+# paths (docs/test-channel.md), whose fixtures the reads cover. Not NOT_YET_CONFIRMED (no fixture)
+# nor install (write lines, not read here); `find -l *` sees every level anyway.
+READ_LEVELS = "service"
+
+
 def _attempt(profile, run, n, tree, msgs, which, log_dir, suffix=""):
     """One run of a profile: adapter, ebusd, checks. Returns (result, problems, unmatched)."""
     scan = run.get("scan", "")
@@ -483,7 +491,7 @@ def _attempt(profile, run, n, tree, msgs, which, log_dir, suffix=""):
     adapter = busim.TcpAdapter(profile, "127.0.0.1", 0, log)
     ebusd = None
     try:
-        ebusd = Ebusd(which, tree, adapter.port, scan)
+        ebusd = Ebusd(which, tree, adapter.port, scan, extra=[f"--accesslevel={READ_LEVELS}"])
         if not ebusd.wait_up():
             raise RuntimeError("ebusd did not answer on its command port:\n" + ebusd.logs()[-2000:])
         result, bad = check_run(ebusd, profile, run, tree, msgs)

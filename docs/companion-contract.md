@@ -52,7 +52,8 @@ from a label or a description.
 
 ```
 schema         1
-definitions    version, commit of the integration branch, messages (528), csv_lines (545),
+definitions    version, commit of the integration branch, messages (528; from 4.1.0 with
+               the `alternates`), csv_lines (545),
                loaded_by_ebusd (605: with the files of the official configuration that the
                archive also holds, which have no metadata), sidecar_sha256
 languages      ["en", "fr"], or ["en", "fr", "de"] from the first release with German comments,
@@ -76,6 +77,9 @@ curves         (from 3.0.1) <circuit>: the formula and the inputs of a circuit's
 subset_files   (from the first release with such a file) <file>: {circuit, address, holds,
                writes}, a second file of a circuit that holds part of its messages, see
                "A file that holds part of its circuit"
+alternates     (from 4.1.0) <circuit>/<name>: a message as below plus `level` ("service")
+               and `alternate`, a proven second path to a value of `messages`, see "Access
+               levels"; never in `messages`
 messages       <circuit>/<name>: see below
 groups         [{family, circuit, device, id, label, members}]
 open           { poll, range, step }: keys of the messages that lack one (see "Left empty");
@@ -632,7 +636,7 @@ Where no record establishes a value, the metadata has none; `open` lists the key
 ## Access levels
 
 ebusd hides a CSV line that carries a user level from every client not granted that level
-(`--accesslevel=<list>`, `;`-separated, whole names; or an ACL user). The definitions use two
+(`--accesslevel=<list>`, `;`-separated, whole names; or an ACL user). The definitions use three
 upstream names, no hierarchy between them:
 
 | Level | On | Meaning | Client list |
@@ -640,6 +644,7 @@ upstream names, no hierarchy between them:
 | none | every read, the comfort settings and the settings of the panel's user level | every client | — |
 | `install` | the write line of the settings the panel shows only on its installer level (menu key held 3 s): `write.level` | installer writes | `install` |
 | `NOT_YET_CONFIRMED` | every line of a hypothesis: the message's `level` | experimental reads | `install;NOT_YET_CONFIRMED` (or `NOT_YET_CONFIRMED` alone) |
+| `service` | (from 4.1.0) every line of an alternate path: a message of `alternates`, never of `messages` | proven second paths to a public value | `install;service` |
 
 The read of an `install` setting stays public. A client without `install` does not see the
 write line (`write` by name fails as if it were read only); one without `NOT_YET_CONFIRMED` does
@@ -648,6 +653,20 @@ starts ebusd itself passes the list matching its switches; `*` would also grant 
 later, and is not for an installation. A consumer that does not know the keys `write.level` and
 `level` ignores them: it then offers an `install` setting that its ebusd refuses unless granted
 the level.
+
+**Alternate paths** (from 4.1.0, [test-channel.md](test-channel.md), "Alternate paths"). A
+proven, read-only message that reads by another request a value a public message already reads
+(the oil automat's counter registers beside the EEPROM statistics) is published under the
+top-level key `alternates`, keyed like `messages`, with the keys of a message plus `level`
+(`"service"`) and `alternate`: `message` (key of the public twin in `messages`), `field` (its
+field) and `part` (`whole`; `remainder`, below 1000, and `thousands`, scaled by 1000, for a
+counter kept in two registers, the value being their sum; `tens`, the value in steps of 10).
+Such a message is never in `messages`, `groups` or `open`. Additive: a consumer that does not
+know the key compares and polls `messages` as before and sees nothing of these messages, which
+its ebusd, not granted `service`, does not list either; one that validates with a copy of the
+schema older than 4.1.0 rejects the key (as for `curve_formulas`). A consumer that grants
+`service` may show an alternate beside its twin, or check one against the other; it should
+not show it as a value of its own.
 
 ## Hypotheses
 

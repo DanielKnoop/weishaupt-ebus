@@ -118,6 +118,17 @@
       "propertyNames": { "pattern": "^[a-z0-9_]+$" },
       "additionalProperties": { "$ref": "#/$defs/curve" }
     },
+    "alternates": {
+      "description": "From 4.1.0: alternate paths, keyed like messages. A proven, read-only message that reads by another request a value (or a part of it) that a public message of `messages` already reads; every CSV line carries the ebusd user level `service`, so that only a client granted it sees the message. Never in `messages`: a consumer that does not know this key sees nothing of them, as its ebusd is not granted the level.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+      "additionalProperties": {
+        "allOf": [
+          { "$ref": "#/$defs/message" },
+          { "required": ["level", "alternate"], "properties": { "level": { "const": "service" } } }
+        ]
+      }
+    },
     "messages": {
       "type": "object",
       "minProperties": 1,
@@ -430,8 +441,19 @@
           "const": "hypothesis"
         },
         "level": {
-          "description": "ebusd user level of every line of the message: only a client granted it sees the message (a hypothesis).",
-          "const": "NOT_YET_CONFIRMED"
+          "description": "ebusd user level of every line of the message: only a client granted it sees the message. NOT_YET_CONFIRMED on a hypothesis (in messages); service on an alternate path (in alternates only).",
+          "enum": ["NOT_YET_CONFIRMED", "service"]
+        },
+        "alternate": {
+          "description": "From 4.1.0, in alternates only: the public message (key) and field this message reads by another request, and which part of it: whole, remainder (below 1000), thousands, tens (in coarser steps).",
+          "type": "object",
+          "required": ["message", "field", "part"],
+          "additionalProperties": false,
+          "properties": {
+            "message": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
+            "field": { "type": "string", "minLength": 1 },
+            "part": { "enum": ["whole", "remainder", "thousands", "tens"] }
+          }
         },
         "hypothesis": { "$ref": "#/$defs/hypothesis" },
         "fields": {

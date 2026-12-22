@@ -55,7 +55,9 @@ as to a definition.
    a hypothesis, and a hypothesis that writes. Promotion removes the level and adds the
    evidence record. The test channel (branch `weishaupt-test`, pre-releases
    `weishaupt-<x.y.z>-test.<n>`) retired with the transition release 4.0.0, the first stable
-   release that carries its hypotheses at the level.
+   release that carries its hypotheses at the level. A proven, read-only second path to a value
+   a public message reads enters at the level `service` on every line, naming its public twin
+   (`alternate` in the sidecar; `docs/test-channel.md`, "Alternate paths").
 4. **Nothing site-specific.** No building, organisation or person names, no IP addresses, host names,
    credentials or serial numbers, in files, commit messages or pull request texts. Describe the test
    site only by its equipment. One exception: an outside contributor is credited by their public

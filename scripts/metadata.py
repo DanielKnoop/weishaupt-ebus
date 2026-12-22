@@ -74,10 +74,15 @@ check fails (exit 1) when
     hypotheses/test-channel.toml, or the message is written, passive, or a register the vendor
     tool reads only after a write, or (stable channel: DEFS_CHANNEL unset or stable) a line of
     its message lacks the ebusd level NOT_YET_CONFIRMED; a line carries NOT_YET_CONFIRMED and
-    its message is no hypothesis, or a level other than install and NOT_YET_CONFIRMED, or install
-    on a read or passive line, or on the write line of a setting whose risk class is not
-    regulation (scripts/hypotheses.py, docs/test-channel.md). Only a hypothesis entry may have no
-    evidence.
+    its message is no hypothesis, or a level other than install, NOT_YET_CONFIRMED and service,
+    or install on a read or passive line, or on the write line of a setting whose risk class is
+    not regulation (scripts/hypotheses.py, docs/test-channel.md). Only a hypothesis entry may have
+    no evidence;
+  - the level service sits on a message whose entry has no `alternate`, or an entry with
+    `alternate` is not read only, is a hypothesis, lacks the level on a line, or names a twin that
+    is no established public read of the same circuit with evidence, or a field the twin does not
+    have (docs/test-channel.md, "Alternate paths"). The build publishes such messages under the
+    top-level key `alternates`, never under `messages`.
 
 The polling class of a message is the one a record establishes (`poll` on its entry); failing
 that, the default the owner decided for its kind (`[poll_default]`); failing that, none.
@@ -1195,6 +1200,7 @@ def assemble(side, msgs, resolved, langs):
     vmsg, vfield, vopen, vrecords, _ = vendor_codes(side, msgs)
     clists, clfield, clrecords, _ = code_lists(side, msgs)
     out_msgs, groups, open_poll, open_range, open_step, open_hyp = {}, {}, [], [], [], []
+    alternates = {}
     for key, m in msgs.items():
         r = resolved[key]
         e = r["e"]
@@ -1273,6 +1279,13 @@ def assemble(side, msgs, resolved, langs):
         if key in vmsg:
             o["vendor_codes"] = vmsg[key]
         o["fields"] = fields
+        if "alternate" in e:  # level service: kept out of `messages` (docs/companion-contract.md)
+            a = e["alternate"]
+            o["level"] = hy.SERVICE
+            o["alternate"] = {"message": f"{m['circuit']}/{a['message']}", "field": a["field"],
+                              "part": a["part"]}
+            alternates[key] = o
+            continue
         out_msgs[key] = o
         if poll is None:
             open_poll.append(key)
@@ -1300,6 +1313,8 @@ def assemble(side, msgs, resolved, langs):
     subset = subset_files(msgs)
     if subset:
         out["subset_files"] = subset
+    if alternates:
+        out["alternates"] = alternates
     out.update({
         "messages": out_msgs, "groups": list(groups.values()),
         "open": {"poll": open_poll, "range": open_range, "step": open_step, "value_labels": vprovisional},
@@ -1496,6 +1511,7 @@ def main():
              f"{len(data['open']['vendor_codes'])} open" if "vendor_codes" in data["open"] else "")
           + cl_summary
           + (f"; {len(data['open']['hypotheses'])} hypothesis messages (level NOT_YET_CONFIRMED)" if data["open"].get("hypotheses") else "")
+          + (f"; {len(data['alternates'])} alternate paths (level service)" if data.get("alternates") else "")
           + (f"; curves {', '.join(data['curves'])} ({', '.join(data['curve_formulas'])})" if data.get("curves") else ""))
     if pos[0] == "check":
         return

@@ -31,7 +31,11 @@ uses this module:
     scripts/integrate.sh for a branch named `*-test`, until the transition release) also
     takes a hypothesis without it;
   - on every channel, a line with NOT_YET_CONFIRMED belongs to a hypothesis, and the level
-    install sits only on the write line of a setting of risk class regulation.
+    install sits only on the write line of a setting of risk class regulation;
+  - on every channel, the level service marks an alternate path (docs/test-channel.md,
+    "Alternate paths"): a proven read-only message that reads, by another request, a value a
+    public message already reads. It sits on every line of a message whose sidecar entry names
+    that public message and its field (`alternate`), and only there.
 
 HYPOTHESES_FILE  the records (default: hypotheses/test-channel.toml of the workbench)
 DEFS_CHANNEL     stable (default) or test
@@ -59,10 +63,17 @@ AREAS = {"ram": 1, "eeprom": 2, "xram": 3}
 ID_RE = re.compile(r"h[0-9]{3}")
 # ebusd user levels of the definitions (a line's level column; a client sees a line only when
 # granted its level): install on the write line of a setting the panel shows only on its
-# installer level, NOT_YET_CONFIRMED on every line of a hypothesis. Both are upstream names.
+# installer level, NOT_YET_CONFIRMED on every line of a hypothesis, service on every line of an
+# alternate path (a proven read of a value a public message reads by another request). All three
+# are upstream names (service: the Vaillant files' service-technician reads and writes).
 INSTALL = "install"
 UNCONFIRMED = "NOT_YET_CONFIRMED"
-LEVELS = ("", INSTALL, UNCONFIRMED)
+SERVICE = "service"
+LEVELS = ("", INSTALL, UNCONFIRMED, SERVICE)
+# What an alternate path reads of its public twin's field: all of it, or one part of a counter
+# the device keeps in two registers (the remainder below 1000, the thousands), or the value in
+# coarser steps (tens).
+ALTERNATE_PARTS = ("whole", "remainder", "thousands", "tens")
 # Registers a device answers only after a write of the tool: the history entry selector 2970
 # and the entries 2971-2979 it selects (room unit, system manager, WRSol), the WRSol's daily and
 # monthly yields 1620 and 1640 (evidence vendor-tool-simulator-2026-12-18, batch 5).
@@ -335,7 +346,7 @@ def level_problems(side, msgs, resolved):
         lv = m.get("levels", {})
         for kind, level in sorted(lv.items()):
             if level not in LEVELS:
-                bad.append(f"{key}: level {level!r} on the {kind} line: none, {INSTALL} or {UNCONFIRMED}")
+                bad.append(f"{key}: level {level!r} on the {kind} line: none, {INSTALL}, {UNCONFIRMED} or {SERVICE}")
         if UNCONFIRMED in lv.values():
             if key not in hyp:
                 bad.append(f"{key}: level {UNCONFIRMED} on a message that is no hypothesis: an established message "
@@ -350,6 +361,51 @@ def level_problems(side, msgs, resolved):
             if w is not None and w.get("risk") != "regulation":
                 bad.append(f"{key}: level {INSTALL} on the write line of a setting of risk class {w.get('risk')}: "
                            "an installer setting is regulation")
+    bad += alternate_problems(msgs, resolved)
+    return bad
+
+
+def alternate_problems(msgs, resolved):
+    """Problems of the alternate paths: the level service on every line of a proven, read-only
+    message whose entry names (`alternate`) the public message and field it duplicates, and on no
+    other message."""
+    bad = []
+    for key, m in msgs.items():
+        lv = m.get("levels", {})
+        e = resolved.get(key, {}).get("e", {})
+        if SERVICE not in lv.values() and "alternate" not in e:
+            continue
+        if SERVICE in lv.values() and "alternate" not in e:
+            bad.append(f"{key}: level {SERVICE} on a message without `alternate` in its entry: only an alternate "
+                       "path of a public message carries it")
+            continue
+        if any(level != SERVICE for level in lv.values()):
+            bad.append(f"{key}: an alternate path carries the level {SERVICE} on every line")
+        if m["write"] or "write" in e:
+            bad.append(f"{key}: an alternate path is read only: no write line, no write conditions")
+        if m["passive"] or not m["read"]:
+            bad.append(f"{key}: an alternate path is a read the bus answers, not a passive message")
+        if e.get("status") == "hypothesis":
+            bad.append(f"{key}: a hypothesis is no alternate path: a proven message only (level {UNCONFIRMED})")
+        a = e["alternate"]
+        if not isinstance(a, dict) or set(a) - {"message", "field", "part"} or \
+                not isinstance(a.get("message"), str) or not isinstance(a.get("field"), str) or \
+                a.get("part") not in ALTERNATE_PARTS:
+            bad.append(f"{key}: alternate is {{message, field, part}}, part one of {', '.join(ALTERNATE_PARTS)}")
+            continue
+        twin = f"{m['circuit']}/{a['message']}"
+        t = msgs.get(twin)
+        te = resolved.get(twin, {}).get("e", {})
+        if t is None or twin == key:
+            bad.append(f"{key}: alternate names {twin}, which is no other message of the circuit")
+            continue
+        if any(t.get("levels", {}).values()) or not t["read"] or te.get("status") == "hypothesis" or \
+                "alternate" in te:
+            bad.append(f"{key}: alternate names {twin}, which is no established public read")
+        if not te.get("evidence"):
+            bad.append(f"{key}: alternate names {twin}, which has no evidence record")
+        if a["field"] not in [f["name"] for f in t["fields"]]:
+            bad.append(f"{key}: alternate names the field {a['field']} that {twin} does not have")
     return bad
 
 

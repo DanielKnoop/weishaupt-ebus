@@ -45,7 +45,9 @@
 # Hypotheses (step 7, same condition): a sidecar entry may be a hypothesis of
 # hypotheses/test-channel.toml only when every line of its message carries the ebusd level
 # NOT_YET_CONFIRMED, and a line with that level only on such an entry; the level install only on
-# a write line of a setting of risk class regulation (scripts/hypotheses.py, docs/test-channel.md).
+# a write line of a setting of risk class regulation; the level service only on every line of an
+# alternate path, a read-only message whose entry names its public twin (`alternate`)
+# (scripts/hypotheses.py, docs/test-channel.md).
 # DEFS_CHANNEL=test (scripts/integrate.sh sets it for a branch *-test; the test channel retires
 # with the transition release, the first stable one with the levels) also takes a hypothesis
 # without the level. The records are checked on every channel.

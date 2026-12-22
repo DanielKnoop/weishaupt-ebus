@@ -107,7 +107,10 @@ profile; where a record has only a scan result, the profile says the answer is c
 - **No file cut short.** Any `error reading scan config file` line fails the run, with the line.
 - **Reads.** Every message a profile can answer (one reading per message, the last of
   `fixtures.toml`), read by ebusd itself (`read -f -v`) and compared field by field with the
-  record's `expect`, as `scripts/fixtures.py` does.
+  record's `expect`, as `scripts/fixtures.py` does. ebusd is started with
+  `--accesslevel=service` (from 4.1.0), so that the alternate paths, hidden from an
+  installation's clients, are read as well ([test-channel.md](test-channel.md), "Alternate
+  paths").
 - **Finds.** Each `finds` entry of a run: an ebusd `find` query and the number of messages it
   must list (an `ERR` answer counts as none), for what a condition makes available or not.
 - **Status broadcast.** The message that holds the status from `f1` (`find -d -p Status`), the
