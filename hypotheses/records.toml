@@ -1,17 +1,17 @@
-# Hypotheses of the test channel (docs/test-channel.md).
+# Hypotheses (docs/hypotheses.md).
 #
-# One record per hypothesis: a read-only message published only on the branch weishaupt-test of
-# the configuration fork (GitHub pre-releases weishaupt-<version>-test.<n>), whose meaning comes
+# One record per hypothesis: a read-only message published on the branch weishaupt of the
+# configuration fork at the ebusd user level NOT_YET_CONFIRMED (from 4.0.0), whose meaning comes
 # from the vendor's software and not from a display comparison or an established reading.
-# Checked by scripts/hypotheses.py (on every channel) and scripts/metadata.py (the sidecar entry
-# of the test branch names the record by `hypothesis = "<id>"`).
+# Checked by scripts/hypotheses.py and scripts/metadata.py (the sidecar entry names the record by
+# `hypothesis = "<id>"`).
 #
 #   id        h and three digits, never reused
-#   status    open (published on the test channel), confirmed (promoted to weishaupt, with
+#   status    open (published at the level), confirmed (promoted to weishaupt, with
 #             outcome), refuted (dropped, with outcome)
 #   batch     the batch that introduced it
 #   circuits, message
-#             the ebusd message of the test branch
+#             the ebusd message on weishaupt
 #   register  the register it reads (50 22, single register)
 #   claim     what is assumed, in a sentence
 #   sources   [{kind, ref, note}]: kind vendor-tool (the service tool's code or forms), simulator

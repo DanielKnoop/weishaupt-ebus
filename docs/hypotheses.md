@@ -109,7 +109,7 @@ One `[[hypothesis]]` per hypothesis in `hypotheses/records.toml`:
 | Key | Content |
 |---|---|
 | `id` | `h` and three digits, never reused |
-| `status` | `open` (published on the test channel), `confirmed` (promoted), `refuted` (dropped) |
+| `status` | `open` (published at the level `NOT_YET_CONFIRMED`), `confirmed` (promoted), `refuted` (dropped) |
 | `batch` | the batch that introduced it |
 | `circuits`, `message` | the ebusd message on `weishaupt` |
 | `register` | the register it reads |
@@ -131,19 +131,18 @@ A release publishes, on the message, `status: "hypothesis"` and `hypothesis` wit
 - `scripts/metadata.py` takes an entry with `status = "hypothesis"` only when its record is
   `open`, names the same message, circuits and register, and the message is read only and needs
   no prior write; every `open` record must be on an entry (on a branch that carries at least one
-  hypothesis, and on the test channel), a closed one on none. Only a
+  hypothesis), a closed one on none. Only a
   hypothesis entry may have no evidence record (batch 1 cites the bus read of 2026-12-18 on
   each).
-- Levels: on `weishaupt` (`DEFS_CHANNEL` unset or `stable`) every line of a hypothesis message
-  carries `NOT_YET_CONFIRMED`; on every branch a line with that level belongs to a hypothesis,
-  and `install` sits only on the write line of a setting of risk class `regulation`.
-  `DEFS_CHANNEL=test` (set by `scripts/integrate.sh` for a branch named `*-test`, and refused
-  against the branch) also takes a hypothesis without the level, for the transition.
+- Levels: every line of a hypothesis message carries `NOT_YET_CONFIRMED`, and a line with that
+  level belongs to a hypothesis; `install` sits only on the write line of a setting of risk class
+  `regulation`. (`DEFS_CHANNEL=test`, which took a hypothesis without the level for the
+  transition, went with the test channel.)
 - Step 5 loads every set of files a scan loads together without `--checkconfig`
   (`scripts/fixtures.py load`): a twin on the ID of an established message fails there.
 - A hypothesis has no fixture: `scripts/fixtures.py` refuses a reading of a hypothesis message.
   A reading is an established value; it comes with the promotion.
-- The test bench (`BENCH=1`) runs the profiles with the test archive as with a stable one.
+- The test bench (`BENCH=1`) runs the profiles on the release with its hypotheses at the level.
 
 ## Releases
 

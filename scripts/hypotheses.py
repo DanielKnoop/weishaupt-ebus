@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Hypotheses of the test channel (docs/hypotheses.md): their records, and the gate that keeps
-them off the stable channel.
+"""Hypotheses (docs/hypotheses.md): their records, and the gate that keeps them at the ebusd
+user level NOT_YET_CONFIRMED.
 
   scripts/hypotheses.py check [<hypotheses.toml>]     the records alone (structure, sources)
   scripts/hypotheses.py list  [<hypotheses.toml>]     one line per record
@@ -9,14 +9,14 @@ A hypothesis is a read-only message whose meaning comes from the vendor's softwa
 tool's code and forms, the simulator replaying a recorded bus, the vendor's memory map) and that
 no display comparison or established reading has confirmed. It is published on `weishaupt` at
 the ebusd user level NOT_YET_CONFIRMED, hidden from every client not granted that level (before
-the transition release, the first stable one with the levels, on the test channel: the branch
-`weishaupt-test` of the fork, released as a GitHub pre-release `weishaupt-<version>-test.<n>`).
+the transition release 4.0.0, the first stable one with the levels, they were meant for a test
+channel, the branch `weishaupt-test` of the fork, retired with it).
 
-The records live in hypotheses/records.toml of this repository; a sidecar entry of the test
-branch names one by `hypothesis = "<id>"` and carries `status = "hypothesis"`. scripts/metadata.py
+The records live in hypotheses/records.toml of this repository; a sidecar entry of `weishaupt`
+names one by `hypothesis = "<id>"` and carries `status = "hypothesis"`. scripts/metadata.py
 uses this module:
 
-  - on every channel, the records are checked (keys, status, sources that exist in this
+  - on every run, the records are checked (keys, status, sources that exist in this
     repository, at least one primary source, and an answer on record: a source of kind bus-read
     or simulator, or for a memory record of an automat never read, `unread`, the established
     `50 00` read of the same file that shows the automat answers that service, or for a grouped
@@ -25,8 +25,8 @@ uses this module:
   - an entry with status "hypothesis" must name an open record of the same message and
     circuits, read only (no write line, no write conditions, not passive), and not one of the
     registers that need a write first (HISTORY_SELECTOR and the WRSol yield reads); every open
-    record must be on an entry (on the test channel, and on a stable branch that has at least one
-    hypothesis entry), and a confirmed or refuted one on none;
+    record must be on an entry (when the sidecar has at least one hypothesis entry), and a
+    confirmed or refuted one on none;
   - on every run, a line with NOT_YET_CONFIRMED belongs to a hypothesis, and every line of a
     hypothesis message must carry NOT_YET_CONFIRMED, so that only a client granted that level
     sees it (AGENTS.md rule 3);
@@ -124,7 +124,7 @@ def record_problems(h):
         if isinstance(reg, bool) or not isinstance(reg, int) or not 0 <= reg <= 0xffff:
             bad.append("register: the register number (0-65535)")
         elif reg in NEEDS_WRITE:
-            bad.append(f"register {reg} is answered only after a write of the tool: not a hypothesis of the test channel")
+            bad.append(f"register {reg} is answered only after a write of the tool: not a hypothesis")
         regs = h.get("registers")
         if regs is not None and (not isinstance(regs, list) or len(regs) < 2 or len(set(map(str, regs))) != len(regs)
                                  or not all(isinstance(r, int) and not isinstance(r, bool) and 0 <= r <= 0xffff
@@ -412,7 +412,7 @@ def unread_register_problems(side, msgs, circuit, h, hid):
 
 
 def level_problems(side, msgs, resolved):
-    """Problems of the ebusd levels of the lines (see LEVELS), on every channel."""
+    """Problems of the ebusd levels of the lines (see LEVELS)."""
     bad = []
     hyp = {f"{c}/{e['message']}" for e in side.get("entry", []) if e.get("status") == "hypothesis" and "message" in e
            for c in e.get("circuits", [])}

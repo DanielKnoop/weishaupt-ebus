@@ -560,7 +560,7 @@ def _check_post_resolve(side, msgs, resolved, used_menus, target_langs):
     bad += vendor_codes(side, msgs)[4]
     bad += code_lists(side, msgs)[3]
     bad += curves(side, msgs)[2]
-    # hypotheses: only on the test channel, read only, each with its record (scripts/hypotheses.py)
+    # hypotheses: level NOT_YET_CONFIRMED, read only, each with its record (scripts/hypotheses.py)
     bad += hy.check_entries(side, msgs, resolved)
     return bad
 
@@ -844,7 +844,7 @@ def assemble(side, msgs, resolved, langs):
 
 
 def hypothesis_records():
-    """The records of the test channel's hypotheses, {id: record} (scripts/hypotheses.py), read
+    """The records of the hypotheses, {id: record} (scripts/hypotheses.py), read
     once per file and version of it: assemble asks for them once per entry."""
     p = hy.path()
     try:

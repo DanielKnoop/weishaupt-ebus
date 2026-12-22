@@ -32,7 +32,7 @@
         "loaded_by_ebusd": { "type": ["integer", "null"], "minimum": 1 },
         "sidecar_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "channel": {
-          "description": "Test channel only: \"test\" on a pre-release of the branch weishaupt-test, whose messages may carry hypotheses (docs/hypotheses.md). Absent on a stable release.",
+          "description": "Retired with 4.0.0: \"test\" on a pre-release of the branch weishaupt-test, a test channel for hypotheses that published none (docs/hypotheses.md). Absent from every release.",
           "const": "test"
         }
       }
@@ -154,7 +154,7 @@
           "items": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" }
         },
         "hypotheses": {
-          "description": "Test channel only: keys of the messages whose meaning is a hypothesis.",
+          "description": "Keys of the messages whose meaning is a hypothesis (ebusd level NOT_YET_CONFIRMED, from 4.0.0); absent when there is none.",
           "type": "array",
           "uniqueItems": true,
           "items": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" }
@@ -419,7 +419,7 @@
         "poll": { "enum": ["passive", "cyclic", "on_demand", null] },
         "poll_basis": { "enum": ["passive", "record", "default", null] },
         "evidence": {
-          "description": "At least one record, except on a hypothesis (test channel), which may have none.",
+          "description": "At least one record, except on a hypothesis, which may have none.",
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
         },
@@ -476,7 +476,7 @@
       ]
     },
     "hypothesis": {
-      "description": "Test channel only: the record of hypotheses/records.toml of the workbench, as a release publishes it (docs/hypotheses.md).",
+      "description": "On a hypothesis message (ebusd level NOT_YET_CONFIRMED, from 4.0.0): the record of hypotheses/records.toml of the workbench, as a release publishes it (docs/hypotheses.md).",
       "type": "object",
       "required": ["id", "claim", "expect", "compare", "targets", "sources"],
       "oneOf": [{ "required": ["register"] }, { "required": ["memory"] }],
