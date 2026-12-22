@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/aghulas/weishaupt-ebus/schemas/installation-report.schema.json",
   "title": "Weishaupt installation report (report 1, request list 1)",
-  "description": "The file the Home Assistant integration ha-weishaupt (2.2.0 and later, button 'Prepare an installation report') or its report_core.py run on its own writes, and users attach to an issue of aghulas/weishaupt-ebus. Two forms: the integration's (report_version 1: summary, raw part, diagnostics) and the stand-alone script's (source 'standalone': ebusd version and raw part). The raw part is report_core.collect(), the same in the bridge Weishaupt2MQTT (0.3.0 and later). Versioned by report_version and raw.list_version: a change of either is a new version of this schema. Read by scripts/report_to_profile.py as untrusted data. Written from report.py and report_core.py of ha-weishaupt 2.3.1.",
+  "description": "The file the Home Assistant integration ha-weishaupt (2.2.0 and later, button 'Prepare an installation report') or its report_core.py run on its own writes, and users attach to an issue of aghulas/weishaupt-ebus. Two forms: the integration's (report_version 1: summary, raw part, diagnostics) and the stand-alone script's (source 'standalone': ebusd version and raw part). The raw part is report_core.collect(), the same in the bridge Weishaupt2MQTT (0.3.0 and later). Versioned by report_version and raw.list_version: a change of either is a new version of this schema. Read by scripts/report_to_profile.py as untrusted data. Written from report.py and report_core.py of ha-weishaupt 2.3.1; request list 2 and the bridge's hypotheses section (raw.hypotheses, experimental reads) brought to the bridge 0.6.0 and ha-weishaupt 2.7.1.",
   "type": "object",
   "required": ["kind", "created", "raw"],
   "properties": {
@@ -53,7 +53,8 @@
       "type": "object",
       "required": ["raw_reads", "requests"],
       "properties": {
-        "list_version": { "const": 1 },
+        "list_version": { "enum": [1, 2], "description": "1 up to the bridge 0.4.4 and ha-weishaupt 2.4.x; 2 adds the WRSol 2.0 reads (bridge 0.4.5, ha-weishaupt 2.5.0)." },
+        "list_fingerprint": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "report_core.list_fingerprint(): a hash of the requests, targets and cap of the list (list 2 on)." },
         "raw_reads": { "enum": ["enabled", "disabled", "not needed", "no answer", "bridge too old"] },
         "planned": { "type": "integer", "minimum": 0 },
         "sent": { "type": "integer", "minimum": 0 },
@@ -67,40 +68,71 @@
       "additionalProperties": false
     },
     "hypotheses": {
-      "description": "Bridge on the test channel of the definitions (docs/hypotheses.md): each hypothesis message of a circuit ebusd loaded, read once through its definition (read -f, never hex) after the list. Absent on the stable channel.",
-      "type": "object",
-      "required": ["channel", "label", "read", "entries"],
-      "properties": {
-        "channel": { "const": "test" },
-        "label": { "type": "string" },
-        "definitions": { "type": "string" },
-        "read": { "type": "integer", "minimum": 0 },
-        "entries": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["key", "id", "address", "telegram", "decoded", "answer", "error"],
-            "properties": {
-              "key": { "type": "string", "pattern": "^[a-z0-9]+/[A-Za-z0-9_]+$" },
-              "id": { "type": ["string", "null"], "pattern": "^h[0-9]{3}$" },
-              "address": { "type": "string", "pattern": "^[0-9a-f]{2}$" },
-              "register": { "type": ["integer", "null"] },
-              "claim": { "type": ["string", "null"] },
-              "expect": { "type": ["object", "null"] },
-              "compare": { "type": ["object", "null"] },
-              "telegram": { "type": ["string", "null"], "pattern": "^([0-9a-f]{2})+$" },
-              "at": { "type": "string" },
-              "sent": { "type": "string", "pattern": "^([0-9a-f]{2})+$" },
-              "decoded": { "type": ["string", "null"] },
-              "answer": { "type": ["string", "null"], "pattern": "^([0-9a-f]{2})*$" },
-              "error": { "type": ["string", "null"] },
-              "note": { "type": "string" }
+      "description": "The bridge's section on the hypotheses (docs/hypotheses.md), messages at the ebusd level NOT_YET_CONFIRMED (bridge 0.5.0 and later, hypotheses.py). With the add-on option experimental_reads on, each hypothesis of a device on the bus read once through its definition (read -f, never hex) after the list; off, only the hypotheses the definitions carry for this bus.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["experimental_reads", "level", "label", "planned", "read", "answered", "entries"],
+          "properties": {
+            "experimental_reads": { "const": true },
+            "level": { "const": "NOT_YET_CONFIRMED" },
+            "label": { "type": "string" },
+            "versions": { "type": "object", "additionalProperties": { "type": ["string", "null"] } },
+            "planned": { "type": "integer", "minimum": 0 },
+            "read": { "type": "integer", "minimum": 0 },
+            "answered": { "type": "integer", "minimum": 0 },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["key", "id", "address", "telegram", "decoded", "answer", "error"],
+                "properties": {
+                  "key": { "type": "string", "pattern": "^[a-z0-9]+/[A-Za-z0-9_]+$" },
+                  "id": { "type": ["string", "null"], "pattern": "^h[0-9]{3}$" },
+                  "address": { "type": "string", "pattern": "^[0-9a-f]{2}$" },
+                  "device": {
+                    "type": ["object", "null"],
+                    "properties": {
+                      "manufacturer": { "type": ["string", "null"] },
+                      "ident": { "type": ["string", "null"] },
+                      "software": { "type": ["string", "null"] },
+                      "hardware": { "type": ["string", "null"] }
+                    },
+                    "additionalProperties": false
+                  },
+                  "register": { "type": ["integer", "array", "null"], "items": { "type": "integer" } },
+                  "memory": { "type": ["object", "null"] },
+                  "claim": { "type": ["string", "null"] },
+                  "expect": { "type": ["object", "null"] },
+                  "compare": { "type": ["object", "null"] },
+                  "telegram": { "type": ["string", "null"], "pattern": "^([0-9a-f]{2})+$" },
+                  "at": { "type": "string" },
+                  "sent": { "type": "string", "pattern": "^([0-9a-f]{2})+$" },
+                  "decoded": { "type": ["string", "null"] },
+                  "answer": { "type": ["string", "null"], "pattern": "^([0-9a-f]{2})*$" },
+                  "error": { "type": ["string", "null"] },
+                  "note": { "type": "string" },
+                  "panel": { "description": "The owner's reading of the panel (compare.what), filled in by hand; null as the bridge writes it." }
+                },
+                "additionalProperties": false
+              }
             },
-            "additionalProperties": false
-          }
+            "issue_text": { "type": "string" },
+            "issue_url": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["experimental_reads", "level", "available"],
+          "properties": {
+            "experimental_reads": { "const": false },
+            "level": { "const": "NOT_YET_CONFIRMED" },
+            "available": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": false
         }
-      },
-      "additionalProperties": false
+      ]
     },
     "device": {
       "description": "A slave of ebusd's scan (info), ebusd's own address left out.",

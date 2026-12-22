@@ -104,7 +104,7 @@ class Converter(unittest.TestCase):
                 self.assertIn(words, err)
 
     def test_unknown_versions_and_empty_reports(self):
-        for change, words in ((lambda r: r["raw"].update(list_version=2), "list_version"),
+        for change, words in ((lambda r: r["raw"].update(list_version=3), "list_version"),
                               (lambda r: r["raw"].update(raw_reads="bridge too old", requests=[]), "holds no reads")):
             report = sample("wtc-ob-nohex")
             change(report)

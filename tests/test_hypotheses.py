@@ -620,18 +620,32 @@ class TestPlainLoad(unittest.TestCase):
 
 
 class TestReportSection(unittest.TestCase):
-    """The section `hypotheses` the bridge adds to the installation report on the test channel."""
+    """The section `hypotheses` the bridge (0.5.0 and later, `hypotheses.py`) adds to the installation report: the
+    experimental reads when its option is on, the hypotheses available on this bus when it is off."""
 
-    SECTION = {"channel": "test", "label": "test channel: hypotheses, not established", "definitions": "3.9.0-test.1",
-               "read": 1, "entries": [
-                   {"key": "ka/OperatingMode", "id": "h001", "address": "15", "register": 274,
+    SECTION = {"experimental_reads": True, "level": "NOT_YET_CONFIRMED",
+               "label": "experimental reads: hypotheses, not established",
+               "versions": {"bridge": "0.6.0", "definitions": "4.1.0"}, "planned": 3, "read": 2, "answered": 2,
+               "entries": [
+                   {"id": "h001", "key": "ka/OperatingMode", "address": "15",
+                    "device": {"manufacturer": "Kromschroeder", "ident": "W", "software": "0500", "hardware": "0000"},
+                    "register": 274, "memory": None,
                     "claim": "Register 274 holds the operating mode.", "expect": {"values": {"11": "Automatic"}},
                     "compare": {"what": "operating mode"}, "telegram": "15502203091201",
                     "at": "2026-12-19T10:00:00+00:00", "sent": "15502203091201", "decoded": "11",
-                    "answer": "020b00", "error": None},
-                   {"key": "em2/RoomThermostatFunction", "id": "h002", "address": "51", "register": 2588,
-                    "claim": None, "expect": None, "compare": None, "telegram": None, "decoded": None,
-                    "answer": None, "error": "ebusd has no read definition of this message"}]}
+                    "answer": "020b00", "error": None, "panel": None},
+                   {"id": "h436", "key": "ob/BurnerStartsPair", "address": "08", "device": None,
+                    "register": None, "memory": None, "claim": None, "expect": None, "compare": None,
+                    "telegram": "085022057c0c7d0c00", "at": "2026-12-22T10:00:00+00:00",
+                    "sent": "085022057c0c7d0c00", "decoded": "104;117", "answer": "0468007500",
+                    "error": None, "panel": None},
+                   {"id": "h002", "key": "em2/RoomThermostatFunction", "address": "51", "device": None,
+                    "register": 2588, "memory": None, "claim": None, "expect": None, "compare": None,
+                    "telegram": None, "decoded": None, "answer": None,
+                    "error": "ebusd has no read definition of this message", "panel": None}],
+               "issue_text": "- h001 ka/OperatingMode @15: 11 [020b00]; panel operating mode: ?",
+               "issue_url": "https://github.com/aghulas/weishaupt-ebus/issues/new"}
+    OFF = {"experimental_reads": False, "level": "NOT_YET_CONFIRMED", "available": ["h001", "h436"]}
 
     def validate(self, doc):
         with tempfile.TemporaryDirectory() as tmp:
@@ -649,7 +663,23 @@ class TestReportSection(unittest.TestCase):
         doc["raw"]["hypotheses"] = self.SECTION
         r = self.validate(doc)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        doc["raw"]["hypotheses"] = {**self.SECTION, "channel": "stable"}
+        doc["raw"]["hypotheses"] = self.OFF
+        r = self.validate(doc)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # the test channel's section (never published) is no longer a form of the report
+        doc["raw"]["hypotheses"] = {**self.SECTION, "channel": "test"}
+        self.assertNotEqual(self.validate(doc).returncode, 0)
+        doc["raw"]["hypotheses"] = {**self.OFF, "entries": []}
+        self.assertNotEqual(self.validate(doc).returncode, 0)
+
+    def test_the_schema_takes_request_list_2(self):
+        from test_report_to_profile import sample
+        doc = sample("integration-nohex")
+        doc["raw"]["list_version"] = 2
+        doc["raw"]["list_fingerprint"] = "0d03679007ee81c0"
+        r = self.validate(doc)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        doc["raw"]["list_version"] = 3
         self.assertNotEqual(self.validate(doc).returncode, 0)
 
 
