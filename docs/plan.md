@@ -604,7 +604,9 @@ owner time, on the desktop simulator session), then a batch from the next candid
 **Simulator campaign, ran 2026-12-22** ([record](../evidence/vendor-tool-simulator-2026-12-22.md)): the
 R5 Heating engineer tab builds on build `b`, but its Write is refused by the tool's P36 guard, which
 reads two installer bytes (EEPROM `0x44`, `0x37`) as the manufacturer's fan speeds: our automats'
-bytes are refused on a real bus too. Both R5 Clears are XRAM commands, sent four times, no
+bytes are refused on a real bus too. Follow-ups C2b–C2d (P36 raised, then the A rows typed by
+hand) were refused on A14 and then on A33, a row the tab does not show: C2 is closed, the Write
+never sent a frame. Both R5 Clears are XRAM commands, sent four times, no
 confirmation, no read. The three open write paths are closed (none writes). C9 skipped.
 **Next:** one read-only window on the real bus (ebusd, not the tool) for the 94 registers the tool
 read that no record answers (listed in the record) and the 142 catalogue fields with no answer
