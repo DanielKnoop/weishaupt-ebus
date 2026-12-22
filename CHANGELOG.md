@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## Unreleased (4.1.0)
+## 4.1.0 (2026-12-22)
 
 4.1.0: nothing established changes and nothing is renamed or removed; every read that worked with
 4.0.0 still works, with the same names, values and access levels. New messages are hidden behind
