@@ -837,7 +837,7 @@ def assemble(side, msgs, resolved, langs):
     })
     if side.get("vendor_schemes"):
         out["open"]["vendor_codes"] = vopen
-    # open_hyp: messages whose meaning is a hypothesis (NOT_YET_CONFIRMED)
+    if open_hyp:  # the messages whose meaning is a hypothesis (level NOT_YET_CONFIRMED)
         out["open"]["hypotheses"] = open_hyp
     return out
 
