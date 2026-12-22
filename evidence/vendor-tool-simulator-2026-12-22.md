@@ -43,6 +43,7 @@ paths that the code pass left open.
 | C7 | boiler `08`: the outside-sensor choice | nothing | the control is disabled; a click does nothing |
 | C2b | boiler `08`, Heating engineer: P36 set to 63 % in the state, P70 4000 → 4100 h, Write (14:42–14:48) | no write; the block read three times | **refused by the second guard, on A14** (section C2b) |
 | C2c | boiler `08`, Heating engineer: the C2b recipe (P36, A14, A10 and the check byte set), Read, the same Write (14:53–14:59) | no write; the block read twice | **refused again on A14**; the A rows stayed empty (section C2c) |
+| C2d | boiler `08`, Heating engineer: A rows typed by hand (values equal to the bytes), the same Write (15:13–15:18) | no write; the block read twice | **refused on A33**, a row the tab does not show; then an access violation; **C2 closed** (section C2d) |
 | C8 | system manager `15`, Engineer DHW: P579 (legionella day, register 257) Monday → Tuesday | reads only (28 at `15`); no `09 03` until the end of the step | changing the drop-down writes nothing |
 
 **C2: the P36 guard, read in the code (`0x5bf9b2`–`0x5bfb06`).** Before any write the Heating
@@ -181,6 +182,36 @@ rows by hand before the Write might pass the A checks. But every enabled A row i
 (check 16), so all of them need a valid value, and how the tool turns typed text into bytes for the
 other A rows is not known. If the rows cannot be typed into, or the attempt is refused, **C2 closes
 as: the Heating engineer Write cannot pass from this tab on these automats in the simulator.**
+
+## C2d: the A rows typed by hand; refused on A33, C2 closed (15:13–15:18)
+
+**Run.** With the C2c state, the operator typed values into the A rows that encode back to the
+simulator's own bytes, so that only P70 would differ: A1 10, A2 2, A4 8, A5 13, A6 1, A7 21,
+A10 1500, A11 60, A12 120, A13 60, A14 63, A15 1, A21 40, A22 25, A23 2, A31 25, A32 0. The
+17 rows A1–A32 kept the typed values. **No A33 row was visible** on the tab, so A33 could not be
+typed. The Write passed the A14 checks and stopped on the A33 relation (A33 below P44). An access
+violation (reading address 0) followed the box, and the next Read blanked the A rows again. **No
+`50 01` was sent**; the block was read twice.
+
+**Read in the code.**
+- **A33 has no other source.** Check 15 takes A33 only from the eighteenth row of the A group
+  (`0x5c040e`, row `0x11`); that row is bound to the A33 item (EEPROM `0x30`) when the window opens,
+  and the item is filled only by the tab's Read, like the other A rows. Nothing else reads, computes
+  or defaults it. P44 and P45 come from the P group. An empty row counts as −1 (C2c), and P44 is
+  never below 0, so the check fails whenever the A33 row is empty.
+- **The row exists in the form** (18 captions; the code enables row `0x11` at access level 2 and up
+  for our symbol-file digits, the same condition that turns check 15 on). The group is 264 pixels
+  high with its scroll bars switched off, so the eighteenth row is most likely drawn below its lower
+  edge: present, counted, but not reachable with the mouse. Not proven; moving into it with the Tab
+  key from A32 was not tried.
+- **The access violation** follows the refusal box, in the code that moves the focus back to the
+  offending field; which control it hits was not pinned down.
+
+**C2 closed.** On the simulator the Heating engineer Write of boiler `08` cannot pass from this tab:
+the A rows are not filled by the Read (C2c, cause not found), and the A33 row cannot be typed into.
+On a real automat with its own bytes it is refused earlier, by the P36 check (C2): the limit is
+built from EEPROM `0x44` and `0x37`, and P36 = 23 is below it. The bytes the Write would send stay
+a reading of the code (C2b), never seen on the bus.
 
 ## What the screens showed (the driving session's notes)
 
