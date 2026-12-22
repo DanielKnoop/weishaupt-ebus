@@ -27,6 +27,10 @@ Earlier milestones are archived in [plan-archive-2026-11.md](plan-archive-2026-1
 | [john30/ebusd#1825](https://github.com/john30/ebusd/pull/1825) | `aghulas:crc` `492867d9` | Open, mergeable, no review yet |
 | [john30/ebus-typespec#8](https://github.com/john30/ebus-typespec/pull/8) | `aghulas:wcrc-decorator` `75c7d58` | Open, mergeable, no review yet |
 
+Also posted (2026-11): john30/ebusd#1814 (arbitration data point; a reply waits, see "Needs the
+owner") and john30/ebusd-configuration#616 (coordination with another contributor converting
+`J0EK3R/ebusd-configuration-weishaupt`).
+
 Upstream topic branches (`upstream/<topic>`) are cut on demand from `weishaupt` when the maintainer
 responds to #717; their prepared titles and bodies are in `docs/upstream-topics.md`.
 
@@ -337,6 +341,63 @@ order, and a type, configuration and hardware byte that ebusd drops (every Weish
 
 The vendor's network gateway, studied for replacing it and for running beside it ([record](../evidence/wcm-com.md), [design](design-wcm-com.md)). Replacement gaps: the operating-mode write (`12 01` read only; the WCM-COM's path is observed on a third-party WTC-60, ours needs the operator's write test of the 4-byte form), room units #4–#8, WCM-SOL. Coexistence: a WCM-COM at master `ff` collides with our `ff` writes; its writes are invisible to ebusd and HA stays stale up to the hourly settings poll. Next, for the client sessions on the owner's word: bridge detection of foreign masters and refresh after a foreign write, an integration repair; captures from an owner with a WCM-COM for a bench profile.
 
+
+### Needs the owner (brought back from the archive, 2026-12-22)
+
+Open items of [plan-archive-2026-12.md](plan-archive-2026-12.md) (A, its line numbers) and of rows
+that left [discoveries.md](discoveries.md) with the 4.0.0 cleanup, checked against fork `weishaupt`
+on 2026-12-22. Short entries; the detail stays where the link points.
+
+- **EOSSCHFRE (`aghulas/weishaupt-ebus#9`), panel questions** (A 629,
+  [report-issue-9.md](../evidence/report-issue-9.md), "Questions for the owner of the
+  installation"). The 2026-12-22 report settled one: one WCM-FS keeps two circuits (`35` circuit 1,
+  the boiler's own; `75` circuit 2, the mixed one, through module `51`). Still open: the info
+  values i19 to i48 against the panel; fault 1 is now **W81** (no communication with room unit
+  WCM-FS#1, new since 12-18), did anything touch the room unit then; which circuit's radiators heat
+  the house, and does circuit 1 feed anything. For the companion: "Room unit 1 / 2" reads as two
+  units on a one-WCM-FS bus (same record).
+- **B-o-r-i-s-M, reply when 4.1.0 ships** ("Third WTC-OB owner" above,
+  [wtc-ob-18b-owner-reads.md](../evidence/wtc-ob-18b-owner-reads.md), proposals 4 and 5): his
+  counter, phase, flame and `0x0c1d` registers become alternate paths at the level `service` in
+  4.1.0; tell him on issue 2 once it is released (owner writes or approves). His older public
+  repository proposals (scan answers, raw `ob` answers, `0x0c1d`, A 980) are answered by his
+  2026-12-22 reads.
+- **Credit consent: jdanion** (A 1055). B-o-r-i-s-M is credited since 2026-12-22 (`README.md`,
+  `docs/release-readme.md`); jdanion (the WTC 45-A repository,
+  [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md)) is not, and waits for
+  consent.
+- **Reply to john30/ebusd#1814** (A 977): the fact for it, `35` answers `09 02` as `50 22`. The
+  posts of 2026-11 (#1814 arbitration data point, ebusd-configuration#616 coordination) are under
+  "Open pull requests".
+- **`em2` read-only circuit settings** (A 973, raw probe of 2026-12-16): `ReducedOperation` is
+  published, `Adaptation` and `RoomInfluenceP` are hypotheses; pump speed max / min, building
+  construction and screed drying still need a display comparison each.
+- **`HcMode` byte 6** (A 817): the last byte of the room unit's part, not interpreted (`5a` = a
+  hot-water setpoint 45 on `aghulas/ebusd-configuration#3`, one value).
+- **`ob` status bits** (A 881): `0x2b` bits 5-7, `0x27` bits 0, 2, 3, 4, 5, 7, which valve bit is
+  which. The i30 left out then is now an alternate path (`SupplyTempRegister`, 4.1.0).
+- **Boiler status byte 6, `storagetemp`** (A 965): which sensor (B10 / B11); a firing broadcast on
+  `aghulas/weishaupt-ebus#8` would settle it.
+- **WRSol** (A 782): a WRSol 2.1 set to address 6 ... 16 with its scan answer, and the WRSol 2.40 at
+  `fc`; the clients' installation reports aim WRSol reads at `15` only. (The WRSol 2.0 registers
+  of A 1029 are released since 3.4.0.)
+- **Larger installations** (A 744): the files `53.w.em4` ... `57.w.em8` are released; still open,
+  no file: boiler E (`f3` / `f8`), other automat software in a cascade, room units #4-#8, writes
+  on `em4`-`em8`.
+- **Definition files by device family** (A 460): whether the proposal goes into a release and
+  under which number; the module at `f5` (bench known limit `file-layout-proposal`).
+- **German and Dutch reviewers** (A 1149): a reviewer for each language, the list in
+  [terms.md](../evidence/terms.md), "Choices a reviewer should check first".
+- **GitHub support request** (A 1221): the text in `out/github-support-request.md` (outside the
+  repository) to purge unreachable pre-rewrite commits; send it or close it.
+
+Closed on review, not brought back: the `roomtemp` below -50 question (A 1172: `absent_below`
+from 3.0.2); the `KaStatus` comment under a system manager (discoveries 2026-12-01: in
+`broadcast.tsp`); the companion's contract gaps (discoveries 2026-11-18: `pointer`, `below` /
+`above`, `stored_only`); `53.w.em4` (discoveries 2026-12-16: released); the `50 03` probe
+(discoveries 2026-11-27: NAK on 2026-12-01); the WTC 45-A file (discoveries 2026-12-15: `ga12`);
+the module-box question of 2026-11-29 (it asked for the ebusd log of 18:44 to 18:46 that
+evening; reopen it only if that log turns up).
 
 ### Needs the maintainer
 
