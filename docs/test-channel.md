@@ -206,3 +206,10 @@ messages since 3.9.0; 2418 (switch-on advance, unit unknown, close to
 `SwitchOnRuntime`), 65019 ("voltage", no panel value to compare), 2585 (no form text), the
 output and input states (one moment, no panel), the "no value" registers of the room units, and
 the boilers' memory bytes.
+
+## Batch 6 (2026-12-22)
+
+h420 to h435 and the extension of h021, h022, h023 and h025: registers of the WCM-COM list and the
+vendor tool's forms that the register survey of 2026-11-19 answered (`evidence/register-survey/`).
+The survey asked the boilers one register at a time (the message's own request) and the room
+units and modules four registers at a time; a record says which. The list is in `docs/plan.md`.

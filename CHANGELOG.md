@@ -3,6 +3,19 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## Unreleased (4.1.0, fork branch `hypotheses-4.1`)
+
+Hypotheses, read only, at the level `NOT_YET_CONFIRMED` (seen only by a client granted it): 16
+new messages (h420 to h435) from the vendor's register list and the service tool's forms, each
+with an answer of the register survey of 2026-11-19 (now versioned, `evidence/register-survey/`):
+P32, P34 and P38 of the boiler automat (`bc1`, `bc2`); hot-water switching differential P602
+(room units and modules); frost protection, pump speed limits, maximum hot-water charging time,
+circulation and hot-water temperature, input H1 function and screed drying day of the modules
+(`em2`, `em3`); hot-water setpoint enable, hot-water circuit flag (bit `0x40` of register 104),
+legionella start time P607 and presence override of the room units. Four earlier hypotheses
+reach more circuits: h021 and h022 (`em2`), h023 (`fs2`), h025 (`fs1`, `fs2`). Nothing established
+changes.
+
 ## 4.0.0 (2026-12-21; candidates 4.0.0-rc.1 to 4.0.0-rc.4)
 
 4.0.0: breaking, so a major version. The definitions carry ebusd access levels: the installer

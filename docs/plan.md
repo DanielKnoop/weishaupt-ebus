@@ -58,7 +58,7 @@ registers called "not defined" below has an `@ext` on either.
 | 5 | WRSol 1.x, software 0100 and 0120 at `15`: addresses `0x0exx`–`0x19xx`, different between the two; one raw answer (`02 97 32` = 12951 pump hours, equal to the owner's figure) | simon42 thread t/60014 ([record](../evidence/sol-identification.md), "Other versions") | one register on 0100 (pump hours) — too little for a file | identification only | one raw read beside the panel per value, per software; contact only through the owner's own forum post |
 | 6 | WCM-COM web protocol: telegram IDs are the device's eBUS registers; module types (3 boiler / WCM-SOL, 6 WCM-FS, 9 WCM-KA, 10 WTC-G / WTC-O, 12 mixer); scan IDs 4983–4986; WTC-G / WTC-O software numbers 61488–61493 | five HTTP-side sources ([record](../evidence/wcm-com.md), sections "Other HTTP-side sources", "Two more HTTP integrations") | no: HTTP only, no eBUS byte; names and value lists are candidates | no: no identification, no capture | an eBUS capture beside a running WCM-COM (asked on four repositories, see (b)) |
 | 7 | Circuit registers not in our files: 297 / 298 (normal / setback flow setpoint), 306 (reduced mode), 2588 (room-thermostat function), 2418 (DHW advance), 2585, 104 bit `0x40`, 1257 | same; 306 also read raw at `35` (= 1, [raw-probe-2026-12-01](../evidence/raw-probe-2026-12-01.md)) and at module `51` | no yet: value lists from the vendor UI and the vendor tool's forms (`register-candidates.csv`), no display comparison | answer bytes for 306 only | one read on our own bus per register beside the display or the vendor tool ((e)) |
-| 8 | Presence `0x006d` (1 = absent): WCM-COM app trace (ID 109), the WTC-60's 9-byte writes with read-back, the heat-pump room unit's read tied to its absence button | [wcm-com.md](../evidence/wcm-com.md), [heatpump-room-unit-8002.md](../evidence/heatpump-room-unit-8002.md) | no: three third-party sources agree, none with bytes on our units | no | one read of `0x006d` at `35`/`75`/`f5` before and after the operator presses the absence key ((e)) |
+| 8 | Presence `0x006d` (1 = absent): WCM-COM app trace (ID 109), the WTC-60's 9-byte writes with read-back, the heat-pump room unit's read tied to its absence button | [wcm-com.md](../evidence/wcm-com.md), [heatpump-room-unit-8002.md](../evidence/heatpump-room-unit-8002.md) | no: three third-party sources agree; bytes on our units since the register survey (`00 00` at `35`, `75`, `f5`, grouped reads, 2026-11-19), hypothesis h435 (batch 6) | no | one read of `0x006d` at `35`/`75`/`f5` before and after the operator presses the absence key ((e)) |
 | 9 | Mode 255 "as control station" in `OperatingMode` (`0x0112`) | lairsdragon/nodered-weishaupt README, 4gismo's mode select citing the device XML | vendor UI only, never on a bus — owner's call | no | a bus read of 255 (none known) |
 | 10 | Operating phases above 9: 18 at each burner start and 12, 13, 14, 27 once (WTC-G through a WCM-COM), 19 at burner start (WTC 25-A 03.15), 13 / 14 / 16 in normal running (`0410/5000`) | HTTP integrations; [second-installation](../evidence/second-installation-ebus2mqtt.md); [third-party-forum](../evidence/third-party-forum-and-repositories.md) | no value: the gateway manual says the byte carries fault codes from 11; these values occur without a fault. At most a comment | the phase-19 fixture exists | a vendor list for automats other than WTC-GB / WTC-A |
 | 11 | Room unit `W;8002` with a heat pump at `f6`: 26 reads, 13 registers and program 1 shared with `fs1`; new `0x06a7`, `0x06a8`, `0x06b1`, `0x06bf`, `0x06c1`; `0x028a` read as P573 (ours P133); mode 20 | rouzbeh/ebusd-configuration#1 ([record](../evidence/heatpump-room-unit-8002.md)) | no: author states display equality, no bytes | no | scan lines of `35` and `f6`, raw answers beside the display (asked on the PR) |
@@ -259,7 +259,7 @@ through ebusd and are not defined yet. Left out, for the owner (inventory in the
 the 129 memory records (`50 00`, no record format), the never-read program registers of `ka`,
 the FS 96.31/96.33 items (no answer on record; `35.w.fs1` also serves FS 2.0), the registers that
 answer "no value" everywhere (2204–2210, 2417 and 271 at the units) or are refuted (65006 at
-`15`), those without a caption (645, 1711, 2585, 309) and 5105 (no caption on the manager's
+`15`), those without a caption (645, 1711, 2585, 309; 2585 lifted 2026-12-22, see batch 6) and 5105 (no caption on the manager's
 form). The remote-control files `*.HW0000` (branch `file-layout`) are a layout change, not a
 hypothesis: owner's call (from 4.0.0 a hardware condition in the room-unit files instead).
 
@@ -271,7 +271,7 @@ Owner's decisions on the items left out (2026-12-20, "a dans 4.0.0 / b ok / C da
   level (its evidence cited), what comes from the vendor tool alone at `NOT_YET_CONFIRMED`;
 - **never:** 2970–2979, 1620 and 1640 (they need a prior write, rule 7);
 - **dropped:** 65006 at `15` (refuted); 309, 645, 1711, 2585 and 5105 (no caption: nothing
-  to claim);
+  to claim; 2585 lifted 2026-12-22 on the WCM-COM caption, batch 6);
 - **out until a read gives a decodable answer:** the never-read registers (the `ka`
   programs, 320, 671) and those answering "no value" (2204–2210, the FS 96.31/96.33 items).
 
@@ -527,6 +527,44 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
   recognise these messages another way (the `crc` attribute, if ebusd's answers carry it).
 
 ## Open
+
+### Batch 6 of hypotheses: the register survey versioned and the cases it unblocks (2026-12-22, fork branch `hypotheses-4.1`, local, not pushed)
+
+The answers of the register survey of 2026-11-19 were only in the ignored `out/`; they are now
+under `evidence/register-survey/` (raw, with a README on single and grouped reads, checked for
+rule 4) and cited from `evidence/register-survey-findings.md`. Owner-approved 2026-12-22 (the
+three disputed items: 2585, 104 bit `0x40`, 65012). h420 to h435, 16 messages, 39 circuit
+messages, plus five circuits added to h021, h022, h023 and h025; all read only at
+`NOT_YET_CONFIRMED`, labels in six languages, comments in five.
+
+| Id | Message | Register | Circuits | Read in the survey |
+|---|---|---|---|---|
+| h420 | `FlowDifferential` (P32) | 34 | bc1, bc2 | 4.0 K, single request |
+| h421 | `ShortCycleLock` (P34) | 323 | bc1, bc2 | 0 min, single |
+| h422 | `MaxDHWLoad` (P38) | 345 | bc1, bc2 | 100.0 %, single |
+| h423 | `DHWSwitchDiff` (P602) | 320 | fs1–fs3, em2, em3 | -3.0 K, grouped |
+| h424 | `FrostProtectionTemp` | 2560 | em2, em3 | 5.0 °C, grouped |
+| h425 / h426 | `PumpSpeedMax` / `PumpSpeedMin` | 303 / 304 | em2, em3 | 100 % / 50 %, grouped |
+| h427 | `MaxDHWChargingTime` (P604) | 384 | em2, em3 | 0, grouped |
+| h428 | `CirculationTemp` | 1257 | em2, em3 | -100.0 (no sensor), grouped |
+| h429 | `DHWTemp` | 14 | em2, em3 | -100.0 (no sensor), grouped |
+| h430 | `InputH1Function` (module, P402) | 2661 | em2, em3 | 0, grouped |
+| h431 | `ScreedDryingDay` | 2578 | em2, em3 | 0, grouped |
+| h432 | `DHWSetpointEnable` | 2585 | fs1–fs3 | 0, grouped |
+| h433 | `DHWCircuit` (bit `0x40` of 104 only) | 104 | fs1–fs3 | bit clear, grouped |
+| h434 | `LegionellaStartTime` (P607) | 65012 | fs1–fs3 | 88 = 22:00, single at `75`/`f5`, grouped at `35` |
+| h435 | `Presence` | 109 | fs1–fs3 | 0, grouped |
+
+Extended: h021 (65019) and h022 (12) to em2; h023 (register 1) to fs2; h025 (315) to fs1 and fs2.
+
+Notes. Only the boilers' reads, 65019 at `51` and 65012 at `75`/`f5` are the message's own request;
+every other record quotes the grouped request, the register's place in it and its two bytes.
+109 rests on a third party's trace of the vendor's app only (no form of the tool has it), the
+weakest source of the batch. 2578 and the module reads of 303, 304, 14 and 2560 are read at the
+unit by the tool; the units answer no value and the modules answer. No fixture (a hypothesis has
+none). Not in the batch (rulings stand): second paths to established messages, boiler registers
+above 1023, 5105 / 5107, ga306 RAM, the 03.06 P-values, `ka` 271 / 277 / 2588. The manual page
+that gives 20:00 for P607 is not on record here.
 
 ### Unused ebus-typespec decorators (2026-12-21; fork `weishaupt-4.0` and branch `bi0-3-pin`, workbench branch `decorators-audit`, library branch `bi0-3-type`, local, not pushed)
 
