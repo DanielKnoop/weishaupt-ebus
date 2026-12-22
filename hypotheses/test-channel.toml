@@ -358,15 +358,16 @@ targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], softw
 id = "h021"
 status = "open"
 batch = 2
-circuits = ["em3"]
+circuits = ["em2", "em3"]
 message = "VoltageOutputState"
 register = 65019
 claim = "Register 65019 of a WCM-EM module holds the state of its switched output (captioned 'voltage' on the form): 0 manual off, 1 manual on, 2 automatic off, 3 automatic on."
 sources = [
   { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-52-65019: room unit form with its modules, 'voltage', UIN, 0 manual off, 1 manual on, 2 Auto off, 3 Auto on, read at the module" },
   { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "module 52 answered 02 00 (2) in two rounds; room unit 35 answered no value (00 80)" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "51 (em2), survey pass 2 of 2026-11-19: single read 51 50 22 03 45 fb fd, the message's own request; answer bytes `02 00` = 2" },
 ]
-expect = { values = { 0 = "Manual off", 1 = "Manual on", 2 = "Automatic off", 3 = "Automatic on" }, read_here = "2 on module 52" }
+expect = { values = { 0 = "Manual off", 1 = "Manual on", 2 = "Automatic off", 3 = "Automatic on" }, read_here = "2 on module 52; 2 on 51 (survey 2026-11-19)" }
 compare = { what = "which output of the module this is, and its state in the room unit's info or relay test", level = "display", menu = "room unit, info" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a reading while the output is on, or in manual mode, settles it" }
 
@@ -374,15 +375,16 @@ targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], softw
 id = "h022"
 status = "open"
 batch = 2
-circuits = ["em3"]
+circuits = ["em2", "em3"]
 message = "OutsideTemp"
 register = 12
 claim = "Register 12 of a WCM-EM module holds the outside temperature at its own sensor input in signed tenths of a degree, and -100.0 when no sensor is fitted there."
 sources = [
   { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-52-12: room unit form with its modules, outside sensor / outside temperature, SIN factor 0.1, °C, -100 shown as --, read at the module" },
   { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-19.md", note = "module 52 answered 18 fc (-100.0) in both rounds" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 5c 0b 00 0c 00 0d 00 0e 00 of 4 registers, this register is number 2; not the message's own request; answer bytes `18 fc` = -100.0" },
 ]
-expect = { range = [-40.0, 50.0], unit = "°C", read_here = "-100.0 on module 52 (no sensor at the module)" }
+expect = { range = [-40.0, 50.0], unit = "°C", read_here = "-100.0 on module 52 (no sensor at the module); -100.0 on 51 (survey 2026-11-19)" }
 compare = { what = "outside temperature on the room unit's info, on an installation whose outside sensor is wired to the module", level = "display", menu = "room unit, info" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a module with an outside sensor fitted settles it" }
 
@@ -390,15 +392,16 @@ targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], softw
 id = "h023"
 status = "open"
 batch = 2
-circuits = ["fs1", "fs3"]
+circuits = ["fs1", "fs2", "fs3"]
 message = "ErrorStatus"
 register = 1
 claim = "Register 1 of a WCM-FS room unit holds the fault code it shows, 0 when no fault is pending, as register 1 of the system manager does."
 sources = [
   { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-35-1: room unit form with its modules, fault, UIN, read at the unit" },
   { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "room units 35 and f5 answered 00 00 (0) in two rounds" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "75 (fs2), survey pass 2 of 2026-11-19: grouped read 75 50 22 09 84 01 00 09 00 0e 00 10 00 of 4 registers, this register is number 1; not the message's own request; answer bytes `00 00` = 0" },
 ]
-expect = { range = [0, 65534], unit = "", read_here = "0 on 35 and f5" }
+expect = { range = [0, 65534], unit = "", read_here = "0 on 35 and f5; 0 on 75 (survey 2026-11-19)" }
 compare = { what = "fault code shown on the room unit's display at the same moment", level = "display", menu = "room unit display" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "a reading while the unit shows a fault settles it" }
 
@@ -422,15 +425,18 @@ targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "the pane
 id = "h025"
 status = "open"
 batch = 2
-circuits = ["fs3"]
+circuits = ["fs1", "fs2", "fs3"]
 message = "CurrentStartOptimisation"
 register = 315
 claim = "Register 315 of a WCM-FS room unit holds the start optimisation it currently applies (P503), in minutes; 65535 is shown as --."
 sources = [
   { kind = "vendor-tool", ref = "evidence/vendor-tool-hypotheses-2026-12-19.toml", note = "b5-f5-315: room unit form with its modules, current start optimisation, UIN, minutes, 65535 shown as -- (parameter 503)" },
   { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "room unit f5 answered 0e 00 (14) in two rounds" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "35 (fs1), survey pass 1 of 2026-11-19: grouped read 35 50 22 09 39 3b 01 3c 01 3e 01 3f 01 of 4 registers, this register is number 1; not the message's own request; answer bytes `ff ff` = 65535 (65535, shown as --)" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "75 (fs2), survey pass 2 of 2026-11-19: grouped read 75 50 22 09 9d 28 01 32 01 3b 01 40 01 of 4 registers, this register is number 3; not the message's own request; answer bytes `ff ff` = 65535 (65535, shown as --)" },
+  { kind = "bus-read", ref = "evidence/service-tool-pass-2026-11-29.md", note = "35 (fs1): register 315 (3b 01) read 24 on 35 and on f5 on 2026-11-29, against ff ff on 2026-11-19; the tool's own field stayed --" },
 ]
-expect = { range = [0, 65534], unit = "min", read_here = "14 on f5" }
+expect = { range = [0, 65534], unit = "min", read_here = "14 on f5; 24 on 35 on 2026-11-29; 65535 (65535, shown as --) on 35; 65535 (65535, shown as --) on 75 (survey 2026-11-19)" }
 compare = { what = "current start optimisation shown on the room unit", level = "installer", menu = "room unit, installer level", code = "P503" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "the panel value of P503 next to a reading settles it" }
 
@@ -3330,3 +3336,321 @@ expect = { range = [0.0, 24.0], unit = "h", note = "start and end of the slot, t
 compare = { what = "Stored circulation program, Sunday slot 3, as the remote control shows it", level = "user", menu = "remote control WCM-FB" }
 targets = { devices = ["WCM-FB remote control (software 26xx, hardware 0000)"], software = ["2634", "2635"], note = "any answer settles the read service first; a value then compared with the remote control settles the meaning" }
 note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the scan answer gives hardware 0000 (the remote control; evidence remote-control-registers). No remote control has answered 09 02: no answer of a remote control is on record. That the read decodes rests on the FS 2.0 room units' 09 02 answers of 2026-12-18 (evidence ebusd-test-session-2026-12-18). 09 02 is the read a third-party record gives for the 26xx units, not 50 22 (evidence remote-control-registers, section Not verified)."
+
+# --- batch 6 (2026-12-22): registers of the WCM-COM list and the vendor tool's forms, answered in
+# the register survey of 2026-11-19 (evidence/register-survey/). h420 to h435.
+
+[[hypothesis]]
+id = "h420"
+status = "open"
+batch = 6
+circuits = ["bc1", "bc2"]
+message = "FlowDifferential"
+register = 34
+claim = "Register 34 of a boiler automat (WTC-GB) holds the flow temperature differential P32 in signed tenths of a kelvin (the factory value is 4 K)."
+sources = [
+  { kind = "vendor-memory-map", ref = "evidence/wcm-com.md", note = "WCM-COM register list, boiler page 'Fachmann': 34 = P32, tenths" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "08 (bc1), survey pass 1 of 2026-11-19: single read 08 50 22 03 84 22 00, the message's own request; answer bytes `28 00` = 4.0 K" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "18 (bc2), survey pass 2 of 2026-11-19: single read 18 50 22 03 84 22 00, the message's own request; answer bytes `28 00` = 4.0 K" },
+]
+expect = { range = [1.0, 20.0], unit = "K", read_here = "4.0 K on 08; 4.0 K on 18" }
+compare = { what = "the flow temperature differential P32 of the boiler, on its display", level = "installer", menu = "boiler parameters", code = "P32" }
+targets = { devices = ["WTC-GB boiler automat"], software = ["1104"], note = "the display of P32 beside a reading settles it" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: the boilers' answers are to the message's own request. "
+
+[[hypothesis]]
+id = "h421"
+status = "open"
+batch = 6
+circuits = ["bc1", "bc2"]
+message = "ShortCycleLock"
+register = 323
+claim = "Register 323 of a boiler automat (WTC-GB) holds the short-cycle lock P34 in minutes."
+sources = [
+  { kind = "vendor-memory-map", ref = "evidence/wcm-com.md", note = "WCM-COM register list, boiler page 'Fachmann': 323 = P34 (min)" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "08 (bc1), survey pass 1 of 2026-11-19: single read 08 50 22 03 9d 43 01, the message's own request; answer bytes `00 00` = 0 min" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "18 (bc2), survey pass 2 of 2026-11-19: single read 18 50 22 03 9d 43 01, the message's own request; answer bytes `00 00` = 0 min" },
+]
+expect = { range = [0, 30], unit = "min", read_here = "0 min on 08; 0 min on 18" }
+compare = { what = "the short-cycle lock P34 of the boiler, on its display", level = "installer", menu = "boiler parameters", code = "P34" }
+targets = { devices = ["WTC-GB boiler automat"], software = ["1104"], note = "the display of P34 beside a reading settles it; 0 on both test boilers" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: the boilers' answers are to the message's own request. "
+
+[[hypothesis]]
+id = "h422"
+status = "open"
+batch = 6
+circuits = ["bc1", "bc2"]
+message = "MaxDHWLoad"
+register = 345
+claim = "Register 345 of a boiler automat (WTC-GB) holds the maximum hot-water load P38 in tenths of a percent (the factory value is 100 %)."
+sources = [
+  { kind = "vendor-memory-map", ref = "evidence/wcm-com.md", note = "WCM-COM register list, boiler page 'Fachmann': 345 = P38, tenths of %" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "08 (bc1), survey pass 1 of 2026-11-19: single read 08 50 22 03 cd 59 01, the message's own request; answer bytes `e8 03` = 100.0 %" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "18 (bc2), survey pass 2 of 2026-11-19: single read 18 50 22 03 cd 59 01, the message's own request; answer bytes `e8 03` = 100.0 %" },
+]
+expect = { range = [0.0, 100.0], unit = "%", read_here = "100.0 % on 08; 100.0 % on 18" }
+compare = { what = "the maximum hot-water load P38 of the boiler, on its display", level = "installer", menu = "boiler parameters", code = "P38" }
+targets = { devices = ["WTC-GB boiler automat"], software = ["1104"], note = "the display of P38 beside a reading settles it" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: the boilers' answers are to the message's own request. "
+
+[[hypothesis]]
+id = "h423"
+status = "open"
+batch = 6
+circuits = ["fs1", "fs2", "fs3", "em2", "em3"]
+message = "DHWSwitchDiff"
+register = 320
+claim = "Register 320 of a WCM-FS room unit and of its WCM-EM module holds the hot-water switching differential P602 in signed tenths of a kelvin, negative (below the setpoint)."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 320, parameter 602, SIN factor 0.1, K, -10.0 to -1.0, read at the module" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "35 (fs1), survey pass 1 of 2026-11-19: grouped read 35 50 22 09 41 40 01 42 01 43 01 44 01 of 4 registers, this register is number 1; not the message's own request; answer bytes `e2 ff` = -3.0 K" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "75 (fs2), survey pass 2 of 2026-11-19: grouped read 75 50 22 09 9d 28 01 32 01 3b 01 40 01 of 4 registers, this register is number 4; not the message's own request; answer bytes `e2 ff` = -3.0 K" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "f5 (fs3), survey pass 2 of 2026-11-19: grouped read f5 50 22 09 9d 28 01 32 01 3b 01 40 01 of 4 registers, this register is number 4; not the message's own request; answer bytes `e2 ff` = -3.0 K" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 65 3d 01 3e 01 3f 01 40 01 of 4 registers, this register is number 4; not the message's own request; answer bytes `e2 ff` = -3.0 K" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 2d 40 01 41 01 44 01 46 01 of 4 registers, this register is number 1; not the message's own request; answer bytes `e2 ff` = -3.0 K" },
+]
+expect = { range = [-10.0, -1.0], unit = "K", read_here = "-3.0 K on 35; -3.0 K on 75; -3.0 K on f5; -3.0 K on 51; -3.0 K on 52" }
+compare = { what = "the hot-water switching differential P602 on the room unit", level = "installer", menu = "room unit, installer level", code = "P602" }
+targets = { devices = ["WCM-FS room unit", "WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the display of P602 beside a reading settles it; -3.0 on all five devices of the test installation" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. The system manager's register 320 is the established DHWSwitchDiff of ka; the room unit and the module answer the same register with the same value (-3.0 on the test installation, the factory value of P602)."
+
+[[hypothesis]]
+id = "h424"
+status = "open"
+batch = 6
+circuits = ["em2", "em3"]
+message = "FrostProtectionTemp"
+register = 2560
+claim = "Register 2560 of a WCM-EM module holds the frost protection temperature of its heating circuit (P466 for the second circuit, P426 for the first) in signed tenths of a degree."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 2560, parameters 426 and 466, SIN factor 0.1, °C, -10.0 to 10.0, read at the unit (the unit answers no value here, the module answers)" },
+  { kind = "vendor-memory-map", ref = "evidence/wcm-com.md", note = "WCM-COM register list, boiler page: 2560 = P23, whole degrees (the same register on the boiler)" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 66 fd 09 fe 09 ff 09 00 0a of 4 registers, this register is number 4; not the message's own request; answer bytes `32 00` = 5.0 °C" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 7a b1 09 00 0a 0c 0a 0e 0a of 4 registers, this register is number 2; not the message's own request; answer bytes `32 00` = 5.0 °C" },
+]
+expect = { range = [-10.0, 10.0], unit = "°C", read_here = "5.0 °C on 51; 5.0 °C on 52" }
+compare = { what = "the frost protection temperature P426 / P466 on the room unit", level = "installer", menu = "room unit, installer level", code = "P426 / P466" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the display beside a reading settles it; the record notes that the boiler manual gives whole degrees for the same register, the form tenths (5.0 fits both)" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+
+[[hypothesis]]
+id = "h425"
+status = "open"
+batch = 6
+circuits = ["em2", "em3"]
+message = "PumpSpeedMax"
+register = 303
+claim = "Register 303 of a WCM-EM module holds the maximum speed of its heating-circuit pump in percent (20 to 100)."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 303, parameters 428 and 468, UIN, %, 20 to 100; the form of the remote control FB with module EM has it too (parameter 358). The tool reads it at the unit; the unit answers no value here, the module answers" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 5d 2d 01 2e 01 2f 01 30 01 of 4 registers, this register is number 3; not the message's own request; answer bytes `64 00` = 100 %" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 85 2a 01 2d 01 2f 01 30 01 of 4 registers, this register is number 3; not the message's own request; answer bytes `64 00` = 100 %" },
+]
+expect = { range = [20, 100], unit = "%", read_here = "100 % on 51; 100 % on 52" }
+compare = { what = "the maximum pump speed P428 / P468 on the room unit", level = "installer", menu = "room unit, installer level", code = "P428 / P468" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the display beside a reading settles it" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+
+[[hypothesis]]
+id = "h426"
+status = "open"
+batch = 6
+circuits = ["em2", "em3"]
+message = "PumpSpeedMin"
+register = 304
+claim = "Register 304 of a WCM-EM module holds the minimum speed of its heating-circuit pump in percent (20 to 100)."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 304, parameters 427 and 467, UIN, %, 20 to 100; the form of the remote control FB with module EM has it too (parameter 359). The tool reads it at the unit; the unit answers no value here, the module answers" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 5d 2d 01 2e 01 2f 01 30 01 of 4 registers, this register is number 4; not the message's own request; answer bytes `32 00` = 50 %" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 85 2a 01 2d 01 2f 01 30 01 of 4 registers, this register is number 4; not the message's own request; answer bytes `32 00` = 50 %" },
+]
+expect = { range = [20, 100], unit = "%", read_here = "50 % on 51; 50 % on 52" }
+compare = { what = "the minimum pump speed P427 / P467 on the room unit", level = "installer", menu = "room unit, installer level", code = "P427 / P467" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the display beside a reading settles it" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+
+[[hypothesis]]
+id = "h427"
+status = "open"
+batch = 6
+circuits = ["em2", "em3"]
+message = "MaxDHWChargingTime"
+register = 384
+claim = "Register 384 of a WCM-EM module holds the maximum hot-water charging time P604 in minutes, 0 meaning off, as register 384 of the system manager does."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 384, parameter 604, a list of 19 entries from off to 180 min, read at the module (the form's factor 0.1 is not applied here: 0 reads the same either way)" },
+  { kind = "vendor-memory-map", ref = "evidence/wcm-com.md", note = "WCM-COM register list, boiler page: 384 = P52 (min)" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 39 7d 01 7e 01 7f 01 80 01 of 4 registers, this register is number 4; not the message's own request; answer bytes `00 00` = 0 min" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 d1 47 01 48 01 80 01 81 01 of 4 registers, this register is number 3; not the message's own request; answer bytes `00 00` = 0 min" },
+]
+expect = { range = [0, 180], unit = "min", read_here = "0 min on 51; 0 min on 52" }
+compare = { what = "the maximum hot-water charging time P604 on the room unit", level = "installer", menu = "room unit, installer level", code = "P604" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the unit of the value (minutes, or minutes divided by ten as the form's factor says) is open: a non-zero setting settles it" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+
+[[hypothesis]]
+id = "h428"
+status = "open"
+batch = 6
+circuits = ["em2", "em3"]
+message = "CirculationTemp"
+register = 1257
+claim = "Register 1257 of a WCM-EM module holds the circulation temperature of its mixer circuit in signed tenths of a degree, -100.0 when no sensor is fitted."
+sources = [
+  { kind = "vendor-memory-map", ref = "evidence/wcm-com.md", note = "WCM-COM register list: 1257, circulation temperature (mixer), SInt x 0.1" },
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 1257, SIN factor 0.1, read at the module; the field is called EdtZirkTemp without a caption, and a second row captions the register 'voltage' (the two disagree)" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "51 (em2), survey pass 2 of 2026-11-19: grouped read 51 50 22 09 10 a9 04 e9 04 ae 06 1f 0c of 4 registers, this register is number 2; not the message's own request; answer bytes `18 fc` = -100.0 °C" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 cc be 02 59 03 a9 04 e9 04 of 4 registers, this register is number 4; not the message's own request; answer bytes `18 fc` = -100.0 °C" },
+]
+expect = { range = [-40.0, 100.0], unit = "°C", read_here = "-100.0 °C on 51; -100.0 °C on 52" }
+compare = { what = "the circulation temperature, on an installation with a circulation sensor wired to the module", level = "display", menu = "room unit, info" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a module with a circulation sensor fitted settles it; the test modules have none (-100.0)" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+
+[[hypothesis]]
+id = "h429"
+status = "open"
+batch = 6
+circuits = ["em2", "em3"]
+message = "DHWTemp"
+register = 14
+claim = "Register 14 of a WCM-EM module holds the hot-water temperature at its own sensor input in signed tenths of a degree, -100.0 when no sensor is fitted there, as register 14 of the system manager and of the boilers does."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules, and the remote control FB with module EM: register 14, SIN factor 0.1, °C, caption 'DHW temperature', display level. The FS form reads it at the unit (the unit answers 00 00 here), the module answers -100.0" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 5c 0b 00 0c 00 0d 00 0e 00 of 4 registers, this register is number 4; not the message's own request; answer bytes `18 fc` = -100.0 °C" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 a8 0e 00 10 00 12 00 13 00 of 4 registers, this register is number 1; not the message's own request; answer bytes `18 fc` = -100.0 °C" },
+]
+expect = { range = [-40.0, 100.0], unit = "°C", read_here = "-100.0 °C on 51; -100.0 °C on 52" }
+compare = { what = "the hot-water temperature on the room unit's info, on an installation whose hot-water sensor is wired to the module", level = "display", menu = "room unit, info" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a module with the hot-water sensor fitted settles it; the test modules have none (-100.0)" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+
+[[hypothesis]]
+id = "h430"
+status = "open"
+batch = 6
+circuits = ["em2", "em3"]
+message = "InputH1Function"
+register = 2661
+claim = "Register 2661 of a WCM-EM module holds the function of its input H1 (P402): 0 standby with frost protection, 1 heat source lock, 2 circulation request."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 2661, parameter 402, UIN, 0 standby with frost protection, 1 heat source lock, 2 circulation request, read at the module" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 56 62 0a 63 0a 64 0a 65 0a of 4 registers, this register is number 4; not the message's own request; answer bytes `00 00` = 0" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 07 dd 65 0a 1f 0c fb fd of 3 registers, this register is number 1; not the message's own request; answer bytes `00 00` = 0" },
+]
+expect = { values = { 0 = "Standby with frost protection", 1 = "Heat source lock", 2 = "Circulation request" }, read_here = "0 on 51; 0 on 52" }
+compare = { what = "the function of input H1 (P402) on the room unit", level = "installer", menu = "room unit, installer level", code = "P402" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the display beside a reading settles it; 0 on both test modules (a different register from the room unit's 2651, h003)" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+
+[[hypothesis]]
+id = "h431"
+status = "open"
+batch = 6
+circuits = ["em2", "em3"]
+message = "ScreedDryingDay"
+register = 2578
+claim = "Register 2578 of a WCM-EM module holds the current day of the screed drying program (P442 / P482), 0 to 7, 0 when no program runs."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules, and the remote control FB with module EM (parameter 382): register 2578, UIN, a list 0 to 7 'screed drying day'. The FS form reads it at the unit (the unit answers no value here); the module answers" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 5e 11 0a 12 0a 13 0a 15 0a of 4 registers, this register is number 2; not the message's own request; answer bytes `00 00` = 0" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 26 12 0a 16 0a 17 0a 18 0a of 4 registers, this register is number 1; not the message's own request; answer bytes `00 00` = 0" },
+]
+expect = { range = [0, 7], read_here = "0 on 51; 0 on 52" }
+compare = { what = "the screed drying day on the room unit while a screed drying program runs", level = "installer", menu = "room unit, installer level", code = "P442 / P482" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a reading while the screed drying function runs settles it; 0 on both test modules" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+
+[[hypothesis]]
+id = "h432"
+status = "open"
+batch = 6
+circuits = ["fs1", "fs2", "fs3"]
+message = "DHWSetpointEnable"
+register = 2585
+claim = "Register 2585 of a WCM-FS room unit says whether the hot-water setpoints are enabled: 0 off, 1 on (the WCM-COM list gives the caption 'enables the DHW setpoints', no type)."
+sources = [
+  { kind = "vendor-memory-map", ref = "evidence/wcm-com.md", note = "WCM-COM register list, scalings: 2585, enables the DHW setpoints" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "the service read 09 02 03 19 0a 02 (31 as source) of the same register answered 00 00 three times on each of 35, 75 and f5 on 2026-12-18 (rows of the register table)" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "35 (fs1), survey pass 1 of 2026-11-19: grouped read 35 50 22 09 c6 18 0a 19 0a 1a 0a 1b 0a of 4 registers, this register is number 2; not the message's own request; answer bytes `00 00` = 0 (off)" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "75 (fs2), survey pass 2 of 2026-11-19: grouped read 75 50 22 09 f2 0e 0a 19 0a 1a 0a 20 0a of 4 registers, this register is number 2; not the message's own request; answer bytes `00 00` = 0 (off)" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "f5 (fs3), survey pass 2 of 2026-11-19: grouped read f5 50 22 09 f2 0e 0a 19 0a 1a 0a 20 0a of 4 registers, this register is number 2; not the message's own request; answer bytes `00 00` = 0 (off)" },
+]
+expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0 (off) on 35; 0 (off) on 75; 0 (off) on f5" }
+compare = { what = "whether the room unit lets the hot-water setpoints be set, on an installation with a hot-water circuit on the unit", level = "installer", menu = "room unit" }
+targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "a unit that answers 1 settles the on side; 0 on the three test units. Only a caption, no form text and no type on record: the on/off reading is a guess" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. Dropped on 2026-12-20 for lack of a caption; lifted on 2026-12-22 on the WCM-COM caption and the survey answers."
+
+[[hypothesis]]
+id = "h433"
+status = "open"
+batch = 6
+circuits = ["fs1", "fs2", "fs3"]
+message = "DHWCircuit"
+register = 104
+claim = "Bit 0x40 of register 104 of a WCM-FS room unit is set when the unit's circuit is a hot-water circuit (and then register 274 is the hot-water mode); only that bit is claimed, the other bits of the register are not decoded."
+sources = [
+  { kind = "vendor-memory-map", ref = "evidence/wcm-com.md", note = "WCM-COM register list, scalings: 104, bit 0x40 marks a DHW circuit; 274 is then the DHW mode" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "35 (fs1), survey pass 1 of 2026-11-19: grouped read 35 50 22 09 a0 68 00 69 00 6a 00 6b 00 of 4 registers, this register is number 1; not the message's own request; answer bytes `18 00` = bit 0x40 clear (low byte 18)" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "75 (fs2), survey pass 2 of 2026-11-19: grouped read 75 50 22 09 00 5e 00 66 00 67 00 68 00 of 4 registers, this register is number 4; not the message's own request; answer bytes `18 00` = bit 0x40 clear (low byte 18)" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "f5 (fs3), survey pass 2 of 2026-11-19: grouped read f5 50 22 09 00 5e 00 66 00 67 00 68 00 of 4 registers, this register is number 4; not the message's own request; answer bytes `08 00` = bit 0x40 clear (low byte 08)" },
+]
+expect = { values = { 0 = "Off (heating circuit)", 1 = "On (hot-water circuit)" }, read_here = "bit 0x40 clear (low byte 18) on 35; bit 0x40 clear (low byte 18) on 75; bit 0x40 clear (low byte 08) on f5" }
+compare = { what = "whether the unit's circuit is configured as a hot-water circuit", level = "installer", menu = "room unit, installer level" }
+targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "a unit configured for a hot-water circuit settles the on side; bit 0x40 is clear on the three test units, which have heating circuits" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+
+[[hypothesis]]
+id = "h434"
+status = "open"
+batch = 6
+circuits = ["fs1", "fs2", "fs3"]
+message = "LegionellaStartTime"
+register = 65012
+claim = "Register 65012 of a WCM-FS room unit holds the start time of the legionella protection P607 as quarter hours since midnight (88 is 22:00), as register 65012 of the system manager does."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 65012, parameter 607, UIN, a list of 96 entries from 00:00 to 23:45, read at the unit" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "35 (fs1), survey pass 2 of 2026-11-19: grouped read 35 50 22 09 d9 df fd e0 fd e1 fd f4 fd of 4 registers, this register is number 4; not the message's own request; answer bytes `58 00` = 88 quarter hours = 22:00" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "75 (fs2), survey pass 2 of 2026-11-19: single read 75 50 22 03 d5 f4 fd, the message's own request; answer bytes `58 00` = 88 quarter hours = 22:00" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "f5 (fs3), survey pass 2 of 2026-11-19: single read f5 50 22 03 d5 f4 fd, the message's own request; answer bytes `58 00` = 88 quarter hours = 22:00" },
+]
+expect = { range = [0.0, 24.0], unit = "h", note = "a time of day in quarter hours", read_here = "88 quarter hours = 22:00 on 35; 88 quarter hours = 22:00 on 75; 88 quarter hours = 22:00 on f5" }
+compare = { what = "the legionella start time P607 on the room unit", level = "installer", menu = "room unit, installer level", code = "P607" }
+targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "the display of P607 beside a reading settles it; 22:00 on the three test units" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. The factory value of the system manager's P581 is 22:00 (evidence vendor-codes); the manual's factory value of the room unit's P607 was not checked here, and a page of the manuals that gives 20:00 is not on record in this workbench."
+
+[[hypothesis]]
+id = "h435"
+status = "open"
+batch = 6
+circuits = ["fs1", "fs2", "fs3"]
+message = "Presence"
+register = 109
+claim = "Register 109 (0x006d) of a WCM-FS room unit holds the presence override: 0 present (home), 1 absent (away)."
+sources = [
+  { kind = "vendor-memory-map", ref = "evidence/wcm-com.md", note = "WCM-COM list, section 'Presence': ID 109 = 0x006d, 1 = away, 0 = home. The ID comes from a third party's trace of the vendor's app, not from a vendor table; it is on no form of the service tool (evidence vendor-tool-against-new-data)" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "35 (fs1), survey pass 1 of 2026-11-19: grouped read 35 50 22 09 e8 6c 00 6d 00 6e 00 6f 00 of 4 registers, this register is number 2; not the message's own request; answer bytes `00 00` = 0 (present)" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "75 (fs2), survey pass 2 of 2026-11-19: grouped read 75 50 22 09 90 69 00 6a 00 6c 00 6d 00 of 4 registers, this register is number 4; not the message's own request; answer bytes `00 00` = 0 (present)" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "f5 (fs3), survey pass 2 of 2026-11-19: grouped read f5 50 22 09 90 69 00 6a 00 6c 00 6d 00 of 4 registers, this register is number 4; not the message's own request; answer bytes `00 00` = 0 (present)" },
+]
+expect = { values = { 0 = "Present", 1 = "Absent" }, read_here = "0 (present) on 35; 0 (present) on 75; 0 (present) on f5" }
+compare = { what = "the absence key of the room unit: the value before and after pressing it", level = "user", menu = "room unit" }
+targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "a reading before and after the operator presses the absence key settles it; 0 on the three test units. The source is the weakest of the batch (see the record's note)" }
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
