@@ -529,7 +529,7 @@ targets = { devices = ["WTC-GB with the R5 automat"], software = ["1104"], note 
 # --- batch 4 (2026-12-20): RAM of the older WTC gas automats 03.xx (board 362, file ga315) and
 # 12.xx (board 366, file ga12), the 45 items of the candidate catalogue, one record per byte.
 # Never read anywhere: no installation of ours has these automats and the simulator does not
-# answer them. They enter under the owner's exception to "decodes" (docs/test-channel.md, 2026-12-20,
+# answer them. They enter under the owner's exception to "decodes" (docs/hypotheses.md, 2026-12-20,
 # "B, en expérimental"): unread names the established 50 00 read of the same file.
 
 [[hypothesis]]
@@ -3659,7 +3659,7 @@ note = "Read here only in the register survey of 2026-11-19, not with ebusd's ow
 # option a). Each register is proven on its own (alternate paths at the level service, evidence
 # wtc-ob-18b-owner-reads); what is assumed is the telegram form: that the automat answers the
 # grouped 50 22 read of two registers. They lean on the single reads (unread with a list, from
-# 4.1.0) instead of an answer on record, and need no vendor source (docs/test-channel.md).
+# 4.1.0) instead of an answer on record, and need no vendor source (docs/hypotheses.md).
 
 [[hypothesis]]
 id = "h436"
