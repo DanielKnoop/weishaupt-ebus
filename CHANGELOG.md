@@ -3,6 +3,13 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## Unreleased
+
+- **Room units named by heating circuit** (metadata): "Room unit – heating circuit 1" (2, 3) in
+  place of "Room unit 1" (2, 3), in the six languages. One WCM-FS 2.0 answers at `35` and `75` for
+  circuits 1 and 2, and the former names read as two units. Device keys (`room1` … `room3`) and
+  circuits unchanged: a client shows the new names, and Home Assistant keeps its entity IDs.
+
 ## 4.1.0 (2026-12-22)
 
 4.1.0: nothing established changes and nothing is renamed or removed; every read that worked with

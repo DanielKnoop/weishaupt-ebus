@@ -5,8 +5,8 @@ Reads every watched thread with `gh` and public JSON (no account, read only),
 compares a small fingerprint of each with the previous run, and prints the
 changes as JSON lines. The state lives in out/veille/state.json (not versioned).
 
-    python3 scripts/watch-diff.py            # print changes, update the state
-    python3 scripts/watch-diff.py --dry-run  # print changes, keep the state
+    python3 scripts/tools/watch-diff.py            # print changes, update the state
+    python3 scripts/tools/watch-diff.py --dry-run  # print changes, keep the state
 
 Exit code 0 with no output means nothing new: the watch then needs no model run.
 Sources are listed in out/veille/sources.json (not versioned: it names people).
@@ -19,7 +19,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "out/veille/state.json"
 SOURCES = ROOT / "out/veille/sources.json"
 UA = {"User-Agent": "weishaupt-ebus-watch/1.0"}
