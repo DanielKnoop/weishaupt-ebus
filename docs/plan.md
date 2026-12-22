@@ -357,12 +357,9 @@ on 2026-12-22. Short entries; the detail stays where the link points.
   WCM-FS#1, new since 12-18), did anything touch the room unit then; which circuit's radiators heat
   the house, and does circuit 1 feed anything. For the companion: "Room unit 1 / 2" reads as two
   units on a one-WCM-FS bus (same record).
-- **B-o-r-i-s-M, reply when 4.1.0 ships** ("Third WTC-OB owner" above,
-  [wtc-ob-18b-owner-reads.md](../evidence/wtc-ob-18b-owner-reads.md), proposals 4 and 5): his
-  counter, phase, flame and `0x0c1d` registers become alternate paths at the level `service` in
-  4.1.0; tell him on issue 2 once it is released (owner writes or approves). His older public
-  repository proposals (scan answers, raw `ob` answers, `0x0c1d`, A 980) are answered by his
-  2026-12-22 reads.
+- **B-o-r-i-s-M**: told on issue 2 on 2026-12-22, after 4.1.0 (his reads behind its alternate paths
+  and the 05.10 confirmation; Contributors entry extended). Open only if he sends the grouped reads
+  h436 to h438.
 - **Credit consent: jdanion** (A 1055). B-o-r-i-s-M is credited since 2026-12-22 (`README.md`,
   `docs/release-readme.md`); jdanion (the WTC 45-A repository,
   [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md)) is not, and waits for
