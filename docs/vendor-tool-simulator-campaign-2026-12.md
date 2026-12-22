@@ -8,8 +8,8 @@ code), [vendor-tool-window-catalogue-2026-12-22.md](../evidence/vendor-tool-wind
 (coverage against release 4.0.0) and section 6 of [wcm-com.md](../evidence/wcm-com.md).
 How the simulator runs: [vendor-tool-simulator.md](vendor-tool-simulator.md). The rules of
 [vendor-tool-write-tests.md](vendor-tool-write-tests.md) ("Rules for every batch": connection
-proof, never while the real bus is in use, state saved before and restored after, one approval per
-batch in the chat of the driving session) apply to every step here unchanged.
+proof, never while the real bus is in use, state saved before and restored after, no owner approval for
+simulator-only write steps since 2026-12-22, the simulator side's "go" instead) apply to every step here unchanged.
 
 ## Ground rules of this campaign
 

@@ -21,6 +21,11 @@ simulator runs: [vendor-tool-simulator.md](vendor-tool-simulator.md).
   simulator states that it is on the PC without adapter and that its tool is connected to the
   simulator, and the main session confirms that the tool is closed in the remote session on the
   service PC; that PC is never used for a write batch.
+- **No approval per batch on the simulator (owner, 2026-12-22).** A write step that runs only
+  against `scripts/toolsim.py` goes on the simulator side's "go" alone; the owner's yes is no
+  longer asked for it. Everything else in these rules stays: the connection proof, the real-bus
+  check above, the steps never run (the Manufacturer Write, the Development menu), the stop on
+  any write not in the plan. A write to a real device still needs the operator (rule 7).
 - **Before and after.** At the console: `save`, then the state file is copied to
   `out/toolsim/state-before-W<n>.json`. After the batch: `save`, then
   `scripts/toolsim_statediff.py state-before-W<n>.json toolsim-state.json` lists every register
