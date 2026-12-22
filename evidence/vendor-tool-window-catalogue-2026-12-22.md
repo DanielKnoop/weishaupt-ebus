@@ -87,8 +87,8 @@ The same marks, split by whether the window can write the field.
 
 **Read-only fields with no write path, an answer on record and no definition: the next
 hypothesis candidates.** `35`: registers 14 and 645; `f5`: 14; `52`: 83, 100, 645. With an
-answer but on a written tab (a hypothesis stays read only, rule 3): `15`: 11, 5105, 64972–64974,
-64982–64984; `35` and `f5`: 5105, 5107; `52`: 128.
+answer but on a written or unresolved tab (a hypothesis stays read only, rule 3): `15`: 11, 5105
+(unresolved), 64972–64974, 64982–64984; `35` and `f5`: 5105, 5107; `52`: 128.
 
 **No answer on record.**
 - `15`: the 84 marks are the hot-water and circulation programmes (42 registers, never asked:

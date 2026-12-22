@@ -373,7 +373,7 @@ nothing run. Method: [vendor-software-analysis.md](vendor-software-analysis.md);
   WCM-COM also sends as `ff` (section 4): both on one bus collide in arbitration, as with ebusd's
   default address.
 
-**Verdict.** A simulated WCM-COM would change nothing the tool shows: no window, no entry in the
+**Verdict (from the code; step C9 of [the simulator campaign](../docs/vendor-tool-simulator-campaign-2026-12.md) would confirm it).** A simulated WCM-COM would change nothing the tool shows: no window, no entry in the
 scan list, no decoded value. Its only effects are on the bus: the master-address clash at `ff` and
 the extra load. For the simulator this means:
 - nothing to emulate at slave `04` (the tool never asks it);
