@@ -3066,3 +3066,15 @@ where = "row"
 readings = [
   { message = "ReducedOperation", master = "35 32 01", slave = "01 00", expect = { value = "Setback" } },
 ]
+
+# wtc-ob-18b-owner-reads: two answers of the flow-temperature register of an oil WTC-OB 18-B,
+# third-party data (answers as given on issue 2 of the owner's repository, panel i30 beside)
+[[block]]
+evidence = "wtc-ob-18b-owner-reads"
+date = "2026-12-22"
+circuit = "ob"
+where = "row"
+readings = [
+  { message = "SupplyTemp", master = "28 0d 00", slave = "4a 01", expect = { value = 33.0 }, note = "panel i30 33" },
+  { message = "SupplyTemp", master = "28 0d 00", slave = "40 01", expect = { value = 32.0 }, note = "panel i30 32" },
+]

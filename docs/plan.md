@@ -766,6 +766,22 @@ EOSSCHFRE added to `README.md` and the notice. Open: the
 panel questions of the record; add-on and report proposals in the shared notes (hand-over
 `eosschfre-report-handover.md`).
 
+### Third WTC-OB owner: scan, i30 reads and register offer (2026-12-22)
+
+B-o-r-i-s-M (WTC-OB 18-B, automat 05.10 / hardware 5103) answered issue 2 of his repository:
+scan answers of `08`, `f6`, `35`, `0c`, a table of `28 0d 00` and `94 1d 0c` against i30 (both
+follow it, no lag), a comparison of 4.0.0 with his CSV (nine boiler and nine room-unit registers
+agree), and an offer of 17 more boiler registers under MIT. Workbench:
+[wtc-ob-18b-owner-reads.md](../evidence/wtc-ob-18b-owner-reads.md), two `SupplyTemp` fixtures in
+`fixtures.toml`. **No definition added** (rule 3: no answers or panel values for the offered
+registers; flame, valves and phase duplicate bits of `Status`, the counters would be a second path to
+`OperatingStatistics`, `94 1d 0c` duplicates `SupplyTemp`). Reply posted 2026-12-22 (comment 7945681484, owner's yes). Open: Contributors entry (`README.md`,
+`docs/release-readme.md`) with the next release, promised and agreed;
+his answers to the five panel-paired reads, then decide on the counter pairs (`8c 7c 0c` ...) and
+on a read of the oil counter (`36 d0 0e` / `6a d1 0e`), the only one with no counterpart today;
+owner's ruling 2026-12-22: the WCM-COM register list is a vendor source for a hypothesis (the `kind` for it to be settled in `scripts/hypotheses.py`; an answer is still required); a bench profile for his installation only if he sends a full report (the scan lines are in the
+record).
+
 ### WTC 15-A findings (2026-12-18) — released as 3.7.0
 
 From [wtc15a-sw0315-third-party-data.md](../evidence/wtc15a-sw0315-third-party-data.md),
