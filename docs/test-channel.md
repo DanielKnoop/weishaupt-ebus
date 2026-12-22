@@ -31,7 +31,9 @@ A hypothesis is a message that
   `ebusd-test-session-2026-12-18`), or from 4.0.0 **one range of a boiler automat's memory**
   with `50 00` in one telegram (record key `memory`: area, first address, length, and a bit mask
   when the claim is about bits of one byte; the checks compare the bytes the message's ID asks
-  for with the range);
+  for with the range), or from 4.1.0 **several registers in one grouped `50 22` read** (record
+  key `registers`, in request order, the first being `register`; the check recomputes the check
+  byte, a CRC-8 with polynomial 0x5C over the addresses, and compares the registers);
 - needs **no prior write**: never the history selector 2970 nor the entries 2971–2979 it
   selects (room unit, system manager, WRSol), nor the WRSol's daily and monthly yields 1620 and
   1640, which the tool reads only after writing a selector (`scripts/hypotheses.py`,
@@ -60,6 +62,18 @@ A hypothesis is a message that
   were never read anywhere and ask for reports. First use: batch 4, the automats 03.xx and 12.xx
   (`ga315`, `ga12`); the automat 04.xx and the controller at `f6` have no definition file and
   stay out.
+
+  **Exception, a grouped register read whose registers are proven one by one** (owner,
+  2026-12-22, option a): a record with `registers` may stand without an answer when each of its
+  registers is read on its own by a proven message of the same circuit. The record then carries
+  `unread = { established = [<messages>], evidence, note }`: the single-register `50 22` reads
+  (public, or alternate paths at `service`), the evidence record their entries cite, and a note
+  saying that no answer to the grouped form is on record. The check verifies that each named
+  read exists, reads one register with `50 22`, has no write line and no level other than
+  `service`, is no hypothesis, that its entry cites that evidence, and that together they cover
+  exactly the record's registers. The meaning of every value is then established; what is
+  assumed is only that the device answers the grouped form, so such a record needs **no primary
+  source** (it names its vendor source where one exists). First use: batch 7.
 
 **A field of an established register.** A level covers a message, not a field, and ebusd
 refuses a second message on the same source, target and ID ("duplicate ID", the whole
@@ -224,15 +238,33 @@ Weishaupt2MQTT 0.7.1 does not grant it.
 First use (4.1.0): the seven counter registers of the oil automat (`ob/BurnerStartsRemainder`,
 `BurnerStartsThousands`, `BurnerHoursRemainder`, `BurnerHoursThousands`,
 `OilConsumptionThousands`, `OilConsumptionRemainder`, `BurnerServiceHours`), evidence
-`wtc-ob-18b-owner-reads`. Not defined: a read of both registers of a pair in one telegram, the
-grouped `50 22` read (`50 22 05 <crc> <r1> <r2>`, one answer of four bytes in request order,
-`evidence/register-survey/README.md`; or the service read `09 02` of four bytes). The WCM
-devices answer the grouped form (register survey); no boiler automat was ever asked it, nor
-`09 02`. As a hypothesis it needs rules the checks do not have: a register record of two
-registers, an answer on record or an exception that leans on the proven single reads (as
-`unread` does for memory), and, for starts and hours, a primary source (the WCM-COM list
-names the oil pair 3792 / 3793, `evidence/wcm-com.md`; no vendor source names 3196 to 3199).
-Owner's decision.
+`wtc-ob-18b-owner-reads`. The read of both registers of a pair in one telegram is a
+hypothesis (batch 7 below), not an alternate path: no answer to that form is on record.
+
+## Batch 7 (2026-12-22)
+
+The oil automat's counter pairs in one telegram (owner's ruling, 2026-12-22, option a), under the
+exception for grouped register reads above, leaning on the seven proven single reads:
+
+| Id | Message | Registers | Request | To compare |
+|---|---|---|---|---|
+| h436 | `ob/BurnerStartsPair` | 3196, 3197 | `50 22 05 0c 7c 0c 7d 0c` | i41 and i40; `OperatingStatistics2` burner starts |
+| h437 | `ob/BurnerHoursPair` | 3198, 3199 | `50 22 05 a4 7e 0c 7f 0c` | i43 and i42; `OperatingStatistics1` burner hours |
+| h438 | `ob/OilConsumptionPair` | 3792, 3793 | `50 22 05 82 d0 0e d1 0e` | i46 and i47; `OperatingStatistics1` oil consumption |
+
+Fields in request order: remainder then thousands for starts and hours, thousands then remainder
+for oil; the thousands scaled by 1000, the counter is the sum. Starts and hours have no vendor
+source (the vendor tool's oil form reads the EEPROM counters); the oil pair cites the WCM-COM list
+(litres = 3793 + 3792 × 1000).
+
+**Form.** The grouped `50 22` read: the oil automat answers `50 22` (every register message of
+its file, this check byte and these register numbers), and the grouped form is the same service
+with a list of addresses, which the WCM modules and room units answered in the register survey
+(`evidence/register-survey/README.md`). The service read `09 02` of four bytes
+(`09 02 03 <lo> <hi> 04`) was answered by the WCM devices only; no boiler automat has ever
+answered `09 02`, so it is the less likely form. **Untested**, and not defined: the `09 02` form.
+A raw read of the grouped request on a WTC-OB settles a record: four bytes equal to the two single
+reads confirm it; no answer or an error refutes the form, not the registers.
 
 ## Batch 1 (2026-12-19)
 

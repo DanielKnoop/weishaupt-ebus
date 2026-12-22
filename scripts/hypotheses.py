@@ -19,7 +19,9 @@ uses this module:
   - on every channel, the records are checked (keys, status, sources that exist in this
     repository, at least one primary source, and an answer on record: a source of kind bus-read
     or simulator, or for a memory record of an automat never read, `unread`, the established
-    `50 00` read of the same file that shows the automat answers that service);
+    `50 00` read of the same file that shows the automat answers that service, or for a grouped
+    `50 22` record (`registers`, from 4.1.0), `unread` naming the proven single reads of each of
+    its registers, which also stands in for the primary source);
   - an entry with status "hypothesis" must name an open record of the same message and
     circuits, read only (no write line, no write conditions, not passive), and not one of the
     registers that need a write first (HISTORY_SELECTOR and the WRSol yield reads); every open
@@ -53,12 +55,13 @@ STATUSES = ("open", "confirmed", "refuted")
 # others only support one (the bytes a device answered, a manual page).
 PRIMARY = ("vendor-tool", "simulator", "vendor-memory-map")
 SUPPORT = ("bus-read", "manual", "report")
-KEYS = {"id", "status", "batch", "circuits", "message", "register", "memory", "unread", "claim", "sources", "expect",
-        "compare", "targets", "outcome", "note"}
+KEYS = {"id", "status", "batch", "circuits", "message", "register", "registers", "memory", "unread", "claim", "sources",
+        "expect", "compare", "targets", "outcome", "note"}
 REQUIRED = ("id", "status", "circuits", "message", "claim", "sources", "expect", "compare", "targets")
-# What a hypothesis reads: one register (`register`), or a range of a boiler automat's memory
-# (`memory`, from 4.0.0: area, first address, length, and a bit mask when the claim is about
-# bits of a single byte), read with 50 00 in one telegram.
+# What a hypothesis reads: one register (`register`), or from 4.1.0 several registers in one
+# grouped 50 22 read (`registers`, the first being `register`), or a range of a boiler automat's
+# memory (`memory`, from 4.0.0: area, first address, length, and a bit mask when the claim is
+# about bits of a single byte), read with 50 00 in one telegram.
 AREAS = {"ram": 1, "eeprom": 2, "xram": 3}
 ID_RE = re.compile(r"h[0-9]{3}")
 # ebusd user levels of the definitions (a line's level column; a client sees a line only when
@@ -132,6 +135,14 @@ def record_problems(h):
             bad.append("register: the register number (0-65535)")
         elif reg in NEEDS_WRITE:
             bad.append(f"register {reg} is answered only after a write of the tool: not a hypothesis of the test channel")
+        regs = h.get("registers")
+        if regs is not None and (not isinstance(regs, list) or len(regs) < 2 or len(set(map(str, regs))) != len(regs)
+                                 or not all(isinstance(r, int) and not isinstance(r, bool) and 0 <= r <= 0xffff
+                                            for r in regs) or regs[0] != reg):
+            bad.append("registers: two or more register numbers of one grouped 50 22 read, in request order, "
+                       "the first being register")
+        elif regs is not None and set(regs) & NEEDS_WRITE:
+            bad.append("registers: a register answered only after a write of the tool")
     else:
         bad += memory_problems(h["memory"])
     if not isinstance(h.get("claim"), str) or len(h.get("claim", "").split()) < 4:
@@ -148,14 +159,27 @@ def record_problems(h):
         ref = s["ref"].split("#", 1)[0]
         if os.path.isabs(ref) or ".." in ref.split("/") or not os.path.exists(os.path.join(ROOT, ref)):
             bad.append(f"sources[{i}]: {ref} is not a file of this repository")
-    if sources and not kinds & set(PRIMARY):
+    unread = h.get("unread")
+    # a grouped read leaning on proven single reads of its registers (owner, 2026-12-22): the
+    # meaning is established, only the telegram form is assumed, so no vendor source is required
+    pair = "registers" in h and unread is not None
+    if sources and not kinds & set(PRIMARY) and not pair:
         bad.append(f"sources: none of {', '.join(PRIMARY)}")
     # decodes: an answer to the request on record (docs/test-channel.md); for a memory item of an
-    # automat no one has read, the established 50 00 read of its file stands in (owner, 2026-12-20)
-    unread = h.get("unread")
+    # automat no one has read, the established 50 00 read of its file stands in (owner, 2026-12-20);
+    # for a grouped register read, the proven single reads of each of its registers (2026-12-22)
     if unread is not None:
-        if "memory" not in h:
-            bad.append("unread: only on a memory record (50 00)")
+        if "memory" not in h and "registers" not in h:
+            bad.append("unread: only on a memory record (50 00) or a grouped register record (registers)")
+        elif "registers" in h:
+            if not isinstance(unread, dict) or set(unread) != {"established", "evidence", "note"} or \
+                    not isinstance(unread["established"], list) or not unread["established"] or \
+                    not all(isinstance(x, str) and x for x in unread["established"]) or \
+                    not all(isinstance(unread[k], str) and unread[k] for k in ("evidence", "note")):
+                bad.append("unread: {established = [<single-register reads of the same circuit, one per register>], "
+                           "evidence, note}")
+            elif not os.path.exists(os.path.join(ROOT, "evidence", unread["evidence"] + ".md")):
+                bad.append(f"unread.evidence: evidence/{unread['evidence']}.md does not exist")
         elif not isinstance(unread, dict) or set(unread) != {"established", "evidence", "note"} or \
                 not all(isinstance(unread[k], str) and unread[k] for k in unread):
             bad.append("unread: {established = <message of the same file read with 50 00>, evidence, note}")
@@ -236,6 +260,29 @@ def memory_of(msg):
     return out
 
 
+def crc8(data):
+    """The check byte of a 50 22 read: CRC-8 (polynomial 0x5C) over the register addresses, the
+    first byte as start value (src/wolf/wtc_inc.tsp; scripts/register-survey.py)."""
+    c = data[0]
+    for b in data[1:]:
+        for _ in range(8):
+            c = ((c << 1) ^ 0x5C) & 0xFF if c & 0x80 else (c << 1) & 0xFF
+        c ^= b
+    return c
+
+
+def registers_of(msg):
+    """The registers a grouped 50 22 read of the CSV asks for, in request order (check byte, then
+    two or more addresses low byte first), when its check byte is right; None otherwise."""
+    rid = msg.get("ids", {}).get("r", "").lower()
+    if not rid.startswith("5022") or len(rid) < 14 or (len(rid) - 6) % 4:
+        return None
+    data = bytes.fromhex(rid[4:])
+    if crc8(data[1:]) != data[0]:
+        return None
+    return [data[i] + (data[i + 1] << 8) for i in range(1, len(data), 2)]
+
+
 def register_of(msg):
     """The register a single-register read (50 22 or 09 02) of the CSV asks for, or None."""
     rid = msg.get("ids", {}).get("r", "").lower()
@@ -287,7 +334,9 @@ def check_entries(side, msgs, resolved):
             if ch != "test" and any(lv != UNCONFIRMED for lv in m.get("levels", {}).values()):
                 bad.append(f"{key}: a hypothesis on the {ch} channel needs the level {UNCONFIRMED} on every line, "
                            "so that only a client granted it sees the message (docs/test-channel.md)")
-            if "unread" in h and isinstance(h["unread"], dict):
+            if "unread" in h and isinstance(h["unread"], dict) and "registers" in h:
+                bad += [f"{key}: {b}" for b in unread_register_problems(side, msgs, c, h, hid)]
+            elif "unread" in h and isinstance(h["unread"], dict):
                 bad += [f"{key}: {b}" for b in unread_problems(side, msgs, c, h["unread"], hid)]
             if "memory" in h:
                 got = memory_of(m)
@@ -295,6 +344,14 @@ def check_entries(side, msgs, resolved):
                     bad.append(f"{key}: hypothesis {hid} reads memory, the message is no memory read (50 00)")
                 elif not memory_problems(h["memory"]) and got != memory_bytes(h["memory"]):
                     bad.append(f"{key}: reads other memory bytes than hypothesis {hid} names")
+                continue
+            if "registers" in h:
+                got = registers_of(m)
+                if got is None:
+                    bad.append(f"{key}: hypothesis {hid} reads registers {h['registers']}, the message is no grouped "
+                               "50 22 read with its check byte")
+                elif got != h["registers"]:
+                    bad.append(f"{key}: reads registers {got}, hypothesis {hid} says {h['registers']}")
                 continue
             reg = register_of(m)
             if reg is None:
@@ -334,6 +391,37 @@ def unread_problems(side, msgs, circuit, unread, hid):
         bad.append(f"hypothesis {hid} leans on {key}, which has no established entry")
     elif not any(unread.get("evidence") in e.get("evidence", []) for e in entries):
         bad.append(f"hypothesis {hid} leans on {key}, whose entry does not cite {unread.get('evidence')}")
+    return bad
+
+
+def unread_register_problems(side, msgs, circuit, h, hid):
+    """The proven single reads a grouped register record leans on: messages of the same circuit,
+    each reading one register (50 22) with no write line, not a hypothesis, with an entry that
+    cites the record's evidence (public, or an alternate path at service), together covering every
+    register of the record."""
+    unread = h["unread"]
+    if not isinstance(unread.get("established"), list):
+        return []  # record_problems reports it
+    bad, covered = [], set()
+    for name in unread["established"]:
+        key = f"{circuit}/{name}"
+        m = msgs.get(key)
+        if m is None:
+            bad.append(f"hypothesis {hid} leans on {key}, which is no message"); continue
+        reg = register_of(m)
+        if reg is None or not m.get("ids", {}).get("r", "").lower().startswith("5022"):
+            bad.append(f"hypothesis {hid} leans on {key}, which is no single-register 50 22 read"); continue
+        covered.add(reg)
+        if m["write"] or any(lv not in ("", SERVICE) for lv in m.get("levels", {}).values()):
+            bad.append(f"hypothesis {hid} leans on {key}, which is not a proven read (no level, or {SERVICE})")
+        entries = [e for e in side.get("entry", []) if e.get("message") == name and circuit in e.get("circuits", [])]
+        if not entries or any(e.get("status") == "hypothesis" for e in entries):
+            bad.append(f"hypothesis {hid} leans on {key}, which has no established entry")
+        elif not any(unread.get("evidence") in e.get("evidence", []) for e in entries):
+            bad.append(f"hypothesis {hid} leans on {key}, whose entry does not cite {unread.get('evidence')}")
+    if covered != set(h.get("registers", [])):
+        bad.append(f"hypothesis {hid}: the reads it leans on cover registers {sorted(covered)}, "
+                   f"not {sorted(h.get('registers', []))}")
     return bad
 
 
@@ -418,6 +506,8 @@ def published(h):
         out["memory"] = dict(h["memory"])
     else:
         out["register"] = h["register"]
+        if "registers" in h:
+            out["registers"] = list(h["registers"])
     return out
 
 

@@ -464,6 +464,118 @@ class TestAlternates(unittest.TestCase):
         self.assertEqual(v.returncode, 0, v.stdout + v.stderr)
 
 
+# A grouped 50 22 read of two registers (check byte 0c over 7c 0c 7d 0c), and the proven single
+# reads of each (owner, 2026-12-22: a register hypothesis may lean on them, docs/test-channel.md).
+CSV_PAIR = ("r,ka,,StartsLow,starts below 1000,,15,5022,8c7c0c,value,,UIN,,,,low\n"
+            "r,ka,service,StartsHigh,starts in thousands,,15,5022,d07d0c,value,,UIN,,,,high\n"
+            "r,ka,NOT_YET_CONFIRMED,StartsPair,starts in one read; hypothesis,,15,5022,0c7c0c7d0c,"
+            "low,,UIN,,,,low,high,,UIN,,,,high\n")
+
+ENTRY_PAIR = """
+[[entry]]
+circuits = ["ka"]
+message = "StartsLow"
+menu = "settings"
+kind = "counter"
+label = { en = "Starts low", fr = "Démarrages bas" }
+evidence = ["wtc-ob-18b-owner-reads"]
+
+[[entry]]
+circuits = ["ka"]
+message = "StartsHigh"
+menu = "settings"
+kind = "counter"
+label = { en = "Starts high", fr = "Démarrages haut" }
+alternate = { message = "StartsLow", field = "value", part = "thousands" }
+evidence = ["wtc-ob-18b-owner-reads"]
+
+[fields.pair]
+low = { label = { en = "Low", fr = "Bas" } }
+high = { label = { en = "High", fr = "Haut" } }
+
+[[entry]]
+circuits = ["ka"]
+message = "StartsPair"
+menu = "settings"
+kind = "counter"
+label = { en = "Starts pair", fr = "Paire de démarrages" }
+fields = "pair"
+status = "hypothesis"
+hypothesis = "h001"
+evidence = []
+"""
+
+RECORD_PAIR = """
+[[hypothesis]]
+id = "h001"
+status = "open"
+batch = 7
+circuits = ["ka"]
+message = "StartsPair"
+register = 3196
+registers = {registers}
+{unread}
+claim = "The device answers one grouped read of registers 3196 and 3197."
+sources = [
+  {{ kind = "report", ref = "evidence/wtc-ob-18b-owner-reads.md", note = "each register read on its own against the panel" }},
+]
+expect = {{ range = [0, 999], unit = "" }}
+compare = {{ what = "the two values on the panel" }}
+targets = {{ devices = ["a device"], software = ["any"] }}
+"""
+
+UNREAD_PAIR = 'unread = { established = ["StartsLow", "StartsHigh"], evidence = "wtc-ob-18b-owner-reads", note = "no grouped read on record" }'
+
+
+class TestGroupedRecord(unittest.TestCase):
+    """A register hypothesis of a grouped 50 22 read that leans on proven single reads."""
+    setUp = TestHypotheses.setUp
+    tearDown = TestHypotheses.tearDown
+    write = TestHypotheses.write
+    problems = TestHypotheses.problems
+    assertProblem = TestHypotheses.assertProblem
+
+    def pair(self, registers="[3196, 3197]", unread=UNREAD_PAIR, csv=CSV_PAIR):
+        with open(os.path.join(self.ev_dir, "wtc-ob-18b-owner-reads.md"), "w", encoding="utf-8") as f:
+            f.write("StartsLow StartsHigh\n")
+        return self.problems(None, csv_extra=csv, entry=ENTRY_PAIR,
+                             records=RECORD_PAIR.format(registers=registers, unread=unread))
+
+    def test_a_pair_leaning_on_proven_single_reads_is_taken(self):
+        self.assertEqual(self.pair(), [])
+
+    def test_registers_of_checks_the_check_byte(self):
+        self.assertEqual(hy.registers_of({"ids": {"r": "50220c7c0c7d0c"}}), [3196, 3197])
+        self.assertIsNone(hy.registers_of({"ids": {"r": "50220d7c0c7d0c"}}))
+        self.assertIsNone(hy.registers_of({"ids": {"r": "50228c7c0c"}}))
+        self.assertEqual(hy.crc8(bytes([0xeb, 0, 0xec, 0, 0xed, 0, 0xee, 0])), 0x0c)  # the survey's
+
+    def test_without_unread_it_needs_an_answer_and_a_vendor_source(self):
+        p = self.pair(unread="")
+        self.assertProblem(p, "no answer on record")
+        self.assertProblem(p, "sources: none of vendor-tool")
+
+    def test_the_single_reads_must_cover_every_register(self):
+        unread = UNREAD_PAIR.replace('"StartsLow", "StartsHigh"', '"StartsLow"')
+        self.assertProblem(self.pair(unread=unread), "cover registers [3196], not [3196, 3197]")
+
+    def test_the_single_reads_must_be_proven(self):
+        csv = CSV_PAIR.replace("r,ka,,StartsLow,", "r,ka,install,StartsLow,")
+        self.assertProblem(self.pair(csv=csv), "leans on ka/StartsLow, which is not a proven read")
+
+    def test_registers_must_match_the_message(self):
+        self.assertProblem(self.pair(registers="[3196, 3198]"), "reads registers [3196, 3197], hypothesis h001 says")
+        self.assertProblem(self.pair(registers="[3197, 3196]"), "the first being register")
+
+    def test_unread_list_only_on_a_grouped_record(self):
+        rec = RECORD_PAIR.format(registers="[3196, 3197]", unread=UNREAD_PAIR).replace("registers = [3196, 3197]\n", "")
+        path = os.path.join(self.root, "r.toml")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(rec)
+        _, bad = hy.load(path)
+        self.assertTrue(any("unread: only on a memory record (50 00) or a grouped register record" in b for b in bad), bad)
+
+
 class TestPlainLoad(unittest.TestCase):
     """scripts/fixtures.py load: ebusd started once per file set with no injection, load errors fail."""
 

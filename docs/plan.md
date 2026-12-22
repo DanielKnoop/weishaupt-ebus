@@ -578,14 +578,15 @@ i42), `OilConsumptionThousands` (`36 d0 0e`, i46), `OilConsumptionRemainder` (`6
 panel on software 05.10 (`wtc-ob-18b-owner-reads`), seven fixtures. ebusd cannot add the two
 registers of a counter: two messages, the thousands scaled by 1000.
 
-Open, **owner's decision**: a read of both registers of a pair in one telegram, the grouped
-`50 22` read (`50 22 05 <crc> <r1> <r2>`, answered by the WCM devices in the register survey,
-never sent to a boiler automat) or `09 02` of four bytes. Not a hypothesis under today's rules:
-a record reads one register, a register record needs an answer on record (`unread` exists for
-memory only), and the primary source exists for the oil pair only (WCM-COM list: oil in litres
-= 3793 + 3792 × 1000, `evidence/wcm-com.md`; nothing names 3196 to 3199). Either the owner allows
-a pair hypothesis leaning on the two proven single reads (and, for starts and hours, without a
-vendor source), or one raw grouped read on a WTC-OB makes it an alternate path of `part` `whole`.
+Owner's ruling 2026-12-22, option (a): the pair reads in one telegram are hypotheses h436 to
+h438 (batch 7, `ob/BurnerStartsPair`, `BurnerHoursPair`, `OilConsumptionPair`, level
+`NOT_YET_CONFIRMED`), in the grouped `50 22` form (`50 22 05 <crc> <r1> <r2>`, the service the
+automat answers, with the address list the WCM devices answered in the register survey); the
+`09 02` form of four bytes is untested and not defined. Rule change: a record with `registers`
+may lean on proven single reads of each register (`unread` with a list) instead of an answer on
+record, and then needs no primary source; the oil pair cites the WCM-COM list, starts and hours
+state they have none ([test-channel.md](test-channel.md), batch 7). Settled by one raw read of a
+grouped request on a WTC-OB.
 Release notes of 4.1.0: name the level and `alternates` (consumers: nothing to do).
 
 ### Vendor-tool code pass (2026-12-22, workbench `main`, local)

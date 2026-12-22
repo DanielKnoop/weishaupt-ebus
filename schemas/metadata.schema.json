@@ -483,6 +483,10 @@
         "id": { "type": "string", "pattern": "^h[0-9]{3}$" },
         "claim": { "type": "string", "minLength": 1 },
         "register": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "registers": {
+          "description": "From 4.1.0: the registers of one grouped 50 22 read, in request order, the first being register.",
+          "type": "array", "minItems": 2, "items": { "type": "integer", "minimum": 0, "maximum": 65535 }
+        },
         "memory": {
           "description": "From 4.0.0: a range of a boiler automat's memory, read with 50 00 in one telegram; mask when the claim is about bits of a single byte.",
           "type": "object",

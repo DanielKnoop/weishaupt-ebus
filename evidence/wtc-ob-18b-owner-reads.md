@@ -157,5 +157,6 @@ Read by the owner on 2026-12-22 (log times above); recorded 2026-12-22.
    `BurnerHoursThousands` (`68 7f 0c`), `OilConsumptionThousands` (`36 d0 0e`),
    `OilConsumptionRemainder` (`6a d1 0e`), `BurnerServiceHours` (`0a bc 02`), one register
    each, with the fixtures of the table. `OperatingStatistics1` and `2` stay the public path.
-   Not defined: a read of both registers of a pair in one telegram (the grouped `50 22` read),
-   which no boiler automat was ever asked; owner's decision ([plan.md](../docs/plan.md)).
+   The read of both registers of a pair in one telegram (the grouped `50 22` read), which no
+   boiler automat was ever asked, is a hypothesis (owner, 2026-12-22): h436 to h438, batch 7 of
+   [test-channel.md](../docs/test-channel.md), leaning on these single reads.

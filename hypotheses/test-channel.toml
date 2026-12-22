@@ -3654,3 +3654,61 @@ expect = { values = { 0 = "Present", 1 = "Absent" }, read_here = "0 (present) on
 compare = { what = "the absence key of the room unit: the value before and after pressing it", level = "user", menu = "room unit" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "a reading before and after the operator presses the absence key settles it; 0 on the three test units. The source is the weakest of the batch (see the record's note)" }
 note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+
+# --- batch 7 (2026-12-22): the oil automat's counter pairs in one grouped read (owner, 2026-12-22,
+# option a). Each register is proven on its own (alternate paths at the level service, evidence
+# wtc-ob-18b-owner-reads); what is assumed is the telegram form: that the automat answers the
+# grouped 50 22 read of two registers. They lean on the single reads (unread with a list, from
+# 4.1.0) instead of an answer on record, and need no vendor source (docs/test-channel.md).
+
+[[hypothesis]]
+id = "h436"
+status = "open"
+batch = 7
+circuits = ["ob"]
+message = "BurnerStartsPair"
+register = 3196
+registers = [3196, 3197]
+unread = { established = ["BurnerStartsRemainder", "BurnerStartsThousands"], evidence = "wtc-ob-18b-owner-reads", note = "no answer of a boiler automat to a grouped read is on record: the grouped 50 22 read the WCM modules and room units answer (evidence/register-survey/README.md: a check byte over the addresses, the addresses, one answer in request order) was never sent to a boiler automat; no vendor source names these registers (the vendor tool's oil form reads the EEPROM counters; evidence/automat-statistics-inventory.md); each register's meaning is proven by its single read" }
+claim = "The oil automat WTC-OB answers one grouped 50 22 read of registers 3196 (0x0c7c, burner starts below 1000, i41) and 3197 (0x0c7d, thousands, i40) with both values in request order (request 0c 7c 0c 7d 0c)."
+sources = [
+  { kind = "report", ref = "evidence/wtc-ob-18b-owner-reads.md", note = "panel-paired answers on software 05.10: 8c 7c 0c answered 75 00 = 117 with i41 117, d0 7d 0c answered 68 00 = 104 with i40 104; the meaning of each register is established (the alternate paths BurnerStartsRemainder and BurnerStartsThousands)" },
+]
+expect = { range = [0, 999], unit = "", read_here = "not read here (no oil automat on this bus); each field 0 to 999 before scaling, the thousands field scaled by 1000" }
+compare = { what = "i40 (thousands) and i41 (remainder) of the info level, and OperatingStatistics2 burnerstarts (their sum) read at the same moment", level = "info" }
+targets = { devices = ["oil condensing boiler WTC-OB (automat hardware 5103)"], software = ["0510", "0520"], note = "one raw read of the grouped request on a WTC-OB settles it: an answer of four bytes equal to the two single reads; no answer or an error refutes the form, not the registers" }
+
+[[hypothesis]]
+id = "h437"
+status = "open"
+batch = 7
+circuits = ["ob"]
+message = "BurnerHoursPair"
+register = 3198
+registers = [3198, 3199]
+unread = { established = ["BurnerHoursRemainder", "BurnerHoursThousands"], evidence = "wtc-ob-18b-owner-reads", note = "no answer of a boiler automat to a grouped read is on record: the grouped 50 22 read the WCM modules and room units answer (evidence/register-survey/README.md: a check byte over the addresses, the addresses, one answer in request order) was never sent to a boiler automat; no vendor source names these registers (the vendor tool's oil form reads the EEPROM counters; evidence/automat-statistics-inventory.md); each register's meaning is proven by its single read" }
+claim = "The oil automat WTC-OB answers one grouped 50 22 read of registers 3198 (0x0c7e, burner hours below 1000, i43) and 3199 (0x0c7f, thousands, i42) with both values in request order (request a4 7e 0c 7f 0c)."
+sources = [
+  { kind = "report", ref = "evidence/wtc-ob-18b-owner-reads.md", note = "panel-paired answers on software 05.10: 34 7e 0c answered fb 00 = 251 with i43 251, 68 7f 0c answered 0f 00 = 15 with i42 15; the meaning of each register is established (the alternate paths BurnerHoursRemainder and BurnerHoursThousands)" },
+]
+expect = { range = [0, 999], unit = "", read_here = "not read here (no oil automat on this bus); each field 0 to 999 before scaling, the thousands field scaled by 1000" }
+compare = { what = "i42 (thousands) and i43 (remainder) of the info level, and OperatingStatistics1 burnerhours (their sum) read at the same moment", level = "info" }
+targets = { devices = ["oil condensing boiler WTC-OB (automat hardware 5103)"], software = ["0510", "0520"], note = "one raw read of the grouped request on a WTC-OB settles it: an answer of four bytes equal to the two single reads; no answer or an error refutes the form, not the registers" }
+
+[[hypothesis]]
+id = "h438"
+status = "open"
+batch = 7
+circuits = ["ob"]
+message = "OilConsumptionPair"
+register = 3792
+registers = [3792, 3793]
+unread = { established = ["OilConsumptionThousands", "OilConsumptionRemainder"], evidence = "wtc-ob-18b-owner-reads", note = "no answer of a boiler automat to a grouped read is on record: the grouped 50 22 read the WCM modules and room units answer (evidence/register-survey/README.md: a check byte over the addresses, the addresses, one answer in request order) was never sent to a boiler automat; the WCM-COM list names the pair (oil meter in litres = 3793 + 3792 x 1000); each register's meaning is proven by its single read" }
+claim = "The oil automat WTC-OB answers one grouped 50 22 read of registers 3792 (0x0ed0, oil consumption in thousands of litres, i46) and 3793 (0x0ed1, litres below 1000, i47) with both values in request order (request 82 d0 0e d1 0e)."
+sources = [
+  { kind = "vendor-memory-map", ref = "evidence/wcm-com.md", note = "WCM-COM list, scalings: oil meter in litres = 3793 + 3792 x 1000" },
+  { kind = "report", ref = "evidence/wtc-ob-18b-owner-reads.md", note = "panel-paired answers on software 05.10: 36 d0 0e answered 13 00 = 19 with i46 19, 6a d1 0e answered e1 03 = 993 with i47 993; the meaning of each register is established (the alternate paths OilConsumptionThousands and OilConsumptionRemainder)" },
+]
+expect = { range = [0, 999], unit = "", read_here = "not read here (no oil automat on this bus); each field 0 to 999 before scaling, the thousands field scaled by 1000" }
+compare = { what = "i46 (thousands) and i47 (remainder) of the info level, and OperatingStatistics1 oilconsumption (their sum) read at the same moment", level = "info" }
+targets = { devices = ["oil condensing boiler WTC-OB (automat hardware 5103)"], software = ["0510", "0520"], note = "one raw read of the grouped request on a WTC-OB settles it: an answer of four bytes equal to the two single reads; no answer or an error refutes the form, not the registers" }
