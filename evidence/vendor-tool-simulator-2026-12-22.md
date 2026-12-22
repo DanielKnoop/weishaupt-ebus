@@ -42,6 +42,7 @@ paths that the code pass left open.
 | C3b | Error history, Clear (step marker 9) | `ff 03 50 01 07 33 03 89 6d 03 88 0b`, acknowledged, **four times**, no read | XRAM `0x89` ← `6d`, `0x88` ← `0b`; no confirmation |
 | C7 | boiler `08`: the outside-sensor choice | nothing | the control is disabled; a click does nothing |
 | C2b | boiler `08`, Heating engineer: P36 set to 63 % in the state, P70 4000 → 4100 h, Write (14:42–14:48) | no write; the block read three times | **refused by the second guard, on A14** (section C2b) |
+| C2c | boiler `08`, Heating engineer: the C2b recipe (P36, A14, A10 and the check byte set), Read, the same Write (14:53–14:59) | no write; the block read twice | **refused again on A14**; the A rows stayed empty (section C2c) |
 | C8 | system manager `15`, Engineer DHW: P579 (legionella day, register 257) Monday → Tuesday | reads only (28 at `15`); no `09 03` until the end of the step | changing the drop-down writes nothing |
 
 **C2: the P36 guard, read in the code (`0x5bf9b2`–`0x5bfb06`).** Before any write the Heating
@@ -110,9 +111,9 @@ installer edit group, A fields rows of the system-parameter group; bytes as on o
 | 8 | if P38 is enabled: P36 ≤ P38 | P38 `0x3f` | 100 | yes |
 | 9 | if P45 is enabled: P44 ≤ P45 | P44 `0x31`, P45 `0x32` | 50, 100 | yes |
 | 10 | every enabled P field within its own minimum and maximum (the loop `0x5c003e`) | all P rows | as read | yes, as far as C1 showed no box |
-| 11 | A14 ≥ L (the same limit) | A14 `0x2e` | 23 | **no: C2b** |
+| 11 | A14 ≥ L (the same limit) | A14 row (read from `0x2e`) | the row was empty: −1 (C2c) | **no: C2b, C2c** |
 | 12 | A14 ≤ P37 | | 100 | – |
-| 13 | A10 ≤ S51 | A10 `0x25` (× 60 rpm), "S51" = `0x37` × 60 | 92 × 60 = 5520 > 1500 | **no: next** |
+| 13 | A10 ≤ S51 | A10 row (from `0x25`, × 60 rpm), "S51" = `0x37` × 60 | the bytes give 5520 > 1500; an empty row gives −1 | – |
 | 14 | A10 ≥ S51 − M, M = 600 or 480 rpm by the automat's name (`0x5b6efb`) | | | – |
 | 15 | for symbol-file digits 11 to 89 (ours: 11): P44 ≤ A33 ≤ P45 | A33 `0x30` | 50 | yes |
 | 16 | every enabled A field within its own minimum and maximum (the loop `0x5c0540`) | all A rows | as read | not reached |
@@ -122,7 +123,9 @@ L = round(S11 × 60 × 100 / (S51 × 60 − 240)), with "S11" = EEPROM `0x44` an
 "S51" (25 × 60 = 1500 rpm). Checks 6, 11, 13 and 14 all rest on the two bytes the tool reads at the
 wrong addresses.
 
-**The smallest change to the simulator's state that passes every check** (no change of `0x44` or
+**Superseded by C2c (below): this assumed the A rows show the bytes they are read from; in C2c
+they stayed empty, so the recipe does not pass.** The smallest change to the simulator's state
+that would pass every check *if the A rows were filled* (no change of `0x44` or
 `0x37`, which would move L and S51 for all four checks):
 - `0x2d` (P36) = `3f` (63 ≥ 62, ≤ P37 and P38);
 - `0x2e` (A14) = `3f` (63 ≥ 62, ≤ P37);
@@ -133,11 +136,51 @@ Then Read the tab, so the tool's "last read" holds these bytes. Checks 10 and 16
 other field's own range; the bytes are the automats' own, and C1 and C2b showed no range box, but
 the A loop was never reached.
 
-**What the Write would then send** (read in the code, not yet seen): only the bytes that differ
+**What the Write would then send** (read in the code, not yet seen; it assumes the guards pass): only the bytes that differ
 from the last Read, each written twice, plus the recomputed check byte. With P70 4000 → 4100 h:
 EEPROM `0x24` = `29` and `0x51` = `a8`, RAM `0xb4` = `29` and `0xe1` = `a8`, in `50 01` frames to
 `03` (one frame or more, any order; a frame ends after an EEPROM group); then a Read of the block.
 Not the whole block: that is sent only when nothing differs, behind a confirmation.
+
+## C2c: the C2b recipe applied, the A rows stay empty (14:53–14:59)
+
+**Run.** The state was set as listed in C2b (EEPROM `0x2d` = `3f`, `0x2e` = `3f`, `0x25` = `19`,
+`0x51` = `82`, and the same in the RAM image). The tab's Read returned them (`… 3c 00 28 19 25`,
+`… 21 3f 3f 64 …`, `… 4b 82 0d 19`) and P36 showed 63. The whole system-parameter column (A1 to
+A33) **stayed empty, before and after the Read**, and the Write stopped again on the A14 relation.
+**No `50 01` was sent.**
+
+**Read in the code.**
+- **Where the A rows get their values.** From the same Read as the P rows, nowhere else. The
+  window builds one read list over EEPROM `0x1b`–`0x51` (plus the two bytes `0x44` and `0x37`). For
+  each answered item, the answer handler fills the P item list (`0x5bc296`) and then the A item list
+  (`0x5bc2aa`) with the same routine (`0x63fdf0`). The A items are bound to the A rows when the
+  window is created (`0x5b8445`–`0x5b8cd8`). Their symbols are all RAM symbols of the automat's
+  symbol file (A14 at RAM `0xbe`, i.e. EEPROM `0x2e`, A10 at `0xb5`/`0x25`, A33 at `0xc0`/`0x30`),
+  mapped to EEPROM with the same offset as the P items (`0x90`). There is no other read, no other
+  tab and no other address for them.
+- **Access level.** A routine run after every Read (`0x5c3d00`) enables or disables the A group by
+  the access level: disabled at the two lowest levels and at the level used when the symbol file
+  lacks two flags, enabled from level 2 up. The A checks run only when the group is enabled (the test
+  at `0x5c010f` skips all of them otherwise). The refusal on A14 shows that the group was enabled,
+  so the level did not blank it.
+- **Why the rows stayed empty: not found.** On paper the Read fills them. The code read here is the
+  installer build of the tool; the session drives the other executable of the same version. A
+  difference between the two is one candidate; the cause was not pinned down.
+- **What an empty row gives the checks.** The row-value routine (`0x4902d8`) returns **−1** for an
+  empty row, for one that shows "--" or "??", and for any text it cannot parse. It writes "??" into
+  a row that was empty. So in C2b too, A14 was most likely −1, not 23.
+
+**Can any state pass with the A rows empty?** No. Check 11 (A14 ≥ L) would need L < 0, which
+needs EEPROM `0x37` ≤ 3. Even then, check 15 (P44 ≤ A33 ≤ P45, active for our symbol-file digits)
+needs P44 ≤ −1, and P44 comes from a filled P row, so it is never below 0. No EEPROM bytes pass
+while the A group is enabled and empty.
+
+**What is left.** The A group is editable (not read-only in the form). Typing values into the A
+rows by hand before the Write might pass the A checks. But every enabled A row is range-checked
+(check 16), so all of them need a valid value, and how the tool turns typed text into bytes for the
+other A rows is not known. If the rows cannot be typed into, or the attempt is refused, **C2 closes
+as: the Heating engineer Write cannot pass from this tab on these automats in the simulator.**
 
 ## What the screens showed (the driving session's notes)
 
