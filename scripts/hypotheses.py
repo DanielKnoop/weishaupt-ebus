@@ -62,7 +62,7 @@ ID_RE = re.compile(r"h[0-9]{3}")
 # ebusd user levels of the definitions (a line's level column; a client sees a line only when
 # granted its level): install on the write line of a setting the panel shows only on its
 # installer level, NOT_YET_CONFIRMED on every line of a hypothesis, service on every line of an
-# alternate path (a proven read of a value a public message reads by another request). All three
+# alternate path (a proven read of a value a public message reads or receives, by another request). All three
 # are upstream names (service: the Vaillant files' service-technician reads and writes).
 INSTALL = "install"
 UNCONFIRMED = "NOT_YET_CONFIRMED"
@@ -442,7 +442,7 @@ def level_problems(side, msgs, resolved):
 def alternate_problems(msgs, resolved):
     """Problems of the alternate paths: the level service on every line of a proven, read-only
     message whose entry names (`alternate`) the public message and field it duplicates, and on no
-    other message."""
+    other message. The public message is read or passive (received, a broadcast)."""
     bad = []
     for key, m in msgs.items():
         lv = m.get("levels", {})
@@ -473,9 +473,11 @@ def alternate_problems(msgs, resolved):
         if t is None or twin == key:
             bad.append(f"{key}: alternate names {twin}, which is no other message of the circuit")
             continue
-        if any(t.get("levels", {}).values()) or not t["read"] or te.get("status") == "hypothesis" or \
-                "alternate" in te:
-            bad.append(f"{key}: alternate names {twin}, which is no established public read")
+        # the twin is read, or received (a broadcast ebusd cannot poll: then the alternate is the
+        # one path a client can ask for)
+        if any(t.get("levels", {}).values()) or not (t["read"] or t["passive"]) or \
+                te.get("status") == "hypothesis" or "alternate" in te:
+            bad.append(f"{key}: alternate names {twin}, which is no established public read or passive message")
         if not te.get("evidence"):
             bad.append(f"{key}: alternate names {twin}, which has no evidence record")
         if a["field"] not in [f["name"] for f in t["fields"]]:

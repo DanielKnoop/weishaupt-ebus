@@ -3111,3 +3111,41 @@ readings = [
   { message = "OilConsumptionRemainder", master = "6a d1 0e", slave = "e1 03", expect = { value = 993 }, note = "panel i47 993" },
   { message = "BurnerServiceHours", master = "0a bc 02", slave = "b6 03", expect = { value = 9500 }, note = "panel i45 950" },
 ]
+
+# wtc-ob-18b-owner-reads: the phase, flame and flow-temperature registers of the oil automat,
+# alternate paths at the level service (twins Status and SupplyTemp), as read beside the panel.
+[[block]]
+evidence = "wtc-ob-18b-owner-reads"
+date = "2026-12-22"
+circuit = "ob"
+where = "row"
+readings = [
+  { message = "OperatingPhaseRegister", master = "85 75 01", slave = "00 00", expect = { value = "BurnerOff" }, note = "14:05:05, before the start" },
+  { message = "OperatingPhaseRegister", master = "85 75 01", slave = "03 00", expect = { value = "PrepurgePreignition" }, note = "14:05:35, panel i10 3" },
+  { message = "OperatingPhaseRegister", master = "85 75 01", slave = "05 00", expect = { value = "PostIgnition" }, note = "14:05:53, panel i10 5" },
+  { message = "OperatingPhaseRegister", master = "85 75 01", slave = "07 00", expect = { value = "ControlRelease" }, note = "14:06:27, panel i10 7" },
+  { message = "FlameSignal", master = "94 51 00", slave = "00 00", expect = { value = "off" }, note = "14:05:25, before the flame" },
+  { message = "FlameSignal", master = "94 51 00", slave = "01 00", expect = { value = "on" }, note = "14:05:43, phase 4 on; panel i32 1" },
+  { message = "SupplyTempRegister", master = "94 1d 0c", slave = "4a 01", expect = { value = 33.0 }, note = "09:51:05, panel i30 33; SupplyTemp the same bytes at 09:51:19" },
+  { message = "SupplyTempRegister", master = "94 1d 0c", slave = "40 01", expect = { value = 32.0 }, note = "09:52:13, panel i30 32; SupplyTemp the same bytes at 09:52:45" },
+]
+
+# register-survey-findings: register 0x022a (panel i43) on both test boilers, the alternate path
+# BurnerHoursRegister at the level service (twin Counters, field burnerhours).
+[[block]]
+evidence = "register-survey-findings"
+date = "2026-11-19"
+circuit = "bc1"
+where = "row"
+readings = [
+  { message = "BurnerHoursRegister", master = "de 2a 02", slave = "e5 4e", expect = { value = 20197 }, note = "equal to the EEPROM burner hours of the same day" },
+]
+
+[[block]]
+evidence = "register-survey-findings"
+date = "2026-11-19"
+circuit = "bc2"
+where = "row"
+readings = [
+  { message = "BurnerHoursRegister", master = "de 2a 02", slave = "63 4e", expect = { value = 20067 } },
+]

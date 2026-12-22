@@ -51,6 +51,14 @@ The two raw answers of `28 0d 00` as reads (request ID of `SupplyTemp`, answer d
 | 09:51:19 | `28 0d 00` | `4a 01` | 33.0 | 33 |
 | 09:52:45 | `28 0d 00` | `40 01` | 32.0 | 32 |
 
+The two raw answers of `94 1d 0c` the same way (register `0x0c1d`; the alternate path
+`SupplyTempRegister`, level `service`, from 4.1.0):
+
+| Time | Request ID | Answer data | Value | Panel i30 |
+|---|---|---|---|---|
+| 09:51:05 | `94 1d 0c` | `4a 01` | 33.0 | 33 |
+| 09:52:13 | `94 1d 0c` | `40 01` | 32.0 | 32 |
+
 Both registers follow i30 to the degree, also during the rise after the burner start (1 K every
 5 to 10 s), with no lag between them: the owner cannot tell them apart from outside. This is a
 panel comparison for `SupplyTemp` (`28 0d 00`, already defined) on a second boiler, and the first
@@ -136,7 +144,9 @@ Read by the owner on 2026-12-22 (log times above); recorded 2026-12-22.
 - Any answer of the registers `39 d9 05`, `dd da 05` (beyond the start), `61 76 01`, `8c 67 00`,
   `70 52 00`, `2c 53 00`, `10 8a 00`.
 - The panel's fault level against the fault history; the `ReturnTemp` and burner-load bytes.
-- Whether `0x0c1d` is the register the panel's i30 reads, or `0x000d`; both agree on two boilers.
+- Whether `0x0c1d` is the register the panel's i30 reads, or `0x000d`; both agree on this boiler
+  (the one boiler with both reads on record; the public repository's one answer of `0x0c1d`,
+  24.0 °C, has no `0x000d` beside it).
 - `0c`: what answers there, and why without data.
 - The meaning of `617601`, `8c6700`, `108a00` (his "n/a" candidates).
 
@@ -147,9 +157,10 @@ Read by the owner on 2026-12-22 (log times above); recorded 2026-12-22.
    list: `945100` (flame) and `857501` (phase, i10) across a burner start, `8c7c0c` + `d07d0c`
    and `347e0c` + `687f0c` against i40 / i41, `36d00e` + `6ad10e` against the oil counter,
    `0abc02` against i45.
-3. Nothing is defined from the table now (rule 3): flame, valves and phase duplicate bits of
-   `Status`; the counters would be a second path to `OperatingStatistics`; `0x0c1d` duplicates
-   `SupplyTemp`.
+3. Nothing was defined from the table at first (rule 3): flame, valves and phase duplicate bits
+   of `Status`; the counters would be a second path to `OperatingStatistics`; `0x0c1d`
+   duplicates `SupplyTemp`. Counters, phase, flame and `0x0c1d` are now alternate paths (4 and
+   5); the valves are not.
 4. Done (owner's decision of 2026-12-22, 4.1.0): the seven counter registers of "Panel-paired
    answers" are defined as alternate paths at the ebusd user level `service`
    ([test-channel.md](../docs/test-channel.md), "Alternate paths"): `ob/BurnerStartsRemainder`
@@ -160,3 +171,13 @@ Read by the owner on 2026-12-22 (log times above); recorded 2026-12-22.
    The read of both registers of a pair in one telegram (the grouped `50 22` read), which no
    boiler automat was ever asked, is a hypothesis (owner, 2026-12-22): h436 to h438, batch 7 of
    [test-channel.md](../docs/test-channel.md), leaning on these single reads.
+5. Done (owner's go of 2026-12-22, 4.1.0): three more alternate paths at the level `service`.
+   `ob/OperatingPhaseRegister` (`85 75 01`, register `0x0175`): 0, 3, 5, 7 as the panel's i10
+   stepped, the i10 numbers that `Status` field `operatingphase` carries. `ob/FlameSignal`
+   (`94 51 00`, register `0x0051`): 0 before the start and 1 from phase 4 on, the panel's i32,
+   the flame signal (manual 83314005 p. 46: 0 no flame, 1 flame), twin `Status` field
+   `flame`. `Status` is a broadcast ebusd cannot poll: these two registers are the one path a
+   client can ask for. `ob/SupplyTempRegister` (`94 1d 0c`, register `0x0c1d`): the same answer
+   bytes as `SupplyTemp` seconds apart, twin `SupplyTemp`. Fixtures: the rows above. Neither
+   the phase nor the flame register was read beside a `Status` telegram: the twin is by
+   meaning, through the panel.

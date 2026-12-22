@@ -655,7 +655,7 @@ later, and is not for an installation. A consumer that does not know the keys `w
 the level.
 
 **Alternate paths** (from 4.1.0, [test-channel.md](test-channel.md), "Alternate paths"). A
-proven, read-only message that reads by another request a value a public message already reads
+proven, read-only message that reads by another request a value a public message already reads or receives
 (the oil automat's counter registers beside the EEPROM statistics) is published under the
 top-level key `alternates`, keyed like `messages`, with the keys of a message plus `level`
 (`"service"`) and `alternate`: `message` (key of the public twin in `messages`), `field` (its

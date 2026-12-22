@@ -66,11 +66,20 @@ off throughout. Eleven registers answered other than `00 80`, all below 0x022b:
 |---|---|---|---|---|---|
 | `09 02` (0x0209) | `25 00` | 37 | **P35 ignition speed, 37 %** (factory of the WTC 250, a value no other parameter has) | medium-high | pass 2 on `18`; display |
 | `11 02` (0x0211) | `b0 04` | 120.0 (SIN/10) | **P33 flue-gas safety temperature, 120 °C** (factory; range 80–120 °C) | medium | display; pass 2 |
-| `2a 02` | `e5 4e` | 20 197 | burner operating hours (info value i43): equal to the burner hours lot D reads from EEPROM (20 197 h) | high; left out of the lots on purpose as a duplicate | — |
+| `2a 02` | `e5 4e` | 20 197 | burner operating hours (info value i43): equal to the burner hours lot D reads from EEPROM (20 197 h) | high; left out of the lots as a duplicate, defined 2026-12-22 as the alternate path `BurnerHoursRegister` (level `service`, below) | — |
 | `27 02` | `db 02` | 731 | burner starts / 256, as recorded in [bc-info-values.md](bc-info-values.md) | as there | the step at 187 392 starts |
 | `fd 01` | `32 00` | 50 or 5.0 | as `55 01`: P23 (5 °C) or P34 (5 min) | low | display |
 | `0d 02` | `16 00` | 22 or 2.2 | none from the list (22 % is P36 of other models) | none | pass 2 |
 | `19 02`–`1d 02` | `00 02` / `01 02` | 512 / 513 | five neighbouring values `0x0200` / `0x0201`: a block of states or a version pair, not a parameter | none | a second read later; pass 2 |
+
+Register `2a 02` as the alternate path `BurnerHoursRegister` reads it (4.1.0, level `service`,
+twin `Counters` field `burnerhours`; owner's go of 2026-12-22): the raw survey reads of
+2026-11-19, request ID (check byte, register) and answer data.
+
+| Boiler | Request ID | Answer data | Value | Against |
+|---|---|---|---|---|
+| `08` (18:33:09, pass 1) | `de 2a 02` | `e5 4e` | 20 197 h | equal to the EEPROM burner hours `0x1e9` the developer window showed that day, 20 197 = `e5 4e` ([automat-statistics-inventory.md](automat-statistics-inventory.md)) |
+| `18` (21:03:15, pass 2) | `de 2a 02` | `63 4e` | 20 067 h | no EEPROM read the same day; consistent with `Counters` 20 054 h on 2026-11-18 ([bc-counters.md](bc-counters.md)), not equal to a read of the same moment |
 
 **The boiler automat in the catalogue.** The vendor-software catalogue
 ([register-candidates.csv](register-candidates.csv), [docs/register-candidates.md](../docs/register-candidates.md))

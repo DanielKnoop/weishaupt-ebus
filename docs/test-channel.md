@@ -220,15 +220,17 @@ An alternate path
   message of the same circuit and the field it duplicates, and what it reads of it (`whole`;
   `remainder` and `thousands` for a counter the device keeps in two registers, the remainder
   below 1000 and the thousands; `tens` for the value in coarser steps). The twin is an
-  established read without a level, with evidence. Its comment names the twin too.
+  established message without a level, with evidence, that ebusd reads or receives (a passive
+  broadcast: then the alternate path is the one path a client can poll for the value). Its
+  comment names the twin too.
 
 ebusd decodes each register as a message of its own and cannot add two of them: a counter in
 two registers is two messages, the thousands scaled by 1000 so that the counter is their sum.
 
 The checks (`scripts/hypotheses.py`, `alternate_problems`) refuse the level `service` on a
 message without `alternate`, an `alternate` without the level on every line, a write line, a
-passive message, a hypothesis, and a twin that is missing, leveled, a hypothesis, another
-alternate, without evidence, or without the field. The metadata file publishes these messages
+passive message, a hypothesis, and a twin that is missing, leveled, neither read nor passive (a
+written line only), a hypothesis, another alternate, without evidence, or without the field. The metadata file publishes these messages
 under the top-level key `alternates`, never under `messages`
 ([companion-contract.md](companion-contract.md), "Access levels").
 
@@ -240,6 +242,17 @@ First use (4.1.0): the seven counter registers of the oil automat (`ob/BurnerSta
 `OilConsumptionThousands`, `OilConsumptionRemainder`, `BurnerServiceHours`), evidence
 `wtc-ob-18b-owner-reads`. The read of both registers of a pair in one telegram is a
 hypothesis (batch 7 below), not an alternate path: no answer to that form is on record.
+
+Second use (4.1.0, owner's go of 2026-12-22): `ob/OperatingPhaseRegister` (register `0x0175`,
+twin `Status` field `operatingphase`) and `ob/FlameSignal` (register `0x0051`, twin `Status`
+field `flame`), whose twin is the broadcast ebusd receives and cannot poll, and where a system
+manager answers the scan `ka/Status` takes that telegram and `ob/Status` stays empty;
+`ob/SupplyTempRegister` (register `0x0c1d`, twin `SupplyTemp`), all three with evidence
+`wtc-ob-18b-owner-reads`; `bc1/BurnerHoursRegister` and `bc2/BurnerHoursRegister` (register
+`0x022a`, twin `Counters` field `burnerhours`), evidence `register-survey-findings` and
+`automat-statistics-inventory`. Not taken: the hot-water and circulation programs of the system
+manager `15` as alternates of those of `50` (`em1`): their twin is in another circuit, which
+`alternate` cannot name.
 
 ## Batch 7 (2026-12-22)
 
@@ -260,7 +273,10 @@ source (the vendor tool's oil form reads the EEPROM counters); the oil pair cite
 **Form.** The grouped `50 22` read: the oil automat answers `50 22` (every register message of
 its file, this check byte and these register numbers), and the grouped form is the same service
 with a list of addresses, which the WCM modules and room units answered in the register survey
-(`evidence/register-survey/README.md`). The service read `09 02` of four bytes
+(`evidence/register-survey/README.md`). On the room units the running configuration reads three
+or four slot registers per grouped telegram, each answer the bytes of the single read of the same
+register ([room-units-programs.md](../evidence/room-units-programs.md), item 5 of "How it was
+established"): support for the grouped form on WCM devices, not on a boiler automat. The service read `09 02` of four bytes
 (`09 02 03 <lo> <hi> 04`) was answered by the WCM devices only; no boiler automat has ever
 answered `09 02`, so it is the less likely form. **Untested**, and not defined: the `09 02` form.
 A raw read of the grouped request on a WTC-OB settles a record: four bytes equal to the two single

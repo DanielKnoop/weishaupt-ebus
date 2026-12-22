@@ -120,7 +120,21 @@ automat answers, with the address list the WCM devices answered in the register 
 may lean on proven single reads of each register (`unread` with a list) instead of an answer on
 record, and then needs no primary source; the oil pair cites the WCM-COM list, starts and hours
 state they have none ([test-channel.md](test-channel.md), batch 7). Settled by one raw read of a
-grouped request on a WTC-OB.
+grouped request on a WTC-OB. Support for the form on WCM devices (not a boiler automat): the
+room units answer grouped reads of three or four slot registers with the bytes of the single
+reads ([room-units-programs.md](../evidence/room-units-programs.md), item 5), cited in the records.
+
+Owner's go 2026-12-22, second use (4.1.0): `ob/OperatingPhaseRegister` (`85 75 01`, register
+`0x0175`, i10) and `ob/FlameSignal` (`94 51 00`, register `0x0051`, i32 = flame signal, manual
+83314005 p. 46), twin the broadcast `Status` (fields `operatingphase`, `flame`): a passive twin
+is now allowed, the register being the one pollable path; `ob/SupplyTempRegister` (`94 1d 0c`,
+twin `SupplyTemp`, the same bytes seconds apart on the 18-B, one boiler only on record);
+`bc1/` and `bc2/BurnerHoursRegister` (`de 2a 02`, register `0x022a`, i43, twin `Counters`
+`burnerhours`: equal to the EEPROM bytes on `08`, consistent on `18`). Eleven fixtures. Not
+written: the system manager's hot-water and circulation programs at `15` as alternates of
+`em1`'s (42 read messages, the 84 CSV lines of `em1` being 42 reads and 42 writes; a twin in another circuit, which `alternate` cannot name):
+an owner decision (a circuit-qualified twin, or leave them out as
+[modules-programs.md](../evidence/modules-programs.md) does).
 Release notes of 4.1.0: name the level and `alternates` (consumers: nothing to do).
 
 ### Vendor-tool code pass (2026-12-22, workbench `main`, local)

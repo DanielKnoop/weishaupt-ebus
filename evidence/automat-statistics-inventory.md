@@ -104,7 +104,7 @@ automat's own window; "developer window" is the tab "Statistik" of the window th
 | Service interval P70 (a setting, shown on the statistics tab) | `WARTUNGSINTERVALL` | `0x24`, 1, × 100 h | boiler window, below "I46" | `InstallerParameters*` (P70) | defined | 40 → 4 000 h |
 | Fault history: pointer and six entries | `EEA_F_HIST_PTR_LOW` / `_HIGH`, `EEA_F_HIST_ANF` … `_END` | `0x200`–`0x201`, 2; `0x202`–`0x231`, 6 × 8 | tab "Error history" of the boiler window | `FaultHistoryPointer`, `FaultHistorySlot1`–`6` | defined | [bc-fault-history.md](bc-fault-history.md) |
 | Burner starts / 256 | – | `50 22` `27 02` (= EEPROM `0x1ec`–`0x1ed`) | not used by the tool | – | left out | duplicate of `BurnerStarts` ([register-survey-findings.md](register-survey-findings.md)) |
-| Burner hours, register | – | `50 22` `2a 02` | not used by the tool; panel i43 | – | left out | duplicate of `BurnerHours` |
+| Burner hours, register | – | `50 22` `2a 02` | not used by the tool; panel i43 | `BurnerHoursRegister` (`bc1`, `bc2`) | defined 2026-12-22 as an alternate path, level `service` | duplicate of `BurnerHours`, kept as a second path ([register-survey-findings.md](register-survey-findings.md)) |
 | Statistics enable / code byte | `EEA_STATI_AKTIV` = `EEA_P_CODE` | `0xfa`, 1 | – (the gas form has no field for it) | – | left out (a flag, not a count) | table only |
 | Run-time counters (reset counter for F55, repetitions of a fault before lockout, damper retries, …) | `RES_CNT` (RAM `0x5b`), `CNTF_CODE_1X` / `2X` / `6X` (XRAM `0xf0b5`–`0xf0b7`), `cnt_Klappe` (XRAM `0xf0e2`) and others | RAM / XRAM | none | – | left out (volatile working counters, not statistics) | table only |
 

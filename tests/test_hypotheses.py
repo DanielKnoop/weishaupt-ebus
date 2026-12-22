@@ -399,6 +399,26 @@ class TestAlternates(unittest.TestCase):
         self.assertProblem(self.alt(alternate=ALT.replace("PumpState", "Mode")),
                            "alternate names ka/Mode, which is no established public read")
 
+    def twin_as(self, line, alternate=ALT):
+        """Problems of the sample alternate when the twin ka/PumpState is this line instead."""
+        old = "r,ka,,PumpState,pump status,,15,5022,2600,"
+        self.assertIn(old, SAMPLE_CSV_KA)
+        g = globals()
+        with patch.dict(g, SAMPLE_CSV_KA=SAMPLE_CSV_KA.replace(old, line)):
+            return self.alt(alternate=alternate)
+
+    def test_a_passive_twin_is_taken(self):
+        # a broadcast ebusd cannot poll: the alternate is then the one path a client can ask for
+        self.assertEqual(self.twin_as("u,ka,,PumpState,pump status,,fe,5005,,"), [])
+
+    def test_a_written_only_twin_is_refused(self):
+        self.assertProblem(self.twin_as("w,ka,,PumpState,pump status,,15,5023,2600,"),
+                           "alternate names ka/PumpState, which is no established public read or passive message")
+
+    def test_a_passive_twin_needs_the_field(self):
+        self.assertProblem(self.twin_as("u,ka,,PumpState,pump status,,fe,5005,,", ALT.replace('"value"', '"flame"')),
+                           "alternate names the field flame that ka/PumpState does not have")
+
     def test_build_keeps_alternates_out_of_messages(self):
         self.alt()
         out = os.path.join(self.root, "meta.json")
