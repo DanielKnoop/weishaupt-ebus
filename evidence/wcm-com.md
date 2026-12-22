@@ -343,6 +343,45 @@ part (with its length, data and CRC), ACK, 4 bytes of answer, ACK and SYN, about
 | Opening a circuit page of 20–40 values | a burst of 1.3–2.7 s, or less with grouped reads | inferred; page size not known |
 | Start-up scan | up to 3 min of identification requests | documented duration |
 
+## 6. What the vendor service tool knows of a WCM-COM (from the tool's code, 2026-12-22)
+
+Read in the code of the vendor's service tool (WCM-Diagnose 5.5.19), outside the repository;
+nothing run. Method: [vendor-software-analysis.md](vendor-software-analysis.md); scan:
+[vendor-tool-bus-scan.md](vendor-tool-bus-scan.md).
+
+- **No WCM-COM in the code.** No name, type code or window of a gateway: the device types the tool
+  recognises are those of the scan record, and none of the WCM-COM's module types (section 3) has
+  a window of its own beyond the controllers it also reads.
+- **Never asked.** The scan sends `07 04` to a fixed list of slave addresses only (`f6`, `08`,
+  `18`, `38`, `78`, `f8`, `84`, `35`, `75`, `f5`, `1c`, `3c`, `7c`, `fc`, `24`, `15`); `04`, the
+  WCM-COM's slave address, is not in it, nor any other address.
+- **The "Mobile" connection is not the WCM-COM.** It is a TCP client to a fixed host name and port
+  that expects the handshake of the vendor's eBUS adapter, then the same adapter protocol as on a
+  serial line. The WCM-COM's web interface also labels its telegrams `coco`, but it is HTTP with a
+  JSON list of fields (section 3), a different framing: the shared word is a name, not a shared
+  transport. *Inferred: no code path joins the two.*
+- **Foreign traffic.** The tool's monitor decodes a short list of telegrams it did not send (the
+  `f1` broadcasts, `05 07`, `50 0a`, `50 10`, `ff 00`, `ff 02`, `07 00`, `07 fe`, `07 ff`, `fe 01`,
+  and `09 03` of registers 118 and 120, buffer top and bottom; receive dispatcher `0x645460`).
+  A WCM-COM's `50 22` reads and `50 23` writes are not among them. An existence query `07 fe` or a
+  sign of life `07 ff` from it would appear as one log line.
+- **Answers to the tool.** The vendor's adapter runs each bus transaction and returns its answer to
+  the PC (analysis record: the adapter is passive between requests); the tool does not pick
+  answers off the bus itself. So a WCM-COM's traffic between the tool's requests is not mistaken
+  for an answer. *Inferred from the protocol, the matching inside the adapter not read.*
+- **One clash.** The tool sends as master `ff` (its default PC address; `00` is offered too). A
+  WCM-COM also sends as `ff` (section 4): both on one bus collide in arbitration, as with ebusd's
+  default address.
+
+**Verdict.** A simulated WCM-COM would change nothing the tool shows: no window, no entry in the
+scan list, no decoded value. Its only effects are on the bus: the master-address clash at `ff` and
+the extra load. For the simulator this means:
+- nothing to emulate at slave `04` (the tool never asks it);
+- to show the clash and that the tool ignores the traffic: a second master sending with source `ff`
+  between the tool's requests, for example the `50 22` read `ff 75 50 22 03 70 05 00` of section 3 and a
+  `50 23` write in the 9-byte form of section 3, at the rate of section 5;
+- optionally one `07 ff` from `ff`, to see the tool's log line.
+
 ## Equipment
 
 No WCM-COM on this project's bus. Third-party installations: a WTC-60 with three circuits and a
@@ -351,7 +390,7 @@ WCM-COM is published.
 
 ## Date
 
-Manuals read and ebusd run on 2026-12-17.
+Manuals read and ebusd run on 2026-12-17; section 6 read in the tool's code on 2026-12-22.
 
 ## Not verified
 
