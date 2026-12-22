@@ -555,6 +555,8 @@ messages, plus five circuits added to h021, h022, h023 and h025; all read only a
 | h434 | `LegionellaStartTime` (P607) | 65012 | fs1–fs3 | 88 = 22:00, single at `75`/`f5`, grouped at `35` |
 | h435 | `Presence` | 109 | fs1–fs3 | 0, grouped |
 
+Owner, 2026-12-22: h435 kept (third-party trace of the vendor app as its only meaning source). Batch 6 waits for the vendor code pass, to ship with it as 4.1.0.
+
 Extended: h021 (65019) and h022 (12) to em2; h023 (register 1) to fs2; h025 (315) to fs1 and fs2.
 
 Notes. Only the boilers' reads, 65019 at `51` and 65012 at `75`/`f5` are the message's own request;
