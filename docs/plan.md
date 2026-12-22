@@ -557,6 +557,19 @@ messages, plus five circuits added to h021, h022, h023 and h025; all read only a
 
 Owner, 2026-12-22: h435 kept (third-party trace of the vendor app as its only meaning source). Batch 6 waits for the vendor code pass, to ship with it as 4.1.0.
 
+### Vendor-tool code pass (2026-12-22, workbench `main`, local)
+
+Catalogue re-marked against 4.0.0 ([vendor-tool-window-catalogue-2026-12-22.md](../evidence/vendor-tool-window-catalogue-2026-12-22.md)):
+at this installation's addresses 1 048 fields, 743 defined (721 in 3.8.0), 38 hypotheses in 4.0.0, 9 more
+in batch 6, 25 with a value on record but not defined, 142 with no answer (84 of them the system
+manager's DHW and circulation programmes, 34 the boiler's Manufacturer tab). Write paths of every
+window ([vendor-tool-write-paths.md](../evidence/vendor-tool-write-paths.md)): boiler writes are `50 01`
+to the automat's master address. The tool's code knows no WCM-COM ([wcm-com.md](../evidence/wcm-com.md),
+section "from the tool's code"). Next: the simulator campaign
+[vendor-tool-simulator-campaign-2026-12.md](vendor-tool-simulator-campaign-2026-12.md) (about 70 min of
+owner time, on the desktop simulator session), then a batch from the next candidates (register 14 at
+`35`/`f5`, 645 at `35`, 83/100/645 at `52`). Batch 6 is on the local `weishaupt` (`14066bd`, not pushed).
+
 Extended: h021 (65019) and h022 (12) to em2; h023 (register 1) to fs2; h025 (315) to fs1 and fs2.
 
 Notes. Only the boilers' reads, 65019 at `51` and 65012 at `75`/`f5` are the message's own request;
