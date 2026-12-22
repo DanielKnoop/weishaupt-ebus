@@ -775,11 +775,11 @@ agree), and an offer of 17 more boiler registers under MIT. Workbench:
 [wtc-ob-18b-owner-reads.md](../evidence/wtc-ob-18b-owner-reads.md), two `SupplyTemp` fixtures in
 `fixtures.toml`. **No definition added** (rule 3: no answers or panel values for the offered
 registers; flame, valves and phase duplicate bits of `Status`, the counters would be a second path to
-`OperatingStatistics`, `94 1d 0c` duplicates `SupplyTemp`). Reply posted 2026-12-22 (comment 7945681484, owner's yes). Open: Contributors entry (`README.md`,
-`docs/release-readme.md`) with the next release, promised and agreed;
+`OperatingStatistics`, `94 1d 0c` duplicates `SupplyTemp`). Reply posted 2026-12-22 (comment 7945681484, owner's yes). Contributors entry added 2026-12-22 (`README.md`, `docs/release-readme.md`; ships with the next
+release). Open:
 his answers to the five panel-paired reads, then decide on the counter pairs (`8c 7c 0c` ...) and
 on a read of the oil counter (`36 d0 0e` / `6a d1 0e`), the only one with no counterpart today;
-owner's ruling 2026-12-22: the WCM-COM register list is a vendor source for a hypothesis (the `kind` for it to be settled in `scripts/hypotheses.py`; an answer is still required); a bench profile for his installation only if he sends a full report (the scan lines are in the
+owner's ruling 2026-12-22: the WCM-COM register list is a vendor source for a hypothesis, of kind `vendor-memory-map` (`docs/test-channel.md`; no new kind, the metadata contract unchanged; an answer is still required); a bench profile for his installation only if he sends a full report (the scan lines are in the
 record).
 
 ### WTC 15-A findings (2026-12-18) — released as 3.7.0

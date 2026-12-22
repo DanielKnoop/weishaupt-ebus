@@ -37,7 +37,9 @@ A hypothesis is a message that
   1640, which the tool reads only after writing a selector (`scripts/hypotheses.py`,
   `NEEDS_WRITE`);
 - names its **source**: the vendor tool's code or forms (`vendor-tool`), the tool on the
-  simulated bus (`simulator`), or the vendor's memory map (`vendor-memory-map`). A bus read
+  simulated bus (`simulator`), or the vendor's memory map (`vendor-memory-map`; it also
+  covers the vendor's register lists, such as the one of the WCM-COM gateway in
+  `evidence/wcm-com.md`, ruled a vendor source on 2026-12-22). A bus read
   of this project (`bus-read`), a manual page (`manual`) or an installation report (`report`)
   supports a hypothesis but is not enough on its own;
 - is **not established otherwise**: a message an evidence record already establishes goes to

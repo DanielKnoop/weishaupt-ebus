@@ -979,6 +979,10 @@ reviews from their own installations; what they provided is marked as third-part
   ([issue 635](https://github.com/john30/ebusd-configuration/issues/635)), compared with the
   vendor's RAM map and with the first 2422 file, which the identification of the WRSol 2.40
   file rests on.
+- [B-o-r-i-s-M](https://github.com/B-o-r-i-s-M): the scan answers of an oil boiler WTC-OB 18-B
+  (automat software 05.10, the second software on record for the WTC-OB file) and its flow
+  temperature read against the panel's i30, compared with these definitions
+  ([issue 2](https://github.com/B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant/issues/2)).
 
 ## Checked with
 
