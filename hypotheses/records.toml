@@ -3633,7 +3633,7 @@ sources = [
 expect = { range = [0.0, 24.0], unit = "h", note = "a time of day in quarter hours", read_here = "88 quarter hours = 22:00 on 35; 88 quarter hours = 22:00 on 75; 88 quarter hours = 22:00 on f5" }
 compare = { what = "the legionella start time P607 on the room unit", level = "installer", menu = "room unit, installer level", code = "P607" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "the display of P607 beside a reading settles it; 22:00 on the three test units" }
-note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. The factory value of the system manager's P581 is 22:00 (evidence vendor-codes); the manual's factory value of the room unit's P607 was not checked here, and a page of the manuals that gives 20:00 is not on record in this workbench."
+note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. The factory value of the system manager's P581 is 22:00 (evidence vendor-codes); the installation manual of the WCM-FS 2.0 with WCM-EM 2.1 (document 83277504, 2012-10, French) gives the room unit's P607 a factory value of 22:00 in its parameter description (page 92: 22:00, 00:00 to 23:45) and in three of its four factory tables (pages 41, 42, 100); one table (page 39, the second heating circuit's settings) prints 20:00, read here as a misprint. 88 (22:00) on the three test units agrees with the description."
 
 [[hypothesis]]
 id = "h435"

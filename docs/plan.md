@@ -176,8 +176,9 @@ every other record quotes the grouped request, the register's place in it and it
 weakest source of the batch. 2578 and the module reads of 303, 304, 14 and 2560 are read at the
 unit by the tool; the units answer no value and the modules answer. No fixture (a hypothesis has
 none). Not in the batch (rulings stand): second paths to established messages, boiler registers
-above 1023, 5105 / 5107, ga306 RAM, the 03.06 P-values, `ka` 271 / 277 / 2588. The manual page
-that gives 20:00 for P607 is not on record here.
+above 1023, 5105 / 5107, ga306 RAM, the 03.06 P-values, `ka` 271 / 277 / 2588. P607: the WCM-FS 2.0 manual
+(83277504, 2012-10) gives 22:00 in the parameter's description (p. 92) and three factory tables; one
+table (p. 39) prints 20:00, a misprint (checked 2026-12-22, record h434).
 
 ### Unused ebus-typespec decorators (2026-12-21; fork `weishaupt-4.0` and branch `bi0-3-pin`, workbench branch `decorators-audit`, library branch `bi0-3-type`, local, not pushed)
 
