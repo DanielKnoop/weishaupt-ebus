@@ -22,7 +22,7 @@ Third-party data, read only; nothing was sent to this bus from here.
 
 **Compared with a panel: nothing.** No display value of the boiler or the room unit was given
 with the report. Every value below is what the user's ebusd decoded; the questions that would
-settle them are at the end.
+settle them are at the end. (Still true after the second report of 2026-12-22.)
 
 ## Reads
 
@@ -172,15 +172,113 @@ off): EEPROM `0x1b`, `0x27`,
 `0x33`, `0x3f` of `08` (P42, P43 and the parameter block), display slots `14` (P20), `1e`
 (P30) and `9f` (flue gas) of `08`, and `09 02` at `0x0011` of `35` and `75`.
 
+## Second report, 2026-12-22, and the owner's answer on the room unit
+
+**What**: a second pair of files (installation report, list version 2, and config-entry diagnostics)
+attached to comment 7950556818 of `aghulas/weishaupt-ebus#9` (2026-12-22, 12:18 UTC, same user),
+made at 11:07 UTC the same day with bridge 0.5.2, add-on 0.7.1, ha-weishaupt 2.7.0, definitions
+4.0.0 (stable set), ebusd 26.1.weishaupt.3 (run-time checksum present), writes off, raw reads still
+off. Third-party data, read only.
+
+**Same as 2026-12-18**: the six devices and every identification answer byte for byte (`08`
+`0a5057110012a105205103`, `35` and `75` `0a5057020018002730ffff`, `51` `0a5057030008007203ffff`,
+`f6` `0a5057575354a105205103`); the same nine requests not sent (raw reads); no device without a
+definition, no mismatch with the metadata; circuits `ob`, `fs1`, `fs2`, `em2`, broadcast; the same
+static values (slopes 13.5 / 14.0, circuit types Universal / Radiator60, boost 2.0 / 8.0, flow
+maximum 60.0 on `fs1`, `fs2` and `51`, minimum 8.0, `fs1` and `fs2` read the same programs and room
+setpoints). Nothing is absent, unavailable or out of range on circuit 1: all 168 `fs1` readings
+are present, against 164 on `fs2` (`fs1` alone has `RoomSensorConfig` InternalRoomSensor,
+`BuildingConstruction` Light, `SystemWeekday`, `ErrorStatus`: the `fs1` file defines four messages
+the `fs2` file does not, as on the test installation).
+
+**Changed since the first report** (live values only; the reads below are not bytes of this
+record's table, which stays the 2026-12-18 report):
+
+| Reading | 2026-12-18 | 2026-12-22 | Bytes of the new report |
+|---|---|---|---|
+| outside temperature (`08` i33) | 11.0 | -3.0 | `e2ff` |
+| `fs1` / `fs2` room temperature | 18.5 | 18.2 | `b600` |
+| `fs2` flow setpoint / heat demand | 48.6 / 56.6 | 60.0 / 68.0 | boiler `HeatDemandTemp` `a802` = 68.0 |
+| `fs1` flow setpoint / heat demand | 60.0 / 60.0 | 60.0 / 60.0 | held at the flow maximum |
+| module `51` flow / setpoint | 36.1 (report read 45.8) / 48.0 | 44.1 (report read 56.2) / 60.0 | `3202` / `5802` |
+| boiler `OperatingStatistics1` | service 903, oil 5 109 l, burner 3 661 h | 928, 5 144, 3 686 | |
+| boiler `OperatingStatistics2` | starts 61 586, mains 19 706 h | 62 066, 19 800 | |
+
+Heat demand still fits flow setpoint plus boost on circuit 2 (60.0 + 8.0 = 68.0, 48.6 + 8.0 = 56.6),
+and the boiler's heat demand is the higher of the two circuits each time. The service counter and
+the burner hours rose by the same 25 h: they count in step, as read on 12-18.
+
+**Fault history**: the pointer moved from 7 to 8 and slot 8, F21 on 12-18, now holds **W81**
+(a warning, phase BurnerOff, 0 kW, outside temperature 1 °C, starts since the previous fault shown
+as `-`). W81 is, by manual 83314005 (wtc-ob-fault-codes.md, code 108 group), "no communication with
+room unit WCM-FS#1": the oil automat lost the room unit once between the two reports. The other 15
+slots are unchanged, so the panel's fault 1 is now W81 (entry 8), fault 2 W22 (entry 7), fault 3
+F43 (entry 6). It is the only new event; `FaultCounters12` still 0;0;0.
+
+### One room unit, two circuits (his answer to question 3)
+
+He has one room unit and one heating circuit (radiators), and the room unit shows two heating
+circuits; he reads the first as the boiler's own circuit, before the mixer. What the two reports show:
+
+- **One physical unit, two addresses.** `35` and `75` answer the scan with identical bytes, and
+  everything the room unit keeps once (weekly programs, room setpoints, holiday dates, hot-water
+  setpoints, clock, last error) reads the same at both: the store shared by the two addresses of
+  one WCM-FS, as on the test installation (room-units-shared-store.md, sections 3 and 5). What is
+  per circuit differs: slope, circuit type, control variation, boost.
+- **`35` is circuit 1, `75` circuit 2 with module `51`.** On the 12-18 report the module's flow
+  setpoint (48.0) followed circuit 2's (48.6) and not circuit 1's (60.0); on 12-22 all three read
+  60.0 (outside -3.0, circuit 2 reaches the flow maximum). The module's own flow temperature is a
+  real, moving value (36.1 then 44.1) below the boiler's flow (45 then 64) as a mixed circuit
+  gives. This is the test installation's
+  layout: `75` drives heating circuit 2 through module `51`, which is the mixed circuit.
+- **Circuit 1 is the boiler's own (unmixed) circuit**, which is what he guessed: no module
+  answers for it (none at an address of its own). It is configured as it comes (type Universal, boost 2.0, room influence on: control
+  variation OutsideAndRoom with the internal room sensor), its flow setpoint sits at the maximum
+  60.0 because the room is 4 K below its setpoint.
+- **Not settled by the reports: which circuit his radiators hang on.** The mixed circuit (2) is
+  the one configured as radiators (Radiator60, slope 14, no room influence) and has a real mixer
+  module, so his radiator circuit is most probably circuit 2; circuit 1 may then be unused, or
+  also in use. Whether the boiler's own circuit feeds anything is for him to say (a pump that runs
+  or a pipe that is warm).
+
+**For the definitions**: nothing is wrong. Both circuits are real on the bus (one WCM-FS
+keeps two circuits, as on the test installation), no value of circuit 1 is read from the wrong address or
+shown as unavailable, and the `fs1`-only messages are definition asymmetries already on record.
+**For the companion** (to the coordination session): the devices are named "Room unit 1" and
+"Room unit 2" (`room1`, `room2` in its metadata and translations); on a bus with one WCM-FS this
+reads as two units, which is how he read it. A name like "Room unit, heating circuit 1/2" would
+match what the bus has. The bridge has no way to tell the circuit that nothing is connected to
+from one in use.
+
+### Experimental reads (hypotheses), no panel value yet
+
+The 2026-12-22 report carries the first run of the experimental reads on this installation (17 of
+the 257 hypotheses read and answered; the `Fb*` feedback registers h300 to h419 were not read, no
+answer). The answers (`hypotheses/test-channel.toml` keys; panel value `?` for all, so none is
+compared and none is promoted): h002 `em2/RoomThermostatFunction` at `51` `020a00` = 1.0 (the
+claim expects 0 to 4); h003 `fs1`/`fs2` `InputH1Function` `020000` = 0 on both, as the claim's
+"read here"; h004 WTCDelay `021e00` = 30; h005 ScreedDryingFunction `020000` = off; h014
+SolarSetpointReduction `020000`; h015 RoomInfluenceP `020500` = 5; h016 Adaptation `020000` = off;
+h017 OutsideSensorCorrection `020000` = 0.0; h018 PumpSpeedVariant `020000`; h019 and h020
+MixerOpening / MixerClosing `020000` = off; h023 `fs1` ErrorStatus `020000` = 0; h024
+SwitchOnAdvance `020f00` = 3.0 on both. All are answers of the right length and inside the claims'
+ranges; nothing here contradicts a claim, nothing confirms one. They are the first answers of an
+installation other than the test installation for these registers.
+
 ## Questions for the owner of the installation
 
-Panel values to note, burner off, then compare (prediction from the decoded values):
+Answered by the reports (comment 7950556818): question 3, one room unit for two circuits (above).
+Still open, panel values to note, burner off, then compare (prediction from the decoded values of
+2026-12-22):
 
-1. Info values: i19 = 1.7 bar, i40 / i41 = 61 / 586, i42 / i43 = 3 / 661, i45 = 90,
-   i46 / i47 = 5 / 109, i48 = 2 (or 0, if it is the failed ignitions).
-2. Fault memory: fault 1 = W22 (load 17.5 kW, i14 = 14 s, flow 26, flue gas 24, outside 7, hot
-   water 30 °C), fault 2 = F43 (flow 31, flue gas 22, hot water 30 °C).
-3. One room unit or two: which display shows circuit 1 and circuit 2, and its software.
+1. Info values: i19 = 1.7 bar, i40 / i41 = 62 / 066, i42 / i43 = 3 / 686, i45 = 93 (928 h in tens; 92 if truncated),
+   i46 / i47 = 5 / 144, i48 = 2 (or 0, if it is the failed ignitions).
+2. Fault memory: fault 1 = **W81** (new since 12-18: "no communication with room unit WCM-FS#1"),
+   fault 2 = W22 (load 17.5 kW, i14 = 14 s, flow 26, flue gas 24, outside 7, hot water 30 °C),
+   fault 3 = F43 (flow 31, flue gas 22, hot water 30 °C). Did anything touch the room unit
+   (power, cable, battery or reset) around the time of W81?
+3. Which circuit's radiators heat the house, and does the boiler's own circuit (circuit 1) feed
+   anything.
 
 ## Not verified
 
