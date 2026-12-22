@@ -8,7 +8,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-from _helpers import ROOT, SCHEMAS, SCRIPTS, load_module
+from _helpers import SCHEMAS, load_module
 
 
 md = load_module("metadata", "metadata.py")
@@ -16,8 +16,8 @@ fx = load_module("fixtures", "fixtures.py")
 i18n = load_module("i18n_keys", "i18n-keys.py")
 val = load_module("validate_schema", "validate-schema.py")
 rn = load_module("render_notice", "render-notice.py")
-rs = load_module("register_survey", "register-survey.py")
-sc = load_module("survey_crosscheck", "survey-crosscheck.py")
+rs = load_module("register_survey", "tools/register-survey.py")
+sc = load_module("survey_crosscheck", "tools/survey-crosscheck.py")
 
 
 CSV_KA = """type,circuit,level,name,comment,qq,zz,pbsb,id,*name,part,type,divisor/values,range,unit,comment

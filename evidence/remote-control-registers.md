@@ -82,7 +82,7 @@ third-party record gives for the `26xx` units, below, "Not verified"), named `Fb
 room-unit message's name with `Fb` in front), read only, at the ebusd level `NOT_YET_CONFIRMED`,
 so that only a client granted that level sees it. `09 02` is another ID than the public `50 22`
 read of the same register, so ebusd keeps both. One record per register in
-[hypotheses/test-channel.toml](../hypotheses/test-channel.toml), batch 5, `h300` to `h419`, each
+[hypotheses/records.toml](../hypotheses/records.toml), batch 5, `h300` to `h419`, each
 for `fs1` and `fs2`; each says that no answer of a remote control is on record.
 
 **Left out**, with the reason:

@@ -71,17 +71,17 @@ check fails (exit 1) when
     outside, room and computed, has a key that is not an input, or an input that is not a
     published message of one field;
   - an entry carries status "hypothesis" and names no open record of
-    hypotheses/test-channel.toml, or the message is written, passive, or a register the vendor
+    hypotheses/records.toml, or the message is written, passive, or a register the vendor
     tool reads only after a write, or a line of
     its message lacks the ebusd level NOT_YET_CONFIRMED; a line carries NOT_YET_CONFIRMED and
     its message is no hypothesis, or a level other than install, NOT_YET_CONFIRMED and service,
     or install on a read or passive line, or on the write line of a setting whose risk class is
-    not regulation (scripts/hypotheses.py, docs/test-channel.md). Only a hypothesis entry may have
+    not regulation (scripts/hypotheses.py, docs/hypotheses.md). Only a hypothesis entry may have
     no evidence;
   - the level service sits on a message whose entry has no `alternate`, or an entry with
     `alternate` is not read only, is a hypothesis, lacks the level on a line, or names a twin that
     is no established public read of the same circuit with evidence, or a field the twin does not
-    have (docs/test-channel.md, "Alternate paths"). The build publishes such messages under the
+    have (docs/hypotheses.md, "Alternate paths"). The build publishes such messages under the
     top-level key `alternates`, never under `messages`.
 
 The polling class of a message is the one a record establishes (`poll` on its entry); failing
@@ -99,17 +99,17 @@ import tomllib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hypotheses as hy  # noqa: E402
-from meta.codes import (  # noqa: E402
+from meta.codes import (  # noqa: E402, F401
     CODE_LIST_KEYS, CODE_LIST_USE_KEYS, CURVE_FORMULA_KEYS, CURVE_INPUTS_OPTIONAL,
     CURVE_INPUTS_REQUIRED, VENDOR_CODE_KEYS, VENDOR_OPEN,
     code_lists as _code_lists, curves as _curves, is_number, names_all,
     record_text as _record_text, vendor_codes as _vendor_codes,
 )
-from meta.csv_tree import (  # noqa: E402
+from meta.csv_tree import (  # noqa: E402, F401
     RANGE_RE, is_carrier, num, own_files as _own_files, read_tree as _read_tree,
     strip_condition, subset_files,
 )
-from meta.shared import (  # noqa: E402
+from meta.shared import (  # noqa: E402, F401
     register_of, shared_names, shared_stores as _shared_stores,
 )
 

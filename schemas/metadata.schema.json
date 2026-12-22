@@ -32,7 +32,7 @@
         "loaded_by_ebusd": { "type": ["integer", "null"], "minimum": 1 },
         "sidecar_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "channel": {
-          "description": "Test channel only: \"test\" on a pre-release of the branch weishaupt-test, whose messages may carry hypotheses (docs/test-channel.md). Absent on a stable release.",
+          "description": "Test channel only: \"test\" on a pre-release of the branch weishaupt-test, whose messages may carry hypotheses (docs/hypotheses.md). Absent on a stable release.",
           "const": "test"
         }
       }
@@ -476,7 +476,7 @@
       ]
     },
     "hypothesis": {
-      "description": "Test channel only: the record of hypotheses/test-channel.toml of the workbench, as a release publishes it (docs/test-channel.md).",
+      "description": "Test channel only: the record of hypotheses/records.toml of the workbench, as a release publishes it (docs/hypotheses.md).",
       "type": "object",
       "required": ["id", "claim", "expect", "compare", "targets", "sources"],
       "oneOf": [{ "required": ["register"] }, { "required": ["memory"] }],

@@ -330,7 +330,7 @@ seen at the other two (a write, rule 7: the operator's), or the wiring.
   on 42 of 42 slots. Defining them again at `15` would be a copy of the same messages.
   *Defined 2026-12-22 at `15`* (owner's decision) as alternate paths at the ebusd level
   `service`, read only, twins in `em1`: `ka/DHWProgram…`, `ka/CircProgram…`
-  ([test-channel.md](../docs/test-channel.md), "Alternate paths"); `em1` stays the public path
+  ([hypotheses.md](../docs/hypotheses.md), "Alternate paths"); `em1` stays the public path
   and the one written. `f6` stays undefined.
 - **Selector `12 01`**: one value of its list is proven (11); a read-only number with one
   known value is left out until a second value is seen. *Defined 2026-11-27* on the room units and the modules as

@@ -93,7 +93,7 @@ stays out (a level covers a message, and there is no twin form for memory).
 
 | What | Where |
 |---|---|
-| The records | `hypotheses/test-channel.toml` of this repository |
+| The records | `hypotheses/records.toml` of this repository |
 | The definitions | branch `weishaupt` of the configuration fork |
 | Templates | `src/wolf/hypotheses_inc.tsp` |
 | Messages | in the circuit file of their address, in a block at the start of the namespace (a second file at one address would break the scan selection), each with `@auth("NOT_YET_CONFIRMED")`; the remote controls WCM-FB (batch 5) add a condition: their hypotheses `Fb<name>` follow in the room-unit files `35.w.fs1` / `75.w.fs2`, each with `@condition(Id.Id.hw, "0")` (available only where the scan answer gives hardware `0000`, so an FS 2.0 room unit, `ff ff`, does not list them; up to 4.0.0-rc.3 a file of their own keyed `HW0000`), read with the service `09 02` (another ID than the public `50 22` read of the same register) |
@@ -104,7 +104,7 @@ that a user of plain ebusd who grants the level sees it too; its value labels ar
 
 ## The record
 
-One `[[hypothesis]]` per hypothesis in `hypotheses/test-channel.toml`:
+One `[[hypothesis]]` per hypothesis in `hypotheses/records.toml`:
 
 | Key | Content |
 |---|---|

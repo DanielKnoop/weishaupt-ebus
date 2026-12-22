@@ -478,7 +478,7 @@ def scan_miss_retryable(bad):
 
 
 # The ebusd user levels the check runs grant (--accesslevel): service, the level of the alternate
-# paths (docs/test-channel.md), whose fixtures the reads cover. Not NOT_YET_CONFIRMED (no fixture)
+# paths (docs/hypotheses.md), whose fixtures the reads cover. Not NOT_YET_CONFIRMED (no fixture)
 # nor install (write lines, not read here); `find -l *` sees every level anyway.
 READ_LEVELS = "service"
 

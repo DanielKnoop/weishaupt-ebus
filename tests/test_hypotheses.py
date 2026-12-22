@@ -1,5 +1,5 @@
 """Unit tests for the hypotheses and the ebusd levels (scripts/hypotheses.py, scripts/metadata.py,
-schemas/metadata.schema.json, docs/test-channel.md).
+schemas/metadata.schema.json, docs/hypotheses.md).
 
 Run with:
   python3 -m unittest discover -s tests -v
@@ -364,7 +364,7 @@ ALT = '{ message = "PumpState", field = "value", part = "whole" }'
 
 
 class TestAlternates(unittest.TestCase):
-    """The level service on an alternate path (docs/test-channel.md, "Alternate paths")."""
+    """The level service on an alternate path (docs/hypotheses.md, "Alternate paths")."""
     setUp = TestHypotheses.setUp
     tearDown = TestHypotheses.tearDown
     write = TestHypotheses.write
@@ -481,7 +481,7 @@ source = "manual p. 1"
 
 
 # A grouped 50 22 read of two registers (check byte 0c over 7c 0c 7d 0c), and the proven single
-# reads of each (owner, 2026-12-22: a register hypothesis may lean on them, docs/test-channel.md).
+# reads of each (owner, 2026-12-22: a register hypothesis may lean on them, docs/hypotheses.md).
 CSV_PAIR = ("r,ka,,StartsLow,starts below 1000,,15,5022,8c7c0c,value,,UIN,,,,low\n"
             "r,ka,service,StartsHigh,starts in thousands,,15,5022,d07d0c,value,,UIN,,,,high\n"
             "r,ka,NOT_YET_CONFIRMED,StartsPair,starts in one read; hypothesis,,15,5022,0c7c0c7d0c,"

@@ -48,7 +48,7 @@ def _parse_tables(text):
             if headers is None:
                 headers = cells
             elif len(cells) == len(headers):
-                yield section, dict(zip(headers, cells))
+                yield section, dict(zip(headers, cells, strict=True))
         elif line:
             headers = None
 

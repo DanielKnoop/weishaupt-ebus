@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
-from _helpers import ROOT, SCHEMAS, SCRIPTS, load_module
+from _helpers import SCHEMAS, load_module
 
 
 md = load_module("metadata", "metadata.py")

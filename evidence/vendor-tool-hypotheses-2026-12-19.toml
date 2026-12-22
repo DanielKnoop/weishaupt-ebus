@@ -9,7 +9,7 @@
 # compare it with. Read only (rule 7): no record asks for a write.
 #
 # A candidate catalogue, not the test channel's own file. The format of the test channel
-# (docs/test-channel.md, hypotheses/test-channel.toml) takes a record only with a read-only
+# (docs/hypotheses.md, hypotheses/records.toml) takes a record only with a read-only
 # message on the fork branch that carries it, one 09 02 / 50 22 register per record, and no
 # memory bytes; a batch of these candidates is converted when its messages are written
 # (item -> register, expected -> expect, compare_with -> compare, device/address -> circuits

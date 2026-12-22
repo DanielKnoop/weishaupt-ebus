@@ -95,7 +95,7 @@ Owner, 2026-12-22: h435 kept (third-party trace of the vendor app as its only me
 
 Owner's decision 2026-12-22: keep both paths to the oil automat's counters, the EEPROM reads
 `OperatingStatistics1` / `2` (public, unchanged) and the counter registers, the latter hidden
-behind a level. New rule ([test-channel.md](test-channel.md), "Alternate paths"; AGENTS.md rule
+behind a level. New rule ([hypotheses.md](hypotheses.md), "Alternate paths"; AGENTS.md rule
 3): a proven, read-only second path to a public value carries the ebusd level `service` on every
 line and names its twin in the sidecar (`alternate = { message, field, part }`). `service` is an
 upstream name (Vaillant: service-technician reads and writes); here it has the narrower meaning.
@@ -119,7 +119,7 @@ automat answers, with the address list the WCM devices answered in the register 
 `09 02` form of four bytes is untested and not defined. Rule change: a record with `registers`
 may lean on proven single reads of each register (`unread` with a list) instead of an answer on
 record, and then needs no primary source; the oil pair cites the WCM-COM list, starts and hours
-state they have none ([test-channel.md](test-channel.md), batch 7). Settled by one raw read of a
+state they have none ([hypotheses.md](hypotheses.md), batch 7). Settled by one raw read of a
 grouped request on a WTC-OB. Support for the form on WCM devices (not a boiler automat): the
 room units answer grouped reads of three or four slot registers with the bytes of the single
 reads ([room-units-programs.md](../evidence/room-units-programs.md), item 5), cited in the records.
@@ -245,7 +245,7 @@ catalogue and the code: [hypotheses](../evidence/vendor-tool-hypotheses-2026-12-
 records for the test channel) and [report](../evidence/vendor-tool-hypotheses-2026-12-19.md).
 177 items from the catalogue, 46 filled by code reading (older automats' boiler RAM, `f6` XRAM,
 R5 `F_CODE` and its constants block); five open questions. The format of the records waits for
-`docs/test-channel.md`.
+`docs/hypotheses.md`.
 
 
 ### Third WTC-OB owner: scan, i30 reads and register offer (2026-12-22)
@@ -261,7 +261,7 @@ registers; flame, valves and phase duplicate bits of `Status`, the counters woul
 release). Open:
 his answers to the five panel-paired reads (answered 2026-12-22; the counter registers are
 alternate paths at the level `service` since, see "Alternate paths" above);
-owner's ruling 2026-12-22: the WCM-COM register list is a vendor source for a hypothesis, of kind `vendor-memory-map` (`docs/test-channel.md`; no new kind, the metadata contract unchanged; an answer is still required); a bench profile for his installation only if he sends a full report (the scan lines are in the
+owner's ruling 2026-12-22: the WCM-COM register list is a vendor source for a hypothesis, of kind `vendor-memory-map` (`docs/hypotheses.md`; no new kind, the metadata contract unchanged; an answer is still required); a bench profile for his installation only if he sends a full report (the scan lines are in the
 record).
 
 

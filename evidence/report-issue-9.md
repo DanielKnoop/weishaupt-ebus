@@ -254,7 +254,7 @@ from one in use.
 
 The 2026-12-22 report carries the first run of the experimental reads on this installation (17 of
 the 257 hypotheses read and answered; the `Fb*` feedback registers h300 to h419 were not read, no
-answer). The answers (`hypotheses/test-channel.toml` keys; panel value `?` for all, so none is
+answer). The answers (`hypotheses/records.toml` keys; panel value `?` for all, so none is
 compared and none is promoted): h002 `em2/RoomThermostatFunction` at `51` `020a00` = 1.0 (the
 claim expects 0 to 4); h003 `fs1`/`fs2` `InputH1Function` `020000` = 0 on both, as the claim's
 "read here"; h004 WTCDelay `021e00` = 30; h005 ScreedDryingFunction `020000` = off; h014

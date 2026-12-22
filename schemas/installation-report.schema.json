@@ -67,7 +67,7 @@
       "additionalProperties": false
     },
     "hypotheses": {
-      "description": "Bridge on the test channel of the definitions (docs/test-channel.md): each hypothesis message of a circuit ebusd loaded, read once through its definition (read -f, never hex) after the list. Absent on the stable channel.",
+      "description": "Bridge on the test channel of the definitions (docs/hypotheses.md): each hypothesis message of a circuit ebusd loaded, read once through its definition (read -f, never hex) after the list. Absent on the stable channel.",
       "type": "object",
       "required": ["channel", "label", "read", "entries"],
       "properties": {

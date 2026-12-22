@@ -34,7 +34,7 @@ check fails (exit 1) when a reading
     before it give (evidence/bc-parameter-block-check-byte.md);
   - carries `error` (ebusd refuses the telegram with the definitions as they are, a known
     defect) and ebusd decodes it, or refuses it for another reason;
-  - names a message whose sidecar entry is a hypothesis of the test channel (docs/test-channel.md);
+  - names a message whose sidecar entry is a hypothesis of the test channel (docs/hypotheses.md);
   - carries `without` (circuits of lot files the installation of the capture does not have,
     such as ["ka"] for a boiler without a system manager) naming a circuit no lot file has, or
     its own circuit. Those files are left out when ebusd decodes the reading;
@@ -743,7 +743,7 @@ def main():
         if sbad:
             sys.exit(f"{opt['sidecar'][0]}: {len(sbad)} problems, run scripts/metadata.py check")
         # A fixture is an established reading: none on a message whose meaning is a hypothesis
-        # (test channel, docs/test-channel.md). Promotion adds the reading with its record.
+        # (test channel, docs/hypotheses.md). Promotion adds the reading with its record.
         hyp = sorted({it["key"] for it in items if resolved.get(it["key"], {}).get("e", {}).get("status") == "hypothesis"})
         if hyp:
             print(f"{name}: FAIL, readings of hypotheses (promote them first): {', '.join(hyp)}")

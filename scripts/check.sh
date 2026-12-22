@@ -43,11 +43,11 @@
 # scripts/integrate.sh) makes a missing file a failure.
 #
 # Hypotheses (step 7, same condition): a sidecar entry may be a hypothesis of
-# hypotheses/test-channel.toml only when every line of its message carries the ebusd level
+# hypotheses/records.toml only when every line of its message carries the ebusd level
 # NOT_YET_CONFIRMED, and a line with that level only on such an entry; the level install only on
 # a write line of a setting of risk class regulation; the level service only on every line of an
 # alternate path, a read-only message whose entry names its public twin (`alternate`)
-# (scripts/hypotheses.py, docs/test-channel.md). The records are always checked.
+# (scripts/hypotheses.py, docs/hypotheses.md). The records are always checked.
 #
 # Plain load (step 5, local only): every set of lot files a scan loads together is loaded without
 # --checkconfig, which skips ebusd's duplicate check (scripts/fixtures.py load).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hypotheses of the test channel (docs/test-channel.md): their records, and the gate that keeps
+"""Hypotheses of the test channel (docs/hypotheses.md): their records, and the gate that keeps
 them off the stable channel.
 
   scripts/hypotheses.py check [<hypotheses.toml>]     the records alone (structure, sources)
@@ -12,7 +12,7 @@ the ebusd user level NOT_YET_CONFIRMED, hidden from every client not granted tha
 the transition release, the first stable one with the levels, on the test channel: the branch
 `weishaupt-test` of the fork, released as a GitHub pre-release `weishaupt-<version>-test.<n>`).
 
-The records live in hypotheses/test-channel.toml of this repository; a sidecar entry of the test
+The records live in hypotheses/records.toml of this repository; a sidecar entry of the test
 branch names one by `hypothesis = "<id>"` and carries `status = "hypothesis"`. scripts/metadata.py
 uses this module:
 
@@ -31,12 +31,12 @@ uses this module:
     hypothesis message must carry NOT_YET_CONFIRMED, so that only a client granted that level
     sees it (AGENTS.md rule 3);
   - the level install sits only on the write line of a setting of risk class regulation;
-  - the level service marks an alternate path (docs/test-channel.md,
+  - the level service marks an alternate path (docs/hypotheses.md,
     "Alternate paths"): a proven read-only message that reads, by another request, a value a
     public message already reads. It sits on every line of a message whose sidecar entry names
     that public message and its field (`alternate`), and only there.
 
-HYPOTHESES_FILE  the records (default: hypotheses/test-channel.toml of the workbench)
+HYPOTHESES_FILE  the records (default: hypotheses/records.toml of the workbench)
 """
 import os
 import re
@@ -44,7 +44,7 @@ import sys
 import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_FILE = os.path.join(ROOT, "hypotheses", "test-channel.toml")
+DEFAULT_FILE = os.path.join(ROOT, "hypotheses", "records.toml")
 STATUSES = ("open", "confirmed", "refuted")
 # Where the meaning comes from. The first three are the sources a hypothesis may rest on; the
 # others only support one (the bytes a device answered, a manual page).
@@ -155,7 +155,7 @@ def record_problems(h):
     pair = "registers" in h and unread is not None
     if sources and not kinds & set(PRIMARY) and not pair:
         bad.append(f"sources: none of {', '.join(PRIMARY)}")
-    # decodes: an answer to the request on record (docs/test-channel.md); for a memory item of an
+    # decodes: an answer to the request on record (docs/hypotheses.md); for a memory item of an
     # automat no one has read, the established 50 00 read of its file stands in (owner, 2026-12-20);
     # for a grouped register read, the proven single reads of each of its registers (2026-12-22)
     if unread is not None:
@@ -252,7 +252,7 @@ def memory_of(msg):
 
 def crc8(data):
     """The check byte of a 50 22 read: CRC-8 (polynomial 0x5C) over the register addresses, the
-    first byte as start value (src/wolf/wtc_inc.tsp; scripts/register-survey.py)."""
+    first byte as start value (src/wolf/wtc_inc.tsp; scripts/tools/register-survey.py)."""
     c = data[0]
     for b in data[1:]:
         for _ in range(8):
@@ -320,7 +320,7 @@ def check_entries(side, msgs, resolved):
                 bad.append(f"{key}: a hypothesis is a read the bus answers, not a passive message")
             if any(lv != UNCONFIRMED for lv in m.get("levels", {}).values()):
                 bad.append(f"{key}: a hypothesis needs the level {UNCONFIRMED} on every line, "
-                           "so that only a client granted it sees the message (docs/test-channel.md)")
+                           "so that only a client granted it sees the message (docs/hypotheses.md)")
             if "unread" in h and isinstance(h["unread"], dict) and "registers" in h:
                 bad += [f"{key}: {b}" for b in unread_register_problems(side, msgs, c, h, hid)]
             elif "unread" in h and isinstance(h["unread"], dict):

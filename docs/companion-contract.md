@@ -654,7 +654,7 @@ later, and is not for an installation. A consumer that does not know the keys `w
 `level` ignores them: it then offers an `install` setting that its ebusd refuses unless granted
 the level.
 
-**Alternate paths** (from 4.1.0, [test-channel.md](test-channel.md), "Alternate paths"). A
+**Alternate paths** (from 4.1.0, [hypotheses.md](hypotheses.md), "Alternate paths"). A
 proven, read-only message that reads by another request a value a public message already reads or receives
 (the oil automat's counter registers beside the EEPROM statistics) is published under the
 top-level key `alternates`, keyed like `messages`, with the keys of a message plus `level`
@@ -672,7 +672,7 @@ not show it as a value of its own.
 ## Hypotheses
 
 A message whose meaning is a **hypothesis** (read only, taken from the vendor's software, not
-established; [test-channel.md](test-channel.md)) is in the stable release at level
+established; [hypotheses.md](hypotheses.md)) is in the stable release at level
 `NOT_YET_CONFIRMED`. Before the transition release (the first stable release with the levels),
 a pre-release `weishaupt-<x.y.z>-test.<n>` of the branch `weishaupt-test` could carry one without
 the level. The file has:
