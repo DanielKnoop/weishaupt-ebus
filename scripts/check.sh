@@ -68,7 +68,7 @@ LOT="${LOT_DIR:-wolf}"
 OWN="${OWN_FILES-tem/15..wrsol.* tem/fc..wrsol.*}"
 export OWN_FILES="$OWN"  # the same for scripts/metadata.py, i18n-keys.py, fixtures.py
 OUT="$ROOT/out"
-RELEASE="${EBUSD_RELEASE:-v26.1-weishaupt.2}"
+RELEASE="${EBUSD_RELEASE:-v26.1-weishaupt.3}"
 # The build that checks the standard set: a standard ebusd that rejects message IDs longer than
 # 7 bytes. The standard set must load on it (the "reads work with a standard ebusd" guarantee);
 # the long-ID composite-read carriers of the extension set are checked only with $RELEASE.

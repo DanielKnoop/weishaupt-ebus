@@ -34,7 +34,7 @@ Exit 1 when a check fails. Nothing is sent to a real bus: the adapter is simulat
 loopback interface; ebusd runs in a container that sees only it.
 
 EBUSD_STOCK_IMAGE  default john30/ebusd:v26.1
-EBUSD_FORK_BINARY  default out/ebusd-v26.1-weishaupt.2-<arch> of the workbench (as scripts/check.sh)
+EBUSD_FORK_BINARY  default out/ebusd-v26.1-weishaupt.3-<arch> of the workbench (as scripts/check.sh)
 BENCH_EARLY_SETTLE=0  no early stop of the settle (early_stop)
 """
 import argparse
@@ -61,7 +61,7 @@ ROOT = os.path.dirname(HERE)
 PROFILES = os.path.join(ROOT, "bench", "profiles")
 FIXTURES = os.path.join(ROOT, "evidence", "fixtures.toml")
 STOCK_IMAGE = os.environ.get("EBUSD_STOCK_IMAGE", "john30/ebusd:v26.1")
-FORK_RELEASE = os.environ.get("EBUSD_RELEASE", "v26.1-weishaupt.2")
+FORK_RELEASE = os.environ.get("EBUSD_RELEASE", "v26.1-weishaupt.3")
 
 LOADED = re.compile(r"read scan config file (\S+\.csv) for ID")
 CUT = re.compile(r"error reading scan config file (\S+\.csv).*?(\S+\.csv:\d+): ERR: (.*)")

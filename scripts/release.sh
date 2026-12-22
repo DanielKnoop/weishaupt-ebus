@@ -42,7 +42,7 @@ case "$VERSION" in
   *) [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version $VERSION: <x.y.z>"; exit 1; } ;;
 esac
 # --- end of the version rule ---
-EBUSD="${EBUSD_RELEASE:-v26.1-weishaupt.2}"
+EBUSD="${EBUSD_RELEASE:-v26.1-weishaupt.3}"
 NAME="weishaupt-ebusd-config-$VERSION"
 REL="$ROOT/out/release"
 LANGS="${RELEASE_LANGS-fr de nl pl it}"
