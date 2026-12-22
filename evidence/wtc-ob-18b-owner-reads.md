@@ -81,6 +81,45 @@ His reading of the pairs: remainder first and thousands second for starts and ho
 first and remainder second for the oil counter (as his table gives them; to be checked against
 the panel's i40, i41, i45 and the oil counter before any value is composed).
 
+## Panel-paired answers (comment 7952201759, 2026-12-22, 13:12 UTC)
+
+He filmed the panel scrolling the info level during a burner start and matched the frames against
+the raw log (`08 50 22 03 <id>`, answers `00 02 <lo> <hi> <crc>`); the video's timestamps are
+about 18 s off and anchored on the phase changes. Times CET.
+
+| Panel | Request ID | Time, answer data | Value |
+|---|---|---|---|
+| i10 3 → 4 (14:05:43) → 5 → 6 → 7 (14:06:06) | `85 75 01` | 14:05:05 `00 00`, 14:05:35 `03 00`, 14:05:53 `05 00`, 14:06:27 `07 00` | 0, 3, 5, 7 |
+| i32 = 1 (about 14:06:32) | `94 51 00` | 14:05:25 `00 00`, 14:05:43 `01 00`, still `01 00` at 14:07:43 | 0, 1 (in phase 4) |
+| i40 = 104 | `d0 7d 0c` | 14:06:43 `68 00` | 104 |
+| i41 = 117 | `8c 7c 0c` | 14:06:41 `75 00` | 117 |
+| i42 = 15 | `68 7f 0c` | 14:06:47 `0f 00` | 15 |
+| i43 = 251 | `34 7e 0c` | 14:06:45 `fb 00` | 251 |
+| i46 = 19 | `36 d0 0e` | 14:06:49 `13 00` | 19 |
+| i47 = 993 | `6a d1 0e` | 14:06:51 `e1 03` | 993 |
+| i45 = 950 | `0a bc 02` | 14:06:39 `b6 03` | 950 (tens of hours) |
+
+So the phase register holds the i10 numbers; starts and hours are remainder (`8c 7c 0c`,
+`34 7e 0c`) plus thousands (`d0 7d 0c`, `68 7f 0c`); the oil counter is thousands (`36 d0 0e`)
+plus remainder (`6a d1 0e`), as in his table (his comment's "first is the remainder" holds for
+starts and hours only). Also reported: the burner starts on stage 2 (`dd da 05` = 1, load
+18.0 kW) and drops to 11.5 kW.
+
+## Memory reads and other reads on software 05.10 (comment 7952570285, 13:23 UTC)
+
+With messages of `08.w.ob.HW5103` (4.0.0) added to his CSV, read once, raw bus log:
+
+| Message | Request ID | Answer data | Values |
+|---|---|---|---|
+| `OperatingStatistics1` | `52 06 03 b2 3e` | `00 00 00 05 00 20 25 19 4e 00 93 3b 00` | failed ignitions 0, flame losses 5, service counter 9504 h (i45 950), oil 19993 l (i46 19, i47 993), burner hours 15251 (i42 15, i43 251) |
+| `OperatingStatistics2` | `ae 06 03 72 4a` | `00 b5 96 01 e1 d7 00 7b 00` | burner starts 104117 (i40 104, i41 117), operating hours 55265, mains switch-ons 123 |
+| `FaultHistoryPointer` | `10 06 02 02 bc` | `00 06` | 6 |
+
+The memory layout holds on software 05.10. Also: `ReturnTemp` 28.0 °C against i36 = 28 (a few
+minutes earlier), `BurnerLoadStage1` / `2` 11.5 / 18.0 kW equal to P36 / P37 as set (no bytes
+given). The fault history decodes (almost all number 36, one 81 in PostPurge); entries 4, 5, 6
+and 1, 16 carry identical `…Values`; not checked against the panel's fault level.
+
 ## Comparison with the definitions
 
 He compared `08.w.ob.HW5103` and `35.w.fs1` of `weishaupt-4.0.0` with his CSV: the nine shared
@@ -94,7 +133,9 @@ Read by the owner on 2026-12-22 (log times above); recorded 2026-12-22.
 
 ## Not verified
 
-- Any answer of the registers of the last table; no panel value except i30.
+- Any answer of the registers `39 d9 05`, `dd da 05` (beyond the start), `61 76 01`, `8c 67 00`,
+  `70 52 00`, `2c 53 00`, `10 8a 00`.
+- The panel's fault level against the fault history; the `ReturnTemp` and burner-load bytes.
 - Whether `0x0c1d` is the register the panel's i30 reads, or `0x000d`; both agree on two boilers.
 - `0c`: what answers there, and why without data.
 - The meaning of `617601`, `8c6700`, `108a00` (his "n/a" candidates).
@@ -102,7 +143,7 @@ Read by the owner on 2026-12-22 (log times above); recorded 2026-12-22.
 ## Proposals for the owner
 
 1. Fixtures: the two answers of `28 0d 00` above, with i30 (done: `fixtures.toml`).
-2. A reply asking for raw answers of five registers with the panel value beside, not for the whole
+2. Done: answered (above). A reply asked for raw answers of five registers with the panel value beside, not for the whole
    list: `945100` (flame) and `857501` (phase, i10) across a burner start, `8c7c0c` + `d07d0c`
    and `347e0c` + `687f0c` against i40 / i41, `36d00e` + `6ad10e` against the oil counter,
    `0abc02` against i45.
