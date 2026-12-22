@@ -85,6 +85,26 @@ Write button, which C8 did not press.
 **I46 on the statistics tab** showed −19 752: the known display of the complement of EEPROM
 `0x305` (`4d 27`, 19 751) ([bc-counters.md](bc-counters.md)), reproduced from the recorded bytes.
 
+## What the screens showed (the driving session's notes)
+
+Not in the log; the operator's reading of the tool's screens, glossed.
+
+- **C2.** The refusal was one box naming the P36 relation of the guard above (OK button only).
+- **C3.** After C3b (Error history, Clear) the tool showed its data-transfer error box; after C3a
+  (Statistic, Clear) it did not. In the log the two are alike: four acknowledged `50 01` writes
+  about 2.1 s apart, no answer data, no read after either (C3a's statistics read 40 s later was the
+  operator's Read). Neither handler waits for the automat: both build the two-byte list, send it
+  once through the same routine (`0x5beb20`) and set a one-shot flag; neither reads XRAM `0x88`
+  back to see the command taken. The History Clear also blanks its grid at once. So the box is not
+  a check of the command byte. Most likely it is the send layer giving up after its repeats, but
+  why it showed after one Clear and not the other was **not found** in the code.
+- **Access violations when re-opening the boiler window.** Two boxes came when the window was
+  opened again by a fast double-click; nothing opened. This comes from how the window was opened,
+  not from the simulator; no telegram is linked to it.
+- **C7.** The outside-sensor group showed "yes (A)" throughout, as set from the automat's reply,
+  and stayed disabled. **C8.** The system manager's Configuration drop-downs were all disabled;
+  the legionella-day drop-down was set back to Monday, and no frame was sent.
+
 ## Registers the tool read that no record answers (94)
 
 The simulator answered "not available" for these; they are the list of the next read-only read on
@@ -116,7 +136,8 @@ make the read list of the next real-bus window.
 
 The simulator proves what the tool sends and refuses; no automat was written. The RAM image of the
 installer block is a seed of the simulator. Whether the vendor adapter makes the tool repeat a
-master-to-master write on a real bus is not known. C9 did not run.
+master-to-master write on a real bus is not known, nor why the data-transfer error box followed
+one Clear and not the other. C9 did not run.
 
 ## Equipment
 
