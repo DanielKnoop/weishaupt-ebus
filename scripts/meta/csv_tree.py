@@ -32,7 +32,13 @@ def own_files(tree, own):
 
 def subset_files(msgs):
     """The second files of a circuit that hold part of its messages: file -> circuit, address,
-    the names it holds and those it writes."""
+    the names it holds and those it writes. A second file is any file of the circuit but the one
+    of its first message: one that repeats messages of the first (`also`, as the WRSol's at
+    `fc`), or one with messages of its own (as the remote control WCM-FB's files beside 35.w.fs1
+    and 75.w.fs2 were until 4.0.0, which hold its hypotheses by a hardware condition). A second
+    file with every message of its circuit is not listed, nor a file that is no device file of the
+    circuit (`broadcast`, where a message of `ka` is defined). A top-level key, so that a consumer
+    of `devices` before it reads the file unchanged."""
     of, primary, files = {}, {}, {}
 
     def add(file, circuit, address, name, ids):
