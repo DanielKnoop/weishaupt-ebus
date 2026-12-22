@@ -3,9 +3,40 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## Unreleased (4.1.0, fork branch `hypotheses-4.1`)
+## Unreleased (4.1.0)
 
-Hypotheses, read only, at the level `NOT_YET_CONFIRMED` (seen only by a client granted it): 16
+4.1.0: nothing established changes and nothing is renamed or removed; every read that worked with
+4.0.0 still works, with the same names, values and access levels. New messages are hidden behind
+ebusd access levels that an installation does not grant unless its owner asks.
+
+**Alternate paths, level `service` (new).** A proven, read-only second path to a value a public
+message already reads now enters at the ebusd access level `service` on every line, naming its
+public twin (rule and checks: `docs/hypotheses.md`, "Alternate paths"). 54 messages:
+- oil boiler automat (`ob`): the counter registers of burner starts, burner hours and oil
+  consumption (thousands and remainder, one message each: the counter is their sum) and the time
+  since service, twins `OperatingStatistics1` / `2`, each matched against the panel's i40 to i47
+  and i45 on a WTC-OB 18-B with software 05.10; the operating phase (i10) and flame (i32)
+  registers, twins the fields of the `Status` broadcast (the only path a client can poll); the
+  flow temperature register `0x0c1d`, twin `SupplyTemp`;
+- gas boiler automats (`bc1`, `bc2`): the burner hours register (i43), twin `Counters`;
+- system manager (`ka`): the 42 hot-water and circulation program slots read at `15`, twins the
+  same slots of `em1` (identical on 42 of 42), which stay the public and written path.
+The metadata file lists them under a new top-level key `alternates`, never in `messages`:
+consumers that do not know the key ignore it (the integration 2.7.0 and the bridge 0.5.2 were
+checked against it); nothing to do. To read them: `--accesslevel=service` (with any other level
+you use).
+
+**Oil automat statistics confirmed on software 05.10.** A second WTC-OB (18-B, software 05.10)
+answered the statistics reads with the same memory layout as the tested 05.20; its service
+counter, oil consumption, burner hours and burner starts matched the panel (comments only, three
+fixtures).
+
+**Hypotheses, batch 7** (level `NOT_YET_CONFIRMED`): h436 to h438, the oil automat's three counter
+pairs (starts, hours, oil) in one grouped register read, so that both halves of a counter come
+from the same moment. Each rests on the two proven single reads; the grouped form was answered by
+the WCM devices, never yet by a boiler automat. Your raw read on a WTC-OB settles it.
+
+**Hypotheses, batch 6** (level `NOT_YET_CONFIRMED`, seen only by a client granted it): 16
 new messages (h420 to h435) from the vendor's register list and the service tool's forms, each
 with an answer of the register survey of 2026-11-19 (now versioned, `evidence/register-survey/`):
 P32, P34 and P38 of the boiler automat (`bc1`, `bc2`); hot-water switching differential P602

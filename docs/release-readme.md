@@ -366,6 +366,17 @@ with the value the panel shows, and report it (see "Report a problem"; with the 
 GitHub report carries the experimental reads). A confirmed hypothesis
 loses the level in a later release; a refuted one is removed. Name, list and scale may change.
 
+### Alternate paths (level service)
+
+From 4.1.0, some read-only messages are a second, proven path to a value another message already
+publishes: the oil automat's counter registers (thousands and remainder of burner starts, burner
+hours and oil consumption, and the time since service), its operating phase, flame and flow
+temperature registers, the gas automats' burner hours register, and the system manager's
+hot-water and circulation program slots read at `15`. They carry the ebusd access level `service`
+on every line and are hidden from every client not granted it; the metadata lists them under
+`alternates`, each naming its public twin. Read them with `--accesslevel=service` (added to any
+level you already use), for example to compare a panel value with the register the panel reads.
+
 ### Report a problem
 
 On https://github.com/aghulas/weishaupt-ebus/issues (or https://github.com/aghulas/ebusd-configuration/issues, beside the releases), with: the release you use, the output of
