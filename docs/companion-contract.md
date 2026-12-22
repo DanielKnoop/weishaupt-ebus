@@ -738,7 +738,7 @@ readings     list, see below
 
 | Key | Meaning |
 |---|---|
-| `circuit`, `message` | key of the message, as in the metadata |
+| `circuit`, `message` | key of the message, as in the metadata: in `messages`, or from 4.1.0 in `alternates` (an alternate path, which an ebusd not granted `service` does not read) |
 | `device` | device id of the metadata (`boiler1`, `manager`, …) |
 | `type` | `read`: a `50 22` register read or a `50 00` memory read, request and answer. `write`: a captured `50 23` telegram, acknowledged. `passive`: a telegram between other devices |
 | `qq`, `zz`, `pbsb` | source address, target address, command; `zz` says which boiler or device the telegram was captured on |
