@@ -570,6 +570,15 @@ section "from the tool's code"). Next: the simulator campaign
 owner time, on the desktop simulator session), then a batch from the next candidates (register 14 at
 `35`/`f5`, 645 at `35`, 83/100/645 at `52`). Batch 6 is on the local `weishaupt` (`14066bd`, not pushed).
 
+**Simulator campaign, ran 2026-12-22** ([record](../evidence/vendor-tool-simulator-2026-12-22.md)): the
+R5 Heating engineer tab builds on build `b`, but its Write is refused by the tool's P36 guard, which
+reads two installer bytes (EEPROM `0x44`, `0x37`) as the manufacturer's fan speeds: our automats'
+bytes are refused on a real bus too. Both R5 Clears are XRAM commands, sent four times, no
+confirmation, no read. The three open write paths are closed (none writes). C9 skipped.
+**Next:** one read-only window on the real bus (ebusd, not the tool) for the 94 registers the tool
+read that no record answers (listed in the record) and the 142 catalogue fields with no answer
+(the `15` programmes 5904–6002 / 6672–6770 first); then the batch from the candidates above.
+
 Extended: h021 (65019) and h022 (12) to em2; h023 (register 1) to fs2; h025 (315) to fs1 and fs2.
 
 Notes. Only the boilers' reads, 65019 at `51` and 65012 at `75`/`f5` are the message's own request;

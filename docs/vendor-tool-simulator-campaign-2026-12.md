@@ -1,6 +1,7 @@
 # Vendor service tool on the simulator: campaign of late December 2026
 
-Prepared 2026-12-22 from the code pass of that day; **nothing here has run.** For the session that
+Prepared 2026-12-22 from the code pass of that day. **Ran the same day, 12:34–13:38: C0–C8, C9
+skipped; record: [vendor-tool-simulator-2026-12-22.md](../evidence/vendor-tool-simulator-2026-12-22.md).** For the session that
 drives the tool on the desktop PC (no eBUS adapter) against `scripts/toolsim.py`. What each step
 checks comes from three records:
 [vendor-tool-write-paths.md](../evidence/vendor-tool-write-paths.md) (every write path, read in the
@@ -53,6 +54,23 @@ Owner time is the time the owner spends approving and watching, per step.
 **Size:** nine steps and C0; four of them write on the simulator (C2, C3, C7, C8: about ten
 `50 01` or `09 03` telegrams with their restores). About 70 minutes of owner time, in one sitting
 or two (C0–C5, then C6–C9).
+
+## What ran (2026-12-22)
+
+| Step | Result |
+|---|---|
+| C0 | ok: build `b`, "Mobile" connection, scan as the profile |
+| C1 | the Heating engineer tab builds and reads (five `50 00` at `08`, in 12-byte groups and the two bytes `0x44`, `0x37`, not in the catalogue's groups) |
+| C2 | refused by the tool's P36 guard before any write: the guard reads two installer bytes as the manufacturer's fan speeds; a real automat with our bytes is refused the same way |
+| C3 | both Clears sent four times about 2 s apart, no page group, no read after, no confirmation |
+| C4, C5 | 94 registers read that the simulator does not hold (the record lists them) |
+| C6 | no traffic: no timer write from the system-time window |
+| C7 | the outside-sensor choice is disabled: no write path |
+| C8 | the P579 drop-down writes nothing on change |
+| C9 | skipped |
+
+About 64 minutes. The write-paths record now marks the Clears as traced and the three open paths
+as closed.
 
 ## After the campaign
 

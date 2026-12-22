@@ -45,17 +45,17 @@ no message text, caption or range text of the tool is copied. Nothing was run, n
 | Button (tab) | Code | Writes | Guards before sending | Side effects |
 |---|---|---|---|---|
 | Write (End user) | `0x5bed24` | EEPROM `0x300`–`0x304` (check byte `0x304`), changed bytes only | the flow setpoint against maximum minus hysteresis, the setback against the flow setpoint and minimum plus hysteresis (P31, P30, P32) | all five bytes behind one confirmation when nothing changed; no RAM copy. The tab never builds on our automats (comparison record) |
-| Write (Heating engineer) | `0x5bf964` | EEPROM `0x1b`–`0x51` (installer block, check byte `0x51`), changed bytes only, **and each one's RAM copy at EEPROM + `0x90`** (RAM `0xab`–`0xe1`) | P36 against S11 (and S51); P36 ≤ P37 and ≤ P38; P45 ≥ P44; P18, P30, P31, P32 within limits; A14 against S11 and P37; A10 against S51; A33 between P44 and P45 | the check byte recomputed by the tool; all bytes in both areas behind one confirmation when nothing changed; then a re-read of the block |
+| Write (Heating engineer) | `0x5bf964` | EEPROM `0x1b`–`0x51` (installer block, check byte `0x51`), changed bytes only, **and each one's RAM copy at EEPROM + `0x90`** (RAM `0xab`–`0xe1`) | P36 against a limit from S11 and S51, **read at the wrong addresses on our automats, so every Write is refused** (simulator C2); P36 ≤ P37 and ≤ P38; P45 ≥ P44; P18, P30, P31, P32 within limits; A14 against S11 and P37; A10 against S51; A33 between P44 and P45 | the check byte recomputed by the tool; all bytes in both areas behind one confirmation when nothing changed; then a re-read of the block. Tab builds on build `b`; Write not reached (C2) |
 | Write (Manufacturer) | `0x5c18e4` | EEPROM `0x02`–`0x18` (check byte `0x18`), changed bytes only | the hardware key (refused without it); S32 ≤ S31; the P36 / A14 / A10 checks above as warnings | **then EEPROM `0x00`–`0x01` ← the key's 16-bit value**, then XRAM `0x89` ← `c7` and `0x88` ← `01` (a command to the automat), then a re-read; all bytes when nothing changed |
-| Clear (Statistic) | `0x5c2710` | XRAM `0x89` ← `aa`, then `0x88` ← `0a` | none: no confirmation, no access level | a command, not a write of the counters: the automat clears them itself |
-| Clear (Error history) | `0x5c2ea4` | XRAM `0x89` ← `6d`, then `0x88` ← `0b` | none | the grid is blanked without a read |
+| Clear (Statistic) | `0x5c2710` | XRAM `0x89` ← `aa`, then `0x88` ← `0a` | none: no confirmation, no access level | a command, not a write of the counters: the automat clears them itself. **Traced on the simulator (C3a): sent four times about 2 s apart, no read** |
+| Clear (Error history) | `0x5c2ea4` | XRAM `0x89` ← `6d`, then `0x88` ← `0b` | none | the grid is blanked without a read. **Traced (C3b): four times, no read** |
 | Calibration | (empty handler) | nothing in this window | – | the handler is empty; the ionisation calibration write (EEPROM `0xa9`–`0xac`: v, ff−v, v, ff−v) is reachable only from the development window |
 
 XRAM `0x88` / `0x89` are the low bytes of the automat's command byte and its argument (symbol
 `init_order_byte`, `0xf088`; the tool masks XRAM addresses to their low byte). Drop-downs and
 check boxes of the tabs (P10, P17, P43, P11, the failsafe options, the heating operating mode)
-send nothing when changed; the outside-sensor choice sends a list on click:
-**not traced** whether it reads or writes.
+send nothing when changed; the outside-sensor choice is disabled by the window's form and its click only enables or
+disables three edit rows (`0x5beac8`): no write path (closed by simulator C7 and the code).
 
 ## Other boiler windows (no device of these on the installation)
 
@@ -77,10 +77,10 @@ record). The registers of each button are the fields of its tab in the catalogue
 |---|---|---|---|
 | Room unit FS 2.0 (`35`, `f5`, circuit 2 at `75`) | User, Engineer HC1, Engineer HC2, Engineer DHW, five programmes; Reset history; History Read (selector 2970) | P112 < P113 < P118, P115 < P116, P121 < P122; HC1 P421 ≤ P422, P115 ≤ P422, P427 ≤ P428; HC2 P461 / P462 / P121 / P467 / P468; DHW P133 against P601 / P606 / P610 | User, HC1, HC2 programme, holiday, selector (W1, W2, W5, W7) |
 | Room unit FS1 | the same set | P112 < P113 < P117, P114 < P115; P131 / P398 against P391; HC P341 / P342 / P114 / P347 / P348, P361 / P362 / P121 / P367 / P368 | no. Its configuration drop-down reads the **boiler's** memory (installer block and variant) when changed |
-| System manager (`15`) | Parameters, DHW programme, circulation programme, HC module, DHW module; Reset history; History Read | P315 ≤ P316, P331 ≤ P332, P351 / P352 / P353; HC P535 ≤ P536, P525 ≤ P553; DHW P572 / P573 / P574 / P580 | Parameters (W3). One drop-down (P579) sends a list when changed: **not traced** whether it writes |
+| System manager (`15`) | Parameters, DHW programme, circulation programme, HC module, DHW module; Reset history; History Read | P315 ≤ P316, P331 ≤ P332, P351 / P352 / P353; HC P535 ≤ P536, P525 ≤ P553; DHW P572 / P573 / P574 / P580 | Parameters (W3). The P579 drop-down (legionella day, register 257) only enables three fields (`0x618d6c`); its value goes out with the tab's Write (closed: simulator C8 and the code) |
 | Solar module | HC, DHW, A parameters (A21 ≤ A22, A24); Reset history; yield Reads (write 1640 / 1620 = 0 first) | | no (no solar module the tool opens) |
 | Remote control FB | End user (P171–P177, P362), Engineer (P351 ≤ P352, P358 ≥ P359), programmes | | no |
-| Main window | a timer writes register 40 of the system manager while a parameter read runs (bus-scan record); system time window: Send PC time | | no; **not traced** whether the time window also writes on a timer while open |
+| Main window | a timer writes register 40 of the system manager while a parameter read runs (bus-scan record); system time window: Send PC time | | no; the time window open three minutes sent nothing (simulator C6) |
 
 ## Development windows: never to copy, never in a batch
 
@@ -110,8 +110,8 @@ write the same registers with `09 03` where the fork uses `50 23` (comparison re
 
 ## What this does not prove
 
-Read in the code of one build; no frame here was sent. The meaning of the XRAM commands (`01`,
+Read in the code of one build; only the frames marked "traced" were sent, to the simulator. The meaning of the XRAM commands (`01`,
 `0a`, `0b` with their arguments) is the tool's use of them, not the automat's documentation. The
-RAM copy offset `0x90` is computed from the symbol file (`0xab` − `0x1b`). Three paths are open:
-the outside-sensor choice of the R5 window, the P579 drop-down of the system manager, and
-whether the system-time window writes on a timer.
+RAM copy offset `0x90` is computed from the symbol file (`0xab` − `0x1b`). The three paths the code pass left open were closed the same day by the simulator
+campaign ([vendor-tool-simulator-2026-12-22.md](vendor-tool-simulator-2026-12-22.md)), which also
+traced both R5 Clears and found the P36 guard reading the wrong bytes.
