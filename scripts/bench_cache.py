@@ -8,7 +8,7 @@ A run of a profile is identified by what decides its outcome:
 - the evidence the simulated bus answers from (evidence/fixtures.toml);
 - the ebusd build: the image ID of the stock image, or the hash of the fork's binary with the
   image ID of the Debian image it runs in;
-- the bench code (bench.py, busim.py, bench_cache.py, and metadata.py and fixtures.py, which
+- the bench code (bench.py, busim.py, bench_cache.py, and metadata.py with scripts/meta/ and fixtures.py, which
   read the tree and compare the values).
 
 A run that passed is stored under `out/bench-cache/` (BENCH_CACHE_DIR): `runs/<base>/<tree>.json`,
@@ -30,7 +30,8 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-CODE = ("bench.py", "busim.py", "bench_cache.py", "metadata.py", "fixtures.py")
+CODE = ("bench.py", "busim.py", "bench_cache.py", "metadata.py", "meta/__init__.py", "meta/codes.py",
+        "meta/csv_tree.py", "meta/shared.py", "fixtures.py")
 SCAN_FILE = re.compile(r"^([0-9a-f]{2})\.")  # a scan file: its slave address, then the name
 
 
