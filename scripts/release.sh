@@ -29,24 +29,17 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="${1:?usage: scripts/release.sh <version>}"
 CFG="${CFG_REPO:-$ROOT/repos/ebusd-configuration}"
 BRANCH="${INTEGRATION:-weishaupt}"
-# The test channel (docs/test-channel.md): a version <x.y.z>-test.<n> from a branch *-test, and
-# only such a version from such a branch; it is published as a GitHub pre-release, never Latest.
-# A release candidate <x.y.z>-rc.<n> (from 4.0.0): the stable channel's content, built from a branch
-# other than `weishaupt` and *-test (for example weishaupt-4.0), published as a GitHub pre-release,
-# never Latest; `weishaupt` moves to that content only with the final <x.y.z>.
+# A release candidate <x.y.z>-rc.<n>: built from a branch other than `weishaupt` (for example
+# weishaupt-4.0), published as a GitHub pre-release, never Latest; `weishaupt` moves to that
+# content only with the final <x.y.z>.
 # --- version rule (tests/test_scripts.py runs this block) ---
 case "$VERSION" in
-  *-test.[0-9]*) [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-test\.[0-9]+$ ]] || { echo "test version: <x.y.z>-test.<n>"; exit 1; }
-                 case "$BRANCH" in *-test) ;; *) echo "a test version is built from a *-test branch (INTEGRATION=weishaupt-test)"; exit 1 ;; esac
-                 export DEFS_CHANNEL=test ;;
   *-rc.[0-9]*) [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]] || { echo "release candidate: <x.y.z>-rc.<n>"; exit 1; }
                case "$BRANCH" in
-                 *-test) echo "a release candidate is the stable channel: not from a *-test branch"; exit 1 ;;
                  weishaupt) echo "a release candidate is built from its own branch (INTEGRATION=weishaupt-<x.y>): weishaupt moves with the final"; exit 1 ;;
                esac ;;
-  *-*) echo "version $VERSION: <x.y.z>, <x.y.z>-rc.<n> (release candidate) or <x.y.z>-test.<n> (test channel)"; exit 1 ;;
-  *) [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version $VERSION: <x.y.z>"; exit 1; }
-     case "$BRANCH" in *-test) echo "branch $BRANCH is the test channel: version <x.y.z>-test.<n>"; exit 1 ;; esac ;;
+  *-*) echo "version $VERSION: <x.y.z> or <x.y.z>-rc.<n> (release candidate)"; exit 1 ;;
+  *) [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version $VERSION: <x.y.z>"; exit 1; } ;;
 esac
 # --- end of the version rule ---
 EBUSD="${EBUSD_RELEASE:-v26.1-weishaupt.2}"
@@ -57,9 +50,8 @@ TERMS="$ROOT/evidence/terms.md"
 OWN="${OWN_FILES-tem/15..wrsol.* tem/fc..wrsol.*}"   # the fork's own files outside the lot folder, as in check.sh
 export OWN_FILES="$OWN"
 
-# The scripts that build the release are tested first: no archive from a broken workbench. The tests
-# set their own channel: they run without this build's DEFS_CHANNEL and INTEGRATION.
-(cd "$ROOT" && env -u DEFS_CHANNEL -u INTEGRATION python3 -m unittest discover -s tests -q) || { echo "unit tests failed: no archive"; exit 1; }
+# The scripts that build the release are tested first: no archive from a broken workbench.
+(cd "$ROOT" && env -u INTEGRATION python3 -m unittest discover -s tests -q) || { echo "unit tests failed: no archive"; exit 1; }
 
 # node_modules installed afresh for a release. The check results may come from the cache: a hit
 # means every input of the run was the same, the CSV tree included (scripts/check_cache.py).
@@ -71,26 +63,9 @@ commit=$(git -C "$CFG" rev-parse --short "$BRANCH")
 epoch=$(git -C "$CFG" show -s --format=%ct "$BRANCH")
 touch_ts=$(date -u -r "$epoch" +%Y%m%d%H%M.%S 2>/dev/null || date -u -d "@$epoch" +%Y%m%d%H%M.%S)
 lib=$(node -p "require('$ROOT/out/integration/node_modules/@ebusd/ebus-typespec/package.json').version")
-# Terms of the glossary that no vendor document gives yet, for the notice, per language released:
-# French by name (status column 6 of the glossary); German by count (German status, column 8 of
-# the glossary, and the section of German terms without a row), the list being in the glossary;
-# Dutch by count too (status column 5 of the section "Dutch terms"); Polish and Italian (from
-# 4.0.0) by count of their sections, all proposed: no vendor manual in either language was read.
-provisional=""
-for lang in $LANGS; do
-  case "$lang" in
-    fr) terms=$(awk -F' *[|] *' '$6 == "provisional" {printf "%s%s", sep, $2; sep = ", "}' "$TERMS")
-        [ -z "$terms" ] || provisional="${provisional:+$provisional; }French: $terms" ;;
-    de) n=$(awk -F' *[|] *' '/^## /{s = ($0 == "## German terms without a row above")}
-            $8 == "provisional" || (s && $5 == "provisional") {n++} END {print n + 0}' "$TERMS")
-        [ "$n" = 0 ] || provisional="${provisional:+$provisional; }German: $n terms that no German vendor manual prints, listed in evidence/terms.md of the workbench" ;;
-    nl) n=$(awk -F' *[|] *' '/^## /{s = ($0 == "## Dutch terms")} s && $5 == "provisional" {n++} END {print n + 0}' "$TERMS")
-        [ "$n" = 0 ] || provisional="${provisional:+$provisional; }Dutch: $n terms that no Dutch vendor manual prints, listed in evidence/terms.md of the workbench" ;;
-    pl|it) name=$([ "$lang" = pl ] && echo Polish || echo Italian)
-        n=$(awk -F' *[|] *' -v h="## $name terms" '/^## /{s = ($0 == h)} s && $4 == "proposed" {n++} END {print n + 0}' "$TERMS")
-        [ "$n" = 0 ] || provisional="${provisional:+$provisional; }$name: all terms proposed ($n listed in evidence/terms.md of the workbench), no $name vendor manual read" ;;
-  esac
-done
+# Terms of the glossary that no vendor document gives yet, for the notice, per language released.
+# shellcheck disable=SC2086
+provisional=$(python3 "$ROOT/scripts/render-notice.py" --provisional "$TERMS" $LANGS)
 
 if tar --version 2>/dev/null | grep -qi gnu; then
   TAR_FLAGS=(--owner=0 --group=0 --numeric-owner --no-xattrs)
@@ -171,6 +146,5 @@ if [ "${BENCH:-1}" != 0 ]; then
 fi
 echo "reminder: when publishing, tag both ebusd-configuration and weishaupt-ebus with weishaupt-$VERSION"
 case "$VERSION" in
-  *-test.*) echo "reminder: test channel: publish as a GitHub pre-release (--prerelease --latest=false), never Latest" ;;
   *-rc.*) echo "reminder: release candidate: publish as a GitHub pre-release (--prerelease --latest=false), never Latest; leave weishaupt where it is until the final" ;;
 esac

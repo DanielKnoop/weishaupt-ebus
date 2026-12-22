@@ -27,20 +27,16 @@ uses this module:
     registers that need a write first (HISTORY_SELECTOR and the WRSol yield reads); every open
     record must be on an entry (on the test channel, and on a stable branch that has at least one
     hypothesis entry), and a confirmed or refuted one on none;
-  - on the stable channel (DEFS_CHANNEL unset or "stable", the branch `weishaupt`), every line of
-    a hypothesis message must carry the ebusd level NOT_YET_CONFIRMED, so that only a client
-    granted that level sees it (AGENTS.md rule 3); the test channel (DEFS_CHANNEL=test, set by
-    scripts/integrate.sh for a branch named `*-test`, until the transition release) also
-    takes a hypothesis without it;
-  - on every channel, a line with NOT_YET_CONFIRMED belongs to a hypothesis, and the level
-    install sits only on the write line of a setting of risk class regulation;
-  - on every channel, the level service marks an alternate path (docs/test-channel.md,
+  - on every run, a line with NOT_YET_CONFIRMED belongs to a hypothesis, and every line of a
+    hypothesis message must carry NOT_YET_CONFIRMED, so that only a client granted that level
+    sees it (AGENTS.md rule 3);
+  - the level install sits only on the write line of a setting of risk class regulation;
+  - the level service marks an alternate path (docs/test-channel.md,
     "Alternate paths"): a proven read-only message that reads, by another request, a value a
     public message already reads. It sits on every line of a message whose sidecar entry names
     that public message and its field (`alternate`), and only there.
 
 HYPOTHESES_FILE  the records (default: hypotheses/test-channel.toml of the workbench)
-DEFS_CHANNEL     stable (default) or test
 """
 import os
 import re
@@ -49,7 +45,6 @@ import tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_FILE = os.path.join(ROOT, "hypotheses", "test-channel.toml")
-CHANNELS = ("stable", "test")
 STATUSES = ("open", "confirmed", "refuted")
 # Where the meaning comes from. The first three are the sources a hypothesis may rest on; the
 # others only support one (the bytes a device answered, a manual page).
@@ -82,11 +77,6 @@ ALTERNATE_PARTS = ("whole", "remainder", "thousands", "tens")
 # monthly yields 1620 and 1640 (evidence vendor-tool-simulator-2026-12-18, batch 5).
 HISTORY_SELECTOR = 2970
 NEEDS_WRITE = frozenset(range(2970, 2980)) | {1620, 1640}
-
-
-def channel():
-    """The channel of this run: DEFS_CHANNEL, stable when unset."""
-    return os.environ.get("DEFS_CHANNEL", "") or "stable"
 
 
 def path():
@@ -295,11 +285,8 @@ def register_of(msg):
 
 
 def check_entries(side, msgs, resolved):
-    """Problems of the sidecar's hypotheses for this run's channel (see the module's docstring)."""
+    """Problems of the sidecar's hypotheses (see the module's docstring)."""
     bad = []
-    ch = channel()
-    if ch not in CHANNELS:
-        return [f"DEFS_CHANNEL is {ch!r}: one of {', '.join(CHANNELS)}"]
     records, rbad = load()
     bad += [f"{os.path.relpath(path(), ROOT)}: {b}" for b in rbad]
     used = {}
@@ -331,8 +318,8 @@ def check_entries(side, msgs, resolved):
                 bad.append(f"{key}: a hypothesis with a write line in the CSV")
             if m["passive"] or not m["read"]:
                 bad.append(f"{key}: a hypothesis is a read the bus answers, not a passive message")
-            if ch != "test" and any(lv != UNCONFIRMED for lv in m.get("levels", {}).values()):
-                bad.append(f"{key}: a hypothesis on the {ch} channel needs the level {UNCONFIRMED} on every line, "
+            if any(lv != UNCONFIRMED for lv in m.get("levels", {}).values()):
+                bad.append(f"{key}: a hypothesis needs the level {UNCONFIRMED} on every line, "
                            "so that only a client granted it sees the message (docs/test-channel.md)")
             if "unread" in h and isinstance(h["unread"], dict) and "registers" in h:
                 bad += [f"{key}: {b}" for b in unread_register_problems(side, msgs, c, h, hid)]
@@ -360,9 +347,8 @@ def check_entries(side, msgs, resolved):
                 bad.append(f"{key}: reads register {reg}, hypothesis {hid} says {h.get('register')}")
             elif reg in NEEDS_WRITE:
                 bad.append(f"{key}: register {reg} needs a write of the tool first")
-    # every open record on an entry: on the test channel, and on a branch that carries hypotheses
-    # (a sidecar without any, as `weishaupt` before the levels, is checked as it was)
-    if ch == "test" or used:
+    # every open record on an entry when the sidecar carries hypotheses
+    if used:
         for hid, h in records.items():
             if h.get("status") == "open" and hid not in used:
                 bad.append(f"hypothesis {hid} is open and on no entry of the sidecar")

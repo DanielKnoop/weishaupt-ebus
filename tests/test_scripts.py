@@ -3,7 +3,6 @@
 Run with:
   python3 -m unittest discover -s tests -v
 """
-import importlib.util
 import json
 import os
 import subprocess
@@ -12,17 +11,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS = os.path.join(ROOT, "scripts")
-SCHEMAS = os.path.join(ROOT, "schemas")
-
-
-def load_module(name, filename):
-    spec = importlib.util.spec_from_file_location(name, os.path.join(SCRIPTS, filename))
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
+from _helpers import ROOT, SCHEMAS, SCRIPTS, load_module
 
 
 md = load_module("metadata", "metadata.py")
@@ -675,18 +664,11 @@ class TestReleaseProvisional(unittest.TestCase):
 """
 
     def _run(self, langs):
-        with open(os.path.join(SCRIPTS, "release.sh"), encoding="utf-8") as f:
-            text = f.read()
-        start = text.index('provisional=""')
-        end = text.index("\ndone\n", start) + len("\ndone\n")
         with tempfile.TemporaryDirectory() as tmp:
             terms = os.path.join(tmp, "terms.md")
             with open(terms, "w", encoding="utf-8") as f:
                 f.write(self.TERMS)
-            script = f'TERMS="{terms}"; LANGS="{langs}"\n' + text[start:end] + 'printf "%s" "$provisional"\n'
-            r = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        return r.stdout
+            return notice.provisional_summary(terms, langs.split())
 
     def test_default_languages_include_dutch(self):
         with open(os.path.join(SCRIPTS, "release.sh"), encoding="utf-8") as f:
@@ -707,36 +689,30 @@ class TestReleaseProvisional(unittest.TestCase):
 
 
 class ReleaseVersionRuleTest(unittest.TestCase):
-    """The version rule of scripts/release.sh: x.y.z, x.y.z-rc.n (release candidate, own branch),
-    x.y.z-test.n (test channel, *-test branch)."""
+    """The version rule of scripts/release.sh: x.y.z, x.y.z-rc.n (release candidate, own branch)."""
 
     def _rule(self, version, branch):
         with open(os.path.join(SCRIPTS, "release.sh"), encoding="utf-8") as f:
             text = f.read()
         start = text.index("# --- version rule")
         end = text.index("# --- end of the version rule ---")
-        script = f'VERSION="{version}"; BRANCH="{branch}"\n' + text[start:end] + 'echo "ok ${DEFS_CHANNEL:-stable}"\n'
+        script = f'VERSION="{version}"; BRANCH="{branch}"\n' + text[start:end] + 'echo "ok"\n'
         r = subprocess.run(["bash", "-c", script], capture_output=True, text=True, env={"PATH": os.environ["PATH"]})
         return r.returncode, r.stdout.strip()
 
     def test_final_from_weishaupt(self):
-        self.assertEqual(self._rule("4.0.0", "weishaupt"), (0, "ok stable"))
+        self.assertEqual(self._rule("4.0.0", "weishaupt"), (0, "ok"))
 
     def test_release_candidate_from_its_own_branch(self):
-        self.assertEqual(self._rule("4.0.0-rc.1", "weishaupt-4.0"), (0, "ok stable"))
-        self.assertEqual(self._rule("4.0.0-rc.12", "study/auth-levels"), (0, "ok stable"))
+        self.assertEqual(self._rule("4.0.0-rc.1", "weishaupt-4.0"), (0, "ok"))
+        self.assertEqual(self._rule("4.0.0-rc.12", "study/auth-levels"), (0, "ok"))
 
-    def test_release_candidate_not_from_weishaupt_nor_test(self):
+    def test_release_candidate_not_from_weishaupt(self):
         self.assertEqual(self._rule("4.0.0-rc.1", "weishaupt")[0], 1)
-        self.assertEqual(self._rule("4.0.0-rc.1", "weishaupt-test")[0], 1)
 
     def test_malformed_versions(self):
-        for v in ("4.0.0-rc", "4.0.0-rc.1a", "4.0-rc.1", "4.0.0-beta.1", "4.0", "v4.0.0"):
+        for v in ("4.0.0-rc", "4.0.0-rc.1a", "4.0-rc.1", "4.0.0-beta.1", "4.0.0-test.1", "4.0", "v4.0.0"):
             self.assertEqual(self._rule(v, "weishaupt-4.0")[0], 1, v)
-
-    def test_test_channel_unchanged(self):
-        self.assertEqual(self._rule("3.9.0-test.1", "weishaupt-test"), (0, "ok test"))
-        self.assertEqual(self._rule("3.9.0-test.1", "weishaupt")[0], 1)
 
 
 class FixturesFileSetTest(unittest.TestCase):

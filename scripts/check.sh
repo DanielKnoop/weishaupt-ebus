@@ -47,10 +47,7 @@
 # NOT_YET_CONFIRMED, and a line with that level only on such an entry; the level install only on
 # a write line of a setting of risk class regulation; the level service only on every line of an
 # alternate path, a read-only message whose entry names its public twin (`alternate`)
-# (scripts/hypotheses.py, docs/test-channel.md).
-# DEFS_CHANNEL=test (scripts/integrate.sh sets it for a branch *-test; the test channel retires
-# with the transition release, the first stable one with the levels) also takes a hypothesis
-# without the level. The records are checked on every channel.
+# (scripts/hypotheses.py, docs/test-channel.md). The records are always checked.
 #
 # Plain load (step 5, local only): every set of lot files a scan loads together is loaded without
 # --checkconfig, which skips ebusd's duplicate check (scripts/fixtures.py load).
@@ -338,9 +335,9 @@ trap 'stop_jobs; exit 143' TERM HUP
 # what scripts/fixtures.py, metadata.py and hypotheses.py read without being told.
 WB_IN=(--path "${EVIDENCE_DIR:-$ROOT/evidence}" --path "${BENCH_PROFILES:-$ROOT/bench/profiles}"
        --path "${HYPOTHESES_FILE:-$ROOT/hypotheses}" --path "$ROOT/scripts/metadata.py"
-       --path "$ROOT/scripts/hypotheses.py" --image debian:trixie-slim
+       --path "$ROOT/scripts/meta" --path "$ROOT/scripts/hypotheses.py" --image debian:trixie-slim
        --env LOT_DIR --env LOT_BROADCAST --env OWN_FILES --env EVIDENCE_DIR --env BENCH_PROFILES
-       --env DEFS_CHANNEL --env HYPOTHESES_FILE)
+       --env HYPOTHESES_FILE)
 
 step "5/7 ebusd --checkconfig (on $STD_RELEASE and $RELEASE, $mode)"
 count=""
@@ -497,7 +494,7 @@ done
 echo "-- 6/7: $((SECONDS - t5)) s, from the start of step 5 (steps 5 to 7 run at once)"
 
 STEP_NAME=""
-step "7/7 metadata and fixtures (${DEFS_CHANNEL:-stable} channel)"
+step "7/7 metadata and fixtures"
 if [ -f metadata/weishaupt.toml ]; then
   finish meta || fail=1
 elif [ "${METADATA:-}" = required ]; then

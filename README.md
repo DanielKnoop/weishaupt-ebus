@@ -14,11 +14,13 @@ undo, and its limits. Nothing has to be downloaded from here for that way (integ
 later; earlier versions create their entry against an ebusd add-on only).
 
 **To use the definitions with ebusd alone**, go to the latest release
-[weishaupt-2.5.1](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-2.5.1)
-of the fork (2.0.0 is the pre-release of the 2.x definitions): its notice (also the `README.md` inside each archive) explains how to install them
+[weishaupt-4.0.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-4.0.0)
+of the fork: its notice (also the `README.md` inside each archive) explains how to install them
 with ebusd or the Home Assistant ebusd add-on, how to write settings, and their limits. From 1.0.0
 the message and field names, types and the metadata structure are stable (they change only with a
-new first number): 2.0.x is that new first number, for one value only (`SwitchOnRuntime` is now in minutes, raw times 15; see the changelog); the Home Assistant integration reads it from 1.6.0 and the MQTT bridge from 0.1.5. A stock ebusd 26.1 writes the settings published here end to end (they are all
+new first number): 4.0.0 is a major release adding ebusd access levels (`install` on installer
+settings, `NOT_YET_CONFIRMED` on hypotheses; see the changelog); the Home Assistant integration
+reads it from 2.7.0 and the MQTT bridge from 0.5.0. A stock ebusd 26.1 writes the settings published here end to end (they are all
 on non-boiler controllers, which take a placeholder checksum); the write-capable build is for the
 composite reads, not required to write. Problems and reports from
 other installations: [issues](https://github.com/aghulas/weishaupt-ebus/issues) of this repository, or
@@ -33,7 +35,7 @@ heating circuits 1 and 2), three heating circuits.
 
 ## What is here
 
-- `docs/plan.md` — current state, road to 1.0, conventions
+- `docs/plan.md` — current state, roadmap, conventions
 - `CHANGELOG.md` — release history
 - `docs/upstream-checklist.md` — what a change must satisfy before it enters the fork or is proposed upstream
 - `docs/discoveries.md` — findings from the field that are not yet in definitions
@@ -53,12 +55,13 @@ releases are published and upstream pull requests are cut on demand.
 
 | Release | Content |
 |---|---|
-| [weishaupt-3.9.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.9.0) (latest; compatible with 3.8.0: 25 read-only settings of the system manager, the heating modules and the room units; 3.8.0 added the WRSol solar pump speed, the WTC-OB warning and fault codes in the metadata; 3.7.0 added the WRSol 2.40 file and moves every WRSol message from circuit `sol` to `wrsol`, the two tank values renamed `StorageTopTemp` / `StorageBottomTemp` — **not compatible with 3.6.0 for WRSol 2.0 clients**, see the changelog; elsewhere compatible with 3.6.0: the WTC-A 12.00 and 3.15 gain P34, P11, P43 and P36–P38 in messages of their own, the room units and modules value 20 of their operating mode and 13 vendor codes; 3.6.0 read P31 and P41 of the WTC-A 3.15 from memory; 3.5.0, where `HcMode` of the heating modules reads the room unit's setpoint and room temperature one byte later and the WTC-A 3.15 reads P20 and P30 from memory; 3.4.0, which added the WRSol 2.0 solar controller; 3.3.0, which added cascades of up to four boilers and heating modules 4 to 8; 3.2.3, which read P30/P20 of the WTC-A 3.15 again; 3.2.2 dropped the WRSol file ebusd refused; compatible with 3.2.1; 3.2.0 renames the WTC-OB water pressures, see the changelog) | the definitions: compiled ebusd CSV in English, French, German and Dutch with the installation notice, and the metadata file (labels in four languages, heating curves); 3.1 and 3.2 need integration 2.1.0 and bridge / add-on 0.2.1 or later (the boiler status byte 6 is now `storagetemp`); with an earlier client stay on 3.0.2, and before integration 2.0.0 / bridge 0.2.0 on 2.5.1 |
+| [weishaupt-4.0.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-4.0.0) (latest; breaking: ebusd access levels `install` on 41 installer write lines and `NOT_YET_CONFIRMED` on hypotheses, two metadata risk classes aligned with the panels, `fb` hardware-conditioned on `fs1`/`fs2`, `pl` and `it` labels; see [CHANGELOG.md](CHANGELOG.md) for 3.x and earlier) | the definitions: compiled ebusd CSV in English, French, German, Dutch, Polish and Italian with the installation notice, and the metadata file (labels in six languages, heating curves); requires integration 2.7.0+ and bridge 0.5.0+ (add-on 0.7.0+); earlier clients stay on 3.9.0 (2.5.1 for pre-3.x) |
+| [weishaupt-3.9.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.9.0) (last of 3.x, for clients before 4.0) | definitions without access levels, in English, French, German and Dutch (integration 2.1.0–2.6.0, bridge 0.2.1–0.4.7) |
 | [weishaupt-2.5.1](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-2.5.1) (last of 2.x, for clients before 3.x) | the definitions: compiled ebusd CSV in English, French, German and Dutch with the installation notice, and the metadata file the Home Assistant integration reads (integration 1.6.0 and later, bridge 0.1.5 and later read the 2.x files) |
 | [ebusd v26.1-weishaupt.2](https://github.com/aghulas/ebusd/releases/tag/v26.1-weishaupt.2) | ebusd with the run-time checksum (john30/ebusd#1825), composite reads and IDs longer than 7 bytes; it computes the checksum, but a stock ebusd 26.1 writes the settings here end to end, so it is not required for writing; two static executables. For Home Assistant the same build is the add-on "eBUSd (Weishaupt CRC)": add `https://github.com/aghulas/ha-addons#weishaupt` in the add-on store (that form is for the store only; to read it in a browser, open [`/tree/weishaupt`](https://github.com/aghulas/ha-addons/tree/weishaupt)) |
-| [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt) 0.2.1, reads the definitions 2.x and 3.x (Home Assistant add-on 0.2.2: the bridge 0.2.1 and the definitions 3.1.2) | the MQTT bridge: ebusd v26.1-weishaupt.2, the definitions (2.1.1 in the add-on; 1.3.1 by default in an image built from the repository) and the write guards in one container; a Home Assistant add-on (**Weishaupt2MQTT**, same add-on repository as above) or a Docker image built from the repository; topics in `docs/mqtt-contract.md` |
-| [ha-weishaupt](https://github.com/aghulas/ha-weishaupt/releases) 2.6.0 (definitions 3.9.0) | the Home Assistant integration, over the MQTT bridge or over ebusd; it reads the 3.x definitions from 2.0.0 (3.1 from 2.1.0) (1.6.0 to 1.8.0 read 2.x), in English, French, German and Dutch |
-| [ebus-typespec 0.31.0-weishaupt.2](https://github.com/aghulas/ebus-typespec/releases/tag/v0.31.0-weishaupt.2) | library build with the `@crc`, `@wcrc` and `@fills` decorators, needed only to compile the definitions from source |
+| [weishaupt2mqtt](https://github.com/aghulas/weishaupt2mqtt) 0.5.1, reads the definitions 2.x–4.x (Home Assistant add-on 0.7.0: the bridge 0.5.1 and definitions 4.0.0) | the MQTT bridge: ebusd v26.1-weishaupt.2, the definitions and the write guards in one container; a Home Assistant add-on (**Weishaupt2MQTT**, same add-on repository as above) or a Docker image built from the repository; topics in `docs/mqtt-contract.md` |
+| [ha-weishaupt](https://github.com/aghulas/ha-weishaupt/releases) 2.7.0 (definitions 4.0.0) | the Home Assistant integration, over the MQTT bridge or over ebusd; accepts 4.x from 2.7.0 (3.x from 2.0.0, 2.x from 1.6.0), in six languages |
+| [ebus-typespec 0.31.0-weishaupt.4](https://github.com/aghulas/ebus-typespec/releases/tag/v0.31.0-weishaupt.4) | library build with the `@crc`, `@wcrc` and `@fills` decorators and `BI0_3`, needed only to compile the definitions from source |
 
 ## Open pull requests
 

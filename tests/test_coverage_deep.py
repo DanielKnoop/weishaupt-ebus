@@ -1,5 +1,4 @@
 """Deep unit test coverage for all workbench Python scripts."""
-import importlib.util
 import io
 import json
 import os
@@ -9,17 +8,7 @@ import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS = os.path.join(ROOT, "scripts")
-SCHEMAS = os.path.join(ROOT, "schemas")
-
-
-def load_module(name, filename):
-    spec = importlib.util.spec_from_file_location(name, os.path.join(SCRIPTS, filename))
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
+from _helpers import ROOT, SCHEMAS, SCRIPTS, load_module
 
 
 md = load_module("metadata", "metadata.py")

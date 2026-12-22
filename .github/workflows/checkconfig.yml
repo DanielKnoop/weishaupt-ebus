@@ -20,7 +20,7 @@ on:
       ebusd_release:
         description: ebusd release tag
         required: false
-        default: v26.1-weishaupt.1
+        default: v26.1-weishaupt.2
 
 permissions:
   contents: read

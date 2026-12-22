@@ -81,7 +81,9 @@ class TestHypotheses(unittest.TestCase):
         md.EVIDENCE = self.orig_ev
         self.tmp.cleanup()
 
-    def write(self, csv_extra=CSV_MODE, entry=ENTRY, records=None):
+    def write(self, csv_extra=None, entry=ENTRY, records=None):
+        if csv_extra is None:
+            csv_extra = self.leveled()
         write_tree(self.en_tree, SAMPLE_CSV_KA + csv_extra)
         write_tree(self.fr_tree, SAMPLE_CSV_KA_FR + csv_extra)
         with open(self.sidecar, "w", encoding="utf-8") as f:
@@ -89,14 +91,9 @@ class TestHypotheses(unittest.TestCase):
         with open(self.records, "w", encoding="utf-8") as f:
             f.write(record() if records is None else records)
 
-    def problems(self, channel, **kw):
+    def problems(self, **kw):
         self.write(**kw)
-        env = {"HYPOTHESES_FILE": self.records}
-        if channel:
-            env["DEFS_CHANNEL"] = channel
-        with patch.dict(os.environ, env):
-            if not channel:
-                os.environ.pop("DEFS_CHANNEL", None)
+        with patch.dict(os.environ, {"HYPOTHESES_FILE": self.records}):
             msgs, _, _ = md.read_tree(self.en_tree)
             return md.resolve(md.load(self.sidecar), msgs)[1]
 
@@ -105,64 +102,57 @@ class TestHypotheses(unittest.TestCase):
 
     # --- the gate ---------------------------------------------------------------------------
 
-    def test_test_channel_takes_a_hypothesis(self):
-        self.assertEqual(self.problems("test"), [])
+    def test_unleveled_hypothesis_is_refused(self):
+        self.assertProblem(self.problems(csv_extra=CSV_MODE), "a hypothesis needs the level NOT_YET_CONFIRMED")
 
-    def test_stable_channel_refuses_a_hypothesis(self):
-        self.assertProblem(self.problems(None), "a hypothesis on the stable channel")
-        self.assertProblem(self.problems("stable"), "a hypothesis on the stable channel")
-
-    def test_unknown_channel(self):
-        self.assertProblem(self.problems("beta"), "DEFS_CHANNEL is 'beta'")
-
-    def test_stable_channel_without_hypotheses_is_unchanged(self):
-        # open records in the workbench do not concern a stable branch that has none
-        self.assertEqual(self.problems(None, csv_extra="", entry=""), [])
+    def test_without_hypotheses_is_unchanged(self):
+        # open records in the workbench do not concern a branch that has none
+        self.assertEqual(self.problems(csv_extra="", entry=""), [])
 
     def test_only_a_hypothesis_may_have_no_evidence(self):
         entry = ENTRY.replace('status = "hypothesis"\nhypothesis = "h001"\n', "")
-        self.assertProblem(self.problems("test", entry=entry), "no evidence record")
+        self.assertProblem(self.problems(entry=entry), "no evidence record")
 
     # --- read only ----------------------------------------------------------------------------
 
     def test_a_written_message_is_refused(self):
-        self.assertProblem(self.problems("test", csv_extra=CSV_MODE + CSV_MODE_W), "with a write line")
+        self.assertProblem(self.problems(csv_extra=self.leveled() + CSV_MODE_W), "with a write line")
 
     def test_write_conditions_are_refused(self):
         entry = ENTRY + '[entry.write]\nsource = "ff"\nrisk = "comfort"\nproof = "captured"\n'
-        self.assertProblem(self.problems("test", entry=entry), "no write conditions")
+        self.assertProblem(self.problems(entry=entry), "no write conditions")
 
     def test_a_register_that_needs_a_write_is_refused(self):
-        csv = "r,ka,,Mode,history entry,,15,5022,009a0b,value,,UIN,,,,mode\n"  # register 2970
-        p = self.problems("test", csv_extra=csv, records=record(register=2970))
+        csv = "r,ka,NOT_YET_CONFIRMED,Mode,history entry,,15,5022,009a0b,value,,UIN,,,,mode\n"  # register 2970
+        p = self.problems(csv_extra=csv, records=record(register=2970))
         self.assertProblem(p, "answered only after a write of the tool")
         self.assertProblem(p, "needs a write of the tool first")
 
     def test_register_must_match_the_record(self):
-        self.assertProblem(self.problems("test", records=record(register=275)), "hypothesis h001 says 275")
+        self.assertProblem(self.problems(records=record(register=275)), "hypothesis h001 says 275")
 
     # --- records ------------------------------------------------------------------------------
 
     # --- memory ranges (50 00), from 4.0.0 ----------------------------------------------------
 
-    MEM_CSV = "r,ka,,Mode,manufacturer block; hypothesis of the test channel,,15,5000,c6b202,value,,UCH,,,,\n"
+    MEM_CSV = "r,ka,NOT_YET_CONFIRMED,Mode,manufacturer block; hypothesis,,15,5000,c6b202,value,,UCH,,,,\n"
 
     def mem_record(self, memory):
         return record().replace("register = 274", "memory = " + memory)
 
     def test_a_memory_range_is_taken(self):
         recs = self.mem_record('{ area = "eeprom", address = 0x02, length = 12 }')
-        self.assertEqual(self.problems("test", csv_extra=self.MEM_CSV, records=recs), [])
+        self.assertEqual(self.problems(csv_extra=self.MEM_CSV, records=recs), [])
 
     def test_a_memory_range_must_match_the_message(self):
         recs = self.mem_record('{ area = "eeprom", address = 0x02, length = 11 }')
-        self.assertProblem(self.problems("test", csv_extra=self.MEM_CSV, records=recs), "other memory bytes")
+        self.assertProblem(self.problems(csv_extra=self.MEM_CSV, records=recs), "other memory bytes")
         recs = self.mem_record('{ area = "ram", address = 0x02, length = 12 }')
-        self.assertProblem(self.problems("test", csv_extra=self.MEM_CSV, records=recs), "other memory bytes")
+        self.assertProblem(self.problems(csv_extra=self.MEM_CSV, records=recs), "other memory bytes")
 
     def test_a_memory_record_on_a_register_read(self):
         recs = self.mem_record('{ area = "ram", address = 0x21, length = 1, mask = 0x02 }')
-        self.assertProblem(self.problems("test", records=recs), "no memory read")
+        self.assertProblem(self.problems(records=recs), "no memory read")
 
     def test_register_and_memory_exclude_each_other(self):
         both = record(extra='memory = { area = "ram", address = 0x21, length = 1 }')
@@ -197,7 +187,7 @@ kind = "setting"
 label = { en = "Parameters", fr = "Paramètres" }
 evidence = ["ebusd-test-session-2026-12-18"]
 """
-    UNREAD_CSV = "r,ka,,Mode,demand bit; hypothesis,,15,5000,7d0121,value,,UCH,,,,\n"
+    UNREAD_CSV = "r,ka,NOT_YET_CONFIRMED,Mode,demand bit; hypothesis,,15,5000,7d0121,value,,UCH,,,,\n"
     UNREAD = 'unread = { established = "Params", evidence = "ebusd-test-session-2026-12-18", note = "never read" }'
 
     def unread_record(self, unread=UNREAD, memory='{ area = "ram", address = 0x21, length = 1 }'):
@@ -208,18 +198,18 @@ evidence = ["ebusd-test-session-2026-12-18"]
                            "no answer on record")
 
     def test_an_unread_memory_item_leans_on_the_established_read(self):
-        p = self.problems("test", csv_extra=self.EST_CSV + self.UNREAD_CSV, entry=ENTRY + self.EST_ENTRY,
+        p = self.problems(csv_extra=self.EST_CSV + self.UNREAD_CSV, entry=ENTRY + self.EST_ENTRY,
                           records=self.unread_record())
         self.assertEqual(p, [])
 
     def test_unread_needs_an_established_memory_read_with_its_evidence(self):
         csv = self.EST_CSV.replace("5000,c6b202", "5022,091201") + self.UNREAD_CSV
-        p = self.problems("test", csv_extra=csv, entry=ENTRY + self.EST_ENTRY, records=self.unread_record())
+        p = self.problems(csv_extra=csv, entry=ENTRY + self.EST_ENTRY, records=self.unread_record())
         self.assertProblem(p, "no memory read (50 00)")
         rec = self.unread_record(self.UNREAD.replace("ebusd-test-session-2026-12-18", "wtc45a-third-party-data"))
-        p = self.problems("test", csv_extra=self.EST_CSV + self.UNREAD_CSV, entry=ENTRY + self.EST_ENTRY, records=rec)
+        p = self.problems(csv_extra=self.EST_CSV + self.UNREAD_CSV, entry=ENTRY + self.EST_ENTRY, records=rec)
         self.assertProblem(p, "does not cite")
-        p = self.problems("test", csv_extra=self.UNREAD_CSV, records=self.unread_record())
+        p = self.problems(csv_extra=self.UNREAD_CSV, records=self.unread_record())
         self.assertProblem(p, "which is no message")
 
     def test_unread_only_on_memory_and_not_with_an_answer(self):
@@ -230,25 +220,25 @@ evidence = ["ebusd-test-session-2026-12-18"]
         self.assertProblem(hy.record_problems(rec), "drop unread")
 
     def test_record_must_name_the_same_message(self):
-        self.assertProblem(self.problems("test", records=record(message="Other")), "hypothesis h001 ['ka']/Other")
+        self.assertProblem(self.problems(records=record(message="Other")), "hypothesis h001 ['ka']/Other")
 
     def test_unknown_record(self):
-        self.assertProblem(self.problems("test", records=""), "is not a record of")
+        self.assertProblem(self.problems(records=""), "is not a record of")
 
     def test_open_record_on_no_entry(self):
         recs = record() + record().replace('"h001"', '"h002"', 1)
-        self.assertProblem(self.problems("test", records=recs), "hypothesis h002 is open and on no entry")
+        self.assertProblem(self.problems(records=recs), "hypothesis h002 is open and on no entry")
 
     def test_a_primary_source_is_required(self):
-        self.assertProblem(self.problems("test", records=record(kind="bus-read")), "sources: none of vendor-tool")
+        self.assertProblem(self.problems(records=record(kind="bus-read")), "sources: none of vendor-tool")
 
     def test_a_closed_record_needs_its_outcome_and_leaves_the_sidecar(self):
-        p = self.problems("test", records=record(status="confirmed"))
+        p = self.problems(records=record(status="confirmed"))
         self.assertProblem(p, "outcome: {date, evidence}")
         self.assertProblem(p, "hypothesis h001 is confirmed: promote or drop the entry")
         done = record(status="refuted", extra='outcome = { date = "2026-12-20", evidence = "operating-mode", '
                                                'summary = "the panel showed another list" }')
-        self.assertEqual(self.problems("test", csv_extra="", entry="", records=done), [])
+        self.assertEqual(self.problems(csv_extra="", entry="", records=done), [])
 
     def test_the_workbench_records_pass(self):
         records, bad = hy.load(hy.DEFAULT_FILE)
@@ -267,7 +257,7 @@ evidence = ["ebusd-test-session-2026-12-18"]
             return base.replace(f"{kind},ka,,BlockingTime,", f"{kind},ka,install,BlockingTime,")
         return patched
 
-    def problems_tree(self, channel, transform, entry=ENTRY, csv_extra=None, side_patch=None):
+    def problems_tree(self, transform, entry=ENTRY, csv_extra=None, side_patch=None):
         self.write(csv_extra=self.leveled() if csv_extra is None else csv_extra, entry=entry)
         for tree in (self.en_tree, self.fr_tree):
             path = os.path.join(tree, md.LOT, "15.w.ka.csv")
@@ -280,87 +270,56 @@ evidence = ["ebusd-test-session-2026-12-18"]
                 text = f.read()
             with open(self.sidecar, "w", encoding="utf-8") as f:
                 f.write(side_patch(text))
-        env = {"HYPOTHESES_FILE": self.records}
-        with patch.dict(os.environ, env):
-            os.environ.pop("DEFS_CHANNEL", None)
-            if channel:
-                os.environ["DEFS_CHANNEL"] = channel
+        with patch.dict(os.environ, {"HYPOTHESES_FILE": self.records}):
             msgs, _, _ = md.read_tree(self.en_tree)
             return md.resolve(md.load(self.sidecar), msgs)[1]
 
-    def test_stable_channel_takes_a_leveled_hypothesis(self):
-        self.assertEqual(self.problems(None, csv_extra=self.leveled()), [])
-        self.assertEqual(self.problems("stable", csv_extra=self.leveled()), [])
-
-    def test_test_channel_takes_both(self):
-        self.assertEqual(self.problems("test", csv_extra=self.leveled()), [])
-        self.assertEqual(self.problems("test"), [])
+    def test_takes_a_leveled_hypothesis(self):
+        self.assertEqual(self.problems(csv_extra=self.leveled()), [])
 
     def test_the_level_on_a_message_that_is_no_hypothesis(self):
-        p = self.problems("test", csv_extra=self.leveled(), entry="")
+        p = self.problems(csv_extra=self.leveled(), entry="")
         self.assertProblem(p, "ka/Mode: level NOT_YET_CONFIRMED on a message that is no hypothesis")
 
     def test_an_unknown_level(self):
-        p = self.problems(None, csv_extra=CSV_MODE.replace(",ka,,Mode,", ",ka,expert,Mode,"))
+        p = self.problems(csv_extra=CSV_MODE.replace(",ka,,Mode,", ",ka,expert,Mode,"))
         self.assertProblem(p, "level 'expert' on the r line")
 
     def test_install_on_the_write_line_of_a_regulation_setting(self):
-        self.assertEqual(self.problems_tree(None, self.install("w")), [])
+        self.assertEqual(self.problems_tree(self.install("w")), [])
 
     def test_install_on_a_read_line(self):
-        self.assertProblem(self.problems_tree(None, self.install("r")),
+        self.assertProblem(self.problems_tree(self.install("r")),
                            "ka/BlockingTime: level install on the r line")
 
     def test_install_on_a_comfort_setting(self):
-        p = self.problems_tree(None, self.install("w"),
+        p = self.problems_tree(self.install("w"),
                                side_patch=lambda t: t.replace('risk = "regulation"', 'risk = "comfort"', 1))
         self.assertProblem(p, "level install on the write line of a setting of risk class comfort")
 
-    def test_open_records_on_a_stable_branch_with_hypotheses(self):
+    def test_open_records_on_a_branch_with_hypotheses(self):
         recs = record() + record().replace('"h001"', '"h002"', 1)
-        self.assertProblem(self.problems(None, csv_extra=self.leveled(), records=recs),
+        self.assertProblem(self.problems(csv_extra=self.leveled(), records=recs),
                            "hypothesis h002 is open and on no entry")
 
     # --- the built file -------------------------------------------------------------------------
 
-    def build(self, channel):
-        self.write()
+    def build(self, csv_extra=CSV_MODE):
+        self.write(csv_extra=csv_extra)
         out = os.path.join(self.root, "meta.json")
         env = dict(os.environ, EVIDENCE_DIR=self.ev_dir, HYPOTHESES_FILE=self.records)
-        env.pop("DEFS_CHANNEL", None)
-        if channel:
-            env["DEFS_CHANNEL"] = channel
         r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "metadata.py"), "build", self.sidecar,
-                            self.en_tree, out, "--version", "1.0.0-test.1", "--commit", "abcdef1",
+                            self.en_tree, out, "--version", "4.0.0", "--commit", "abcdef1",
                             "--lang", f"fr={self.fr_tree}"], capture_output=True, text=True, env=env)
         return r, out
 
-    def test_build_on_the_test_channel(self):
-        r, out = self.build("test")
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        with open(out, encoding="utf-8") as f:
-            doc = json.load(f)
-        self.assertEqual(doc["definitions"]["channel"], "test")
-        m = doc["messages"]["ka/Mode"]
-        self.assertEqual(m["status"], "hypothesis")
-        self.assertEqual(m["evidence"], [])
-        self.assertEqual(m["hypothesis"]["id"], "h001")
-        self.assertEqual(m["hypothesis"]["register"], 274)
-        self.assertEqual(m["hypothesis"]["sources"], [{"kind": "vendor-tool", "note": "the form's list"},
-                                                      {"kind": "bus-read", "note": "answered 0b 00"}])
-        self.assertEqual(doc["open"]["hypotheses"], ["ka/Mode"])
-        self.assertNotIn("status", doc["messages"]["ka/PumpState"])
-        v = subprocess.run([sys.executable, os.path.join(SCRIPTS, "validate-schema.py"),
-                            os.path.join(SCHEMAS, "metadata.schema.json"), out], capture_output=True, text=True)
-        self.assertEqual(v.returncode, 0, v.stdout + v.stderr)
-
-    def test_build_on_the_stable_channel_fails_without_the_level(self):
-        r, out = self.build(None)
+    def test_build_fails_without_the_level(self):
+        r, out = self.build(CSV_MODE)
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("a hypothesis on the stable channel needs the level NOT_YET_CONFIRMED", r.stdout)
+        self.assertIn("a hypothesis needs the level NOT_YET_CONFIRMED", r.stdout)
         self.assertFalse(os.path.exists(out))
 
-    def test_build_on_the_stable_channel_with_the_levels(self):
+    def test_build_with_the_levels(self):
         self.write(csv_extra=self.leveled())
         for tree in (self.en_tree, self.fr_tree):
             path = os.path.join(tree, md.LOT, "15.w.ka.csv")
@@ -370,9 +329,8 @@ evidence = ["ebusd-test-session-2026-12-18"]
                 f.write(text.replace("w,ka,,BlockingTime,", "w,ka,install,BlockingTime,"))
         out = os.path.join(self.root, "meta.json")
         env = dict(os.environ, EVIDENCE_DIR=self.ev_dir, HYPOTHESES_FILE=self.records)
-        env.pop("DEFS_CHANNEL", None)
         r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "metadata.py"), "build", self.sidecar,
-                            self.en_tree, out, "--version", "1.1.0", "--commit", "abcdef1",
+                            self.en_tree, out, "--version", "4.0.0", "--commit", "abcdef1",
                             "--lang", f"fr={self.fr_tree}"], capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         with open(out, encoding="utf-8") as f:
@@ -414,7 +372,7 @@ class TestAlternates(unittest.TestCase):
     assertProblem = TestHypotheses.assertProblem
 
     def alt(self, csv=CSV_ALT, alternate=ALT, entry=None):
-        return self.problems(None, csv_extra=CSV_MODE.replace(",ka,,Mode,", ",ka,NOT_YET_CONFIRMED,Mode,") + csv,
+        return self.problems(csv_extra=CSV_MODE.replace(",ka,,Mode,", ",ka,NOT_YET_CONFIRMED,Mode,") + csv,
                              entry=ENTRY + (ENTRY_ALT.format(alternate=alternate) if entry is None else entry))
 
     def test_an_alternate_path_is_taken(self):
@@ -538,7 +496,7 @@ class TestGroupedRecord(unittest.TestCase):
     def pair(self, registers="[3196, 3197]", unread=UNREAD_PAIR, csv=CSV_PAIR):
         with open(os.path.join(self.ev_dir, "wtc-ob-18b-owner-reads.md"), "w", encoding="utf-8") as f:
             f.write("StartsLow StartsHigh\n")
-        return self.problems(None, csv_extra=csv, entry=ENTRY_PAIR,
+        return self.problems(csv_extra=csv, entry=ENTRY_PAIR,
                              records=RECORD_PAIR.format(registers=registers, unread=unread))
 
     def test_a_pair_leaning_on_proven_single_reads_is_taken(self):

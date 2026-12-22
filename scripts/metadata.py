@@ -72,7 +72,7 @@ check fails (exit 1) when
     published message of one field;
   - an entry carries status "hypothesis" and names no open record of
     hypotheses/test-channel.toml, or the message is written, passive, or a register the vendor
-    tool reads only after a write, or (stable channel: DEFS_CHANNEL unset or stable) a line of
+    tool reads only after a write, or a line of
     its message lacks the ebusd level NOT_YET_CONFIRMED; a line carries NOT_YET_CONFIRMED and
     its message is no hypothesis, or a level other than install, NOT_YET_CONFIRMED and service,
     or install on a read or passive line, or on the write line of a setting whose risk class is
@@ -89,9 +89,7 @@ that, the default the owner decided for its kind (`[poll_default]`); failing tha
 
 EVIDENCE_DIR  folder of the evidence records (default: evidence/ of the workbench)
 """
-import csv
 import functools
-import glob
 import hashlib
 import json
 import os
@@ -101,6 +99,19 @@ import tomllib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hypotheses as hy  # noqa: E402
+from meta.codes import (  # noqa: E402
+    CODE_LIST_KEYS, CODE_LIST_USE_KEYS, CURVE_FORMULA_KEYS, CURVE_INPUTS_OPTIONAL,
+    CURVE_INPUTS_REQUIRED, VENDOR_CODE_KEYS, VENDOR_OPEN,
+    code_lists as _code_lists, curves as _curves, is_number, names_all,
+    record_text as _record_text, vendor_codes as _vendor_codes,
+)
+from meta.csv_tree import (  # noqa: E402
+    RANGE_RE, is_carrier, num, own_files as _own_files, read_tree as _read_tree,
+    strip_condition, subset_files,
+)
+from meta.shared import (  # noqa: E402
+    register_of, shared_names, shared_stores as _shared_stores,
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOT = os.environ.get("LOT_DIR", "wolf")
@@ -128,219 +139,16 @@ WRITABLE_KINDS = ("setting", "program_slot")
 # Range of a write the definitions cannot carry (a fractional bound on an integer register).
 WRITE_RANGE = ("min", "max", "step")
 STATUS = ("proposed", "accepted")
-# Vendor codes: why a message a manual menu covers has no code yet. circuit-pair: two numbers,
-# one per heating circuit; display: a candidate number whose fit only the display can settle;
-# mismatch: the number the manual gives that place means another setting; manual: not read yet.
-VENDOR_OPEN = ("circuit-pair", "display", "mismatch", "manual")
-VENDOR_CODE_KEYS = {"circuits", "message", "field", "code", "scheme", "source", "evidence"}
-# Code lists (from 1.6.0): the fault codes a field carries, numbered in a vendor scheme.
-CODE_LIST_KEYS = {"scheme", "label", "source", "evidence", "status", "entries"}
-CODE_LIST_USE_KEYS = {"circuits", "messages", "field", "lists", "evidence"}
-# Curves (from 3.0.1): how a controller computes a flow setpoint from its heating-curve settings.
-CURVE_FORMULA_KEYS = {"label", "expression", "c0", "a", "b", "c", "established", "chart", "not_established",
-                      "evidence", "status", "date"}
-CURVE_INPUTS_REQUIRED = ("slope", "outside", "room", "computed")
-CURVE_INPUTS_OPTIONAL = ("room_normal", "room_setback", "room_frost", "flow_min", "flow_max", "changeover", "boost")
-RANGE_RE = re.compile(r"^(-?[\d.]+)-(-?[\d.]+)(?::([\d.]+))?$")
-
-
-def num(s):
-    f = float(s)
-    return int(f) if f == int(f) else f
-
-
-def is_carrier(m):
-    """A composite-read carrier: a message at least one of whose fields fills another message
-    (attribute `fills`). Carriers are not published values, so they are kept out of the metadata
-    and the companion contract."""
-    return any("fills" in f for f in m["fields"])
-
-
-def strip_condition(kind):
-    """The type of a CSV row without its conditions (`[id_15_mf=80]u` -> `u`)."""
-    return re.sub(r"^(\[[^\]]*\])+", "", kind)
 
 
 def own_files(tree):
     """The compiled OWN files of the tree, sorted, each a per-address file ZZ.<ID>.<circuit>...csv."""
-    return sorted({f for stem in OWN for f in glob.glob(os.path.join(tree, stem + ".csv"))})
-
-
-def subset_files(msgs):
-    """The second files of a circuit that hold part of its messages: file -> circuit, address,
-    the names it holds and those it writes. A second file is any file of the circuit but the one
-    of its first message: one that repeats messages of the first (`also`, as the WRSol's at
-    `fc`), or one with messages of its own (as the remote control WCM-FB's files beside 35.w.fs1
-    and 75.w.fs2 were until 4.0.0, which hold its hypotheses by a hardware condition). A second file with every message
-    of its circuit is not listed, nor a file that is no device file of the circuit (`broadcast`,
-    where a message of `ka` is defined). A top-level key, so that a consumer of `devices` before
-    it reads the file unchanged."""
-    of, primary, files = {}, {}, {}
-
-    def add(file, circuit, address, name, ids):
-        parts = file.rsplit("/", 1)[-1].split(".")
-        if len(parts) < 3 or parts[2] != circuit:  # not a device file of the circuit (broadcast)
-            return
-        f = files.setdefault(file, {"circuit": circuit, "address": address, "holds": set(), "writes": set()})
-        f["holds"].add(name)
-        if "w" in ids:
-            f["writes"].add(name)
-    for m in msgs.values():
-        c = m["circuit"]
-        of.setdefault(c, set()).add(m["name"])
-        primary.setdefault(c, m["file"])
-        if m["file"] != primary[c]:
-            add(m["file"], c, m["address"], m["name"], m["ids"])
-        for x in m.get("also", []):
-            add(x["file"], c, x["address"], m["name"], x["ids"])
-    return {file: {"circuit": f["circuit"], "address": f["address"], "holds": sorted(f["holds"]),
-                   "writes": sorted(f["writes"])}
-            for file, f in sorted(files.items()) if not of[f["circuit"]] <= f["holds"]}
+    return _own_files(tree, OWN)
 
 
 def read_tree(tree):
-    """Messages of the lot files: {key: message}, key = <circuit>/<name>, in file order.
-    The read and the write line of a setting are one message."""
-    # A file keyed by software or hardware (ZZ.w.<circuit>.HWxxxx) after the file of its circuit
-    # without a key (ZZ.w.<circuit>), which then gives the message its address, file and IDs.
-    files = sorted(glob.glob(os.path.join(tree, LOT, "??.w.*.csv")),
-                   key=lambda f: (os.path.basename(f).split(".")[:3], os.path.basename(f).count("."), f))
-    if not files:
-        sys.exit(f"no {LOT}/??.w.*.csv under {tree}")
-    files += own_files(tree)
-    bc = os.path.join(tree, LOT, "broadcast.csv")
-    if os.path.exists(bc):
-        files.append(bc)
-    out, lines, problems = {}, 0, []
-    # A circuit's address, for a row of the broadcast file that names a circuit of a lot file
-    # (ka/Status, from 3.2.0).
-    addr_of = {os.path.basename(f).split(".")[2]: os.path.basename(f)[:2] for f in files
-               if os.path.basename(f) != "broadcast.csv"}
-    for path in files:
-        base = os.path.basename(path)
-        if base == "broadcast.csv":
-            circuit, address = "broadcast", "fe"
-        else:
-            # ebusd takes the circuit as the component after the scan identifier and ignores any
-            # further suffix, so ZZ.w.<circuit>.ext.csv (extension-only carriers) is circuit
-            # <circuit>, the same as ZZ.w.<circuit>.csv.
-            parts = base[:-4].split(".")
-            address, circuit = parts[0], parts[2]
-        with open(path, newline="", encoding="utf-8") as f:
-            rows = list(csv.reader(f))
-        # Field layout is read from the header so that the optional message-level `crc` column
-        # (emitted for every message with a computed checksum) and the optional per-field `fills`
-        # column (carriers only) are handled: the first field is the `*name` column, and one field
-        # group spans from there to the end of the header; its column names give the offsets.
-        header = rows[0] if rows else []
-        fstart = next((i for i, h in enumerate(header) if h.startswith("*")), 9)
-        o_crc = header.index("crc") if "crc" in header and header.index("crc") < fstart else None
-        group = header[fstart:] or ["*name", "part", "type", "divisor/values", "range", "unit", "comment"]
-        stride = len(group)
-
-        def _off(name, default, group=group):
-            return group.index(name) if name in group else default
-        o_type = _off("type", 2)
-        o_div = _off("divisor/values", 3)
-        o_rng = _off("range", 4)
-        o_unit = _off("unit", 5)
-        o_cmt = _off("comment", stride - 1)
-        o_fills = group.index("fills") if "fills" in group else None
-        for row in rows[1:]:
-            if not row or row[0].startswith(("*", "#")) or len(row) < 9:
-                continue
-            row = [strip_condition(row[0])] + row[1:]
-            circuit_here, address_here = circuit, address
-            if base == "broadcast.csv" and row[1].lower() in addr_of:
-                circuit_here, address_here = row[1].lower(), addr_of[row[1].lower()]
-            elif base == "broadcast.csv" and row[3] not in LOT_BROADCAST:
-                continue
-            lines += 1
-            comment = row[4].strip()
-            wcrc = comment.startswith(MARKER)
-            if wcrc:
-                comment = comment[len(MARKER):]
-            has_crc = o_crc is not None and len(row) > o_crc and bool(row[o_crc].strip())
-            fields = []
-            for i in range(fstart, len(row), stride):
-                c = (row[i:i + stride] + [""] * stride)[:stride]
-                if not c[0] and not c[o_type]:
-                    continue
-                fld = {"name": c[0], "type": c[o_type]}
-                if "=" in c[o_div]:
-                    fld["values"] = dict(p.split("=", 1) for p in c[o_div].split(";"))
-                elif c[o_div]:
-                    fld["divisor"] = num(c[o_div])
-                m = RANGE_RE.match(c[o_rng])
-                if m:
-                    fld["min"], fld["max"] = num(m.group(1)), num(m.group(2))
-                    if m.group(3):
-                        fld["step"] = num(m.group(3))
-                elif c[o_rng]:
-                    problems.append(f"{base}: {row[3]}.{c[0]}: range '{c[o_rng]}' not understood")
-                if c[o_unit]:
-                    fld["unit"] = c[o_unit]
-                if o_fills is not None and c[o_fills]:
-                    fld["fills"] = c[o_fills]
-                fld["comment"] = c[o_cmt].strip()
-                fields.append(fld)
-            key = f"{circuit_here}/{row[3]}"
-            kind = row[0][0]
-            # A circuit in two files at two addresses (the WRSol's wrsol: tem/15..wrsol.SW2522 and,
-            # from 3.7.0, tem/fc..wrsol.SW2422; a scan loads one): the message keeps the first
-            # file's address, file and IDs, the other file is listed in `also`, and its line must
-            # define the same message but for the request ID.
-            if key in out and out[key]["file"] != base[:-4]:
-                first = out[key]
-                alt = next((a for a in first.setdefault("also", []) if a["file"] == base[:-4]), None)
-                if alt is None:
-                    alt = {"address": address_here, "file": base[:-4], "ids": {},
-                           "zz": (row[6] or address).lower()}
-                    first["also"].append(alt)
-                alt["ids"][kind] = row[7] + row[8]
-                def same(fs):
-                    return [(f["name"], f["type"], f.get("divisor"), f.get("values"), f.get("unit"),
-                             f["comment"]) for f in fs]
-                if same(fields) != same(first["fields"]) or comment != first["comment"]:
-                    problems.append(f"{key}: {base} defines it otherwise than {first['file']}.csv")
-                if kind not in first["ids"]:
-                    problems.append(f"{key}: {base} has a {kind} line that {first['file']}.csv has not")
-                continue
-            msg = out.setdefault(key, {
-                "circuit": circuit_here, "address": address_here, "file": base[:-4], "name": row[3],
-                "comment": comment, "fields": fields, "read": False, "write": False,
-                "passive": False, "wcrc": False, "ids": {},
-                "qq": row[5].lower(), "zz": (row[6] or address).lower(),
-            })
-            msg["ids"][kind] = row[7] + row[8]
-            # the ebusd user level of the line (install on an installer setting's write line,
-            # NOT_YET_CONFIRMED on every line of a hypothesis); empty: every client
-            msg.setdefault("levels", {})[kind] = row[2].strip()
-            msg.setdefault("ranges", {})[kind] = [(f.get("min"), f.get("max"), f.get("step")) for f in fields]
-            shape = [(f["name"], f["type"]) for f in fields]
-            if shape != [(f["name"], f["type"]) for f in msg["fields"]]:
-                problems.append(f"{key}: read and write lines have different fields")
-            if kind == "w":
-                msg["write"] = True
-            elif kind == "u":
-                msg["passive"] = True
-            else:
-                msg["read"] = True
-            msg["wcrc"] = msg["wcrc"] or wcrc or (kind == "w" and has_crc)
-    # A read line may take a wider range than the write line (from 3.9.0: the frost limit's
-    # "off", +1.0, read but not written). The field carries the range of the write line, what can
-    # be set; the read line's range is kept in read_ranges for the check of `off`.
-    for msg in out.values():
-        ranges = msg.pop("ranges", {})
-        if "r" in ranges and "w" in ranges and ranges["r"] != ranges["w"]:
-            msg["read_ranges"] = ranges["r"]
-            for fld, (lo, hi, st) in zip(msg["fields"], ranges["w"], strict=False):
-                for k, v in (("min", lo), ("max", hi), ("step", st)):
-                    if v is None:
-                        fld.pop(k, None)
-                    else:
-                        fld[k] = v
-    return out, lines, problems
+    """Messages of the lot files: {key: message}, key = <circuit>/<name>, in file order."""
+    return _read_tree(tree, lot=LOT, lot_broadcast=LOT_BROADCAST, own=OWN, marker=MARKER)
 
 
 def label_langs(side):
@@ -455,312 +263,20 @@ def group_values(groups, days):
     return out
 
 
-def vendor_codes(side, msgs):
-    """The vendor codes of the sidecar ([vendor_schemes], [[vendor_code]], [[vendor_open]]).
-    Returns ({key: [code]}, {key: {field: [code]}}, open keys, {key: [records]}, problems); a
-    code is {code, scheme, source}. A code is the number a vendor document prints for a value,
-    meaningful only with its scheme (the document's numbering): the same number names other
-    settings on other devices. One code may sit on several messages."""
-    bad = []
-    schemes = side.get("vendor_schemes", {})
-    patterns = {}
-    for sid, s in schemes.items():
-        where = f"vendor_schemes.{sid}"
-        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", sid):
-            bad.append(f"{where}: an id of lower-case letters, digits and hyphens")
-        if not has_langs(s.get("label")):
-            bad.append(f"{where}: label needs {' and '.join(LANGS)}")
-        if not isinstance(s.get("document"), str) or not s["document"].strip():
-            bad.append(f"{where}: document, the number of the vendor document of the numbering")
-        extra = set(s) - {"label", "document", "pattern"}
-        if extra:
-            bad.append(f"{where}: unknown keys {', '.join(sorted(extra))}")
-        try:
-            patterns[sid] = re.compile(s.get("pattern", ""))
-            if not s.get("pattern"):
-                bad.append(f"{where}: pattern, how the document prints a code (a regular expression)")
-        except re.error as err:
-            bad.append(f"{where}: pattern is not a regular expression ({err})")
-    on_msg, on_field, records, texts = {}, {}, {}, {}
-    seen = set()
-    for n, v in enumerate(side.get("vendor_code", []), 1):
-        where = f"vendor_code {n} ({v.get('message')} {v.get('code')})"
-        extra = set(v) - VENDOR_CODE_KEYS
-        if extra:
-            bad.append(f"{where}: unknown keys {', '.join(sorted(extra))}")
-        code, sid, rec = v.get("code"), v.get("scheme"), v.get("evidence")
-        if not isinstance(code, str) or not code:
-            bad.append(f"{where}: code, a string"); continue
-        if sid not in schemes:
-            bad.append(f"{where}: scheme '{sid}' is not in [vendor_schemes]"); continue
-        if sid in patterns and (re.search(r"\s", code) or not patterns[sid].fullmatch(code)):
-            bad.append(f"{where}: code '{code}' is not spelled as scheme {sid} prints it "
-                       f"({schemes[sid].get('pattern')}, no space)")
-        if not isinstance(v.get("source"), str) or not v["source"].strip():
-            bad.append(f"{where}: no source (document and page, or record and form row)"); continue
-        if not isinstance(rec, str) or not rec:
-            bad.append(f"{where}: no evidence record"); continue
-        if record_text(rec, texts) is None:
-            bad.append(f"{where}: evidence record '{rec}' is not under {os.path.relpath(EVIDENCE, ROOT)}/"); continue
-        if not v.get("circuits") or not isinstance(v.get("message"), str):
-            bad.append(f"{where}: needs circuits and message"); continue
-        fld = v.get("field")
-        names = [v["message"], code] + ([fld] if fld else [])
-        missing = [x for x in names if not re.search(rf"(?<![\w-]){re.escape(x)}(?![\w-])", texts[rec])]
-        if missing:
-            bad.append(f"{where}: evidence record '{rec}' does not name {', '.join(missing)}")
-        for c in v["circuits"]:
-            key = f"{c}/{v['message']}"
-            if key not in msgs:
-                bad.append(f"{where}: no message {v['message']} in circuit {c}"); continue
-            real = [f["name"] for f in msgs[key]["fields"] if not f["type"].startswith("IGN")]
-            if fld is not None:
-                if fld not in real:
-                    bad.append(f"{where}: {key} has no field '{fld}'"); continue
-                if len(real) == 1:
-                    bad.append(f"{where}: {key} has one field, the code goes on the message"); continue
-            if (key, fld, sid, code) in seen:
-                bad.append(f"{where}: {key} {fld or ''} already has {sid} {code}"); continue
-            seen.add((key, fld, sid, code))
-            o = {"code": code, "scheme": sid, "source": v["source"]}
-            if fld is None:
-                on_msg.setdefault(key, []).append(o)
-            else:
-                on_field.setdefault(key, {}).setdefault(fld, []).append(o)
-            if rec not in records.setdefault(key, []):
-                records[key].append(rec)
-    for key in sorted(set(on_msg) & set(on_field)):
-        bad.append(f"{key}: vendor codes on the message and on fields; one level only")
-    opened = []
-    for n, v in enumerate(side.get("vendor_open", []), 1):
-        where = f"vendor_open {n}"
-        if v.get("reason") not in VENDOR_OPEN:
-            bad.append(f"{where}: reason must be one of {', '.join(VENDOR_OPEN)}")
-        if set(v) - {"circuits", "messages", "reason", "note"}:
-            bad.append(f"{where}: unknown keys {', '.join(sorted(set(v) - {'circuits', 'messages', 'reason', 'note'}))}")
-        for c in v.get("circuits", []):
-            for name in v.get("messages", []):
-                key = f"{c}/{name}"
-                if key not in msgs:
-                    bad.append(f"{where}: no message {name} in circuit {c}")
-                elif key in opened:
-                    bad.append(f"{where}: {key} is listed open twice")
-                elif key in on_msg or key in on_field:
-                    bad.append(f"{where}: {key} is open ({v.get('reason')}) but has a vendor code")
-                else:
-                    opened.append(key)
-    if (side.get("vendor_code") or side.get("vendor_open")) and not schemes:
-        bad.append("vendor codes without [vendor_schemes]")
-    order = list(msgs)
-    opened.sort(key=order.index)
-    return on_msg, on_field, opened, records, bad
-
-
 def record_text(rec, texts):
-    """Text of an evidence record (cached in texts), or None when it is not under EVIDENCE."""
-    if rec not in texts:
-        p = os.path.join(EVIDENCE, rec + ".md")
-        texts[rec] = None
-        if os.path.exists(p):
-            with open(p, encoding="utf-8") as f:
-                texts[rec] = f.read()
-    return texts[rec]
+    return _record_text(rec, texts, EVIDENCE)
 
 
-def names_all(text, names):
-    """The names a record does not contain as whole words."""
-    return [x for x in names if not re.search(rf"(?<![\w-]){re.escape(x)}(?![\w-])", text)]
+def vendor_codes(side, msgs):
+    return _vendor_codes(side, msgs, evidence_dir=EVIDENCE, root=ROOT, langs=LANGS, has_langs=has_langs)
 
 
 def code_lists(side, msgs):
-    """The code lists of the sidecar ([vendor_code_lists], [[vendor_code_list_use]]).
-    Returns ({id: published list}, {key: {field: [ids]}}, {key: [records]}, problems).
-    A code list maps the raw value of a field to the codes a vendor document prints for it
-    (11 -> F11, 15 -> W15 and F15) and a label; a field that carries a fault number points at
-    the lists its values are read in. Lists used on one field share no number."""
-    bad, texts = [], {}
-    schemes = side.get("vendor_schemes", {})
-    lists, published = side.get("vendor_code_lists", {}), {}
-    for lid, cl in lists.items():
-        where = f"vendor_code_lists.{lid}"
-        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", lid):
-            bad.append(f"{where}: an id of lower-case letters, digits and hyphens")
-        extra = set(cl) - CODE_LIST_KEYS
-        if extra:
-            bad.append(f"{where}: unknown keys {', '.join(sorted(extra))}")
-        sid = cl.get("scheme")
-        if sid not in schemes:
-            bad.append(f"{where}: scheme '{sid}' is not in [vendor_schemes]"); continue
-        try:
-            pat = re.compile(schemes[sid].get("pattern", ""))
-        except re.error:
-            continue  # reported by vendor_codes
-        if not has_langs(cl.get("label")):
-            bad.append(f"{where}: label needs {' and '.join(LANGS)}")
-        if not isinstance(cl.get("source"), str) or not cl["source"].strip():
-            bad.append(f"{where}: no source (document and pages)")
-        if cl.get("status") not in STATUS:
-            bad.append(f"{where}: status must be one of {', '.join(STATUS)}")
-        rec = cl.get("evidence")
-        text = record_text(rec, texts) if isinstance(rec, str) and rec else None
-        if text is None:
-            bad.append(f"{where}: evidence record '{rec}' is not under {os.path.relpath(EVIDENCE, ROOT)}/")
-        entries = cl.get("entries") or {}
-        if not entries:
-            bad.append(f"{where}: no entries")
-        out, every = {}, []
-        for raw in sorted(entries, key=lambda k: int(k) if str(k).isdigit() else -1):
-            e = entries[raw]
-            ew = f"{where}.entries.{raw}"
-            if not re.fullmatch(r"0|[1-9][0-9]*", str(raw)):
-                bad.append(f"{ew}: the key is the raw value, a decimal number"); continue
-            if set(e) - {"codes", "label"}:
-                bad.append(f"{ew}: unknown keys {', '.join(sorted(set(e) - {'codes', 'label'}))}")
-            codes = e.get("codes")
-            if not isinstance(codes, list) or not codes or len(set(codes)) != len(codes):
-                bad.append(f"{ew}: codes, a list of distinct strings"); continue
-            for c in codes:
-                if not isinstance(c, str) or re.search(r"\s", c) or not pat.fullmatch(c):
-                    bad.append(f"{ew}: code '{c}' is not spelled as scheme {sid} prints it "
-                               f"({schemes[sid].get('pattern')}, no space)")
-                elif int(re.sub(r"\D", "", c)) != int(raw):
-                    bad.append(f"{ew}: code '{c}' does not carry the number {raw}")
-            if not has_langs(e.get("label")):
-                bad.append(f"{ew}: label needs {' and '.join(LANGS)}")
-            every += codes
-            out[str(raw)] = {"codes": codes, "label": e.get("label")}
-        if text is not None:
-            missing = names_all(text, [lid] + every)
-            if missing:
-                bad.append(f"{where}: evidence record '{rec}' does not name {', '.join(missing)}")
-        published[lid] = {"scheme": sid, "label": cl.get("label"), "source": cl.get("source"),
-                          "status": cl.get("status"), "entries": out}
-    on_field, records = {}, {}
-    for n, u in enumerate(side.get("vendor_code_list_use", []), 1):
-        where = f"vendor_code_list_use {n} ({u.get('field')})"
-        extra = set(u) - CODE_LIST_USE_KEYS
-        if extra:
-            bad.append(f"{where}: unknown keys {', '.join(sorted(extra))}")
-        ids = u.get("lists") or []
-        unknown = [x for x in ids if x not in lists]
-        if not ids or unknown:
-            bad.append(f"{where}: lists, ids of [vendor_code_lists] ({', '.join(unknown) or 'none given'})"); continue
-        seen_raw = {}
-        for lid in ids:
-            for raw in (lists[lid].get("entries") or {}):
-                if str(raw) in seen_raw:
-                    bad.append(f"{where}: {lid} and {seen_raw[str(raw)]} both have {raw}")
-                seen_raw[str(raw)] = lid
-        rec, fld = u.get("evidence"), u.get("field")
-        text = record_text(rec, texts) if isinstance(rec, str) and rec else None
-        if text is None:
-            bad.append(f"{where}: evidence record '{rec}' is not under {os.path.relpath(EVIDENCE, ROOT)}/"); continue
-        if not u.get("circuits") or not u.get("messages") or not isinstance(fld, str):
-            bad.append(f"{where}: needs circuits, messages and field"); continue
-        missing = names_all(text, list(u["messages"]) + [fld] + ids)
-        if missing:
-            bad.append(f"{where}: evidence record '{rec}' does not name {', '.join(missing)}")
-        for c in u["circuits"]:
-            for name in u["messages"]:
-                key = f"{c}/{name}"
-                if key not in msgs:
-                    bad.append(f"{where}: no message {name} in circuit {c}"); continue
-                f = next((f for f in msgs[key]["fields"] if f["name"] == fld and not f["type"].startswith("IGN")), None)
-                if f is None:
-                    bad.append(f"{where}: {key} has no field '{fld}'"); continue
-                if "values" in f:
-                    bad.append(f"{where}: {key} {fld} has a value list in the CSV"); continue
-                if fld in on_field.get(key, {}):
-                    bad.append(f"{where}: {key} {fld} already has code lists"); continue
-                on_field.setdefault(key, {})[fld] = list(ids)
-                if rec not in records.setdefault(key, []):
-                    records[key].append(rec)
-    if lists and not schemes:
-        bad.append("code lists without [vendor_schemes]")
-    return published, on_field, records, bad
-
-
-def is_number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
+    return _code_lists(side, msgs, evidence_dir=EVIDENCE, root=ROOT, langs=LANGS, has_langs=has_langs)
 
 
 def curves(side, msgs):
-    """Curve formulas and the curve of each circuit (from 3.0.1).
-    Returns ({formula id: published formula}, {circuit: published curve}, problems)."""
-    bad, texts, formulas, out = [], {}, {}, {}
-    def pair(v):
-        return isinstance(v, list) and len(v) == 2 and all(is_number(x) for x in v) and v[0] < v[1]
-    for fid, f in side.get("curve_formulas", {}).items():
-        where = f"curve_formulas.{fid}"
-        if not re.fullmatch(r"[a-z][a-z0-9_]*", fid):
-            bad.append(f"{where}: the id is lower case letters, digits and _"); continue
-        if set(f) - CURVE_FORMULA_KEYS:
-            bad.append(f"{where}: unknown keys {', '.join(sorted(set(f) - CURVE_FORMULA_KEYS))}")
-        if not has_langs(f.get("label")):
-            bad.append(f"{where}: label needs {' and '.join(LANGS)}")
-        if not isinstance(f.get("expression"), str) or not f["expression"].strip():
-            bad.append(f"{where}: no expression")
-        c0 = f.get("c0")
-        if not isinstance(c0, dict) or set(c0) != {"below_slope_10", "from_slope_10"} \
-                or not all(is_number(v) for v in c0.values()):
-            bad.append(f"{where}: c0 = {{ below_slope_10 = <number>, from_slope_10 = <number> }}")
-        for k in ("a", "b", "c"):
-            if not is_number(f.get(k)):
-                bad.append(f"{where}: {k} must be a number")
-        for k in ("established", "chart"):
-            r = f.get(k)
-            extra = {"flow_max"} if k == "chart" else set()
-            if not isinstance(r, dict) or not {"slope", "x"} <= set(r) or set(r) - {"slope", "x"} - extra \
-                    or not pair(r.get("slope")) or not pair(r.get("x")) \
-                    or ("flow_max" in r and not is_number(r["flow_max"])):
-                bad.append(f"{where}: {k} = {{ slope = [low, high], x = [low, high]"
-                           + (", flow_max = <number>" if extra else "") + " }, low < high")
-        ne = f.get("not_established")
-        if not isinstance(ne, list) or not ne or len(set(ne)) != len(ne) \
-                or not all(isinstance(x, str) and re.fullmatch(r"[a-z][a-z0-9_]*", x) for x in ne):
-            bad.append(f"{where}: not_established: a list of distinct ids, at least one")
-        if f.get("status") not in STATUS:
-            bad.append(f"{where}: status must be one of {', '.join(STATUS)}")
-        elif f["status"] == "accepted" and not re.fullmatch(r"\d{4}-\d\d-\d\d", str(f.get("date", ""))):
-            bad.append(f"{where}: date: the day of the acceptance, YYYY-MM-DD")
-        recs = f.get("evidence")
-        if not isinstance(recs, list) or not recs:
-            bad.append(f"{where}: no evidence record")
-            recs = []
-        for rec in recs:
-            text = record_text(rec, texts)
-            if text is None:
-                bad.append(f"{where}: evidence record {rec} is not under evidence/")
-            elif fid not in text:
-                bad.append(f"{where}: evidence record {rec} does not name {fid}")
-        formulas[fid] = {k: f[k] for k in ("label", "expression", "c0", "a", "b", "c", "established", "chart",
-                                           "not_established", "evidence", "status", "date") if k in f}
-    circuits = {m["circuit"] for m in msgs.values()}
-    devices = {c: dev for dev, d in side.get("devices", {}).items() for c in d.get("circuits", [])}
-    for circuit, cv in side.get("curves", {}).items():
-        where = f"curves.{circuit}"
-        if circuit not in circuits or circuit not in devices:
-            bad.append(f"{where}: no such circuit"); continue
-        if cv.get("formula") not in side.get("curve_formulas", {}):
-            bad.append(f"{where}: formula '{cv.get('formula')}' is not in [curve_formulas]")
-        unknown = set(cv) - {"formula"} - set(CURVE_INPUTS_REQUIRED) - set(CURVE_INPUTS_OPTIONAL)
-        if unknown:
-            bad.append(f"{where}: {', '.join(sorted(unknown))} is not an input of a curve")
-        for k in CURVE_INPUTS_REQUIRED:
-            if k not in cv:
-                bad.append(f"{where}: needs the input {k}")
-        o = {"device": devices[circuit], "formula": cv.get("formula")}
-        for k in CURVE_INPUTS_REQUIRED + CURVE_INPUTS_OPTIONAL:
-            if k not in cv:
-                continue
-            m = msgs.get(cv[k])
-            if m is None:
-                bad.append(f"{where}: {k} = '{cv[k]}' is not a published message"); continue
-            if len([x for x in m["fields"] if not x["type"].startswith("IGN")]) != 1:
-                bad.append(f"{where}: {k} = '{cv[k]}' must be a message of one field")
-            o[k] = cv[k]
-        out[circuit] = o
-    return formulas, out, bad
+    return _curves(side, msgs, evidence_dir=EVIDENCE, langs=LANGS, has_langs=has_langs)
 
 
 def _check_header(side, target_langs):
@@ -1321,7 +837,7 @@ def assemble(side, msgs, resolved, langs):
     })
     if side.get("vendor_schemes"):
         out["open"]["vendor_codes"] = vopen
-    if open_hyp:  # test channel only: the messages whose meaning is a hypothesis
+    # open_hyp: messages whose meaning is a hypothesis (NOT_YET_CONFIRMED)
         out["open"]["hypotheses"] = open_hyp
     return out
 
@@ -1343,93 +859,8 @@ def _hypothesis_records(p, _stamp):
     return hy.load(p)[0]
 
 
-def shared_names(data):
-    """Names that devices of one type share. An interface names an entity by device type and message
-    (`boiler_supplytemp`, `boiler_installerparameters4_pumploaddhw`) or by device type and group
-    (`boiler_fault_history`; `program_<id>` for every type): one key must give one label. Checked on
-    the values an interface shows (no same_as, not a program slot or history entry, read or passive)
-    and on the groups, fault counters left out. Stricter than needed where a label is composed."""
-    bad, seen = [], {}
-    types = {dev: d["type"] for dev, d in data["devices"].items()}
-
-    def note(key, label, what):
-        known = seen.setdefault(key, (label, what))
-        if known[0] != label:
-            bad.append(f"{what}: name {key} is {label.get('en')!r} here and {known[0].get('en')!r} on {known[1]}"
-                       " (devices of one type share it; give this device its own type or the same label)")
-
-    for key, m in data["messages"].items():
-        if m.get("same_as") or m.get("family") in ("program", "fault_history") or not (m["read"] or m["passive"]):
-            continue
-        shown = [f for f in m["fields"] if not f.get("skip") and not f.get("guard")]
-        typ = types[m["device"]]
-        for f in shown:
-            if len(shown) == 1:
-                note(f"{typ}_{m['name'].lower()}", m["label"], key)
-            else:
-                label = dict(f.get("label") or m["label"])
-                if m.get("compose"):
-                    label = {lang: f"{m['label'].get(lang)} / {t}" for lang, t in label.items()}
-                note(f"{typ}_{m['name'].lower()}_{f['name'].lower()}", label, f"{key}.{f['name']}")
-    for g in data["groups"]:
-        if g["family"] == "fault_counter":
-            continue
-        prefix = "program" if g["family"] == "program" else types[g["device"]]
-        note(f"{prefix}_{g['id']}", g["label"], f"group {g['circuit']}/{g['id']}")
-    return bad
-
-
-def register_of(m):
-    """The register a single-register read asks for (`50 22`: CRC byte, then two register bytes),
-    as four hex digits low byte first, as on the bus (`1b01`); None for any other read."""
-    rid = m["ids"].get("r", "").lower()
-    if len(rid) == 10 and rid.startswith("5022"):
-        return rid[6:]
-    return None
-
-
 def shared_stores(msgs, resolved, profiles=None):
-    """Problems of the [[shared_store]] tables of the bench profiles: a device that answers a
-    register from the store of another device (one room unit at two addresses), so that a write
-    to either shows at both. Every message read at `answers` from one of `registers` (regular
-    expressions over the four hex digits) must carry shared_with naming a message read at
-    `store_of` from the same register; and each table names evidence records that exist. A client
-    that shows two independent settings for one store is what this catches (3.9.0: the holiday
-    dates of the unit for circuits 1 and 2)."""
-    bad = []
-    for path in sorted(glob.glob(os.path.join(profiles or PROFILES, "*.toml"))):
-        with open(path, "rb") as f:
-            prof = tomllib.load(f)
-        pname = os.path.basename(path)[:-5]
-        for n, st in enumerate(prof.get("shared_store", [])):
-            where = f"bench profile {pname}, shared_store {n + 1}"
-            a, b = str(st.get("answers", "")).lower(), str(st.get("store_of", "")).lower()
-            regs = [re.compile(r) for r in st.get("registers", [])]
-            ev = st.get("evidence", [])
-            if not (a and b and regs and ev):
-                bad.append(f"{where}: needs answers, store_of, registers and evidence"); continue
-            if not any(m["zz"] == a for m in msgs.values()):
-                continue  # a tree without that device: not this installation
-            for rec in ev:
-                if not os.path.isfile(os.path.join(EVIDENCE, rec + ".md")):
-                    bad.append(f"{where}: evidence record {rec} is not under evidence/")
-            hits = 0
-            for key, m in sorted(msgs.items()):
-                reg = register_of(m)
-                if m["zz"] != a or reg is None or not any(r.fullmatch(reg) for r in regs):
-                    continue
-                hits += 1
-                r = resolved.get(key)
-                target = r["e"].get("shared_with", "").format(circuit=m["circuit"], name=m["name"]) if r else ""
-                t = msgs.get(target)
-                if not target:
-                    bad.append(f"{key}: register {reg} is answered at {a} from the store of {b} "
-                               f"({where}): the entry needs shared_with, or a client shows two settings for one value")
-                elif t is None or t["zz"] != b or register_of(t) != reg:
-                    bad.append(f"{key}: shared_with {target} is not the message read at {b} from register {reg} ({where})")
-            if not hits:
-                bad.append(f"{where}: no message is read at {a} from these registers")
-    return bad
+    return _shared_stores(msgs, resolved, profiles_dir=profiles or PROFILES, evidence_dir=EVIDENCE)
 
 
 def counts(data):
@@ -1536,8 +967,6 @@ def main():
         "languages": list(langs),
         "status": side["status"],
     }
-    if hy.channel() == "test":  # absent on the stable channel, whose files stay as they were
-        doc["definitions"]["channel"] = "test"
     doc.update(data)
     with open(pos[3], "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
