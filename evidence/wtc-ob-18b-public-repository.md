@@ -222,7 +222,9 @@ outside and waits for the owner's word (rule 8).
    room unit here ([raw-probe-2026-12-01.md](raw-probe-2026-12-01.md)); not read at `08`.
 5. **Counters as register pairs** 3196–3199 (starts, hours) and 3792–3793 (oil): a second path to
    what `OperatingStatistics1` / `2` read from EEPROM with page reads. Needs one raw read of the
-   six registers next to those two messages on a WTC-OB.
+   six registers next to those two messages on a WTC-OB. Done 2026-12-22 on software 05.10, with register 700 (item
+   6): defined in 4.1.0 as alternate paths at the level `service`
+   ([wtc-ob-18b-owner-reads.md](wtc-ob-18b-owner-reads.md), proposal 4).
 6. **Register `0x02bc` (700), time since service, on the oil automat**: `BurnerServiceHours` of
    `bc1` reads it as tens of hours; the 35-B's EEPROM counter `0x342` is in hours. Needs one raw
    read at `08` on a WTC-OB with the panel's i45.

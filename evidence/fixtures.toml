@@ -3092,3 +3092,22 @@ readings = [
   { message = "OperatingStatistics2", master = "ae 06 03 72 4a", slave = "00 b5 96 01 e1 d7 00 7b 00", expect = { firstbyte = 0, burnerstarts = 104117, operatinghours = 55265, poweroncount = 123 } },
   { message = "FaultHistoryPointer", master = "10 06 02 02 bc", slave = "00 06", expect = { firstbyte = 0, value = 6 } },
 ]
+
+# wtc-ob-18b-owner-reads: the counter registers of an oil WTC-OB 18-B (software 05.10), each
+# matched against the panel ("Panel-paired answers", comment 7952201759 on issue 2 of the owner's
+# repository); alternate paths at the level service. The thousands decode scaled by 1000, the
+# service register by 10.
+[[block]]
+evidence = "wtc-ob-18b-owner-reads"
+date = "2026-12-22"
+circuit = "ob"
+where = "row"
+readings = [
+  { message = "BurnerStartsThousands", master = "d0 7d 0c", slave = "68 00", expect = { value = 104000 }, note = "panel i40 104" },
+  { message = "BurnerStartsRemainder", master = "8c 7c 0c", slave = "75 00", expect = { value = 117 }, note = "panel i41 117" },
+  { message = "BurnerHoursThousands", master = "68 7f 0c", slave = "0f 00", expect = { value = 15000 }, note = "panel i42 15" },
+  { message = "BurnerHoursRemainder", master = "34 7e 0c", slave = "fb 00", expect = { value = 251 }, note = "panel i43 251" },
+  { message = "OilConsumptionThousands", master = "36 d0 0e", slave = "13 00", expect = { value = 19000 }, note = "panel i46 19" },
+  { message = "OilConsumptionRemainder", master = "6a d1 0e", slave = "e1 03", expect = { value = 993 }, note = "panel i47 993" },
+  { message = "BurnerServiceHours", master = "0a bc 02", slave = "b6 03", expect = { value = 9500 }, note = "panel i45 950" },
+]

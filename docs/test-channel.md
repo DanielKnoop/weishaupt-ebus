@@ -224,10 +224,15 @@ Weishaupt2MQTT 0.7.1 does not grant it.
 First use (4.1.0): the seven counter registers of the oil automat (`ob/BurnerStartsRemainder`,
 `BurnerStartsThousands`, `BurnerHoursRemainder`, `BurnerHoursThousands`,
 `OilConsumptionThousands`, `OilConsumptionRemainder`, `BurnerServiceHours`), evidence
-`wtc-ob-18b-owner-reads`. Not defined: a read of both registers of a pair in one telegram
-(`09 02 03 <lo> <hi> 04`): no answer of the oil automat to the service read `09 02`, nor to a
-4-byte read, is on record, and the vendor tool does not read these registers, so it is not a
-hypothesis either (no vendor source). It needs one raw read on a WTC-OB first.
+`wtc-ob-18b-owner-reads`. Not defined: a read of both registers of a pair in one telegram, the
+grouped `50 22` read (`50 22 05 <crc> <r1> <r2>`, one answer of four bytes in request order,
+`evidence/register-survey/README.md`; or the service read `09 02` of four bytes). The WCM
+devices answer the grouped form (register survey); no boiler automat was ever asked it, nor
+`09 02`. As a hypothesis it needs rules the checks do not have: a register record of two
+registers, an answer on record or an exception that leans on the proven single reads (as
+`unread` does for memory), and, for starts and hours, a primary source (the WCM-COM list
+names the oil pair 3792 / 3793, `evidence/wcm-com.md`; no vendor source names 3196 to 3199).
+Owner's decision.
 
 ## Batch 1 (2026-12-19)
 

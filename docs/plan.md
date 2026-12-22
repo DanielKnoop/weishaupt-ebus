@@ -557,6 +557,37 @@ messages, plus five circuits added to h021, h022, h023 and h025; all read only a
 
 Owner, 2026-12-22: h435 kept (third-party trace of the vendor app as its only meaning source). Batch 6 waits for the vendor code pass, to ship with it as 4.1.0.
 
+### Alternate paths at the level `service`: the oil automat's counter registers (2026-12-22, fork `weishaupt` and workbench `main`, local, not pushed)
+
+Owner's decision 2026-12-22: keep both paths to the oil automat's counters, the EEPROM reads
+`OperatingStatistics1` / `2` (public, unchanged) and the counter registers, the latter hidden
+behind a level. New rule ([test-channel.md](test-channel.md), "Alternate paths"; AGENTS.md rule
+3): a proven, read-only second path to a public value carries the ebusd level `service` on every
+line and names its twin in the sidecar (`alternate = { message, field, part }`). `service` is an
+upstream name (Vaillant: service-technician reads and writes); here it has the narrower meaning.
+The metadata file publishes such messages under a new top-level key `alternates`, never in
+`messages`: bridge 0.5.2 and ha-weishaupt 2.7.0 compare and poll every message of `messages`
+that is not a hypothesis, and would report one their ebusd does not list as missing; they ignore
+the new key (neither validates against the schema). Checks: `scripts/hypotheses.py`
+(`alternate_problems`), schema, unit tests.
+
+First use, 4.1.0: `ob/BurnerStartsRemainder` (`8c 7c 0c`, i41), `BurnerStartsThousands`
+(`d0 7d 0c`, i40), `BurnerHoursRemainder` (`34 7e 0c`, i43), `BurnerHoursThousands` (`68 7f 0c`,
+i42), `OilConsumptionThousands` (`36 d0 0e`, i46), `OilConsumptionRemainder` (`6a d1 0e`, i47),
+`BurnerServiceHours` (`0a bc 02`, i45, tens of hours), one register each, matched against the
+panel on software 05.10 (`wtc-ob-18b-owner-reads`), seven fixtures. ebusd cannot add the two
+registers of a counter: two messages, the thousands scaled by 1000.
+
+Open, **owner's decision**: a read of both registers of a pair in one telegram, the grouped
+`50 22` read (`50 22 05 <crc> <r1> <r2>`, answered by the WCM devices in the register survey,
+never sent to a boiler automat) or `09 02` of four bytes. Not a hypothesis under today's rules:
+a record reads one register, a register record needs an answer on record (`unread` exists for
+memory only), and the primary source exists for the oil pair only (WCM-COM list: oil in litres
+= 3793 + 3792 × 1000, `evidence/wcm-com.md`; nothing names 3196 to 3199). Either the owner allows
+a pair hypothesis leaning on the two proven single reads (and, for starts and hours, without a
+vendor source), or one raw grouped read on a WTC-OB makes it an alternate path of `part` `whole`.
+Release notes of 4.1.0: name the level and `alternates` (consumers: nothing to do).
+
 ### Vendor-tool code pass (2026-12-22, workbench `main`, local)
 
 Catalogue re-marked against 4.0.0 ([vendor-tool-window-catalogue-2026-12-22.md](../evidence/vendor-tool-window-catalogue-2026-12-22.md)):
@@ -839,8 +870,8 @@ agree), and an offer of 17 more boiler registers under MIT. Workbench:
 registers; flame, valves and phase duplicate bits of `Status`, the counters would be a second path to
 `OperatingStatistics`, `94 1d 0c` duplicates `SupplyTemp`). Reply posted 2026-12-22 (comment 7945681484, owner's yes). Contributors entry added 2026-12-22 (`README.md`, `docs/release-readme.md`; ships with the next
 release). Open:
-his answers to the five panel-paired reads, then decide on the counter pairs (`8c 7c 0c` ...) and
-on a read of the oil counter (`36 d0 0e` / `6a d1 0e`), the only one with no counterpart today;
+his answers to the five panel-paired reads (answered 2026-12-22; the counter registers are
+alternate paths at the level `service` since, see "Alternate paths" above);
 owner's ruling 2026-12-22: the WCM-COM register list is a vendor source for a hypothesis, of kind `vendor-memory-map` (`docs/test-channel.md`; no new kind, the metadata contract unchanged; an answer is still required); a bench profile for his installation only if he sends a full report (the scan lines are in the
 record).
 

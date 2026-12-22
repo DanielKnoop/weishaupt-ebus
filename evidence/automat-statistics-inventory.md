@@ -530,7 +530,9 @@ One answer is a single telegram as captured: `77 01 2b` → `02 00 fd` (boiler B
    the reference should change.
 5. **WTC-OB, the counter registers 3196–3199 and 3792–3793 and register 700**: a second path to
    the EEPROM counters already defined. Needs: one third-party raw read of each next to
-   `OperatingStatistics1` / `2`.
+   `OperatingStatistics1` / `2`. Done 2026-12-22 (software 05.10, each against the panel):
+   defined in 4.1.0 as alternate paths at the level `service`
+   ([wtc-ob-18b-owner-reads.md](wtc-ob-18b-owner-reads.md), proposal 4).
 6. **WTC-OB, the system statistic `0x18`–`0x2f`**: the layout of the entries is not established
    (other symbols in the same range) and nothing tells what an entry holds. Needs: a third-party
    read of the 23 bytes `0x18`–`0x2e` and the vendor's description; not worth a definition before.
