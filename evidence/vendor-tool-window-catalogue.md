@@ -13,6 +13,10 @@ Data: [vendor-tool-window-catalogue.toml](vendor-tool-window-catalogue.toml) (16
 definition** (rule 3). The tool asking for a register proves what the tool shows, not what a
 device answers or what a value means.
 
+The marks below are those of release 3.8.0. Re-marked against release 4.0.0 and the hypotheses
+on 2026-12-22: [vendor-tool-window-catalogue-2026-12-22.md](vendor-tool-window-catalogue-2026-12-22.md);
+every write path of every window: [vendor-tool-write-paths.md](vendor-tool-write-paths.md).
+
 Purpose: the two ways of learning from the tool help each other. The code lists every window
 at once, including windows of devices this installation lacks; the simulator shows the exact
 telegrams and the tool's side effects, but each batch costs the owner's time. With the
