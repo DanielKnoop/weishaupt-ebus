@@ -2,8 +2,8 @@
 
 Results of the read-only survey of [register-survey-plan.md](register-survey-plan.md), matched
 with the manuals. **Nothing here is a definition**: each row says what a register most likely
-is, how sure that is, and what would confirm it. Results file: `out/register-survey-pass1-results.csv`
-(installation data, not versioned); this record quotes registers and values only.
+is, how sure that is, and what would confirm it. Raw answers: [register-survey/](register-survey/README.md)
+(pass 1 and 2, requests and results, versioned); this record quotes registers and values only.
 
 Codecs tried on each answer `lo hi`: unsigned (`UIN`), signed tenths (`SIN/10`, as the
 temperatures and differences of this family), and the low byte alone (`UCH`).
@@ -87,7 +87,7 @@ throughout. 56 registers of `15` answered other than `00 80`.
 
 ### Crossed with the catalogue
 
-Generated with `scripts/survey-crosscheck.py out/register-survey-pass1-results.csv`. Of the 69
+Generated with `scripts/survey-crosscheck.py evidence/register-survey/register-survey-pass1-results.csv`. Of the 69
 catalogue rows of the system manager that are on the installation and not defined (43 distinct
 registers), 20 rows are surveyed: 18 answer within the catalogue's type and range, 2 answer
 `00 80`; 49 rows are not surveyed yet (beyond 0x0ac7). The room unit and heating-module rows
@@ -330,8 +330,8 @@ copies, the boiler parameters (the owner's reading of P10–P71).
 
 ## Pass 2, final request file (for the owner's approval)
 
-`out/register-survey-pass2-requests.csv`, generated with
-`scripts/register-survey.py out/release/weishaupt-ebusd-config-0.5.13/kromschroeder pass2 out/register-survey-pass1-results.csv`
+`register-survey/register-survey-pass2-requests.csv`, generated with
+`scripts/register-survey.py out/release/weishaupt-ebusd-config-0.5.13/kromschroeder pass2 evidence/register-survey/register-survey-pass1-results.csv`
 and two memory reads added by hand. **134 requests, one chunk, about 6 minutes of bus time** at one
 request every 2.5 s (plus the burner pause). Reads only: 132 `50 22` register reads (368 registers)
 and 2 `50 00` memory reads.

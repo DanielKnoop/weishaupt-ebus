@@ -1,0 +1,58 @@
+17:35:19 chunk 1: 480 requests
+17:35:20 pause before seq 1: burner on
+17:38:20 resume at seq 1
+17:38:20 seq 1 answer '025500' -> ok 5500
+17:38:23 seq 2 answer '020000' -> ok 0000
+17:38:25 seq 3 answer '025000' -> ok 5000
+17:43:22 pause before seq 121: burner on
+17:47:24 resume at seq 121
+17:55:10 pause before seq 301: burner on
+17:57:21 chunk 1: 180 requests
+17:57:39 pause before seq 301: burner on
+18:08:43 relaunched in screen (chunk 1 from seq 301 after 240 s, then 2-6)
+18:12:44 chunk 1: 180 requests
+18:12:45 seq 301 answer '020080' -> ok 0080
+18:12:48 seq 302 answer '020080' -> ok 0080
+18:12:50 seq 303 answer '020080' -> ok 0080
+18:20:18 chunk 1 done: {'ok': 180}, pauses 0
+18:20:18 gap 10 min before chunk 2
+18:30:18 chunk 2: 480 requests
+18:30:20 seq 481 answer '020080' -> ok 0080
+18:30:22 seq 482 answer '020080' -> ok 0080
+18:30:24 seq 483 answer '020080' -> ok 0080
+18:45:17 seq 816 hex 08502203d73803: error (ERR: SYN received)
+18:45:36 seq 821 hex 08502203a73d03: error (ERR: SYN received)
+18:45:46 seq 823 hex 085022031f3f03: error (ERR: SYN received)
+18:46:20 seq 835 hex 08502203c74b03: error (ERR: SYN received)
+18:46:29 seq 837 hex 08502203534d03: error (ERR: SYN received)
+18:51:50 chunk 2 done: {'ok': 475, 'error': 5}, pauses 0
+18:51:50 gap 10 min before chunk 3
+19:01:50 chunk 3: 480 requests
+19:01:51 seq 961 answer '020080' -> ok 0080
+19:01:54 seq 962 answer '020080' -> ok 0080
+19:01:56 seq 963 answer '020080' -> ok 0080
+19:22:07 chunk 3 done: {'ok': 480}, pauses 0
+19:22:07 gap 10 min before chunk 4
+19:32:07 chunk 4: 480 requests
+19:32:08 seq 1441 answer '080080008000800080' -> ok 0080008000800080
+19:32:10 seq 1442 answer '080080008000800080' -> ok 0080008000800080
+19:32:13 seq 1443 answer '080080008000800080' -> ok 0080008000800080
+19:52:43 chunk 4 done: {'ok': 480}, pauses 0
+19:52:43 gap 10 min before chunk 5
+20:02:43 chunk 5: 480 requests
+20:02:44 seq 1921 answer '080080008000800080' -> ok 0080008000800080
+20:02:46 seq 1922 answer '080080008000800080' -> ok 0080008000800080
+20:02:49 seq 1923 answer '080080008000800080' -> ok 0080008000800080
+20:23:03 chunk 5 done: {'ok': 480}, pauses 0
+20:23:03 gap 10 min before chunk 6
+20:33:03 chunk 6: 194 requests
+20:33:04 seq 2401 answer '080080008000800080' -> ok 0080008000800080
+20:33:06 seq 2402 answer '080080008000800080' -> ok 0080008000800080
+20:33:09 seq 2403 answer '080080008000800080' -> ok 0080008000800080
+20:42:15 screen job gone at ~20:33 after seq 2404; relaunched via launchd (chunk 6 from seq 2405 after 300 s)
+20:47:15 chunk 6: 190 requests
+20:47:16 seq 2405 answer '080080008000800080' -> ok 0080008000800080
+20:47:19 seq 2406 answer '080080008000805500' -> ok 0080008000805500
+20:47:22 seq 2407 answer '080080008000800080' -> ok 0080008000800080
+20:55:27 chunk 6 done: {'ok': 190}, pauses 0
+20:55:27 pass 1 finished

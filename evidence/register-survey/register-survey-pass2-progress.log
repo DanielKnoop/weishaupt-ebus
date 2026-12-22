@@ -1,0 +1,12 @@
+21:00:50 chunk 1: 134 requests
+21:00:50 seq 1 answer '020080' -> ok 0080
+21:00:53 seq 2 answer '020080' -> ok 0080
+21:00:55 seq 3 answer '020080' -> ok 0080
+21:06:31 seq 133 memory hex 08500005d40601d2d8: '0f000000dd0000040000bf0500010000'
+21:06:34 seq 134 memory hex 18500005d40601d2d8: '0f000000e20000030000fb0400010000'
+21:06:36 chunk 1 done: {'ok': 132, 'memory_ok': 2}, pauses 0
+21:06:36 pass 2 finished
+21:06:36 chunk 1: 134 requests
+21:06:36 seq 1 answer '020080' -> ok 0080
+21:06:39 seq 2 answer '020080' -> ok 0080
+21:06:42 seq 3 answer '020080' -> ok 0080
