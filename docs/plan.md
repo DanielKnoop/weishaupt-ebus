@@ -130,11 +130,14 @@ Owner's go 2026-12-22, second use (4.1.0): `ob/OperatingPhaseRegister` (`85 75 0
 is now allowed, the register being the one pollable path; `ob/SupplyTempRegister` (`94 1d 0c`,
 twin `SupplyTemp`, the same bytes seconds apart on the 18-B, one boiler only on record);
 `bc1/` and `bc2/BurnerHoursRegister` (`de 2a 02`, register `0x022a`, i43, twin `Counters`
-`burnerhours`: equal to the EEPROM bytes on `08`, consistent on `18`). Eleven fixtures. Not
-written: the system manager's hot-water and circulation programs at `15` as alternates of
-`em1`'s (42 read messages, the 84 CSV lines of `em1` being 42 reads and 42 writes; a twin in another circuit, which `alternate` cannot name):
-an owner decision (a circuit-qualified twin, or leave them out as
-[modules-programs.md](../evidence/modules-programs.md) does).
+`burnerhours`: equal to the EEPROM bytes on `08`, consistent on `18`). Eleven fixtures.
+
+Owner's decision 2026-12-22, third use (4.1.0): the rule takes a twin in another circuit
+(`alternate = { circuit, message, field, part }`, circuit optional, message a template on the
+pattern's groups, field optional for a whole message). Added: the system manager's hot-water and
+circulation programs at `15`, `ka/DHWProgram…` and `ka/CircProgram…`, 42 read-only slots at
+`service` (static check bytes, stock ebusd reads them), twins `em1/DHWProgram…` /
+`em1/CircProgram…`, 42 fixtures from [modules-programs.md](../evidence/modules-programs.md).
 Release notes of 4.1.0: name the level and `alternates` (consumers: nothing to do).
 
 ### Vendor-tool code pass (2026-12-22, workbench `main`, local)

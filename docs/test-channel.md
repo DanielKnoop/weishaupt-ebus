@@ -216,13 +216,18 @@ An alternate path
   message, and the fixtures carry those readings (no hypothesis is an alternate path: a
   hypothesis stays at `NOT_YET_CONFIRMED`);
 - is **read only**: no write line, no write conditions, not passive;
-- names its **twin** in its sidecar entry, `alternate = { message, field, part }`: the public
-  message of the same circuit and the field it duplicates, and what it reads of it (`whole`;
+- names its **twin** in its sidecar entry, `alternate = { circuit, message, field, part }`: the
+  public message and the field it duplicates, and what it reads of it (`whole`;
   `remainder` and `thousands` for a counter the device keeps in two registers, the remainder
   below 1000 and the thousands; `tens` for the value in coarser steps). The twin is an
   established message without a level, with evidence, that ebusd reads or receives (a passive
   broadcast: then the alternate path is the one path a client can poll for the value). Its
-  comment names the twin too.
+  comment names the twin too. `circuit` is optional: without it the twin is in the alternate's
+  own circuit, with it in the circuit named (from 4.1.0, owner's decision of 2026-12-22: the
+  system manager's programs at `15`, twins in `em1` at `50`). `message` may be a template on
+  the groups of the entry's pattern (`DHWProgram{day}{slot}`), as `part_of` is. `field` may be
+  left out for `part = "whole"`: the alternate then reads the whole twin, field by field, and its
+  fields (names and types) are the twin's.
 
 ebusd decodes each register as a message of its own and cannot add two of them: a counter in
 two registers is two messages, the thousands scaled by 1000 so that the counter is their sum.
@@ -230,7 +235,8 @@ two registers is two messages, the thousands scaled by 1000 so that the counter 
 The checks (`scripts/hypotheses.py`, `alternate_problems`) refuse the level `service` on a
 message without `alternate`, an `alternate` without the level on every line, a write line, a
 passive message, a hypothesis, and a twin that is missing, leveled, neither read nor passive (a
-written line only), a hypothesis, another alternate, without evidence, or without the field. The metadata file publishes these messages
+written line only), a hypothesis, another alternate, without evidence, or without the field
+(without `field`: other fields than the alternate's). The metadata file publishes these messages
 under the top-level key `alternates`, never under `messages`
 ([companion-contract.md](companion-contract.md), "Access levels").
 
@@ -250,9 +256,13 @@ manager answers the scan `ka/Status` takes that telegram and `ob/Status` stays e
 `ob/SupplyTempRegister` (register `0x0c1d`, twin `SupplyTemp`), all three with evidence
 `wtc-ob-18b-owner-reads`; `bc1/BurnerHoursRegister` and `bc2/BurnerHoursRegister` (register
 `0x022a`, twin `Counters` field `burnerhours`), evidence `register-survey-findings` and
-`automat-statistics-inventory`. Not taken: the hot-water and circulation programs of the system
-manager `15` as alternates of those of `50` (`em1`): their twin is in another circuit, which
-`alternate` cannot name.
+`automat-statistics-inventory`.
+
+Third use (4.1.0, owner's decision of 2026-12-22, which also relaxed the rule to a twin in
+another circuit): the hot-water and circulation programs read at the system manager `15`,
+`ka/DHWProgramMon1` … `ka/CircProgramSun3`, 42 read-only slots, twins `em1/DHWProgram…` and
+`em1/CircProgram…` (the same device's circuit at `50`, read and written there), the same bytes on
+42 of 42 slots, evidence `modules-programs`.
 
 ## Batch 7 (2026-12-22)
 

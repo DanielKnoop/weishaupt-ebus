@@ -419,6 +419,44 @@ class TestAlternates(unittest.TestCase):
         self.assertProblem(self.twin_as("u,ka,,PumpState,pump status,,fe,5005,,", ALT.replace('"value"', '"flame"')),
                            "alternate names the field flame that ka/PumpState does not have")
 
+    # an alternate in another circuit (km, a module at 50) whose twin is ka/PumpState
+    def cross(self, alternate):
+        header = SAMPLE_CSV_KA.splitlines()[0]
+        km = header + "\nr,km,service,PumpAlt,pump status by the service read,,50,5022,260002,value,,UCH,0=off;1=on,,,pump\n"
+        side = SAMPLE_SIDECAR.replace("[menus.manager.settings]", """[devices.module]
+type = "module"
+circuits = ["km"]
+label = { en = "Module", fr = "Module" }
+
+[menus.module.settings]
+parent = ""
+label = { en = "Settings", fr = "Réglages" }
+source = "manual p. 1"
+
+[menus.manager.settings]""")
+        entry = ENTRY + ENTRY_ALT.format(alternate=alternate).replace('circuits = ["ka"]', 'circuits = ["km"]')
+        with patch.dict(globals(), SAMPLE_SIDECAR=side):
+            self.write(csv_extra=CSV_MODE.replace(",ka,,Mode,", ",ka,NOT_YET_CONFIRMED,Mode,"), entry=entry)
+        for tree in (self.en_tree, self.fr_tree):
+            with open(os.path.join(tree, md.LOT, "50.w.km.csv"), "w", encoding="utf-8") as f:
+                f.write(km)
+        with patch.dict(os.environ, {"HYPOTHESES_FILE": self.records}):
+            msgs, _, _ = md.read_tree(self.en_tree)
+            return md.resolve(md.load(self.sidecar), msgs)[1]
+
+    def test_a_twin_in_another_circuit_is_taken(self):
+        self.assertEqual(self.cross(ALT.replace("{ message", '{ circuit = "ka", message')), [])
+
+    def test_a_twin_in_another_circuit_must_be_named(self):
+        self.assertProblem(self.cross(ALT), "alternate names km/PumpState, which is no other message of the circuit")
+        self.assertProblem(self.cross(ALT.replace("{ message", '{ circuit = "kx", message')),
+                           "alternate names kx/PumpState, which is no other message")
+
+    def test_the_whole_message_without_field(self):
+        whole = '{ circuit = "ka", message = "PumpState", part = "whole" }'
+        self.assertEqual(self.cross(whole), [])
+        self.assertProblem(self.cross(whole.replace('"whole"', '"tens"')), "field optional for part whole only")
+
     def test_build_keeps_alternates_out_of_messages(self):
         self.alt()
         out = os.path.join(self.root, "meta.json")

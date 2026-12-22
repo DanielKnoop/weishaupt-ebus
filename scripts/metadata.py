@@ -798,8 +798,9 @@ def assemble(side, msgs, resolved, langs):
         if "alternate" in e:  # level service: kept out of `messages` (docs/companion-contract.md)
             a = e["alternate"]
             o["level"] = hy.SERVICE
-            o["alternate"] = {"message": f"{m['circuit']}/{a['message']}", "field": a["field"],
-                              "part": a["part"]}
+            o["alternate"] = {"message": hy.twin_of(m, r), "part": a["part"]}
+            if "field" in a:
+                o["alternate"]["field"] = a["field"]
             alternates[key] = o
             continue
         out_msgs[key] = o

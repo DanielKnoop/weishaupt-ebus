@@ -658,8 +658,9 @@ the level.
 proven, read-only message that reads by another request a value a public message already reads or receives
 (the oil automat's counter registers beside the EEPROM statistics) is published under the
 top-level key `alternates`, keyed like `messages`, with the keys of a message plus `level`
-(`"service"`) and `alternate`: `message` (key of the public twin in `messages`), `field` (its
-field) and `part` (`whole`; `remainder`, below 1000, and `thousands`, scaled by 1000, for a
+(`"service"`) and `alternate`: `message` (key of the public twin in `messages`, possibly of
+another circuit), `field` (its field; absent when the alternate reads the whole twin, field by
+field, with the same field names) and `part` (`whole`; `remainder`, below 1000, and `thousands`, scaled by 1000, for a
 counter kept in two registers, the value being their sum; `tens`, the value in steps of 10).
 Such a message is never in `messages`, `groups` or `open`. Additive: a consumer that does not
 know the key compares and polls `messages` as before and sees nothing of these messages, which

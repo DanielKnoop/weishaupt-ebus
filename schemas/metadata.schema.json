@@ -445,15 +445,17 @@
           "enum": ["NOT_YET_CONFIRMED", "service"]
         },
         "alternate": {
-          "description": "From 4.1.0, in alternates only: the public message (key) and field this message reads by another request, and which part of it: whole, remainder (below 1000), thousands, tens (in coarser steps).",
+          "description": "From 4.1.0, in alternates only: the public message (key, possibly of another circuit) and field this message reads by another request, and which part of it: whole, remainder (below 1000), thousands, tens (in coarser steps). Without field, the whole message, field by field (same field names).",
           "type": "object",
-          "required": ["message", "field", "part"],
+          "required": ["message", "part"],
           "additionalProperties": false,
           "properties": {
             "message": { "type": "string", "pattern": "^[a-z0-9_]+/[A-Za-z0-9_]+$" },
             "field": { "type": "string", "minLength": 1 },
             "part": { "enum": ["whole", "remainder", "thousands", "tens"] }
-          }
+          },
+          "if": { "not": { "required": ["field"] } },
+          "then": { "properties": { "part": { "const": "whole" } } }
         },
         "hypothesis": { "$ref": "#/$defs/hypothesis" },
         "fields": {

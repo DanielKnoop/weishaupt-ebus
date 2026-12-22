@@ -3149,3 +3149,56 @@ where = "row"
 readings = [
   { message = "BurnerHoursRegister", master = "de 2a 02", slave = "63 4e", expect = { value = 20067 } },
 ]
+
+# modules-programs: the hot-water and circulation programs read at the system manager 15, the
+# alternate paths of 15.w.ka at the level service (twins DHWProgram… and CircProgram… of em1 at
+# 50, the same bytes on 42 of 42 slots).
+[[block]]
+evidence = "modules-programs"
+date = "2026-11-17"
+circuit = "ka"
+where = "row"
+readings = [
+  { message = "DHWProgramMon1", master = "a7 10 17", slave = "40 24", expect = { totime = "16:00", toenabled = "Enabled", fromtime = "09:00", fromenabled = "Enabled" } },
+  { message = "DHWProgramMon2", master = "fb 11 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramMon3", master = "1f 12 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramTue1", master = "2b 20 17", slave = "40 24", expect = { totime = "16:00", toenabled = "Enabled", fromtime = "09:00", fromenabled = "Enabled" } },
+  { message = "DHWProgramTue2", master = "77 21 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramTue3", master = "93 22 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramWed1", master = "9b 30 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramWed2", master = "c7 31 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramWed3", master = "23 32 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramThu1", master = "6f 40 17", slave = "40 24", expect = { totime = "16:00", toenabled = "Enabled", fromtime = "09:00", fromenabled = "Enabled" } },
+  { message = "DHWProgramThu2", master = "33 41 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramThu3", master = "d7 42 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramFri1", master = "df 50 17", slave = "40 24", expect = { totime = "16:00", toenabled = "Enabled", fromtime = "09:00", fromenabled = "Enabled" } },
+  { message = "DHWProgramFri2", master = "83 51 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramFri3", master = "67 52 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramSat1", master = "53 60 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramSat2", master = "0f 61 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramSat3", master = "eb 62 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramSun1", master = "e3 70 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramSun2", master = "bf 71 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "DHWProgramSun3", master = "5b 72 17", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramMon1", master = "aa 10 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramMon2", master = "f6 11 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramMon3", master = "12 12 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramTue1", master = "26 20 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramTue2", master = "7a 21 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramTue3", master = "9e 22 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramWed1", master = "96 30 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramWed2", master = "ca 31 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramWed3", master = "2e 32 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramThu1", master = "62 40 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramThu2", master = "3e 41 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramThu3", master = "da 42 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramFri1", master = "d2 50 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramFri2", master = "8e 51 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramFri3", master = "6a 52 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramSat1", master = "5e 60 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramSat2", master = "02 61 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramSat3", master = "e6 62 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramSun1", master = "ee 70 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramSun2", master = "b2 71 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+  { message = "CircProgramSun3", master = "56 72 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
+]
