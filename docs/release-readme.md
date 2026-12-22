@@ -992,8 +992,10 @@ reviews from their own installations; what they provided is marked as third-part
   file rests on.
 - [B-o-r-i-s-M](https://github.com/B-o-r-i-s-M): the scan answers of an oil boiler WTC-OB 18-B
   (automat software 05.10, the second software on record for the WTC-OB file) and its flow
-  temperature read against the panel's i30, compared with these definitions
-  ([issue 2](https://github.com/B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant/issues/2)).
+  temperature read against the panel's i30, compared with these definitions; then, beside his panel,
+  the statistics memory of software 05.10 (service counter, oil consumption, burner hours and starts,
+  confirmed in 4.1.0) and the counter, operating phase and flame registers that became alternate
+  paths in 4.1.0 ([issue 2](https://github.com/B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant/issues/2)).
 
 ## Checked with
 
