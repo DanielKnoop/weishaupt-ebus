@@ -17,7 +17,7 @@ Earlier milestones are archived in [plan-archive-2026-11.md](plan-archive-2026-1
 | `aghulas/ebus-typespec` | `weishaupt` (`v0.31.0-weishaupt.4`); `wcrc-decorator` `75c7d58` | `@crc`, `@wcrc`, `@fills`, `BI0_3`, `BI0_4`, `BI4_2` |
 | `aghulas/ebusd` | `weishaupt` (`v26.1-weishaupt.3`); `crc` `492867d9` | Run-time `[WCRC]` register checksum + extension (`crc`, `fills`, IDs > 7 bytes) |
 | `aghulas/weishaupt2mqtt` | `v0.6.1` (add-on `0.9.0`) | All-in-one MQTT bridge, definitions 4.2.0, `install` access level |
-| `aghulas/ha-weishaupt` | `v2.8.0` | Home Assistant integration, definitions 4.2.0 in 6 languages |
+| `aghulas/ha-weishaupt` | `v2.8.1` | Home Assistant integration, definitions 4.2.0 in 6 languages |
 
 ### Open pull requests
 
