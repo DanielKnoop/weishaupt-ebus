@@ -252,8 +252,10 @@ Weishaupt2MQTT 0.7.1 does not grant it.
 First use (4.1.0): the seven counter registers of the oil automat (`ob/BurnerStartsRemainder`,
 `BurnerStartsThousands`, `BurnerHoursRemainder`, `BurnerHoursThousands`,
 `OilConsumptionThousands`, `OilConsumptionRemainder`, `BurnerServiceHours`), evidence
-`wtc-ob-18b-owner-reads`. The read of both registers of a pair in one telegram is a
-hypothesis (batch 7 below), not an alternate path: no answer to that form is on record.
+`wtc-ob-18b-owner-reads`. The read of both registers of a pair in one telegram was a
+hypothesis there (batch 7 below) and is an alternate path since 2026-12-23
+(`ob/BurnerStartsPair`, `BurnerHoursPair`, `OilConsumptionPair`): `part = "whole"` with the
+twin's `field`, the value being the sum of the two fields of the pair.
 
 Second use (4.1.0, owner's go of 2026-12-22): `ob/OperatingPhaseRegister` (register `0x0175`,
 twin `Status` field `operatingphase`) and `ob/FlameSignal` (register `0x0051`, twin `Status`
@@ -286,7 +288,12 @@ units answer `00 00` = 0.0 °C, neither the tank's temperature nor the "no senso
 message there would show a false temperature. Register 645 at the room units: they answer 0 and drive
 no pump; the module holds it.
 
-## Batch 7 (2026-12-22)
+## Batch 7 (2026-12-22; confirmed 2026-12-23)
+
+**Outcome.** The owner of a WTC-OB 18-B (software 05.10) sent the three grouped requests: each
+answered the bytes of the two single reads made just before it
+([record](../evidence/wtc-ob-18b-owner-reads.md)). h436 to h438 are confirmed and the messages are
+alternate paths at the level `service`. What follows is the batch as it was written.
 
 The oil automat's counter pairs in one telegram (owner's ruling, 2026-12-22, option a), under the
 exception for grouped register reads above, leaning on the seven proven single reads:
@@ -322,7 +329,7 @@ Registers the vendor tool asks for on the system manager, the modules and the ro
 
 | Id | Message | Register | Read here | To compare |
 |---|---|---|---|---|
-| h001 | `ka/OperatingMode` | 274 | 11 | operating mode of the system manager: the heating circuits' list (11 heating program 1, "automatic") |
+| h001 | `ka/OperatingMode` | 274 | 11 | confirmed 2026-12-23: operating mode of the system manager, 11 shown "Automatic" by the vendor's service tool on the device |
 | h002 | `em2`, `em3` `RoomThermostatFunction` | 2588 | 1.0 | closed 2026-12-23: tenths of a kelvin, 1.0 is 1 K, 0 day off, -1.0 off |
 | h003 | `fs1`–`fs3` `InputH1Function` | 2651 | 0 (on 75) | confirmed 2026-12-23: function of input H1, P401 |
 | h004 | `fs1`–`fs3` `WTCDelay` | 1556 | 0 s (on 75) | confirmed 2026-12-23: delay WTC, P430 / P470, seconds |

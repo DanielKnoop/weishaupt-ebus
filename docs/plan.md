@@ -13,11 +13,11 @@ Earlier milestones are archived in [plan-archive-2026-11.md](plan-archive-2026-1
 
 | Repository | Branch / tag | Content |
 |---|---|---|
-| `aghulas/ebusd-configuration` | `weishaupt` (latest release `weishaupt-4.0.0`, 2026-12-21; 4.1.0 candidates on `hypotheses-4.1`) | Unified `src/wolf/` + `tem/` definitions (`src/main.tsp`), `src/{fr,de,nl,pl,it}.yaml`, `metadata/weishaupt.toml`, library pin `v0.31.0-weishaupt.4`, ebusd access levels `install` / `NOT_YET_CONFIRMED` |
+| `aghulas/ebusd-configuration` | `weishaupt` (latest release `weishaupt-4.1.0`, 2026-12-22; 4.2.0 prepared) | Unified `src/wolf/` + `tem/` definitions (`src/main.tsp`), `src/{fr,de,nl,pl,it}.yaml`, `metadata/weishaupt.toml`, library pin `v0.31.0-weishaupt.4`, ebusd access levels `install` / `NOT_YET_CONFIRMED` |
 | `aghulas/ebus-typespec` | `weishaupt` (`v0.31.0-weishaupt.4`); `wcrc-decorator` `75c7d58` | `@crc`, `@wcrc`, `@fills`, `BI0_3`, `BI0_4`, `BI4_2` |
-| `aghulas/ebusd` | `weishaupt` (`v26.1-weishaupt.2`, `.3` in add-ons); `crc` `492867d9` | Run-time `[WCRC]` register checksum + extension (`crc`, `fills`, IDs > 7 bytes) |
-| `aghulas/weishaupt2mqtt` | `v0.5.1` (add-on `0.7.0` / `0.7.1`) | All-in-one MQTT bridge, definitions 4.0.0, `install` access level |
-| `aghulas/ha-weishaupt` | `v2.7.0` | Home Assistant integration, definitions 4.0.0 in 6 languages |
+| `aghulas/ebusd` | `weishaupt` (`v26.1-weishaupt.3`); `crc` `492867d9` | Run-time `[WCRC]` register checksum + extension (`crc`, `fills`, IDs > 7 bytes) |
+| `aghulas/weishaupt2mqtt` | `v0.6.0` (add-on `0.8.1`) | All-in-one MQTT bridge, definitions 4.1.0, `install` access level |
+| `aghulas/ha-weishaupt` | `v2.7.1` | Home Assistant integration, definitions 4.1.0 in 6 languages |
 
 ### Open pull requests
 
@@ -66,7 +66,7 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 ## Open
 
-### Batch 6 of hypotheses: the register survey versioned and the cases it unblocks (2026-12-22, fork branch `hypotheses-4.1`, local, not pushed)
+### Batch 6 of hypotheses: the register survey versioned and the cases it unblocks (2026-12-22, released in 4.1.0)
 
 The answers of the register survey of 2026-11-19 were only in the ignored `out/`; they are now
 under `evidence/register-survey/` (raw, with a README on single and grouped reads, checked for
@@ -95,7 +95,7 @@ messages, plus five circuits added to h021, h022, h023 and h025; all read only a
 
 Owner, 2026-12-22: h435 kept (third-party trace of the vendor app as its only meaning source). Batch 6 waits for the vendor code pass, to ship with it as 4.1.0.
 
-### Alternate paths at the level `service`: the oil automat's counter registers (2026-12-22, fork `weishaupt` and workbench `main`, local, not pushed)
+### Alternate paths at the level `service`: the oil automat's counter registers (2026-12-22, released in 4.1.0)
 
 Owner's decision 2026-12-22: keep both paths to the oil automat's counters, the EEPROM reads
 `OperatingStatistics1` / `2` (public, unchanged) and the counter registers, the latter hidden
@@ -127,6 +127,7 @@ state they have none ([hypotheses.md](hypotheses.md), batch 7). Settled by one r
 grouped request on a WTC-OB. Support for the form on WCM devices (not a boiler automat): the
 room units answer grouped reads of three or four slot registers with the bytes of the single
 reads ([room-units-programs.md](../evidence/room-units-programs.md), item 5), cited in the records.
+**Confirmed on 2026-12-23** by such reads on a WTC-OB 18-B: alternate paths at the level `service`.
 
 Owner's go 2026-12-22, second use (4.1.0): `ob/OperatingPhaseRegister` (`85 75 01`, register
 `0x0175`, i10) and `ob/FlameSignal` (`94 51 00`, register `0x0051`, i32 = flame signal, manual
@@ -144,7 +145,7 @@ circulation programs at `15`, `ka/DHWProgram…` and `ka/CircProgram…`, 42 rea
 `em1/CircProgram…`, 42 fixtures from [modules-programs.md](../evidence/modules-programs.md).
 Release notes of 4.1.0: name the level and `alternates` (consumers: nothing to do).
 
-### Vendor-tool code pass (2026-12-22, workbench `main`, local)
+### Vendor-tool code pass (2026-12-22)
 
 Catalogue re-marked against 4.0.0 ([vendor-tool-window-catalogue-2026-12-22.md](../evidence/vendor-tool-window-catalogue-2026-12-22.md)):
 at this installation's addresses 1 048 fields, 743 defined (721 in 3.8.0), 38 hypotheses in 4.0.0, 9 more
@@ -218,7 +219,7 @@ above 1023, 5105 / 5107, ga306 RAM, the 03.06 P-values, `ka` 271 / 277 / 2588. P
 (83277504, 2012-10) gives 22:00 in the parameter's description (p. 92) and three factory tables; one
 table (p. 39) prints 20:00, a misprint (checked 2026-12-22, record h434).
 
-### Unused ebus-typespec decorators (2026-12-21; fork `weishaupt-4.0` and branch `bi0-3-pin`, workbench branch `decorators-audit`, library branch `bi0-3-type`, local, not pushed)
+### Unused ebus-typespec decorators (2026-12-21, released in 4.0.0 with library `v0.31.0-weishaupt.4`)
 
 Audit in [typespec-decorators.md](typespec-decorators.md). `@poll` set aside for now (owner,
 2026-12-21); `@constValue`, `@chain`, `@readonly`, `@prefixName`, `@attr` not useful; no `@unit`
@@ -232,11 +233,9 @@ missing. Owner, 2026-12-21: « on finit les décorateurs ». Done, local:
   scan-selection check tries each file with the hardware its conditions test, the bench asserts
   the 120 with `finds`. Texts that named the files rewritten (hypothesis notes, companion contract,
   schema, CHANGELOG, notice, evidence).
-- **`BI0_3`:** library `7e664b3` and version `0.31.0-weishaupt.4` on `bi0-3-type`; fork branch
-  `bi0-3-pin` (pin, then P51 as three bits). **Owner:** publish the library release, then push
-  `bi0-3-pin` onto `weishaupt-4.0` (order in typespec-decorators.md).
+- **`BI0_3`:** library `v0.31.0-weishaupt.4`, pinned by the definitions (P51 as three bits).
 
-### Holiday period of the unit for circuits 1 and 2 (2026-12-19, fork branch `holiday-shared`, not pushed)
+### Holiday period of the unit for circuits 1 and 2 (2026-12-19, released in 4.0.0)
 
 Found by the deployment session while writing a holiday period: `fs1` (`35`) and `fs2` (`75`)
 keep **one** holiday period (the unit for circuits 1 and 2), `fs3` (`f5`) its own. A device
@@ -267,7 +266,7 @@ at `75` 13 s later with no write to `75`, and a write to `75` moved `35`
   session with the owner on site (rule 7): change it on `35`, read `75`, restore.
 
 
-### Vendor tool: per-window catalogue from its code (2026-12-18, local, not pushed)
+### Vendor tool: per-window catalogue from its code (2026-12-18)
 
 [Catalogue](../evidence/vendor-tool-window-catalogue.toml) and
 [report](../evidence/vendor-tool-window-catalogue.md): 16 windows, 3 153 fields, each with its
@@ -396,8 +395,8 @@ on 2026-12-22. Short entries; the detail stays where the link points.
   the house, and does circuit 1 feed anything. For the companion: "Room unit 1 / 2" reads as two
   units on a one-WCM-FS bus (same record).
 - **B-o-r-i-s-M**: told on issue 2 on 2026-12-22, after 4.1.0 (his reads behind its alternate paths
-  and the 05.10 confirmation; Contributors entry extended). Open only if he sends the grouped reads
-  h436 to h438.
+  and the 05.10 confirmation; Contributors entry extended). The grouped reads came
+  on 2026-12-23: h436 to h438 confirmed, now alternate paths. Nothing left open there.
 - **Credit consent: jdanion** (A 1055): asked on 2026-12-16 and again, alone, on 2026-12-23
   ([comment](https://github.com/jdanion/Weishaupt-WTC-ebusd-Home-Assistant/pull/1#issuecomment-7987302193)).
   Credited only on a yes; no further reminder. The data stay cited with the repository and its MIT
@@ -406,14 +405,22 @@ on 2026-12-22. Short entries; the detail stays where the link points.
   posts of 2026-11 (#1814 arbitration data point, ebusd-configuration#616 coordination) are under
   "Open pull requests".
 - **`em2` read-only circuit settings** (A 973, raw probe of 2026-12-16): `ReducedOperation` is
-  published, `Adaptation` and `RoomInfluenceP` are hypotheses; pump speed max / min, building
-  construction and screed drying still need a display comparison each.
+  published; `Adaptation`, `RoomInfluenceP`, pump speeds and screed drying are public since
+  2026-12-23 (coding from the vendor's tool). Building construction stays open.
 - **`HcMode` byte 6** (A 817): the last byte of the room unit's part, not interpreted (`5a` = a
-  hot-water setpoint 45 on `aghulas/ebusd-configuration#3`, one value).
+  hot-water setpoint 45 on `aghulas/ebusd-configuration#3`). A second one on 2026-12-23: `64` = 50
+  beside the same byte as hot-water setpoint in the unit's heat demand, `ff` where the demand has
+  `ff` ([record](../evidence/wtc60-sw1200-third-party-log.md)). A name waits for a
+  major version: clients read `HcMode` by position, and it would move the fields of the answer.
 - **`ob` status bits** (A 881): `0x2b` bits 5-7, `0x27` bits 0, 2, 3, 4, 5, 7, which valve bit is
   which. The i30 left out then is now an alternate path (`SupplyTempRegister`, 4.1.0).
 - **Boiler status byte 6, `storagetemp`** (A 965): which sensor (B10 / B11); a firing broadcast on
-  `aghulas/weishaupt-ebus#8` would settle it.
+  `aghulas/weishaupt-ebus#8` would settle it. A WTC-60 firing (2026-12-23) shows it is not the flue
+  gas and follows the flow there: separator sensor? To ask its owner.
+- **WTC-60 with three circuits** (`aghulas/weishaupt-ebus#18`, guido4096, scan and log of
+  2026-12-23, [record](../evidence/wtc60-sw1200-third-party-log.md)): to ask whether circuit 4 has a
+  wall unit, for a longer log with the reads of `1c`, what the byte 6 sensor could be, and a write
+  of the WCM-COM; then decide on a file for `1c`. Credit in the Contributors sections on their yes.
 - **WRSol** (A 782): a WRSol 2.1 set to address 6 ... 16 with its scan answer, and the WRSol 2.40 at
   `fc`; the clients' installation reports aim WRSol reads at `15` only. (The WRSol 2.0 registers
   of A 1029 are released since 3.4.0.)

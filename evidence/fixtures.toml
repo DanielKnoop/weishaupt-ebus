@@ -44,6 +44,118 @@
 
 schema = 2
 
+# ebusd-test-session-2026-12-18: the operating mode of the system manager; the vendor's service tool
+# showed "Automatic" for the same answer (service-tool-pass-2026-11-29)
+[[block]]
+evidence = "ebusd-test-session-2026-12-18"
+date = "2026-12-18"
+circuit = "ka"
+where = "row"
+readings = [
+  { message = "OperatingMode", master = "09 12 01", slave = "0b 00", expect = { value = "HeatingProgram1" }, note = "automatic" },
+]
+
+# wtc60-sw1200-third-party-log: a WTC-60 (automat 12.00) with three mixed circuits, third-party
+# log given by its owner (aghulas/weishaupt-ebus#18). First in this file on purpose: the bench
+# answers with the last reading of a message, so the test installation keeps its own.
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-23"
+circuit = "ga12"
+type = "passive"
+qq = "f1"
+where = "row"
+without = ["ka"]
+readings = [
+  { message = "Status", master = "01 06 7f 4a 1a 4a 4a 72 00 08 cf 07 2f", expect = { status1 = 1, operatingphase = "BurnerInOperation", flame = "on", gasvalve1 = "on", gasvalve2 = "on", pump = "on", burnerrunning = "on", load = 26, supplytemp = 37.0, storagetemp = 37.0, dhwtemp = 57.0, outsidetemp = 8.0, supplysettemp = 47 }, note = "gas WTC-60 firing for heating" },
+  { message = "Status", master = "01 06 7f 4a 25 52 56 70 00 08 cf 07 2f", expect = { operatingphase = "BurnerInOperation", burnerrunning = "on", load = 37, supplytemp = 41.0, storagetemp = 43.0, dhwtemp = 56.0, supplysettemp = 47 }, note = "150 s later: byte 6 up 6 K, the flue gas (i31) unchanged" },
+]
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-23"
+circuit = "em2"
+type = "passive"
+qq = "70"
+where = "row"
+readings = [
+  { message = "HcMode", master = "03 00 2d 4d 13 00 64", slave = "00 05 66 1d 00 9c 04 82 10", expect = { supplyhcsettemp = 45.3, roomtemp = 19, supplyhctemp = 29.4, outsidetemp = -100.0, boilermcboosttemp = 2.0, supplyhcmaxtemp = 65.0, supplyhcmintemp = 8.0 }, case = "no-sensor", note = "last byte 64: the hot-water setpoint 50.0" },
+]
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-23"
+circuit = "em3"
+type = "passive"
+qq = "f0"
+where = "row"
+readings = [
+  { message = "HcMode", master = "01 00 10 1a 12 00 ff", slave = "00 00 e6 14 00 9c 04 82 10", expect = { supplyhcsettemp = 16.1, roomtemp = 18, supplyhctemp = 20.9, outsidetemp = -100.0, boilermcboosttemp = 2.0, supplyhcmaxtemp = 65.0, supplyhcmintemp = 8.0 }, case = "no-sensor" },
+]
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-23"
+circuit = "fs2"
+type = "passive"
+qq = "70"
+where = "row"
+without = ["ka"]
+readings = [
+  { message = "PowerDemand", master = "bb 03 f5 02 00 80 ff 64 ff", expect = { status = 187, ukn2 = 3, heatdemandtemp = 47.31, modulation = "-", dhwsettemp = 50.0 }, case = "not-available" },
+  { message = "PowerDemand", master = "bb 04 f5 02 00 80 ff 64 ff", expect = { status = 187, ukn2 = 4, heatdemandtemp = 47.31, dhwsettemp = 50.0 } },
+]
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-23"
+circuit = "fs3"
+type = "passive"
+qq = "f0"
+where = "row"
+without = ["ka"]
+readings = [
+  { message = "PowerDemand", master = "55 ff 22 01 00 80 ff ff ff", expect = { status = 85, heatdemandtemp = 18.12, modulation = "-", dhwsettemp = "-" }, case = "not-available" },
+]
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-23"
+circuit = "em3"
+qq = "ff"
+where = "row"
+readings = [
+  { message = "SupplyHCTemp", master = "90 0f 00", slave = "d1 00", expect = { value = 20.9 } },
+]
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-23"
+circuit = "em4"
+qq = "ff"
+where = "row"
+readings = [
+  { message = "SupplyHCTemp", master = "90 0f 00", slave = "17 01", expect = { value = 27.9 }, note = "first answer of a module at 53" },
+]
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-23"
+circuit = "fs2"
+qq = "ff"
+where = "row"
+readings = [
+  { message = "OperatingMode", master = "09 12 01", slave = "0c 00", expect = { value = "HeatingProgram2" } },
+  { message = "RoomNormalTemp", master = "70 05 00", slave = "c8 00", expect = { value = 20.0 } },
+  { message = "RoomSetbackTemp", master = "58 08 00", slave = "a0 00", expect = { value = 16.0 } },
+  { message = "RoomSetpointTemp", master = "08 12 00", slave = "c8 00", expect = { value = 20.0 } },
+]
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-23"
+circuit = "fs3"
+qq = "ff"
+where = "row"
+readings = [
+  { message = "SupplyHCSetTemp", master = "2c 04 00", slave = "a1 00", expect = { value = 16.1 } },
+  { message = "OperatingMode", master = "09 12 01", slave = "0b 00", expect = { value = "HeatingProgram1" } },
+  { message = "RoomNormalTemp", master = "70 05 00", slave = "be 00", expect = { value = 19.0 } },
+  { message = "RoomSetbackTemp", master = "58 08 00", slave = "a0 00", expect = { value = 16.0 } },
+]
+
 # settings-writes: the captured 50 23 telegram of each setting, acknowledged; source ff
 [[block]]
 evidence = "settings-writes"
@@ -3110,6 +3222,19 @@ readings = [
   { message = "OilConsumptionThousands", master = "36 d0 0e", slave = "13 00", expect = { value = 19000 }, note = "panel i46 19" },
   { message = "OilConsumptionRemainder", master = "6a d1 0e", slave = "e1 03", expect = { value = 993 }, note = "panel i47 993" },
   { message = "BurnerServiceHours", master = "0a bc 02", slave = "b6 03", expect = { value = 9500 }, note = "panel i45 950" },
+]
+
+# wtc-ob-18b-owner-reads: both registers of each counter in one grouped read, the day after
+# ("Both registers of a counter in one read"); alternate paths at the level service
+[[block]]
+evidence = "wtc-ob-18b-owner-reads"
+date = "2026-12-23"
+circuit = "ob"
+where = "row"
+readings = [
+  { message = "BurnerStartsPair", master = "0c 7c 0c 7d 0c", slave = "9f 00 68 00", expect = { remainder = 159, thousands = 104000 }, note = "the bytes of the two single reads just before; 104159 starts" },
+  { message = "BurnerHoursPair", master = "a4 7e 0c 7f 0c", slave = "0a 01 0f 00", expect = { remainder = 266, thousands = 15000 }, note = "the bytes of the two single reads just before; 15266 h" },
+  { message = "OilConsumptionPair", master = "82 d0 0e d1 0e", slave = "14 00 0b 00", expect = { thousands = 20000, remainder = 11 }, note = "the bytes of the two single reads just before; 20011 l" },
 ]
 
 # wtc-ob-18b-owner-reads: the phase, flame and flow-temperature registers of the oil automat,

@@ -31,7 +31,7 @@
 
 [[hypothesis]]
 id = "h001"
-status = "open"
+status = "confirmed"
 batch = 1
 circuits = ["ka"]
 message = "OperatingMode"
@@ -45,6 +45,7 @@ sources = [
 expect = { values = { 0 = "Service", 1 = "Standby", 5 = "Summer", 11 = "Automatic (heating program 1)", 20 = "Standby of the boiler (WTC)" }, read_here = "11" }
 compare = { what = "operating mode the system manager's display shows (automatic, summer, standby)", level = "display", menu = "operating mode switch of the system manager" }
 targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "one reading of another value (summer or standby) settles the list" }
+outcome = { date = "2026-12-23", evidence = "service-tool-pass-2026-11-29", by = "owner", summary = "the vendor's service tool shows Automatic for the 0b 00 the system manager answers; its coding of 0, 1, 5, 11 and 20 was shown on the simulator on 2026-12-23 (vendor-tool-settings-coding-2026-12-23); no other value was read on a real manager" }
 
 [[hypothesis]]
 id = "h002"
@@ -3682,7 +3683,7 @@ note = "Read here only in the register survey of 2026-11-19, not with ebusd's ow
 
 [[hypothesis]]
 id = "h436"
-status = "open"
+status = "confirmed"
 batch = 7
 circuits = ["ob"]
 message = "BurnerStartsPair"
@@ -3696,10 +3697,11 @@ sources = [
 expect = { range = [0, 999], unit = "", read_here = "not read here (no oil automat on this bus); each field 0 to 999 before scaling, the thousands field scaled by 1000" }
 compare = { what = "i40 (thousands) and i41 (remainder) of the info level, and OperatingStatistics2 burnerstarts (their sum) read at the same moment", level = "info" }
 targets = { devices = ["oil condensing boiler WTC-OB (automat hardware 5103)"], software = ["0510", "0520"], note = "one raw read of the grouped request on a WTC-OB settles it: an answer of four bytes equal to the two single reads; no answer or an error refutes the form, not the registers" }
+outcome = { date = "2026-12-23", evidence = "wtc-ob-18b-owner-reads", by = "B-o-r-i-s-M", summary = "the grouped read answered 9f 00 68 00 = 159 and 104 (104159 starts), the bytes of the two single reads made just before it; software 05.10; now an alternate path at the level service" }
 
 [[hypothesis]]
 id = "h437"
-status = "open"
+status = "confirmed"
 batch = 7
 circuits = ["ob"]
 message = "BurnerHoursPair"
@@ -3713,10 +3715,11 @@ sources = [
 expect = { range = [0, 999], unit = "", read_here = "not read here (no oil automat on this bus); each field 0 to 999 before scaling, the thousands field scaled by 1000" }
 compare = { what = "i42 (thousands) and i43 (remainder) of the info level, and OperatingStatistics1 burnerhours (their sum) read at the same moment", level = "info" }
 targets = { devices = ["oil condensing boiler WTC-OB (automat hardware 5103)"], software = ["0510", "0520"], note = "one raw read of the grouped request on a WTC-OB settles it: an answer of four bytes equal to the two single reads; no answer or an error refutes the form, not the registers" }
+outcome = { date = "2026-12-23", evidence = "wtc-ob-18b-owner-reads", by = "B-o-r-i-s-M", summary = "the grouped read answered 0a 01 0f 00 = 266 and 15 (15266 h), the bytes of the two single reads made just before it; software 05.10; now an alternate path at the level service" }
 
 [[hypothesis]]
 id = "h438"
-status = "open"
+status = "confirmed"
 batch = 7
 circuits = ["ob"]
 message = "OilConsumptionPair"
@@ -3731,6 +3734,7 @@ sources = [
 expect = { range = [0, 999], unit = "", read_here = "not read here (no oil automat on this bus); each field 0 to 999 before scaling, the thousands field scaled by 1000" }
 compare = { what = "i46 (thousands) and i47 (remainder) of the info level, and OperatingStatistics1 oilconsumption (their sum) read at the same moment", level = "info" }
 targets = { devices = ["oil condensing boiler WTC-OB (automat hardware 5103)"], software = ["0510", "0520"], note = "one raw read of the grouped request on a WTC-OB settles it: an answer of four bytes equal to the two single reads; no answer or an error refutes the form, not the registers" }
+outcome = { date = "2026-12-23", evidence = "wtc-ob-18b-owner-reads", by = "B-o-r-i-s-M", summary = "the grouped read answered 14 00 0b 00 = 20 and 11 (20011 l), the bytes of the two single reads made just before it; software 05.10; now an alternate path at the level service" }
 
 [[hypothesis]]
 id = "h439"

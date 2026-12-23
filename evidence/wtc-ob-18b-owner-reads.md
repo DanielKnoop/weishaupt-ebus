@@ -128,6 +128,33 @@ minutes earlier), `BurnerLoadStage1` / `2` 11.5 / 18.0 kW equal to P36 / P37 as 
 given). The fault history decodes (almost all number 36, one 81 in PostPurge); entries 4, 5, 6
 and 1, 16 carry identical `…Values`; not checked against the panel's fault level.
 
+## Both registers of a counter in one read (2026-12-23, 15:01 UTC)
+
+The owner's answer on the same issue to the request for the grouped `50 22` read: a check byte, the two
+register addresses, one answer with both values in request order. Sent by the ebusd there as read-only
+messages of a CSV (`--enablehex` is off there), each pair right after the two single reads; raw
+bus log, times CET.
+
+| Time | Request ID | Answer data | Values |
+|---|---|---|---|
+| 15:59:45.456 | `8c 7c 0c` | `9f 00` | starts, remainder 159 |
+| 15:59:45.623 | `d0 7d 0c` | `68 00` | starts, thousands 104 |
+| 15:59:45.815 | `0c 7c 0c 7d 0c` | `9f 00 68 00` | 159 and 104: 104159 starts |
+| 15:59:45.985 | `34 7e 0c` | `0a 01` | hours, remainder 266 |
+| 15:59:46.152 | `68 7f 0c` | `0f 00` | hours, thousands 15 |
+| 15:59:46.343 | `a4 7e 0c 7f 0c` | `0a 01 0f 00` | 266 and 15: 15266 h |
+| 15:59:46.521 | `36 d0 0e` | `14 00` | oil, thousands 20 |
+| 15:59:46.688 | `6a d1 0e` | `0b 00` | oil, remainder 11 |
+| 15:59:46.877 | `82 d0 0e d1 0e` | `14 00 0b 00` | 20 and 11: 20011 l |
+
+Each pair answers the bytes of the two single reads, in request order. The totals follow those of
+the day before (104117 starts, 15251 h, 19993 l). The oil counter passed 20000 l in between: the
+thousands stepped from 19 to 20 and the remainder started again, as a remainder below 1000 must. The
+owner also agrees that the oil counter has the thousands first (above).
+
+So a boiler automat answers the grouped read, at least of two registers on this software. More than two registers in
+one read, and software 05.20, were not tried.
+
 ## Comparison with the definitions
 
 He compared `08.w.ob.HW5103` and `35.w.fs1` of `weishaupt-4.0.0` with his CSV: the nine shared
@@ -137,7 +164,8 @@ finding, in his words on issue 1 of the same repository: writes to the WCM-FS ar
 
 ## Date
 
-Read by the owner on 2026-12-22 (log times above); recorded 2026-12-22.
+Read by the owner on 2026-12-22 (log times above); recorded 2026-12-22. The grouped reads: 2026-12-23,
+recorded the same day.
 
 ## Not verified
 
@@ -170,7 +198,10 @@ Read by the owner on 2026-12-22 (log times above); recorded 2026-12-22.
    each, with the fixtures of the table. `OperatingStatistics1` and `2` stay the public path.
    The read of both registers of a pair in one telegram (the grouped `50 22` read), which no
    boiler automat was ever asked, is a hypothesis (owner, 2026-12-22): h436 to h438, batch 7 of
-   [hypotheses.md](../docs/hypotheses.md), leaning on these single reads.
+   [hypotheses.md](../docs/hypotheses.md), leaning on these single reads. **Confirmed on
+   2026-12-23** by the reads above: `ob/BurnerStartsPair`, `BurnerHoursPair` and
+   `OilConsumptionPair` are alternate paths at the level `service`, each reading the whole
+   counter of its twin as the sum of two fields.
 5. Done (owner's go of 2026-12-22, 4.1.0): three more alternate paths at the level `service`.
    `ob/OperatingPhaseRegister` (`85 75 01`, register `0x0175`): 0, 3, 5, 7 as the panel's i10
    stepped, the i10 numbers that `Status` field `operatingphase` carries. `ob/FlameSignal`
