@@ -171,6 +171,10 @@ The room units hold none of the ten; the boilers' values are second paths or zer
 **Batch 8** (2026-12-23, h439 to h441, [hypotheses.md](hypotheses.md)): 645, 83 and 100 at the modules `51` and
 `52`. Register 14 at the room units reads 0.0 °C, not a tank temperature, and is left out.
 
+**Confirmed 2026-12-23** from the displays of 2026-11-29: h025 (`CurrentStartOptimisation`) and h420
+(`FlowDifferential`, P32), record [start-optimisation-and-p32.md](../evidence/start-optimisation-and-p32.md).
+Still useful: P32 at a value other than 4, and 503 "Réel" at a second value.
+
 Extended: h021 (65019) and h022 (12) to em2; h023 (register 1) to fs2; h025 (315) to fs1 and fs2.
 
 Notes. Only the boilers' reads, 65019 at `51` and 65012 at `75`/`f5` are the message's own request;

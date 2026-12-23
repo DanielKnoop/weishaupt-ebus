@@ -3202,3 +3202,23 @@ readings = [
   { message = "CircProgramSun2", master = "b2 71 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
   { message = "CircProgramSun3", master = "56 72 1a", slave = "80 80", expect = { totime = "00:00", toenabled = "Disabled", fromtime = "00:00", fromenabled = "Disabled" } },
 ]
+
+# start-optimisation-and-p32: the survey's single read of register 34 at boiler 1
+[[block]]
+evidence = "start-optimisation-and-p32"
+date = "2026-11-19"
+circuit = "bc1"
+where = "row"
+readings = [
+  { message = "FlowDifferential", master = "84 22 00", slave = "28 00", expect = { value = 4.0 } },
+]
+
+# start-optimisation-and-p32: the survey's single read of register 34 at boiler 2
+[[block]]
+evidence = "start-optimisation-and-p32"
+date = "2026-11-19"
+circuit = "bc2"
+where = "row"
+readings = [
+  { message = "FlowDifferential", master = "84 22 00", slave = "28 00", expect = { value = 4.0 } },
+]

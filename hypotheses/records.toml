@@ -423,7 +423,7 @@ targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "the pane
 
 [[hypothesis]]
 id = "h025"
-status = "open"
+status = "confirmed"
 batch = 2
 circuits = ["fs1", "fs2", "fs3"]
 message = "CurrentStartOptimisation"
@@ -445,6 +445,7 @@ targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "the pane
 # items of the vendor tool's boiler window whose bytes both test boilers answered on 2026-12-18.
 # The other memory candidates (automats 03.xx, 04.xx, 12.xx and the controller at f6) have no
 # answer on record and stay out until a read (docs/plan.md).
+outcome = { date = "2026-12-23", evidence = "start-optimisation-and-p32", by = "owner", summary = "register 315 read 24 on 35 and f5 on 2026-11-29 while both room-unit displays showed 503 Réel 00:24 h; ff ff = none" }
 
 [[hypothesis]]
 id = "h026"
@@ -3342,7 +3343,7 @@ note = "In the room-unit files 35.w.fs1 / 75.w.fs2, on the condition that the sc
 
 [[hypothesis]]
 id = "h420"
-status = "open"
+status = "confirmed"
 batch = 6
 circuits = ["bc1", "bc2"]
 message = "FlowDifferential"
@@ -3358,6 +3359,7 @@ expect = { range = [1.0, 20.0], unit = "K", read_here = "4.0 K on 08; 4.0 K on 1
 compare = { what = "the flow temperature differential P32 of the boiler, on its display", level = "installer", menu = "boiler parameters", code = "P32" }
 targets = { devices = ["WTC-GB boiler automat"], software = ["1104"], note = "the display of P32 beside a reading settles it" }
 note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: the boilers' answers are to the message's own request. "
+outcome = { date = "2026-12-23", evidence = "start-optimisation-and-p32", by = "owner", summary = "register 34 read 28 00 = 4.0 K on both boilers (2026-11-19); P32 is 4 on the display of boiler 2 (2026-11-29) and in the vendor tool for both; 4 is the factory value, no second value read" }
 
 [[hypothesis]]
 id = "h421"

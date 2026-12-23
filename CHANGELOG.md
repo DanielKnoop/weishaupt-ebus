@@ -10,6 +10,11 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   circuits 1 and 2, and the former names read as two units. Device keys (`room1` … `room3`) and
   circuits unchanged: a client shows the new names, and Home Assistant keeps its entity IDs.
 
+**Two hypotheses confirmed**, now public messages, read only: `CurrentStartOptimisation` (`fs1` to
+`fs3`, h025), the start optimisation in effect, in minutes, equal to the room-unit display (503,
+"Réel" 00:24 h); `FlowDifferential` (`bc1`, `bc2`, h420), P32 in K, equal to the boiler display at the
+factory value 4 (no second value read yet).
+
 **Hypotheses, batch 8** (level `NOT_YET_CONFIRMED`, read only): h439 to h441, three output states of
 the heating modules `em2` and `em3`: `MixerPumpPWM` (645, speed of the mixer-circuit pump in %),
 `ChargingPump` (83) and `CirculationPump` (100). All answered 0 here with the burners off.
