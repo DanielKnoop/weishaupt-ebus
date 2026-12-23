@@ -262,3 +262,37 @@ HcMode`, fixtures of [fixtures.toml](fixtures.toml)); the answer part is unchang
 
 The low setpoints of em1 and em2 go with their flag byte `01` (`Heating` off); em3, heating,
 asks 27.7 for a flow of 25.8.
+
+## Addition of 2026-12-23 — direction of `ValveOpening` and `ValveClosing` established
+
+**Source.** The Home Assistant history of the test site from 2026-03-08 to 2026-05-10 (two saved
+databases, recovered after a corruption, installation data, not versioned), read offline. The
+fields were then decoded by the earlier hand-written CSV files
+([old-csv-hypotheses.md](../docs/old-csv-hypotheses.md)), with the same names at the same
+positions: bits 1 and 2 of the answer's flag byte. No bus read, no definition changed.
+
+**Method.** Every passage of a bit to On is one movement. The flow temperature (`SupplyHCTemp`)
+is compared with the setpoint (`SupplyHCSetTemp`) at its start, and with itself 30 s after its
+end. For each edge of `Pump`, the first movement from 15 s before to 5 min after it is noted.
+Movements without a flow value less than 10 min old are left out of the comparisons.
+
+| | `ValveOpening` em2 | em3 | `ValveClosing` em2 | em3 |
+|---|---|---|---|---|
+| movements | 1 223 | 655 | 1 235 | 690 |
+| flow below the setpoint at the start | 1 183 of 1 222 | 631 of 655 | 6 of 1 235 | 4 of 690 |
+| flow afterwards: higher / lower | 998 / 179 | 475 / 121 | 254 / 935 | 133 / 518 |
+| first movement after the pump starts | 125 | 53 | 1 | 3 |
+| first movement after the pump stops | 1 | 0 | 111 | 60 |
+
+The two bits were never On together (0 of 7 761 changes). Pump edges with no movement in the
+window: 25 starts and 39 stops on em2, 31 and 27 on em3.
+
+**Reading.** The module opens the mixer when the flow is below its setpoint and at the start of
+heating, closes it when the flow is above and at the stop, and the flow follows. Both names are
+right, on both modules. The flow does not follow every time: it also depends on the boiler
+temperature and on the heat drawn.
+
+**Not established.** Registers 86 and 87 of the modules (h019, h020), which the old files name
+the same way: no read of them during a movement was found. In a third database (2026-06-14 to 2026-07-12) each
+module shows 17 movements each way with no pump edge near them and no effect on the flow
+(median 5 min open, 10 min closed); their reason is not known.
