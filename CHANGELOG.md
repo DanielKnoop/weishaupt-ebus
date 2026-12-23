@@ -21,7 +21,7 @@ of its own broadcast; `ErrorStatus` (`fs1` to `fs3`, h023), fault code of the ro
 during three F36 faults.
 
 **Comments**: `PowerDemand` `ukn2` from the cascade manager is two commands in turn, 5 / 6 being the
-heating of its direct circuit off / on; `OperatingPhase` carries the fault number while the error bit
+heating of its direct circuit off / on and 3 / 4 the circulation of the legionella protection off / on; `OperatingPhase` carries the fault number while the error bit
 is set (36 and 80 seen). Names, types and positions are unchanged.
 
 **Hypotheses, batch 8** (level `NOT_YET_CONFIRMED`, read only): h439 to h441, three output states of

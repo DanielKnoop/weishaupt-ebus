@@ -23,7 +23,7 @@ file, so these go into the file of the sender. One shared model, `PowerDemand` i
 | byte | field | type | established by |
 |---|---|---|---|
 | 1 | `Status` | `UCH`, no value list | burner starts and stops (below); values not named |
-| 2 | `Ukn2` | `UCH` | since 2026-12-23, `05` / `06` heating of circuit 1 off / on; `03` / `04` a second command, not established: [outputs-and-faults-history.md](outputs-and-faults-history.md) |
+| 2 | `Ukn2` | `UCH` | since 2026-12-23, `05` / `06` heating of circuit 1 off / on; `03` / `04` circulation of the legionella protection off / on: [outputs-and-faults-history.md](outputs-and-faults-history.md) |
 | 3–4 | `HeatDemandTemp` | `D2C` (sixteenths), °C, no range | register reads (below) |
 | 5–6 | `Ukn5` | `HEX`, 2 bytes | nothing: unnamed (`00 80` in every telegram seen) |
 | 7 | `Modulation` | `D1C`, % | memory read of the boiler automat (below) |
@@ -256,8 +256,7 @@ heating circuits.
 
 ## Not verified
 
-- The meaning of each value of byte 1 (`66` in particular), of `03` / `04` in byte 2, and of bytes
-  5–6 and byte 9.
+- The meaning of each value of byte 1 (`66` in particular), and of bytes 5–6 and byte 9.
 - That register `e9 fd` of the manager is parameter 538 (value only).
 - The temperature the manager sends on an installation without a plate exchanger (the manual
   drops the exchanger term then).

@@ -91,14 +91,23 @@ The same flag of circuit 2 agrees in 93 to 98 % of the telegrams of the heating 
 the 669 switches (first boiler), that of circuit 3 in 80 to 95 % and at 17: circuits 1 and 2 often heat together, which is why
 [old-csv-hypotheses.md](../docs/old-csv-hypotheses.md) had tied the pair to both.
 
-**`03` / `04`: a second command, off / on.** `04` came in 13 windows, each of ten minutes: 11 on a
+**`03` / `04`: circulation of the legionella protection, off / on.** `04` came in 13 windows, each of ten minutes: 11 on a
 Monday between 09:04 and 09:31, one on Sunday 05-03 at 03:35, one on Thursday 06-25 at 22:38. In the
 ten windows of March to May the tank was at 59.5 or 60.0 °C and the hot-water pump had stopped
 within 20 s of the start. The hot-water charge of Monday 09:00 is the anti-legionella cycle of
 the installation (owner, 2026-12-23), so `04` follows that charge. Output MFA 2 (register 2702, set
 to "circulation pump") was recorded on inside two of the windows (03-23 09:19, 05-03 03:35), the only
-ones in which it was read. A run of the circulation pump fits, but two readings do not establish it, nor what
-the pair commands on an installation without that pump.
+ones in which it was read.
+
+The settings of the manager give the same run ([service-tool-pass-2026-12-20.md](service-tool-pass-2026-12-20.md)
+and [service-tool-pass-2026-11-29.md](service-tool-pass-2026-11-29.md)): the protection starts at 08:30 (581,
+register 65012), on Monday (579), and its circulation time (583, register 2481,
+`LegionellaCirculationTime`) is 10:00 min, 600 s. The 13 windows last 599 or 600 s. The room units and
+modules hold 180 s in the same register, so the value is the manager's own. `03` / `04` is therefore
+the circulation of the legionella protection, off / on. Limits: the settings were read in November and
+December, the windows are of March to June; the time was not changed to see the window follow; the
+two windows on another day (Sunday 05-03, Thursday 06-25) are not explained; whether `04` also comes
+with the daily circulation programme is not known (none seen).
 
 The field keeps its name `ukn2` and its type; its comment says what is established.
 
