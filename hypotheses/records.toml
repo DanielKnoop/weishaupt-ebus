@@ -48,7 +48,7 @@ targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "one
 
 [[hypothesis]]
 id = "h002"
-status = "open"
+status = "refuted"
 batch = 1
 circuits = ["em2", "em3"]
 message = "RoomThermostatFunction"
@@ -61,10 +61,11 @@ sources = [
 expect = { range = [0.0, 4.0], unit = "", read_here = "1.0 on both modules" }
 compare = { what = "room thermostat function of the heating circuit (off, day off, 1 K, 2 K, 3 K)", level = "installer", menu = "room unit, installer level, heating circuit", code = "P505 (circuit 1), P506 (circuit 2)" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a room unit without a module may hold the setting itself; on this project's installation the room units answer no value" }
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "the list index of the claim is wrong: the tool shows and writes signed tenths of a kelvin, -1.0 off, 0 day off, 1.0 1 K, 2.0 2 K, so that raw 10 read on both modules is 1 K; the message is published with this coding" }
 
 [[hypothesis]]
 id = "h003"
-status = "open"
+status = "confirmed"
 batch = 1
 circuits = ["fs1", "fs2", "fs3"]
 message = "InputH1Function"
@@ -77,10 +78,11 @@ sources = [
 expect = { values = { 0 = "Standby with frost protection", 1 = "Setback level", 2 = "Normal level" }, read_here = "0 on 75" }
 compare = { what = "function of input H1 of the room unit", level = "installer", menu = "room unit, installer level", code = "P401" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "a unit whose H1 is set to setback or normal level settles the list" }
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "0 standby, 1 setback level, 2 normal level shown and written by the tool; 0 answered at 35, 75 and f5; the display of circuit 3 shows 401 Standby" }
 
 [[hypothesis]]
 id = "h004"
-status = "open"
+status = "confirmed"
 batch = 1
 circuits = ["fs1", "fs2", "fs3"]
 message = "WTCDelay"
@@ -93,10 +95,11 @@ sources = [
 expect = { range = [0, 240], unit = "s", read_here = "0 on 75" }
 compare = { what = "delay WTC of the heating circuit, in seconds", level = "installer", menu = "room unit, installer level, heating circuit", code = "P430 (circuit 1), P470 (circuit 2)" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "any value other than 0 settles the scale" }
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "seconds, 0 to 240, shown and written by the tool; 0 answered at 35, 75 and f5; the display of circuit 3 shows 430 as 0 s" }
 
 [[hypothesis]]
 id = "h005"
-status = "open"
+status = "confirmed"
 batch = 1
 circuits = ["fs1", "fs2", "fs3"]
 message = "ScreedDryingFunction"
@@ -109,6 +112,7 @@ sources = [
 expect = { values = { 0 = "Off", 1 = "Functional heating", 2 = "Curing heating", 3 = "Functional then curing heating" }, read_here = "0 on 75" }
 compare = { what = "screed drying function of the heating circuit", level = "installer", menu = "room unit, installer level, screed drying", code = "P441 (circuit 1), P481 (circuit 2)" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "only an installation drying a screed shows a value other than off; reading off on the panel with 0 here is a weak confirmation" }
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "0 to 3 shown and written by the tool; 0 answered at 35, 75 and f5" }
 
 # --- batch 2 (2026-12-20): registers the vendor tool asks for, read through ebusd with an
 # answer on 2026-12-18 and 2026-12-19 (09 02), whose meaning only the tool's forms give; from
@@ -246,7 +250,7 @@ outcome = { date = "2026-12-23", evidence = "outputs-and-faults-history", by = "
 
 [[hypothesis]]
 id = "h014"
-status = "open"
+status = "confirmed"
 batch = 2
 circuits = ["em2", "em3"]
 message = "SolarSetpointReduction"
@@ -259,10 +263,11 @@ sources = [
 expect = { range = [0.0, 10.0], unit = "K", read_here = "0.0 on both modules" }
 compare = { what = "setpoint reduction while solar yield of the heating circuit", level = "user", menu = "room unit, heating circuit", code = "P114" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a circuit with a reduction set (not off) settles the scale" }
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "tenths of a kelvin, 0 off, shown and written by the tool; 0 answered on both modules" }
 
 [[hypothesis]]
 id = "h015"
-status = "open"
+status = "confirmed"
 batch = 2
 circuits = ["em2", "em3"]
 message = "RoomInfluenceP"
@@ -275,10 +280,11 @@ sources = [
 expect = { range = [1, 20], unit = "", read_here = "5 on both modules" }
 compare = { what = "room influence P of the heating circuit, and which entry of the list the value 5 is", level = "installer", menu = "room unit, installer level, heating circuit", code = "P508" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the panel value of P508 next to a reading names the list" }
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "the raw value is the number shown, 1 to 20; 5 answered on both modules" }
 
 [[hypothesis]]
 id = "h016"
-status = "open"
+status = "confirmed"
 batch = 2
 circuits = ["em2", "em3"]
 message = "Adaptation"
@@ -291,10 +297,11 @@ sources = [
 expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0 on both modules" }
 compare = { what = "adaptation of the heating circuit", level = "installer", menu = "room unit, installer level, heating circuit", code = "P507" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a circuit with adaptation on settles it" }
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "0 off, 1 on, shown and written by the tool; 0 answered on both modules" }
 
 [[hypothesis]]
 id = "h017"
-status = "open"
+status = "confirmed"
 batch = 2
 circuits = ["em2", "em3"]
 message = "OutsideSensorCorrection"
@@ -307,10 +314,11 @@ sources = [
 expect = { range = [-4.0, 4.0], unit = "K", read_here = "0.0 on both modules" }
 compare = { what = "outside sensor correction of the heating circuit", level = "installer", menu = "room unit, installer level", code = "P405" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a circuit with a correction set (not 0) settles the scale and the sign" }
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "signed tenths of a kelvin, shown and written by the tool at the module; 0 answered on both modules" }
 
 [[hypothesis]]
 id = "h018"
-status = "open"
+status = "confirmed"
 batch = 2
 circuits = ["em2", "em3"]
 message = "PumpSpeedVariant"
@@ -323,6 +331,7 @@ sources = [
 expect = { values = { 0 = "By operating level", 1 = "By curve" }, read_here = "0 on both modules" }
 compare = { what = "pump speed variant of the heating circuit", level = "installer", menu = "room unit, installer level, heating circuit", code = "P469" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a circuit set to 'by curve' settles it" }
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "0 operating level, 1 curve, shown and written by the tool; 0 answered on both modules" }
 
 [[hypothesis]]
 id = "h019"
@@ -410,7 +419,7 @@ outcome = { date = "2026-12-23", evidence = "outputs-and-faults-history", by = "
 
 [[hypothesis]]
 id = "h024"
-status = "open"
+status = "refuted"
 batch = 2
 circuits = ["fs1", "fs2"]
 message = "SwitchOnAdvance"
@@ -423,6 +432,7 @@ sources = [
 expect = { range = [0.0, 13107.0], unit = "", read_here = "4.0 (raw 20) on 35 and 75" }
 compare = { what = "switch-on advance of the room unit, and its unit", level = "user", menu = "room unit, user level", code = "P161" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "the panel value of P161 next to a reading settles the scale and the unit" }
+outcome = { date = "2026-12-23", evidence = "boiler-room-readings-2026-12-23", by = "owner", summary = "the meaning holds, the scale does not: raw 20 is 20 min on the display (161), factor 1 and not 0.2; the message is published in minutes" }
 
 [[hypothesis]]
 id = "h025"
@@ -3426,7 +3436,7 @@ note = "Read here only in the register survey of 2026-11-19, not with ebusd's ow
 
 [[hypothesis]]
 id = "h424"
-status = "open"
+status = "confirmed"
 batch = 6
 circuits = ["em2", "em3"]
 message = "FrostProtectionTemp"
@@ -3443,10 +3453,11 @@ expect = { range = [-10.0, 10.0], unit = "°C", read_here = "5.0 °C on 51; 5.0 
 compare = { what = "the frost protection temperature P426 / P466 on the room unit", level = "installer", menu = "room unit, installer level", code = "P426 / P466" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the display beside a reading settles it; the record notes that the boiler manual gives whole degrees for the same register, the form tenths (5.0 fits both)" }
 note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "signed tenths of a degree, shown and written by the tool; 5.0 answered on both modules in the survey" }
 
 [[hypothesis]]
 id = "h425"
-status = "open"
+status = "confirmed"
 batch = 6
 circuits = ["em2", "em3"]
 message = "PumpSpeedMax"
@@ -3462,10 +3473,11 @@ expect = { range = [20, 100], unit = "%", read_here = "100 % on 51; 100 % on 52"
 compare = { what = "the maximum pump speed P428 / P468 on the room unit", level = "installer", menu = "room unit, installer level", code = "P428 / P468" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the display beside a reading settles it" }
 note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "percent, shown and written by the tool; 100 answered on both modules in the survey" }
 
 [[hypothesis]]
 id = "h426"
-status = "open"
+status = "confirmed"
 batch = 6
 circuits = ["em2", "em3"]
 message = "PumpSpeedMin"
@@ -3481,6 +3493,7 @@ expect = { range = [20, 100], unit = "%", read_here = "50 % on 51; 50 % on 52" }
 compare = { what = "the minimum pump speed P427 / P467 on the room unit", level = "installer", menu = "room unit, installer level", code = "P427 / P467" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "the display beside a reading settles it" }
 note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "percent, shown and written by the tool; 50 answered on both modules in the survey" }
 
 [[hypothesis]]
 id = "h427"
@@ -3562,7 +3575,7 @@ note = "Read here only in the register survey of 2026-11-19, not with ebusd's ow
 
 [[hypothesis]]
 id = "h431"
-status = "open"
+status = "confirmed"
 batch = 6
 circuits = ["em2", "em3"]
 message = "ScreedDryingDay"
@@ -3578,6 +3591,7 @@ expect = { range = [0, 7], read_here = "0 on 51; 0 on 52" }
 compare = { what = "the screed drying day on the room unit while a screed drying program runs", level = "installer", menu = "room unit, installer level", code = "P442 / P482" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a reading while the screed drying function runs settles it; 0 on both test modules" }
 note = "Read here only in the register survey of 2026-11-19, not with ebusd's own message: see each source for single or grouped. "
+outcome = { date = "2026-12-23", evidence = "vendor-tool-settings-coding-2026-12-23", by = "owner", summary = "the raw value is the day, 7 written by the tool; 0 answered on both modules in the survey" }
 
 [[hypothesis]]
 id = "h432"

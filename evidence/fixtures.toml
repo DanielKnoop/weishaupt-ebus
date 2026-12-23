@@ -3252,3 +3252,14 @@ where = "row"
 readings = [
   { message = "ErrorStatus", master = "5c 01 00", slave = "00 00", expect = { value = 0 } },
 ]
+
+# raw-probe-2026-12-16: the screed drying function of the room unit, off. The other settings made public
+# with it were read by 09 02 or in grouped requests only, so they have no fixture.
+[[block]]
+evidence = "raw-probe-2026-12-16"
+date = "2026-12-16"
+circuit = "fs1"
+where = "row"
+readings = [
+  { message = "ScreedDryingFunction", master = "51 1a 01", slave = "00 00", expect = { value = "DryingOff" } },
+]

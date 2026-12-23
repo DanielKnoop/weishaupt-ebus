@@ -162,8 +162,7 @@ batch 8, below).
 as predicted (h002 to h005, h014 to h018, h424 to h426, h431; h002's list corrected: raw 10 is 1 K) and
 showed ten display values as predicted. Not reached: h006, h007, h024, h423, h427, h428, h429, h430, h434,
 h440, h441. Owner's decision, in [hypotheses.md](hypotheses.md): the tool is sufficient evidence for
-the coding of a setting; real states stay to be read on an installation. Next: the promotion batch, on the
-owner's word, checking for each message that the device answered the register at its address.
+the coding of a setting; real states stay to be read on an installation. Promotion batch: below.
 
 **Simulator campaign, ran 2026-12-22** ([record](../evidence/vendor-tool-simulator-2026-12-22.md)): the
 R5 Heating engineer tab builds on build `b`, but its Write is refused by the tool's P36 guard, which
@@ -181,7 +180,14 @@ The room units hold none of the ten; the boilers' values are second paths or zer
 
 **Confirmed 2026-12-23** from the displays of 2026-11-29: h025 (`CurrentStartOptimisation`) and h420
 (`FlowDifferential`, P32), record [start-optimisation-and-p32.md](../evidence/start-optimisation-and-p32.md).
-Still useful: P32 at a value other than 4, and 503 "Réel" at a second value.
+Still useful: P32 at a value other than 4, and 503 "Réel" beside a bus read (00:14 h seen 2026-12-23, not read).
+
+**Promotion batch, 2026-12-23**: the 13 settings of the simulator session and `SwitchOnAdvance`
+(2418) are public, read only. 12 hypotheses confirmed; h002 and h024 closed as refuted, their value list
+or scale being wrong, the messages published with the corrected coding. Site record
+[boiler-room-readings-2026-12-23.md](../evidence/boiler-room-readings-2026-12-23.md) (displays, output tests,
+heating run). To read when heating resumes: 2702, 2600, 86 / 87 beside `HcMode`, 645, 83, 100, 65008,
+`20 0a` in normal running (`00 00` during this run), 1556 at a value other than 0.
 
 **Confirmed 2026-12-23** from the recorded history of spring 2026: h011 (`OutputMFA1State`), h013
 (`OutputVAState`) and h023 (`ErrorStatus` of the room units); byte 2 of `05 07` and the phase of `50 0a`

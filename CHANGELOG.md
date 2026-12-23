@@ -20,6 +20,18 @@ factory value 4 (no second value read yet).
 of its own broadcast; `ErrorStatus` (`fs1` to `fs3`, h023), fault code of the room unit, seen at 36
 during three F36 faults.
 
+**Fourteen settings, read only, now public** (h002 to h005, h014 to h018, h024, h424 to h426, h431). Their
+coding was checked in the vendor's service tool, shown and written on a simulated bus (h024 on the
+room-unit display), and the devices answered each register at the address of the message:
+- modules `em2`, `em3`: `FrostProtectionTemp`, `PumpSpeedMax`, `PumpSpeedMin`, `ScreedDryingDay`,
+  `RoomThermostatFunction`, `SolarSetpointReduction`, `RoomInfluenceP`, `Adaptation`,
+  `OutsideSensorCorrection`, `PumpSpeedVariant`;
+- room units `fs1` to `fs3`: `InputH1Function`, `WTCDelay`, `ScreedDryingFunction`; `fs1`, `fs2`:
+  `SwitchOnAdvance`.
+Two of them were decoded wrongly at the hypothesis level: `SwitchOnAdvance` is in minutes (it was
+divided by 5, 4 in place of 20), and `RoomThermostatFunction` is in K (1.0 is 1 K, 0 day off, -1.0
+off). No setting of this list can be written with these definitions.
+
 **Comments**: `PowerDemand` `ukn2` from the cascade manager is two commands in turn, 5 / 6 being the
 heating of its direct circuit off / on and 3 / 4 the circulation of the legionella protection off / on; `OperatingPhase` carries the fault number while the error bit
 is set (36 and 80 seen). Names, types and positions are unchanged.

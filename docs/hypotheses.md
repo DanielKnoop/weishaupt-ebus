@@ -323,10 +323,10 @@ Registers the vendor tool asks for on the system manager, the modules and the ro
 | Id | Message | Register | Read here | To compare |
 |---|---|---|---|---|
 | h001 | `ka/OperatingMode` | 274 | 11 | operating mode of the system manager: the heating circuits' list (11 heating program 1, "automatic") |
-| h002 | `em2`, `em3` `RoomThermostatFunction` | 2588 | 1.0 | room thermostat function P505 / P506 (off, day off, 1 K, 2 K, 3 K) |
-| h003 | `fs1`–`fs3` `InputH1Function` | 2651 | 0 (on 75) | function of input H1, P401 |
-| h004 | `fs1`–`fs3` `WTCDelay` | 1556 | 0 s (on 75) | delay WTC, P430 / P470, seconds |
-| h005 | `fs1`–`fs3` `ScreedDryingFunction` | 282 | 0 (on 75) | screed drying function, P441 / P481 |
+| h002 | `em2`, `em3` `RoomThermostatFunction` | 2588 | 1.0 | closed 2026-12-23: tenths of a kelvin, 1.0 is 1 K, 0 day off, -1.0 off |
+| h003 | `fs1`–`fs3` `InputH1Function` | 2651 | 0 (on 75) | confirmed 2026-12-23: function of input H1, P401 |
+| h004 | `fs1`–`fs3` `WTCDelay` | 1556 | 0 s (on 75) | confirmed 2026-12-23: delay WTC, P430 / P470, seconds |
+| h005 | `fs1`–`fs3` `ScreedDryingFunction` | 282 | 0 (on 75) | confirmed 2026-12-23: screed drying function, P441 / P481 |
 
 Left out of batch 1: the registers of the branches `tool-reads` and `fs-296-306`
 (385, 5106, 65011, 64932, 65009, 65007, 64962, 65005, 297, 298, 306, 857, 1710, 16, 296), stable
