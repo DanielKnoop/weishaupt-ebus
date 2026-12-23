@@ -386,8 +386,9 @@ on 2026-12-22. Short entries; the detail stays where the link points.
   under which number; the module at `f5` (bench known limit `file-layout-proposal`).
 - **German and Dutch reviewers** (A 1149): a reviewer for each language, the list in
   [terms.md](../evidence/terms.md), "Choices a reviewer should check first".
-- **GitHub support request** (A 1221): the text in `out/github-support-request.md` (outside the
-  repository) to purge unreachable pre-rewrite commits; send it or close it.
+- **GitHub support request** (A 1221): sent on 2026-12-23 (owner's word), the four repositories in
+  one ticket; the former commits still resolved that day. Waiting for the answer; do not accept
+  re-creating a fork, it would close the open pull requests.
 
 Closed on review, not brought back: the `roomtemp` below -50 question (A 1172: `absent_below`
 from 3.0.2); the `KaStatus` comment under a system manager (discoveries 2026-12-01: in
