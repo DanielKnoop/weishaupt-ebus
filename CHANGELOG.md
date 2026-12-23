@@ -3,7 +3,7 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## 4.2.0 (unreleased)
+## 4.2.0 (2026-12-23)
 
 4.2.0: nothing public is renamed, moved or removed; every read and write that worked with 4.1.0 still
 works. 42 read-only messages leave the level `NOT_YET_CONFIRMED` and are now visible to every client:
