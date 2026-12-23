@@ -382,8 +382,10 @@ on 2026-12-22. Short entries; the detail stays where the link points.
 - **Larger installations** (A 744): the files `53.w.em4` ... `57.w.em8` are released; still open,
   no file: boiler E (`f3` / `f8`), other automat software in a cascade, room units #4-#8, writes
   on `em4`-`em8`.
-- **Definition files by device family** (A 460): whether the proposal goes into a release and
-  under which number; the module at `f5` (bench known limit `file-layout-proposal`).
+- **Definition files by device family** (A 460): decided by the owner on 2026-12-23, nothing
+  changes. The WCM-FB reads are conditional lines since 4.0.0; the write lines that a WCM-FB
+  (`35`, `75`) and a module at `f5` load from the room-unit files stay as they are. Reopen when an
+  owner of one of them comes forward ([file-layout-proposal.md](file-layout-proposal.md)).
 - **German and Dutch reviewers** (A 1149): a reviewer for each language, the list in
   [terms.md](../evidence/terms.md), "Choices a reviewer should check first".
 - **GitHub support request** (A 1221): sent on 2026-12-23 (owner's word), the four repositories in
