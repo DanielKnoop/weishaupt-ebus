@@ -27,6 +27,8 @@ Installation: two WTC-GB boilers, one system manager (`15`), one room unit for c
 | the same | 503, "Réel" | 00:14 h | not read at that moment | second value after 00:24 h on 2026-11-29; no comparison |
 | unit for circuit 3 | 401 "H1-fct chauf" | Standby | 2651 = `00 00` at `f5` (survey of 2026-11-19) | agree |
 | unit for circuit 3 | 430 "Décalage WTC" | 0 s | 1556 = `00 00` at `f5` (survey of 2026-11-19) | agree, unit seconds; 0 does not show the scale |
+| unit for circuit 3 | 502 "Lim antigel" | 0 | `FrostProtectionLimitTemp` 0.0 °C (retained value) | agree |
+| system manager | 575 / 581 | −5.0 K / 08:30 | `DHWSwitchDiff` −5.0 K / `LegionellaStartTime` 08:30 (retained values) | agree |
 | boiler 1 | P32 / P34 / P37 | 4 / ---- / 100 | 4.0 K / 0 / 100 | agree |
 | boiler 1 | P38 | not in the menu | 100 | not comparable |
 | boiler 1 | P13 / P14 / P15 | 9 / 2 / 7 | same, from the vendor's tool | agree |
@@ -95,7 +97,12 @@ this installation run on or off, so 303 and 304 have no visible effect here.
 - H1 of module `51` (2601) went from 1 to 0 at 16:45:42 and back to 1 at 16:49:25; status went from 85
   to 187 at 16:45:56, the direction recorded on 2026-11-29 (1 = closed, standby). Earlier in the run
   it was 1 with status 187; which H1 function that unit had then was not noted. What switched the
-  contact is not established.
+  contact is not established. A demand relay of the thermostatic valves of circuit 2 is the
+  likely cause: its output was off (seen on site at 17:00) with all valves closed and the input at 1
+  (16:58). Relay on with the input at 0 was not seen.
+- Circuit 2 stayed cold (flow below 20 °C) with its pump on and its valve opening for 20 minutes, until the
+  thermostatic valves of ten radiators were opened: 22.8 °C at 16:43:43, 45.6 °C at 16:47:21. The two
+  fields were right; there was no flow.
 - The presence key did not lift the H1 standby of circuit 3; setting 401 to "Normal" did.
 
 ## Output tests
@@ -129,4 +136,5 @@ its module (`f0` to `52`, `70` to `51`, `09 03`):
 
 - 2702 (h012) and 2600 (h010) were not read beside an observation: both stay open.
 - 1556 at a value other than 0 on a real unit; 2418 at a second value.
+- What drives H1 of module `51`: read 2601 beside the relay, once on and once off.
 - The code of the presence key: no effect was visible in the holiday program.

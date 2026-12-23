@@ -187,7 +187,8 @@ Still useful: P32 at a value other than 4, and 503 "Réel" beside a bus read (00
 or scale being wrong, the messages published with the corrected coding. Site record
 [boiler-room-readings-2026-12-23.md](../evidence/boiler-room-readings-2026-12-23.md) (displays, output tests,
 heating run). To read when heating resumes: 2702, 2600, 86 / 87 beside `HcMode`, 645, 83, 100, 65008,
-`20 0a` in normal running (`00 00` during this run), 1556 at a value other than 0.
+`20 0a` in normal running (`00 00` during this run), 1556 at a value other than 0, 2601 at `51` beside
+the demand relay of circuit 2.
 
 **Confirmed 2026-12-23** from the recorded history of spring 2026: h011 (`OutputMFA1State`), h013
 (`OutputVAState`) and h023 (`ErrorStatus` of the room units); byte 2 of `05 07` and the phase of `50 0a`
