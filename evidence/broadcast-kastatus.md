@@ -122,8 +122,8 @@ Kromschröder WCM/WTC condensing boiler on eBUS, scanning as `MF=Kromschröder`.
 ## Not verified
 
 - Only the phases 0 to 9 are enumerated. The fault and warning codes from 11 (`0x0b`) are not
-  in the list, and no fault state was seen on the bus to confirm that the byte carries them
-  (section "Phase list: sources").
+  in the list. That the byte carries the number while the error bit is set was seen for 36 and 80
+  in the recorded history of 2026 ([outputs-and-faults-history.md](outputs-and-faults-history.md)).
 - Phase 9 (`ForcedVenting`) was never seen on the bus. Its name has a source since 2026-11-27,
   for the oil boiler WTC-OB only (83314005, p. 45); the WTC-GB lists 0 to 8 and the WTC-A gives
   9 another meaning (same section). Noted without a source on 2026-11-18.

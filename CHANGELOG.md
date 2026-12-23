@@ -15,6 +15,15 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 "Réel" 00:24 h); `FlowDifferential` (`bc1`, `bc2`, h420), P32 in K, equal to the boiler display at the
 factory value 4 (no second value read yet).
 
+**Three more hypotheses confirmed**, now public messages, read only: `OutputMFA1State` and
+`OutputVAState` (`ka`, h011, h013), states of two outputs of the system manager, equal to the pump bits
+of its own broadcast; `ErrorStatus` (`fs1` to `fs3`, h023), fault code of the room unit, seen at 36
+during three F36 faults.
+
+**Comments**: `PowerDemand` `ukn2` from the cascade manager is two commands in turn, 5 / 6 being the
+heating of its direct circuit off / on; `OperatingPhase` carries the fault number while the error bit
+is set (36 and 80 seen). Names, types and positions are unchanged.
+
 **Hypotheses, batch 8** (level `NOT_YET_CONFIRMED`, read only): h439 to h441, three output states of
 the heating modules `em2` and `em3`: `MixerPumpPWM` (645, speed of the mixer-circuit pump in %),
 `ChargingPump` (83) and `CirculationPump` (100). All answered 0 here with the burners off.

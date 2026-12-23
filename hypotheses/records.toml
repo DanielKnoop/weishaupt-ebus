@@ -196,7 +196,7 @@ targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "a r
 
 [[hypothesis]]
 id = "h011"
-status = "open"
+status = "confirmed"
 batch = 2
 circuits = ["ka"]
 message = "OutputMFA1State"
@@ -209,6 +209,7 @@ sources = [
 expect = { values = { 0 = "Off", 1 = "On" }, read_here = "1" }
 compare = { what = "whether the pump on output MFA 1 (the feed pump here) runs at the same moment", level = "display", menu = "system manager, inputs and outputs", code = "P301 / P521 (function of output MFA 1)" }
 targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "a reading while the output is off settles it" }
+outcome = { date = "2026-12-23", evidence = "outputs-and-faults-history", by = "owner", summary = "register 65010 agreed with the pump bit of the manager's own broadcast in 164 of 165 recorded states read at 50 and f6 (March to May 2026), on and off, MFA 1 set to feed pump" }
 
 [[hypothesis]]
 id = "h012"
@@ -228,7 +229,7 @@ targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "a r
 
 [[hypothesis]]
 id = "h013"
-status = "open"
+status = "confirmed"
 batch = 2
 circuits = ["ka"]
 message = "OutputVAState"
@@ -241,6 +242,7 @@ sources = [
 expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0" }
 compare = { what = "whether the pump on output VA (the DHW pump here) runs at the same moment", level = "display", menu = "system manager, inputs and outputs", code = "P302 / P522 (function of output VA)" }
 targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "a reading during a DHW load settles it" }
+outcome = { date = "2026-12-23", evidence = "outputs-and-faults-history", by = "owner", summary = "register 65008 agreed with the hot-water pump bit of the manager's broadcast in 95 of 95 recorded states read at 50 and f6 (March to May 2026), on and off, VA set to DHW pump" }
 
 [[hypothesis]]
 id = "h014"
@@ -390,7 +392,7 @@ targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], softw
 
 [[hypothesis]]
 id = "h023"
-status = "open"
+status = "confirmed"
 batch = 2
 circuits = ["fs1", "fs2", "fs3"]
 message = "ErrorStatus"
@@ -404,6 +406,7 @@ sources = [
 expect = { range = [0, 65534], unit = "", read_here = "0 on 35 and f5; 0 on 75 (survey 2026-11-19)" }
 compare = { what = "fault code shown on the room unit's display at the same moment", level = "display", menu = "room unit display" }
 targets = { devices = ["WCM-FS room unit"], software = ["any"], note = "a reading while the unit shows a fault settles it" }
+outcome = { date = "2026-12-23", evidence = "outputs-and-faults-history", by = "owner", summary = "register 1 read 36 on 35, 75 and f5 during the F36 faults of March and April 2026, as at the manager and as the boiler sent it, and 0 before and after" }
 
 [[hypothesis]]
 id = "h024"

@@ -175,6 +175,12 @@ The room units hold none of the ten; the boilers' values are second paths or zer
 (`FlowDifferential`, P32), record [start-optimisation-and-p32.md](../evidence/start-optimisation-and-p32.md).
 Still useful: P32 at a value other than 4, and 503 "Réel" at a second value.
 
+**Confirmed 2026-12-23** from the recorded history of spring 2026: h011 (`OutputMFA1State`), h013
+(`OutputVAState`) and h023 (`ErrorStatus` of the room units); byte 2 of `05 07` and the phase of `50 0a`
+during a fault documented in their comments. Record
+[outputs-and-faults-history.md](../evidence/outputs-and-faults-history.md). Left open there: h012 (2702,
+to read during a `04` window), h010 (2600) and `20 0a` of the modules.
+
 **Mixer direction from the bus** (owner's idea, 2026-12-23). Settled the same day for the bits
 `ValveOpening` / `ValveClosing` of `HcMode`, from about 3 800 recorded movements
 ([em-hcmode.md](../evidence/em-hcmode.md), addition of 2026-12-23). Left: h019 and h020 (registers

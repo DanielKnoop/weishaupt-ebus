@@ -3222,3 +3222,33 @@ where = "row"
 readings = [
   { message = "FlowDifferential", master = "84 22 00", slave = "28 00", expect = { value = 4.0 } },
 ]
+
+# room-units-reads: the fault register of the room unit, no fault pending
+[[block]]
+evidence = "room-units-reads"
+date = "2026-11-17"
+circuit = "fs1"
+where = "row"
+readings = [
+  { message = "ErrorStatus", master = "5c 01 00", slave = "00 00", expect = { value = 0 } },
+]
+
+# room-units-reads: the fault register of the room unit, no fault pending
+[[block]]
+evidence = "room-units-reads"
+date = "2026-11-17"
+circuit = "fs2"
+where = "row"
+readings = [
+  { message = "ErrorStatus", master = "5c 01 00", slave = "00 00", expect = { value = 0 } },
+]
+
+# room-units-reads: the fault register of the room unit, no fault pending
+[[block]]
+evidence = "room-units-reads"
+date = "2026-11-17"
+circuit = "fs3"
+where = "row"
+readings = [
+  { message = "ErrorStatus", master = "5c 01 00", slave = "00 00", expect = { value = 0 } },
+]
