@@ -157,6 +157,12 @@ section "from the tool's code"). Next: the simulator campaign
 owner time, on the desktop simulator session), then a batch from the next candidates (done:
 batch 8, below).
 
+**Simulator session on the settings' coding, prepared 2026-12-23, not run**
+([steps](vendor-tool-settings-session.md)): what the vendor's tool shows and sends for 18 settings held
+as hypotheses (scale, sign, unit, value list), and what it shows for the display values. Owner's
+decision: the tool is sufficient evidence for the coding; real states stay to be read on an
+installation. Frames, seeds and restore rehearsed on a loopback simulator.
+
 **Simulator campaign, ran 2026-12-22** ([record](../evidence/vendor-tool-simulator-2026-12-22.md)): the
 R5 Heating engineer tab builds on build `b`, but its Write is refused by the tool's P36 guard, which
 reads two installer bytes (EEPROM `0x44`, `0x37`) as the manufacturer's fan speeds: our automats'
