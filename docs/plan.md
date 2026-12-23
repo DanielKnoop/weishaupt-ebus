@@ -16,8 +16,8 @@ Earlier milestones are archived in [plan-archive-2026-11.md](plan-archive-2026-1
 | `aghulas/ebusd-configuration` | `weishaupt` (latest release `weishaupt-4.2.0`, 2026-12-23) | Unified `src/wolf/` + `tem/` definitions (`src/main.tsp`), `src/{fr,de,nl,pl,it}.yaml`, `metadata/weishaupt.toml`, library pin `v0.31.0-weishaupt.4`, ebusd access levels `install` / `NOT_YET_CONFIRMED` |
 | `aghulas/ebus-typespec` | `weishaupt` (`v0.31.0-weishaupt.4`); `wcrc-decorator` `75c7d58` | `@crc`, `@wcrc`, `@fills`, `BI0_3`, `BI0_4`, `BI4_2` |
 | `aghulas/ebusd` | `weishaupt` (`v26.1-weishaupt.3`); `crc` `492867d9` | Run-time `[WCRC]` register checksum + extension (`crc`, `fills`, IDs > 7 bytes) |
-| `aghulas/weishaupt2mqtt` | `v0.6.0` (add-on `0.8.1`); 0.6.1 and add-on 0.9.0 prepared with 4.2.0 | All-in-one MQTT bridge, definitions 4.1.0, `install` access level |
-| `aghulas/ha-weishaupt` | `v2.7.1`; 2.8.0 prepared with 4.2.0 | Home Assistant integration, definitions 4.1.0 in 6 languages |
+| `aghulas/weishaupt2mqtt` | `v0.6.1` (add-on `0.9.0`) | All-in-one MQTT bridge, definitions 4.2.0, `install` access level |
+| `aghulas/ha-weishaupt` | `v2.8.0` | Home Assistant integration, definitions 4.2.0 in 6 languages |
 
 ### Open pull requests
 
