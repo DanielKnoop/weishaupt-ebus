@@ -1,0 +1,132 @@
+# A gas WTC-60 (automat software 12.00, hardware 04.01) with three mixed circuits: modules at 51,
+# 52, 53, room units at 75 and f5 only, no system manager, a WCM-COM (wtc60-sw1200-third-party-log,
+# third-party data: the owner's scan table and a bus log of 165 s). Every byte below is copied from
+# that record, except the identifications marked composed.
+#
+# - 1c identifies as a module (7203), not as a room unit: module #4 answering for the room unit it
+#   does not have (inferred). No file is made for it: the run asserts that none loads.
+# - 53: nothing but the owner's adapter (ff) addresses it, so ebusd does not find it by itself.
+#   Run 1 asserts that limit; run 2 names the address.
+# - 0c (no identification) and the 09 02 reads of its master 07: not modelled, as in wtc45a-1200-fs.
+# - The 09 02 and 09 03 exchanges of 70 and f0 with their modules: no definition reads them.
+
+name = "wtc60-1200-three-em"
+equipment = "WTC-60 (automat 12.00, HW 04.01), 3 x WCM-EM (72.03 at 51, 52, 53), 2 x WCM-FS (27.26 at 75, f5), 7203 at 1c, no system manager"
+
+[[device]]
+slave = "08"
+ident = "0a 50 57 3c 00 3c b5 12 00 04 01"   # raw, answer to 70 08 07 04
+[[device]]
+slave = "f6"
+ident = "0a 50 57 57 53 54 b5 12 00 04 01"   # raw, answer to 70 f6 07 04
+[[device]]
+slave = "51"
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # raw, answer to 70 51 07 04
+[[device]]
+slave = "52"
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # composed: scan table 7203, bytes of 51
+circuits = ["em3"]
+evidence_only = ["wtc60-sw1200-third-party-log"]
+[[device]]
+slave = "53"
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # composed: scan table 7203, bytes of 51
+circuits = ["em4"]
+evidence_only = ["wtc60-sw1200-third-party-log"]
+[[device]]
+slave = "1c"
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # composed: scan table 7203, bytes of 51
+[[device]]
+slave = "75"
+ident = "0a 50 57 02 00 08 80 27 26 ff ff"   # composed: scan table 2726, bytes 70 broadcasts
+circuits = ["fs2"]
+evidence_only = ["wtc60-sw1200-third-party-log"]
+[[device]]
+slave = "f5"
+ident = "0a 50 57 02 00 08 80 27 26 ff ff"   # composed: scan table 2726, bytes 70 broadcasts
+circuits = ["fs3"]
+evidence_only = ["wtc60-sw1200-third-party-log"]
+
+[[traffic]]                                   # the automat's status broadcast (every 30 s in the log,
+telegram = "f1 fe 50 0a 0d 01 06 7f 4a 1a 4a 4a 72 00 08 cf 07 2f"   # 20 s here as elsewhere)
+label = "f1 status 50 0a (17:01:13)"
+every = 20
+first = 2
+[[traffic]]                                   # heat demands of circuits 2, 3 and 4 to f1
+telegram = "70 f1 05 07 09 bb 03 f5 02 00 80 ff 64 ff"
+label = "70 PowerDemand"
+every = 20
+first = 3
+[[traffic]]
+telegram = "f0 f1 05 07 09 55 ff 22 01 00 80 ff ff ff"
+label = "f0 PowerDemand"
+every = 20
+first = 4
+[[traffic]]
+telegram = "17 f1 05 07 09 bb ff 7d 02 00 80 ff ff ff"
+label = "17 PowerDemand"
+every = 20
+first = 5
+[[traffic]]                                   # room units and their modules
+telegram = "70 51 50 14 07 03 00 2d 4d 13 00 64 / 09 00 05 66 1d 00 9c 04 82 10"
+label = "70 -> 51 50 14 (17:01:09)"
+every = 20
+first = 6
+[[traffic]]
+telegram = "f0 52 50 14 07 01 00 10 1a 12 00 ff / 09 00 00 e6 14 00 9c 04 82 10"
+label = "f0 -> 52 50 14 (17:01:12)"
+every = 20
+first = 7
+[[traffic]]                                   # 70 asks the automat for its identification
+telegram = "70 08 07 04 00 / 0a 50 57 3c 00 3c b5 12 00 04 01"
+label = "70 scans 08"
+every = 600
+first = 8
+[[traffic]]
+telegram = "70 f6 07 04 00 / 0a 50 57 57 53 54 b5 12 00 04 01"
+label = "70 scans f6"
+every = 600
+first = 9
+[[traffic]]                                   # 70 announces a module, then a room unit (07 04)
+telegram = "70 fe 07 04 0a 50 57 03 00 08 40 72 03 ff ff"
+label = "70 announces 7203"
+every = 600
+first = 10
+[[traffic]]
+telegram = "70 fe 07 04 0a 50 57 02 00 08 80 27 26 ff ff"
+label = "70 announces 2726"
+every = 600
+first = 12
+
+[[run]]
+scan = ""                                     # --scanconfig, as the add-on starts ebusd
+known_limit = "53 is not scanned without --scanconfig=<address>: only the owner's adapter addresses it"
+allowed_errors = [
+  'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
+  'scan config f6: ERR: element not found',
+  'scan config 1c: no file from kromschroeder with prefix 1c found',  # no file for 1c
+  'scan config 1c: ERR: element not found',
+]
+scanned = { "1c" = "Kromschroeder" }
+[run.files]
+"08" = "kromschroeder/08.w.ga12.SW1200.csv"
+"1c" = ""
+"51" = "kromschroeder/51.w.em2.csv"
+"52" = "kromschroeder/52.w.em3.csv"
+"53" = ""
+"75" = "kromschroeder/75.w.fs2.csv"
+"f5" = "kromschroeder/f5.w.fs3.csv"
+"f6" = ""
+[run.status]
+message = "ga12/Status"
+
+[[run]]
+scan = "53"                                   # --scanconfig=53: the module of circuit 4
+allowed_errors = [
+  'scan config f6: no file from kromschroeder with prefix f6 found',
+  'scan config f6: ERR: element not found',
+  'scan config 1c: no file from kromschroeder with prefix 1c found',
+  'scan config 1c: ERR: element not found',
+]
+scanned = { "53" = "Kromschroeder" }
+[run.files]
+"53" = "kromschroeder/53.w.em4.csv"

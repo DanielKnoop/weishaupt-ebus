@@ -105,6 +105,14 @@ Against the name:
   WTC has a flue gas register (131) and a buffer B11 / decoupler register (139) (83272304,
   p. 44); it does not say which status byte carries which.
 
+### 4. A firing broadcast with a value (2026-12-23)
+
+A WTC-60 (automat 12.00) firing for heating sent byte 6 from 37.0 to 43.0 °C in half degrees over
+150 s while its flue gas (i31) stayed at 32 to 33 °C
+([wtc60-sw1200-third-party-log.md](wtc60-sw1200-third-party-log.md)). So the byte is not the flue
+gas, also when the burner runs. There it moves with the flow temperature, up to 2 K above byte 5,
+like a sensor in the flow or at a hydraulic separator rather than in a tank: which sensor stays open.
+
 ## Equipment
 
 - Test site: two WTC-GB 250 condensing boilers, automats `1104` / `0501`, under a WCM-KA system
