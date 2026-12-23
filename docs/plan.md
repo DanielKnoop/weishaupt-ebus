@@ -164,10 +164,11 @@ bytes are refused on a real bus too. Follow-ups C2b–C2d (P36 raised, then the 
 hand) were refused on A14 and then on A33, a row the tab does not show: C2 is closed, the Write
 never sent a frame. Both R5 Clears are XRAM commands, sent four times, no
 confirmation, no read. The three open write paths are closed (none writes). C9 skipped.
-**Next:** one read-only window on the real bus (ebusd, not the tool), prepared 2026-12-23
-([ebusd-test-session-2026-12-23](ebusd-test-session-2026-12-23/README.md)): 16 reads. Checked against
-the record, none of the 94 registers the tool read is left, and of the 142 catalogue fields 10
-registers and six memory items are (the `15` programmes were already on record); then the batch from the candidates above.
+**Read-only window, ran 2026-12-23** ([record](../evidence/ebusd-test-session-2026-12-23.md)): 16 reads,
+all answered. Checked against the record, none of the 94 registers the tool read was left, and of the
+142 catalogue fields 10 registers and six memory items (the `15` programmes were already on record).
+The room units hold none of the ten; the boilers' values are second paths or zero: no new definition.
+**Next:** the batch from the candidates above.
 
 Extended: h021 (65019) and h022 (12) to em2; h023 (register 1) to fs2; h025 (315) to fs1 and fs2.
 

@@ -1,6 +1,7 @@
 # Read-only ebusd window of 2026-12-23: 16 reads
 
-Prepared, not run yet. Plan item: the 94 registers of
+Run on 2026-12-23: results in
+[ebusd-test-session-2026-12-23.md](../../evidence/ebusd-test-session-2026-12-23.md). Plan item: the 94 registers of
 [vendor-tool-simulator-2026-12-22.md](../../evidence/vendor-tool-simulator-2026-12-22.md) and the 142
 fields without an answer of
 [vendor-tool-window-catalogue-2026-12-22.md](../../evidence/vendor-tool-window-catalogue-2026-12-22.md).
