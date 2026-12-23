@@ -175,6 +175,16 @@ The room units hold none of the ten; the boilers' values are second paths or zer
 (`FlowDifferential`, P32), record [start-optimisation-and-p32.md](../evidence/start-optimisation-and-p32.md).
 Still useful: P32 at a value other than 4, and 503 "Réel" at a second value.
 
+**Mixer direction from the bus** (owner's idea, 2026-12-23), for h019 and h020 (registers 86 opening,
+87 closing, modules `51` and `52`), without watching the motor. Read 86, 87, the pump (82), H1
+(`29 0a`), the flow setpoint and the flow temperature of the module every 10 to 15 s across a start
+and an end of heating. Input H1 of `51` switches circuits 1 and 2 between standby and heating, so it
+gives both for circuit 2; circuit 3 follows its program. Expected: 86 = 1 while the flow is below a raised setpoint and
+rises after it; 87 = 1 when the setpoint falls below the flow, or at the stop. The reverse refutes
+both names. No capture on record covers it: every read of 86 and 87 found 0, circuit at rest. The
+polling of `experimental_reads` (with the settings) is too slow for it. Read only, on the owner's
+word, once heating is back; the same capture reads 645, 83 and 100 (h439 to h441).
+
 Extended: h021 (65019) and h022 (12) to em2; h023 (register 1) to fs2; h025 (315) to fs1 and fs2.
 
 Notes. Only the boilers' reads, 65019 at `51` and 65012 at `75`/`f5` are the message's own request;
