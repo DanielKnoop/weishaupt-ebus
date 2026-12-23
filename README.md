@@ -140,7 +140,7 @@ reviews from their own installations; what they provided is marked as third-part
   temperature read against the panel's i30, compared with these definitions; then, beside his panel,
   the statistics memory of software 05.10 (service counter, oil consumption, burner hours and starts,
   confirmed in 4.1.0) and the counter, operating phase and flame registers that became alternate
-  paths in 4.1.0 ([issue 2](https://github.com/B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant/issues/2)).
+  paths in 4.1.0, and the grouped reads of the three counter pairs, alternate paths in 4.2.0 ([issue 2](https://github.com/B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant/issues/2)).
 
 ## License
 

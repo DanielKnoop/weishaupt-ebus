@@ -245,11 +245,10 @@ at `75` 13 s later with no write to `75`, and a write to `75` moved `35`
 [room-units-shared-store.md](../evidence/room-units-shared-store.md), section 7). Batch D of
 2026-11-19 wrote unit by unit and could not see it.
 
-- Fork, local branch `holiday-shared` (one commit on `weishaupt` `b02cfe0`): the six date
+- Fork (`dc8625c`): the six date
   messages of `fs2` carry `shared_with = "fs1/<same name>"` and no write conditions; the CSV
   write lines stay (a write at `75` is kept, in the same store), so the compiled CSV is unchanged
-  (a source comment only). Not merged into `weishaupt`, not pushed, no version chosen (a metadata change
-  of write conditions; the owner decides the number).
+  (a source comment only).
 - Workbench, branch `holiday-shared`: evidence corrected, the `shared_with` row of
   `docs/companion-contract.md` reworded (a write at the other address may land in the same store),
   and a `[[shared_store]]` table in the test installation's bench profile that

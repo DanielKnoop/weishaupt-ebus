@@ -3,12 +3,20 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## Unreleased
+## 4.2.0 (unreleased)
+
+4.2.0: nothing public is renamed, moved or removed; every read and write that worked with 4.1.0 still
+works. 42 read-only messages leave the level `NOT_YET_CONFIRMED` and are now visible to every client:
+Home Assistant discovery may offer them as new entities. No write is added.
 
 - **Room units named by heating circuit** (metadata): "Room unit – heating circuit 1" (2, 3) in
   place of "Room unit 1" (2, 3), in the six languages. One WCM-FS 2.0 answers at `35` and `75` for
   circuits 1 and 2, and the former names read as two units. Device keys (`room1` … `room3`) and
   circuits unchanged: a client shows the new names, and Home Assistant keeps its entity IDs.
+
+**The operating mode of the system manager confirmed** (`ka/OperatingMode`, h001), now public, read
+only: the vendor's service tool shows "Automatic" for the 11 (`HeatingProgram1`) the device answers. The
+other values of the list were seen on a simulated bus only.
 
 **Two hypotheses confirmed**, now public messages, read only: `CurrentStartOptimisation` (`fs1` to
 `fs3`, h025), the start optimisation in effect, in minutes, equal to the room-unit display (503,
@@ -32,9 +40,16 @@ Two of them were decoded wrongly at the hypothesis level: `SwitchOnAdvance` is i
 divided by 5, 4 in place of 20), and `RoomThermostatFunction` is in K (1.0 is 1 K, 0 day off, -1.0
 off). No setting of this list can be written with these definitions.
 
+**Three hypotheses confirmed, now alternate paths** (level `service`, h436 to h438):
+`ob/BurnerStartsPair`, `BurnerHoursPair` and `OilConsumptionPair` read both registers of a counter in
+one request, so that both halves come from the same moment. The owner of a WTC-OB 18-B (software
+05.10) read each pair with the bytes of the two single reads. Read them with
+`--accesslevel=service`; at `NOT_YET_CONFIRMED` they are no longer listed.
+
 **Comments**: `PowerDemand` `ukn2` from the cascade manager is two commands in turn, 5 / 6 being the
-heating of its direct circuit off / on and 3 / 4 the circulation of the legionella protection off / on; `OperatingPhase` carries the fault number while the error bit
-is set (36 and 80 seen). Names, types and positions are unchanged.
+heating of its direct circuit off / on and 3 / 4 the circulation of the legionella protection
+off / on; a room unit sends 0xff, or 3 / 4 seen on buses without a cascade manager;
+`OperatingPhase` carries the fault number while the error bit is set (36 and 80 seen). Names, types and positions are unchanged.
 
 **Hypotheses, batch 8** (level `NOT_YET_CONFIRMED`, read only): h439 to h441, three output states of
 the heating modules `em2` and `em3`: `MixerPumpPWM` (645, speed of the mixer-circuit pump in %),

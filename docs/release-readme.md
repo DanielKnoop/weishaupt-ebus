@@ -351,9 +351,9 @@ the workbench.
 Some read-only messages are in the archive at the ebusd access level `NOT_YET_CONFIRMED`: their
 meaning comes from the vendor's service tool alone (its forms and symbol files), and no display
 comparison has established it. Most answered on the test installation. The RAM bytes of the older
-gas automats (`ga315`, software 03.15; `ga12`, 12.00) were **never read anywhere**: no test
+gas automats (`ga315`, software 03.15; `ga12`, 12.00) have **no recorded answer behind them**: no test
 installation has these automats, and the only ground is that they answer the established
-`50 00` reads of their EEPROM. If you own one, your read is the first. The same holds for the `Fb` reads of
+`50 00` reads of their EEPROM. If you own one, your raw bytes beside the panel are wanted. The same holds for the `Fb` reads of
 the remote controls WCM-FB (in `35.w.fs1` and `75.w.fs2`, for hardware `0000` only): no remote control has
 answered them; the FS 2.0 room units answer the same `09 02` requests. ebusd hides them from every client
 not granted that level (`find`, `read`, MQTT, Home Assistant discovery), so an installation sees
@@ -370,7 +370,8 @@ loses the level in a later release; a refuted one is removed. Name, list and sca
 
 From 4.1.0, some read-only messages are a second, proven path to a value another message already
 publishes: the oil automat's counter registers (thousands and remainder of burner starts, burner
-hours and oil consumption, and the time since service), its operating phase, flame and flow
+hours and oil consumption, from 4.2.0 also both halves in one read, and the time since
+service), its operating phase, flame and flow
 temperature registers, the gas automats' burner hours register, and the system manager's
 hot-water and circulation program slots read at `15`. They carry the ebusd access level `service`
 on every line and are hidden from every client not granted it; the metadata lists them under
@@ -689,6 +690,21 @@ issue or a pull request. A client without texts of its own in a language shows E
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **New in 4.2.0, compatible with 4.1.0:** nothing public is renamed, moved or removed, and no write
+  is added. 42 read-only messages that were hypotheses are now public, so Home Assistant
+  discovery may offer them as new entities: on the heating modules `em2` / `em3` the frost
+  protection temperature, maximum and minimum pump speed, pump speed variant, screed drying day, room
+  thermostat function, setpoint reduction with solar yield, room influence, adaptation and outside
+  sensor correction; on the room units the function of input H1, delay WTC, screed drying function,
+  start optimisation in effect, fault code and (`fs1`, `fs2`) switch-on advance; on the boilers
+  `bc1` / `bc2` the flow differential P32; on the system manager the operating mode and the
+  states of outputs MFA 1 and VA. The coding of the settings was checked in the vendor's service
+  tool, on a simulated bus, and the devices answered each register; most were not changed on a
+  real device to see the value follow. Two were decoded wrongly while they were hypotheses:
+  `SwitchOnAdvance` is in minutes, `RoomThermostatFunction` in K. The oil automat's counter
+  pairs are alternate paths (level `service`). Three new hypotheses on `em2` / `em3`: mixer pump
+  speed, charging pump and circulation pump. In the metadata the room units are named by heating
+  circuit ("Room unit – heating circuit 1"), since one unit can serve two circuits.
 - **Since 4.0.0, access levels (breaking).** The 41 installer settings are written only by an
   ebusd client granted `install` (`--accesslevel=install`; Home Assistant discovery also needs
   `filter-level = ^$|install`); reading them needs nothing. 41 read-only hypothesis messages
@@ -995,7 +1011,7 @@ reviews from their own installations; what they provided is marked as third-part
   temperature read against the panel's i30, compared with these definitions; then, beside his panel,
   the statistics memory of software 05.10 (service counter, oil consumption, burner hours and starts,
   confirmed in 4.1.0) and the counter, operating phase and flame registers that became alternate
-  paths in 4.1.0 ([issue 2](https://github.com/B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant/issues/2)).
+  paths in 4.1.0, and the grouped reads of the three counter pairs, alternate paths in 4.2.0 ([issue 2](https://github.com/B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant/issues/2)).
 
 ## Checked with
 
