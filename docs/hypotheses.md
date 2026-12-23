@@ -263,6 +263,22 @@ another circuit): the hot-water and circulation programs read at the system mana
 `em1/CircProgram…` (the same device's circuit at `50`, read and written there), the same bytes on
 42 of 42 slots, evidence `modules-programs`.
 
+## Batch 8 (2026-12-23)
+
+Three output states of the heating modules, asked by the vendor tool's process values window and
+answered in the register survey of 2026-11-19 (all 0, burners off):
+
+| Id | Message | Register | Read here | To compare |
+|---|---|---|---|---|
+| h439 | `em2`, `em3` `MixerPumpPWM` | 645 | 0 % | speed of the mixer-circuit pump, against `PumpSpeedMin` / `PumpSpeedMax` |
+| h440 | `em2`, `em3` `ChargingPump` | 83 | 0 | the hot-water charging pump running |
+| h441 | `em2`, `em3` `CirculationPump` | 100 | 0 | the circulation pump running |
+
+Left out: register 14 at the room units (`35`, `75`, `f5`), captioned as the hot-water temperature. The
+units answer `00 00` = 0.0 °C, neither the tank's temperature nor the "no sensor" value -100.0, so a
+message there would show a false temperature. Register 645 at the room units: they answer 0 and drive
+no pump; the module holds it.
+
 ## Batch 7 (2026-12-22)
 
 The oil automat's counter pairs in one telegram (owner's ruling, 2026-12-22, option a), under the

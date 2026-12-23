@@ -10,6 +10,10 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   circuits 1 and 2, and the former names read as two units. Device keys (`room1` … `room3`) and
   circuits unchanged: a client shows the new names, and Home Assistant keeps its entity IDs.
 
+**Hypotheses, batch 8** (level `NOT_YET_CONFIRMED`, read only): h439 to h441, three output states of
+the heating modules `em2` and `em3`: `MixerPumpPWM` (645, speed of the mixer-circuit pump in %),
+`ChargingPump` (83) and `CirculationPump` (100). All answered 0 here with the burners off.
+
 ## 4.1.0 (2026-12-22)
 
 4.1.0: nothing established changes and nothing is renamed or removed; every read that worked with

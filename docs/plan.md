@@ -154,8 +154,8 @@ window ([vendor-tool-write-paths.md](../evidence/vendor-tool-write-paths.md)): b
 to the automat's master address. The tool's code knows no WCM-COM ([wcm-com.md](../evidence/wcm-com.md),
 section "from the tool's code"). Next: the simulator campaign
 [vendor-tool-simulator-campaign-2026-12.md](vendor-tool-simulator-campaign-2026-12.md) (about 70 min of
-owner time, on the desktop simulator session), then a batch from the next candidates (register 14 at
-`35`/`f5`, 645 at `35`, 83/100/645 at `52`). Batch 6 is on the local `weishaupt` (`14066bd`, not pushed).
+owner time, on the desktop simulator session), then a batch from the next candidates (done:
+batch 8, below).
 
 **Simulator campaign, ran 2026-12-22** ([record](../evidence/vendor-tool-simulator-2026-12-22.md)): the
 R5 Heating engineer tab builds on build `b`, but its Write is refused by the tool's P36 guard, which
@@ -168,7 +168,8 @@ confirmation, no read. The three open write paths are closed (none writes). C9 s
 all answered. Checked against the record, none of the 94 registers the tool read was left, and of the
 142 catalogue fields 10 registers and six memory items (the `15` programmes were already on record).
 The room units hold none of the ten; the boilers' values are second paths or zero: no new definition.
-**Next:** the batch from the candidates above.
+**Batch 8** (2026-12-23, h439 to h441, [hypotheses.md](hypotheses.md)): 645, 83 and 100 at the modules `51` and
+`52`. Register 14 at the room units reads 0.0 °C, not a tank temperature, and is left out.
 
 Extended: h021 (65019) and h022 (12) to em2; h023 (register 1) to fs2; h025 (315) to fs1 and fs2.
 

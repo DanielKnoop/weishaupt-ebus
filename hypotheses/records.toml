@@ -3712,3 +3712,61 @@ sources = [
 expect = { range = [0, 999], unit = "", read_here = "not read here (no oil automat on this bus); each field 0 to 999 before scaling, the thousands field scaled by 1000" }
 compare = { what = "i46 (thousands) and i47 (remainder) of the info level, and OperatingStatistics1 oilconsumption (their sum) read at the same moment", level = "info" }
 targets = { devices = ["oil condensing boiler WTC-OB (automat hardware 5103)"], software = ["0510", "0520"], note = "one raw read of the grouped request on a WTC-OB settles it: an answer of four bytes equal to the two single reads; no answer or an error refutes the form, not the registers" }
+
+[[hypothesis]]
+id = "h439"
+status = "open"
+batch = 8
+circuits = ["em2", "em3"]
+message = "MixerPumpPWM"
+register = 645
+claim = "Register 645 of a WCM-EM module is the speed of its mixer-circuit pump in percent (the PWM signal), 0 when the pump is off."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 645, UIN, field EdtMischerPWM without a caption, display level, read at the module" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 32 85 02 86 02 87 02 88 02 of 4 registers, this register is number 1; not the message's own request; answer bytes `00 00` = 0" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 4e f1 01 f2 01 85 02 8a 02 of 4 registers, this register is number 3; not the message's own request; answer bytes `00 00` = 0" },
+  { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "52 (em3), read alone with 09 02: `00 00` twice = 0" },
+]
+expect = { range = [0, 100], unit = "%", read_here = "0 on 51; 0 on 52" }
+compare = { what = "the speed of the heating-circuit pump of the module, or its MixerPump state at the same moment", level = "display", menu = "room unit, info" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a speed-controlled pump that runs settles it: a value between PumpSpeedMin and PumpSpeedMax (h426, h425)" }
+note = "Both answers are 0, burners off: they show that the module holds the register, not what a value means."
+
+[[hypothesis]]
+id = "h440"
+status = "open"
+batch = 8
+circuits = ["em2", "em3"]
+message = "ChargingPump"
+register = 83
+claim = "Register 83 of a WCM-EM module is 1 while its hot-water charging pump runs."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 83, UIN, caption 'charging pump', display level, read at the module" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 e0 51 00 52 00 53 00 54 00 of 4 registers, this register is number 3; not the message's own request; answer bytes `00 00` = 0" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 28 53 00 56 00 57 00 5e 00 of 4 registers, this register is number 1; not the message's own request; answer bytes `00 00` = 0" },
+]
+expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0 on 51; 0 on 52" }
+compare = { what = "whether the hot-water charging pump wired to the module runs at the same moment", level = "display", menu = "room unit, info" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a module that charges a hot-water tank settles it, read during a charge" }
+note = "Both answers are 0, burners off: they show that the module holds the register, not what a value means."
+
+[[hypothesis]]
+id = "h441"
+status = "open"
+batch = 8
+circuits = ["em2", "em3"]
+message = "CirculationPump"
+register = 100
+claim = "Register 100 of a WCM-EM module is 1 while its circulation pump runs."
+sources = [
+  { kind = "vendor-tool", ref = "evidence/register-candidates.csv", note = "room unit FS 2.0 with its modules: register 100, UIN, caption 'circulation pump', display level, read at the module" },
+  { kind = "bus-read", ref = "evidence/register-survey/README.md", note = "how a survey row is read: single requests are the message's own; grouped ones answer eight bytes in request order" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass1-results.csv", note = "51 (em2), survey pass 1 of 2026-11-19: grouped read 51 50 22 09 64 61 00 62 00 63 00 64 00 of 4 registers, this register is number 4; not the message's own request; answer bytes `00 00` = 0" },
+  { kind = "bus-read", ref = "evidence/register-survey/register-survey-pass2-results.csv", note = "52 (em3), survey pass 2 of 2026-11-19: grouped read 52 50 22 09 bc 64 00 68 00 6d 00 6f 00 of 4 registers, this register is number 1; not the message's own request; answer bytes `00 00` = 0" },
+]
+expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0 on 51; 0 on 52" }
+compare = { what = "whether the circulation pump wired to the module runs at the same moment", level = "display", menu = "room unit, info" }
+targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a module with a circulation pump settles it, read inside the circulation program" }
+note = "Both answers are 0, burners off: they show that the module holds the register, not what a value means."
