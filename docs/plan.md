@@ -386,8 +386,9 @@ on 2026-12-22. Short entries; the detail stays where the link points.
   changes. The WCM-FB reads are conditional lines since 4.0.0; the write lines that a WCM-FB
   (`35`, `75`) and a module at `f5` load from the room-unit files stay as they are. Reopen when an
   owner of one of them comes forward ([file-layout-proposal.md](file-layout-proposal.md)).
-- **German and Dutch reviewers** (A 1149): a reviewer for each language, the list in
-  [terms.md](../evidence/terms.md), "Choices a reviewer should check first".
+- **German and Dutch reviewers** (A 1149): no call for reviewers for now (owner, 2026-12-23). The
+  list stays ready in [terms.md](../evidence/terms.md), "Choices a reviewer should check first",
+  if someone offers.
 - **GitHub support request** (A 1221): sent on 2026-12-23 (owner's word), the four repositories in
   one ticket; the former commits still resolved that day. Waiting for the answer; do not accept
   re-creating a fork, it would close the open pull requests.
