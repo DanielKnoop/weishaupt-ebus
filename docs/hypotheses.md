@@ -191,6 +191,13 @@ or two values for a value list or a scale where one is ambiguous):
    removed instead, and the established message gets the field;
 3. the record gets `status = "confirmed"` and its `outcome`.
 
+**Coding from the vendor's tool** (owner, 2026-12-23). For a **setting**, a panel reading is not
+needed to confirm the coding (scale, sign, unit, value list) when the vendor's tool, run on the
+simulator, showed the predicted value for known bytes and sent the predicted bytes for a chosen value.
+The record quotes both. Limits: this never confirms the state of a real valve, pump or input, nor that a
+device takes a write, nor an address: the device itself must have answered the register at the address of
+the message.
+
 **Refuted** (the panel shows another value, or the device answers in a way the claim excludes):
 the record gets `status = "refuted"` and an `outcome` that names the evidence record of the
 reading; the message, its entry, template and translations leave `weishaupt` in the next

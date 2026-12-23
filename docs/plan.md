@@ -157,11 +157,13 @@ section "from the tool's code"). Next: the simulator campaign
 owner time, on the desktop simulator session), then a batch from the next candidates (done:
 batch 8, below).
 
-**Simulator session on the settings' coding, prepared 2026-12-23, not run**
-([steps](vendor-tool-settings-session.md)): what the vendor's tool shows and sends for 18 settings held
-as hypotheses (scale, sign, unit, value list), and what it shows for the display values. Owner's
-decision: the tool is sufficient evidence for the coding; real states stay to be read on an
-installation. Frames, seeds and restore rehearsed on a loopback simulator.
+**Simulator session on the settings' coding, ran 2026-12-23**
+([record](../evidence/vendor-tool-settings-coding-2026-12-23.md)): the tool showed and wrote 13 settings
+as predicted (h002 to h005, h014 to h018, h424 to h426, h431; h002's list corrected: raw 10 is 1 K) and
+showed ten display values as predicted. Not reached: h006, h007, h024, h423, h427, h428, h429, h430, h434,
+h440, h441. Owner's decision, in [hypotheses.md](hypotheses.md): the tool is sufficient evidence for
+the coding of a setting; real states stay to be read on an installation. Next: the promotion batch, on the
+owner's word, checking for each message that the device answered the register at its address.
 
 **Simulator campaign, ran 2026-12-22** ([record](../evidence/vendor-tool-simulator-2026-12-22.md)): the
 R5 Heating engineer tab builds on build `b`, but its Write is refused by the tool's P36 guard, which

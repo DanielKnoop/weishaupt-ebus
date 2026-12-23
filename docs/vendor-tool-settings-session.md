@@ -1,6 +1,8 @@
 # Vendor service tool on the simulator: session on the settings' coding
 
-Prepared 2026-12-23; **nothing here has run.** For the session that drives the tool on the PC
+**Ran 2026-12-23**, S3 excepted (the window has no such tab) and with six Write presses instead of
+nine; record: [vendor-tool-settings-coding-2026-12-23.md](../evidence/vendor-tool-settings-coding-2026-12-23.md).
+For the session that drives the tool on the PC
 without eBUS adapter, against `scripts/toolsim.py`. The rules of
 [vendor-tool-write-tests.md](vendor-tool-write-tests.md) ("Rules for every batch") apply:
 connection proof, never while the real bus is in use, state saved before and restored after, "go"
