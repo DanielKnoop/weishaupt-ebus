@@ -360,10 +360,10 @@ on 2026-12-22. Short entries; the detail stays where the link points.
 - **B-o-r-i-s-M**: told on issue 2 on 2026-12-22, after 4.1.0 (his reads behind its alternate paths
   and the 05.10 confirmation; Contributors entry extended). Open only if he sends the grouped reads
   h436 to h438.
-- **Credit consent: jdanion** (A 1055). B-o-r-i-s-M is credited since 2026-12-22 (`README.md`,
-  `docs/release-readme.md`); jdanion (the WTC 45-A repository,
-  [wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md)) is not, and waits for
-  consent.
+- **Credit consent: jdanion** (A 1055): asked on 2026-12-16 and again, alone, on 2026-12-23
+  ([comment](https://github.com/jdanion/Weishaupt-WTC-ebusd-Home-Assistant/pull/1#issuecomment-7987302193)).
+  Credited only on a yes; no further reminder. The data stay cited with the repository and its MIT
+  notice ([wtc45a-third-party-data.md](../evidence/wtc45a-third-party-data.md)).
 - **Reply to john30/ebusd#1814** (A 977): the fact for it, `35` answers `09 02` as `50 22`. The
   posts of 2026-11 (#1814 arbitration data point, ebusd-configuration#616 coordination) are under
   "Open pull requests".
