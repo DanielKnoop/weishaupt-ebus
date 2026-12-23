@@ -1,0 +1,7 @@
+# type,circuit,name,comment,QQ,ZZ,PBSB,ID,field,part,type,divider,values,unit,comment
+r1,probe08,r5000_ram_6f_71,ram_6f_71,,08,5000,31016f0171,value,s,HEX:3,,,,
+r1,probe08,r5000_ram_72_74,ram_72_74,,08,5000,2c01720174,value,s,HEX:3,,,,
+r1,probe08,r5000_xram_77_b3,xram_77_b3,,08,5000,07037713b3,value,s,HEX:4,,,,
+r1,probe18,r5000_ram_6f_71,ram_6f_71,,18,5000,31016f0171,value,s,HEX:3,,,,
+r1,probe18,r5000_ram_72_74,ram_72_74,,18,5000,2c01720174,value,s,HEX:3,,,,
+r1,probe18,r5000_xram_77_b3,xram_77_b3,,18,5000,07037713b3,value,s,HEX:4,,,,

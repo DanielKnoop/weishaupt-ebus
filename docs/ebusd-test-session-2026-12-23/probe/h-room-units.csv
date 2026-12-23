@@ -1,0 +1,11 @@
+# type,circuit,name,comment,QQ,ZZ,PBSB,ID,field,part,type,divider,values,unit,comment
+r1,probe35,r0902_04a9,reg 1193,,35,0902,a90402,value,s,HEX:2,,,,
+r1,probe35,r0902_04e9,reg 1257,,35,0902,e90402,value,s,HEX:2,,,,
+r1,probef5,r0902_0003,reg 3,,f5,0902,030002,value,s,HEX:2,,,,
+r1,probef5,r0902_002d,reg 45,,f5,0902,2d0002,value,s,HEX:2,,,,
+r1,probef5,r0902_012f,reg 303,,f5,0902,2f0102,value,s,HEX:2,,,,
+r1,probef5,r0902_0130,reg 304,,f5,0902,300102,value,s,HEX:2,,,,
+r1,probef5,r0902_01bb,reg 443,,f5,0902,bb0102,value,s,HEX:2,,,,
+r1,probef5,r0902_01bc,reg 444,,f5,0902,bc0102,value,s,HEX:2,,,,
+r1,probef5,r0902_0a00,reg 2560,,f5,0902,000a02,value,s,HEX:2,,,,
+r1,probef5,r0902_0a12,reg 2578,,f5,0902,120a02,value,s,HEX:2,,,,
