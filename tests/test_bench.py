@@ -223,8 +223,12 @@ class Profiles(unittest.TestCase):
                           bench.FIXTURES)
         circuits = {c for c, _, _ in p.expected_reads}
         self.assertTrue({"bc3", "bc4", "em4", "em8"} <= circuits)
+        # boiler C answers what boiler A answers, but for the two messages only the files of A and B
+        # have: FlowDifferential (from 4.2.0) and the alternate path BurnerHoursRegister (4.1.0)
+        own = {(0x50, 0x22, 3, 0x84, 0x22, 0x00), (0x50, 0x22, 3, 0xde, 0x2a, 0x02)}
         self.assertEqual(p.devices[0x38].answers.keys() - {(0x07, 0x04, 0x00)},
-                         p.devices[0x08].answers.keys() - {(0x07, 0x04, 0x00)})
+                         p.devices[0x08].answers.keys() - {(0x07, 0x04, 0x00)} - own)
+        self.assertLessEqual(own, p.devices[0x08].answers.keys())
 
     def test_scan_cycle_and_fixture_traffic(self):
         tree = os.environ.get("BENCH_TREE")
