@@ -13,7 +13,8 @@ becomes public. One hidden hypothesis, `CollectorPowerRaw`, is gone: it is that 
   by DanielKnoop ([record](evidence/sol-identification.md)): the hypothesis `CollectorPowerRaw` (h442) of
   4.4.0 is confirmed, in tenths of a kW, from the yield counters of that unit. It takes the name, scale and
   label it has on software 2522. `CollectorPowerRaw` is gone: only a client granted the level
-  `NOT_YET_CONFIRMED` could read it. `ErrorBits` (h443) stays a hypothesis.
+  `NOT_YET_CONFIRMED` could read it. `ErrorBits` (h443) stays a hypothesis. The metadata file no longer has
+  `subset_files`: that file now holds every message of the circuit.
 - **Heating circuit 4 at the room-unit address `1c` (`1c.w.fs4`, circuit `fs4`), read only**, from the
   readings of guido4096 ([record](evidence/wtc60-sw1200-third-party-log.md)). On a WTC-60 whose circuit 4 has
   no room unit, its heating module answers at `1c`, where ebusd finds it by itself, unlike `53`. Eleven

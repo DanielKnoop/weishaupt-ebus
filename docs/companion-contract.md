@@ -128,6 +128,7 @@ the device lists the first file only. When the second file lacks messages of the
 its comparison with `find -f`, and its entities are gone on that installation. A setting not in
 `writes` is not offered for writing: ebusd has no write line for it, and refuses a write. In
 4.0.0 one file is listed: the WRSol's at `fc` (`fc..wrsol.SW2422`), which lacks `CollectorPower`.
+From 4.5.0 that file holds `CollectorPower` too: no file is listed, and the key is absent.
 The remote control WCM-FB (software 26xx, hardware `00 00`) has no file of its own: ebusd loads
 `35.w.fs1` / `75.w.fs2` for it as for the FS 2.0 room unit (hardware `ff ff`), and its hidden
 hypotheses (`Fb<name>`, status `hypothesis`, level `NOT_YET_CONFIRMED`) are messages of that
