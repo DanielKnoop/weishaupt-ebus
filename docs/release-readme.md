@@ -695,6 +695,16 @@ issue or a pull request. A client without texts of its own in a language shows E
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **New in 4.5.0, compatible with 4.4.0:** nothing public is renamed or removed, and no write is added.
+  **Heating circuit 4 at `1c`** (`1c.w.fs4`, circuit `fs4`), read only, from the readings of guido4096:
+  on a WTC-60 whose circuit 4 has no room unit, its heating module answers there, and ebusd loads the
+  file by itself from the scan. Eleven messages are then available: flow setpoint, room setpoint in
+  effect, operating mode, normal, setback and frost protection room temperatures, slope, summer / winter
+  changeover, setpoint reduction with solar yield, version and the heat demand. A room unit at `1c` was
+  not read on any installation: see "Known limits". On the **WRSol 2.40, software 2422**,
+  `wrsol/CollectorPower` in kW is public, read only, confirmed from the yield counters of one unit by
+  DanielKnoop; the hidden hypothesis `CollectorPowerRaw` is gone. The files of the room units `fs1` to
+  `fs3` hold the same messages as before, in another order.
 - **New in 4.4.0, compatible with 4.3.0:** nothing is renamed or removed, and no write is added.
   `fs1/RoomSensorCorrection`, the correction of the room sensor of a remote control WCM-FB, in
   tenths of a kelvin, read only: read by an owner on software 96.34. The file `35.w.fs1` also serves

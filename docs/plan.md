@@ -73,7 +73,7 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 register (one step on its display, one read). `wrsol/ErrorBits` (h443) is a
 hypothesis on software 2422 ([sol-identification.md](../evidence/sol-identification.md)); open: an error word
 beside a fault shown. The collector power (h442) was confirmed the same day from its owner's yield counters:
-`CollectorPowerRaw` is `CollectorPower` after 4.4.0 (at the next release, the integration's tests that
+`CollectorPowerRaw` is `CollectorPower` from 4.5.0 (with 4.5.0, the integration's tests that
 name it change). Open there: a few raw values above 65500, and a display reading. Owner's
 ruling, same day: a contributor's reported answer counts as the answer on record when it gives the
 bytes ([hypotheses.md](hypotheses.md)).
@@ -477,14 +477,15 @@ on 2026-12-22. Short entries; the detail stays where the link points.
 - **WTC-60 with three circuits** (`aghulas/weishaupt-ebus#18`, guido4096, scan and log of
   2026-12-23, [record](../evidence/wtc60-sw1200-third-party-log.md)): circuit 4 has no wall unit
   (owner, 2026-12-24); the second log shows the module at `1c` (version 372) with ten values we define, and the
-  WCM-COM at `ff`. Proposed: `1c.w.fs4`, read only; the name is the owner's decision. Awaited: i39
-  beside byte 6. Credited in the Contributors sections, on their yes.
+  WCM-COM at `ff`. `1c.w.fs4`, circuit `fs4`, read only, is in 4.5.0
+  (owner, 2026-12-24). Awaited: i39 beside byte 6. Credited in the Contributors sections, on their yes.
+  The reply on the issue waits for the publication of 4.5.0.
 - **WRSol** (A 782): a WRSol 2.1 set to address 6 ... 16 with its scan answer, and the WRSol 2.40 at
   `fc`; the clients' installation reports aim WRSol reads at `15` only. (The WRSol 2.0 registers
   of A 1029 are released since 3.4.0.)
 - **Larger installations** (A 744): the files `53.w.em4` ... `57.w.em8` are released; still open,
   no file: boiler E (`f3` / `f8`), other automat software in a cascade, room units #5-#8; writes
-  on `em4`-`em8` and `fs4`. `1c.w.fs4` (2026-12-24, next release): read only, a room unit there not read.
+  on `em4`-`em8` and `fs4`. `1c.w.fs4` (2026-12-24, in 4.5.0): read only, a room unit there not read.
 - **Definition files by device family** (A 460): decided by the owner on 2026-12-23, nothing
   changes. The WCM-FB reads are conditional lines since 4.0.0; the write lines that a WCM-FB
   (`35`, `75`) and a module at `f5` load from the room-unit files stay as they are. Reopen when an

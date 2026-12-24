@@ -3,7 +3,11 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
-## Unreleased
+## 4.5.0 (2026-12-24)
+
+4.5.0: nothing public is renamed or removed; every read and write that worked with 4.4.0 still works, and no
+write is added. Heating circuit 4 can be read at `1c`, and one value of the WRSol 2.40 on software 2422
+becomes public. One hidden hypothesis, `CollectorPowerRaw`, is gone: it is that value.
 
 - **Solar controller WRSol 2.40 (`wrsol` at `fc`, software 2422): `CollectorPower` in kW, read only**, found
   by DanielKnoop ([record](evidence/sol-identification.md)): the hypothesis `CollectorPowerRaw` (h442) of
