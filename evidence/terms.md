@@ -1618,10 +1618,11 @@ reporter's own wording (German "seit Reset"). The six comment strings stay provi
 
 ## WTC-GB, settings that share a byte, `InstallerParameters6` and `7` of `bc1` to `bc4` (labels accepted 2026-12-24)
 
-Record: [bc-packed-parameters.md](bc-packed-parameters.md). P14, P15, P17 and P40 take the labels accepted for
+Record: [bc-packed-parameters.md](bc-packed-parameters.md). P14, P15 and P40 take the labels accepted for
 `08.w.ob`, P51 that of `ga306`. The thirteen labels below were proposed on 2026-12-24 and accepted by the owner
 the same day, on the French texts. The other languages follow them. The comment strings in `src/<lang>.yaml`
 stay provisional.
+Three of them, values of P17, went with that field the same day.
 
 | Where | en | fr | de | nl | pl | it |
 |---|---|---|---|---|---|---|
@@ -1631,9 +1632,6 @@ stay provisional.
 | value `CirculationPumpByRoomUnit` | Circulation pump by the room unit | Circulateur de bouclage ECS via WCM-FS | Zirkulationspumpe über WCM-FS | Circulatiepomp via WCM-FS | Pompa cyrkulacyjna przez WCM-FS | Pompa di ricircolo tramite WCM-FS |
 | value `HeatingPumpByRoomUnit` | Heating pump by the room unit | Circulateur de chauffage via WCM-FS | Heizkreispumpe über WCM-FS | Verwarmingspomp via WCM-FS | Pompa obiegu grzewczego przez WCM-FS | Pompa riscaldamento tramite WCM-FS |
 | value `ContinuousVoltage` | Continuous voltage | Tension continue | Dauerspannung | Continue spanning | Napięcie ciągłe | Tensione continua |
-| value `BurnerLock` | Burner lock | Verrouillage brûleur | Brennersperre | Brandervergrendeling | Blokada palnika | Blocco bruciatore |
-| value `FlueGasDamper` | Flue-gas damper | Clapet de fumées | Abgasklappe | Rookgasklep | Klapa spalin | Serranda fumi |
-| value `CondensateNeutraliser` | Condensate neutraliser | Neutralisateur de condensats | Kondensat-Neutralisation | Condensaatneutralisatie | Neutralizator kondensatu | Neutralizzatore di condensa |
 | field `frostprotectiontemp` | Frost protection of the installation (P23) | Protection hors-gel de l'installation (P23) | Anlagenfrostschutz (P23) | Vorstbeveiliging installatie (P23) | Ochrona instalacji przed zamarzaniem (P23) | Protezione antigelo impianto (P23) |
 | field `pumpcontrolinterval` | Pump control interval (P49) | Pas de régulation du circulateur (P49) | Regelintervall Pumpe (P49) | Regelinterval pomp (P49) | Interwał regulacji pompy (P49) | Intervallo regolazione pompa (P49) |
 | entry `bc1/InstallerParameters6` | Pump control, hot-water switching difference | Régulation du circulateur, différentiel ECS | Pumpenregelung, Schaltdifferenz Warmwasser | Pompregeling, schakeldifferentieel warm water | Regulacja pompy, histereza CWU | Regolazione pompa, differenziale ACS |

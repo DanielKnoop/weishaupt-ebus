@@ -66,12 +66,15 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 ## Open
 
-### WTC-GB: seven installer settings that share a byte (2026-12-24, on `weishaupt`, unreleased)
+### WTC-GB: six installer settings that share a byte (2026-12-24, on `weishaupt`, unreleased)
 
-P14, P15, P17, P23, P40, P49 and P51, read only, in two new messages, record
+P14, P15, P23, P40, P49 and P51, read only, in two new messages, record
 [bc-packed-parameters.md](../evidence/bc-packed-parameters.md). They need `BI0_5` and `BI4_4`: library
 `v0.31.0-weishaupt.5`, published and pinned. Still to do: one read of each request on a WTC-GB
 (`f4 b2 30`, `fa b2 3e`). The new labels were accepted by the owner on 2026-12-24. At the next release: the library version in `README.md`.
+P17 was removed before any release: the tool shows a fixed 4 with a flue gas damper, whatever is stored.
+The same [run on the simulated bus](../evidence/bc-packed-parameters-simulator-2026-12-24.md) gives the bits of
+P11, P20, P43, P47 and P71: not defined yet.
 
 ### WTC 15-A with automat 03.06: eight more parameters by their owner (2026-12-23, unreleased)
 

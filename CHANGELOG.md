@@ -13,10 +13,10 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   `InstallerParameters6` (they were the 2nd and 3rd), `dhwloadtimemax` the 3rd of `InstallerParameters7`
   (it was the only one). Names, types and values are unchanged: only a client of this
   automat that reads by position is concerned.
-- **WTC-GB (`bc1` to `bc4`): seven more installer settings, read only**
+- **WTC-GB (`bc1` to `bc4`): six more installer settings, read only**
   ([record](evidence/bc-packed-parameters.md)): new messages `InstallerParameters6` (P49 pump control interval,
   P40 continuous run of the pump, P51 hot-water switching difference) and `InstallerParameters7` (P23 frost
-  protection, P17 function of input H2, P14 and P15 functions of outputs MFA2 and VA1). No existing message
+  protection, P14 and P15 functions of outputs MFA2 and VA1). No existing message
   changes. The two requests have not been seen answered yet.
 - **`burnerrunning` of the WTC-A `Status`** (comment and label; name and values unchanged): "Burner
   in operation (heating)". One owner of a WTC 15-A (automat 12.00) reports the bit off while the
