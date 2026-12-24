@@ -4,7 +4,7 @@
 # that record, except the identifications marked composed.
 #
 # - 1c identifies as a module (7203), not as a room unit: module #4 answering for the room unit it
-#   does not have (inferred). No file is made for it: the run asserts that none loads.
+#   does not have (no room unit: owner's word; the module answering: inferred). No file is made for it: the run asserts that none loads.
 # - 53: nothing but the owner's adapter (ff) addresses it, so ebusd does not find it by itself.
 #   Run 1 asserts that limit; run 2 names the address.
 # - 0c (no identification) and the 09 02 reads of its master 07: not modelled, as in wtc45a-1200-fs.

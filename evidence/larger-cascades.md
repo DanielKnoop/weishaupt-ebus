@@ -104,7 +104,8 @@ also seen on a bus, and configured at `53` on a third installation).
 - **Added 2026-12-23: `1c` there is most likely not a room unit.** Its owner's scan gives the identification of
   the modules (72.03), and only two room units (`75`, `f5`): most likely module #4 answering for the
   room unit it does not have, and `53` answered its flow temperature
-  ([wtc60-sw1200-third-party-log.md](wtc60-sw1200-third-party-log.md)).
+  ([wtc60-sw1200-third-party-log.md](wtc60-sw1200-third-party-log.md)). On 2026-12-24 the owner
+  confirmed that circuit 4 has no room unit.
 - **No room-unit file is added**, not even at `1c`: the room-unit files differ per unit on the test
   site (`35` and `75` one unit for circuits 1 and 2, `f5` a unit for circuit 3, each with registers
   and programs read on that unit), and no register of a unit at `1c` has been read with its

@@ -470,11 +470,12 @@ on 2026-12-22. Short entries; the detail stays where the link points.
   which. The i30 left out then is now an alternate path (`SupplyTempRegister`, 4.1.0).
 - **Boiler status byte 6, `storagetemp`** (A 965): which sensor (B10 / B11); a firing broadcast on
   `aghulas/weishaupt-ebus#8` would settle it. A WTC-60 firing (2026-12-23) shows it is not the flue
-  gas and follows the flow there: separator sensor? To ask its owner.
+  gas and follows the flow there, and its owner has a hydraulic separator: i39 (sensor B11) read
+  beside byte 6 settles it. The same read compares h051 (`AutomatSeparatorByte`, `ga12`).
 - **WTC-60 with three circuits** (`aghulas/weishaupt-ebus#18`, guido4096, scan and log of
-  2026-12-23, [record](../evidence/wtc60-sw1200-third-party-log.md)): to ask whether circuit 4 has a
-  wall unit, for a longer log with the reads of `1c`, what the byte 6 sensor could be, and a write
-  of the WCM-COM; then decide on a file for `1c`. Credit in the Contributors sections on their yes.
+  2026-12-23, [record](../evidence/wtc60-sw1200-third-party-log.md)): circuit 4 has no wall unit
+  (owner, 2026-12-24). Awaited: the longer log they announced, with the reads of `1c`, then decide
+  on a file for `1c`; i39 beside byte 6; the source address of a WCM-COM write. Credit in the Contributors sections on their yes.
 - **WRSol** (A 782): a WRSol 2.1 set to address 6 ... 16 with its scan answer, and the WRSol 2.40 at
   `fc`; the clients' installation reports aim WRSol reads at `15` only. (The WRSol 2.0 registers
   of A 1029 are released since 3.4.0.)

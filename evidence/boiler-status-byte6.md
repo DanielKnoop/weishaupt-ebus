@@ -112,6 +112,8 @@ A WTC-60 (automat 12.00) firing for heating sent byte 6 from 37.0 to 43.0 °C in
 ([wtc60-sw1200-third-party-log.md](wtc60-sw1200-third-party-log.md)). So the byte is not the flue
 gas, also when the burner runs. There it moves with the flow temperature, up to 2 K above byte 5,
 like a sensor in the flow or at a hydraulic separator rather than in a tank: which sensor stays open.
+Its owner has a hydraulic separator (2026-12-24). On this boiler the separator sensor is B11, shown
+as i39 (83240704, p. 45), so i39 read beside byte 6 would settle it for this installation.
 
 ## Equipment
 

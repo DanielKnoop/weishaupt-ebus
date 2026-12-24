@@ -10,8 +10,11 @@ firmware (no ebusd). Nothing was sent from here.
 
 ## Equipment
 
-Gas boiler WTC-60, three mixed heating circuits (2, 3, 4) with a WCM-EM each, WCM-FS room units,
-WCM-COM Home gateway, no system manager. The adapter's own address is `ff`.
+Gas boiler WTC-60, three mixed heating circuits (2, 3, 4) with a WCM-EM each, WCM-COM Home gateway,
+no system manager. The adapter's own address is `ff`. From the owner's answer of 2026-12-24 on the
+same issue: circuits 2 and 3 have a WCM-FS and feed radiators; circuit 4 is underfloor heating,
+**has no WCM-FS** and is set through the web interface of the WCM-COM; the boiler has a hydraulic
+separator, with the hot-water tank (own sensor) connected to it.
 
 ## How it was established
 
@@ -42,7 +45,7 @@ answer where the log has it:
 `0a 50 57 03 00 08 40 72 03 ff ff` (a module, 72.03) and `0a 50 57 02 00 08 80 27 26 ff ff` (a room
 unit, 27.26). The module of circuit 2 and its room unit both speak as master `70`.
 
-### `1c` is the module of circuit 4, not a room unit (inferred)
+### `1c` is not a room unit: circuit 4 has none (owner's word); module #4 answers there (inferred)
 
 The address `1c` was taken for a fourth room unit (`17` + 5,
 [larger-cascades.md](larger-cascades.md), section 3). Its identification is that of the modules,
@@ -55,8 +58,9 @@ The address `1c` was taken for a fourth room unit (`17` + 5,
 - The owner's own text says two WCM-FS for three circuits, and the manual allows a module without a
   room unit (83277504, pp. 10, 13, 33, 40).
 
-So module #4 has no room unit and answers at `1c` itself, for the registers a room unit would hold.
-**Not confirmed**: a question for the owner. It answered two of them:
+The owner confirmed on 2026-12-24 that circuit 4 has no room unit. So module #4 answers at `1c`
+itself, for the registers a room unit would hold: that part stays inferred, from the identification
+and from the lack of any other device on the circuit. It answered two of them:
 
 | Time | Request to `1c` | Answer data | Reading |
 |---|---|---|---|
@@ -118,7 +122,7 @@ of [third-party-search-2026-12-17.md](third-party-search-2026-12-17.md), section
 ### Status broadcast of the automat (`50 0a`), burner on for heating
 
 Beside it, the boiler's display slots `9e` (i30, flow) and `9f` (i31, flue gas) that the adapter
-reads with `50 03`, the last read before each broadcast (slot = `80` + the info number,
+reads with `50 03`, the last read before each broadcast (names of the WTC 25-A; slot = `80` + the info number,
 [second-installation-ebus2mqtt.md](second-installation-ebus2mqtt.md), section 6):
 
 | Time | Data | Load | Byte 5, flow | Byte 6 | Slot i30 | Slot i31 |
@@ -132,10 +136,15 @@ reads with `50 03`, the last read before each broadcast (slot = `80` + the info 
 
 - **Byte 6 is not the flue gas**: it rises from 37.0 to 43.0 while i31 stays at 32 to 33. This
   confirms the decision of [boiler-status-byte6.md](boiler-status-byte6.md) with a firing broadcast.
-- **Which sensor it is stays open.** Here it follows the flow, at or up to 2 K above byte 5, and
+- **Which sensor it is stays open, the separator sensor B11 is the best fit.** Here it follows the flow, at or up to 2 K above byte 5, and
   is closer to the slot i30 (1 K below in every row) than byte 5 is (1 to 3 K below). A tank would not rise 6 K in
-  150 s; a sensor in the flow or at a hydraulic separator would. Whether this installation has one
-  is a question for its owner.
+  150 s; a sensor in the flow or at a hydraulic separator would. The installation has a separator
+  (owner, 2026-12-24); that its sensor is wired to the boiler is not said. The manual of this
+  boiler (83240704, 08/2020) names the input B11 for it (p. 55), shows it as i39 (p. 45) and shows
+  `P3` as the boiler type at start when it regulates on it (p. 65). i39 read beside byte 6 settles it.
+- **Slot i30 is not the flow here**: on the WTC 45/60-A i30 is the temperature of the safety sensor
+  (eSTB) and i35 the flow (83240704, pp. 44 and 45). So the 1 to 3 K between i30 and byte 5 are
+  between two sensors, not an error of byte 5.
 - The slots `8b` and `8d` read 26 to 37 and 47, the load and the setpoint of the broadcast: i11
   and i13. So the automat 12.00 answers `50 03` in the five-byte form of the WTC 25-A.
 
@@ -154,19 +163,22 @@ Hot water (byte 7) was at 57 to 56 °C above its setpoint of 50, so the burner r
 
 ## Date
 
-Log and table of 2026-12-23, recorded the same day.
+Log and table of 2026-12-23, recorded the same day. The owner's answer about the equipment:
+2026-12-24, recorded the same day.
 
 ## Not verified
 
-- That `1c` is module #4 itself: inferred. Whether the module answers the other room-unit registers
+- That it is module #4 itself that answers at `1c`: inferred (no room unit there: owner's word). Whether the module answers the other room-unit registers
   there (operating mode, room temperatures, programs) is not in the log.
 - The raw identification of `1c`, `53`, `75`, `f5` and `0c` (table only).
+- That the separator sensor is wired to the boiler (B11), and that byte 6 is this sensor.
 - The source address of the WCM-COM's writes and their acknowledgement.
 - No value was compared with a display.
 
 ## Proposals for the owner
 
-1. No file for `1c` yet (rule 3: two registers answered). With a log of its other registers, a file
+1. No file for `1c` yet (rule 3: two registers answered). With the longer log the owner announced on
+   2026-12-24, if it holds the other registers, a file
    `1c.w.fs4` could hold what the module answers there; its circuit name should not say "room unit".
 2. Done: fixtures of the rows above and the bench profile `wtc60-1200-three-em`.
 3. Done: the comment of `PowerDemand` byte 1 no longer says that no room unit sends it.
