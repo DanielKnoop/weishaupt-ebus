@@ -110,7 +110,7 @@ Left out, read on the three units the same day:
 | `BoilerMCBoostTemp` `11 01` (`ed 11 01`) | `14 00` = 2.0 K on the three units | the heating module of the third circuit answers 1.0 K and sends 1.0 K in `50 14`; the value of the room unit is not the one in use there |
 | `ErrorStatus` `01 00` (`5c 01 00`) | `00 00` | zero on every device; cannot be told from an unused register |
 | `OutsideBlendedTemp` `1a 0a` (`5a 1a 0a`) | `92 00` = 14.6 | lies between the outside temperature and the weighted one; name from the running configuration only |
-| `RoomSensorCorrectionTemp` `09 01` (`05 09 01`) | `00 00` | zero, register proven nowhere |
+| `RoomSensorCorrectionTemp` `09 01` (`05 09 01`) | `00 00` | zero; proven since on a WCM-FB ([wcm-fb-sw9634-2026-12-23.md](wcm-fb-sw9634-2026-12-23.md)), not on a WCM-FS |
 | `ConfigStatus` `10 00` (`b0 10 00`) | `02 00` | meaning of the value not known |
 | `HolidayTempLevel` `3d 01` (`a5 3d 01`), holiday dates `1b 01`–`20 01` | `00 00`; 30 October to 1 November, year 0 | value list without a kept telegram (`docs/discoveries.md`); year 0 not understood |
 | operating mode, circuit type, control variation, construction type and other choices | small integers | value lists come from the running configuration only |

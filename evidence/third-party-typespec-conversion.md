@@ -150,7 +150,7 @@ ranges and steps from the manuals and the display; theirs carry none.
 | `0x000d` | `hc_supply_temperature_wtc` | SIN/10 | `28 0d 00` | flow temperature of the heat source, SIN × 0.1 °C | ours at `15` is `DeCoupleTemp` |
 | `0x000e` | `hwc_dhw_temperature` | SIN/10 | `cc 0e 00` | DHW temperature, SIN × 0.1 °C, on-installation | |
 | `0x002b` | `hc_max_mixer_runtime` | UIN, s | `80 2b 00` | maximum mixer run time, UIN × 0.1 (FB only) | factor in doubt |
-| `0x0109` | `hc_room_sensor_correction` | SIN/10 | `05 09 01` | room sensor correction, SIN × **0.2** (FB only) | factor in doubt |
+| `0x0109` | `hc_room_sensor_correction` | SIN/10 | `05 09 01` | room sensor correction, SIN, index = raw × 0.2 + 6 in a list from −3.0 to 3.0 K (FB only) | SIN/10 agrees: the 0.2 gives the place in the list ([wcm-fb-sw9634-2026-12-23.md](wcm-fb-sw9634-2026-12-23.md)) |
 | `0x010f` | `hc_room_influence` | UIN | `91 0f 01` | room influence P, UIN, on-installation | |
 | `0x0115` | `hc_adaption` | UIN 0/1 | `c1 15 01` | adaptation, UIN, on-installation | |
 | `0x011a` | `hc_floor_drying_function` | UIN, 0–3 | `51 1a 01` | screed drying function, UIN, on-installation | |

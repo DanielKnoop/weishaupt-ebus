@@ -5,6 +5,12 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## Unreleased
 
+- **Remote control WCM-FB (`fs1`): `RoomSensorCorrection`, read only**, contributed by DanielKnoop
+  ([pull request](https://github.com/aghulas/ebusd-configuration/pull/6),
+  [record](evidence/wcm-fb-sw9634-2026-12-23.md)): correction of the room sensor in tenths of a kelvin, read on
+  software 96.34. The file is shared with the room units WCM-FS, which answer 0 on the test installation; that
+  they use the setting is not shown.
+
 ## 4.3.0 (2026-12-24)
 
 4.3.0: nothing public is renamed or removed; every read and write that worked with 4.2.0 still works, and no

@@ -1020,7 +1020,8 @@ reviews from their own installations; what they provided is marked as third-part
   ([ebusd-configuration-weishaupt](https://github.com/DanielKnoop/ebusd-configuration-weishaupt)),
   compared with the vendor's RAM map, which the identification of the WRSol 2.40 file rests on;
   and notes on the parameter block of a WTC 15-A (automat software 03.06), compared with the
-  vendor's parameter table, then the definitions of eight more of its installer settings.
+  vendor's parameter table, then the definitions of eight more of its installer settings; and
+  the room sensor correction of a WCM-FB remote control (software 96.34).
 - [kneschi2](https://github.com/kneschi2): the scan result of a second WRSol 2.40 solar
   controller (software 2422) at `fc` and a file of its values
   ([issue 635](https://github.com/john30/ebusd-configuration/issues/635)), compared with the
