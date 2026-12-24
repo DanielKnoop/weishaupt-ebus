@@ -1,0 +1,9 @@
+# type,circuit,name,comment,QQ,ZZ,PBSB,ID,field,part,type,divider,values,unit,comment
+r1,probe08,InstallerParameters6_raw,raw,,08,5000,f4b230,value,s,HEX:13,,,,
+r1,probe08,InstallerParameters7_raw,raw,,08,5000,fab23e,value,s,HEX:13,,,,
+r1,probe08,InstallerParameters8_raw,raw,,08,5000,f3324b0223,value,s,HEX:6,,,,
+r1,probe08,InstallerParameters9_raw,raw,,08,5000,4f1247,value,s,HEX:3,,,,
+r1,probe18,InstallerParameters6_raw,raw,,18,5000,f4b230,value,s,HEX:13,,,,
+r1,probe18,InstallerParameters7_raw,raw,,18,5000,fab23e,value,s,HEX:13,,,,
+r1,probe18,InstallerParameters8_raw,raw,,18,5000,f3324b0223,value,s,HEX:6,,,,
+r1,probe18,InstallerParameters9_raw,raw,,18,5000,4f1247,value,s,HEX:3,,,,
