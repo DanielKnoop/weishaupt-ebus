@@ -3766,7 +3766,7 @@ sources = [
 expect = { range = [0, 100], unit = "%", read_here = "0 on 51; 0 on 52" }
 compare = { what = "the speed of the heating-circuit pump of the module, or its MixerPump state at the same moment", level = "display", menu = "room unit, info" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a speed-controlled pump that runs settles it: a value between PumpSpeedMin and PumpSpeedMax (h426, h425)" }
-note = "Both answers are 0, burners off: they show that the module holds the register, not what a value means."
+note = "Both answers are 0, burners off: they show that the module holds the register, not what a value means. It also stayed 0 through the spring of 2026 while the on/off pumps of the test site ran (evidence/h1-demand-relays-and-outputs-history.md)."
 
 [[hypothesis]]
 id = "h440"

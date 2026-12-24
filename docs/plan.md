@@ -209,9 +209,13 @@ Still useful: P32 at a value other than 4, and 503 "Réel" beside a bus read (00
 (2418) are public, read only. 12 hypotheses confirmed; h002 and h024 closed as refuted, their value list
 or scale being wrong, the messages published with the corrected coding. Site record
 [boiler-room-readings-2026-12-23.md](../evidence/boiler-room-readings-2026-12-23.md) (displays, output tests,
-heating run). To read when heating resumes: 2702, 2600, 86 / 87 beside `HcMode`, 645, 83, 100, 65008,
-`20 0a` in normal running (`00 00` during this run), 1556 at a value other than 0, 2601 at `51` beside
-the demand relay of circuit 2.
+heating run). To read when heating resumes: 2702, 2600, 86 / 87 beside `HcMode`, 83, 100, 65008,
+`20 0a` in normal running (`00 00` during this run), 1556 at a value other than 0.
+
+**From recorded histories, 2026-12-24** ([record](../evidence/h1-demand-relays-and-outputs-history.md)):
+H1 of `51` and `52` follows the demand relay of its circuit, nothing left to read there. No pump runs
+from MFA 2, so h012 needs the relay or a `04` window beside 2702, not a pump. 645 (h439) stayed 0
+through a spring of pump runs: not to be settled on this installation. On site: trace the wires of MFA 1 and MFA 2.
 
 **Confirmed 2026-12-23** from the recorded history of spring 2026: h011 (`OutputMFA1State`), h013
 (`OutputVAState`) and h023 (`ErrorStatus` of the room units); byte 2 of `05 07` and the phase of `50 0a`
@@ -227,7 +231,7 @@ back, read 86 and 87 while `HcMode` of the same module shows an opening, then a 
 lasts about 60 to 80 s): 86 = 1 and 87 = 0 while opening, the reverse while closing, confirm both;
 anything else refutes them. No temperature to follow. Movements are most likely at the start and
 the end of heating; input H1 of `51` gives both for circuit 2, circuit 3 follows its program. Read
-only, on the owner's word; the same window reads 645, 83 and 100 (h439 to h441).
+only, on the owner's word; the same window reads 83 and 100 (h440, h441).
 
 Extended: h021 (65019) and h022 (12) to em2; h023 (register 1) to fs2; h025 (315) to fs1 and fs2.
 

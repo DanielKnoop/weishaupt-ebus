@@ -136,5 +136,6 @@ its module (`f0` to `52`, `70` to `51`, `09 03`):
 
 - 2702 (h012) and 2600 (h010) were not read beside an observation: both stay open.
 - 1556 at a value other than 0 on a real unit; 2418 at a second value.
-- What drives H1 of module `51`: read 2601 beside the relay, once on and once off.
+- What drives H1 of module `51`: answered on 2026-12-24, the demand relay of circuit 2
+  ([h1-demand-relays-and-outputs-history.md](h1-demand-relays-and-outputs-history.md)).
 - The code of the presence key: no effect was visible in the holiday program.
