@@ -2912,12 +2912,31 @@ date = "2026-12-20"
 circuit = "ga306"
 where = "text"
 readings = [
-  { message = "InstallerParameters6", master = "d3 b2 17", slave = "00 23 02 ef 6e 82 54 54 54 43 1e 3c 62", expect = { firstbyte = 0, supplymaxtemp = 35, pumprunonheating = 3, dhwswitchdiff = "-5" }, note = "P31 35 °C and P51 -5 K, as on the panel" },
+  { message = "InstallerParameters6", master = "d3 b2 17", slave = "00 23 02 ef 6e 82 54 54 54 43 1e 3c 62", expect = { firstbyte = 0, supplymaxtemp = 35, burnerblockingtime = 15, pumprunonheating = 3, dhwswitchdiff = "-5" }, note = "P31 35 °C and P51 -5 K, as on the panel; the same answer with P34 at 15 min on 2026-12-23" },
   { message = "InstallerParameters6", master = "d3 b2 17", slave = "00 24 02 ef 6e 82 54 54 54 43 1e 3c 62", expect = { supplymaxtemp = 36 }, note = "P31 changed to 36 °C on the panel" },
   { message = "InstallerParameters7", master = "e7 b2 23", slave = "00 0f 7f 04 00 37 50 51 34 0f 8f 09 01", expect = { firstbyte = 0, dhwloadtimemax = 55 }, note = "P52 changed to 55 min on the panel" },
-  { message = "InstallerParameters7", master = "e7 b2 23", slave = "00 0f 7f 04 00 3c 50 51 34 0f 8f 09 01", expect = { dhwloadtimemax = 60 }, note = "P52 back to 60 min" },
+  { message = "InstallerParameters7", master = "e7 b2 23", slave = "00 0f 7f 04 00 3c 50 51 34 0f 8f 09 01", expect = { dhwboosttemp = 15, dhwloadtimemax = 60 }, note = "P52 back to 60 min; the same answer with P50 at 15 K on 2026-12-22" },
   { message = "Counters", master = "68 b3 f0", slave = "00 03 ff 35 03 02 bb ed 28 3c 00 ff 00", expect = { firstbyte = 0, burnerstarts = 699, burnerhours = 237 }, note = "I40 699 and I41 237 h, as on the panel" },
   { message = "Counters", master = "68 b3 f0", slave = "00 03 ff 35 03 02 bc ee 30 3c 00 ff 00", expect = { burnerstarts = 700, burnerhours = 238 }, note = "I40 700 and I41 238 h, as on the panel" },
+]
+
+# the same automat and requests, P34 and P50 changed on the panel and restored (section 3b of the record)
+[[block]]
+evidence = "wtc15a-sw0306-third-party-reads"
+date = "2026-12-22"
+circuit = "ga306"
+where = "text"
+readings = [
+  { message = "InstallerParameters7", master = "e7 b2 23", slave = "00 0e 7f 04 00 3c 50 51 34 0f 8f 09 01", expect = { firstbyte = 0, dhwboosttemp = 14, loadmaxdhw = "50", dhwloadtimemax = 60, dhwsetbackreduction = "-15", outsidetempcorrection = 1 }, note = "P50 changed to 14 K on the panel; the other values as the reporter gives them for these bytes" },
+]
+
+[[block]]
+evidence = "wtc15a-sw0306-third-party-reads"
+date = "2026-12-23"
+circuit = "ga306"
+where = "text"
+readings = [
+  { message = "InstallerParameters6", master = "d3 b2 17", slave = "00 23 02 e0 6e 82 54 54 54 43 1e 3c 62", expect = { firstbyte = 0, supplymaxtemp = 35, burnerblockingtime = 0, loadmin = "33", loadmaxheating = "33", pumprunonheating = 3, dhwswitchdiff = "-5" }, note = "P34 switched off on the panel (---); P36 and P37 as the reporter gives them for these bytes" },
 ]
 
 # wtc15a-sw0315-third-party-data: the status broadcast of a gas WTC 15-A (automat software 03.15)

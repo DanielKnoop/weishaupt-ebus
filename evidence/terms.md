@@ -1594,7 +1594,12 @@ provisional, as all German and Dutch strings.
 Record: [wtc15a-sw0306-third-party-reads.md](wtc15a-sw0306-third-party-reads.md). P31, P41, P51
 and P52 take the labels accepted for the same parameters of `08.w.ga12` / `08.w.ga315` and
 `08.w.ob`; nothing new there. The four new labels below were proposed on 2026-12-20 and
-accepted by the owner on 2026-12-21:
+accepted by the owner on 2026-12-21. After 4.2.0 the fields for P20, P32, P34, P36, P37, P38, P50 and
+P53 were added by the reporter with the labels already accepted for these parameters; one label is new,
+**proposed 2026-12-23, not yet accepted by the owner**: the entry `ga306/InstallerParameters7`, "Hot
+water and outside sensor" / « ECS et sonde extérieure » / "Warmwasser und Außenfühler" / "Warm water en
+buitenvoeler" / "CWU i czujnik zewnętrzny" / "ACS e sonda esterna", in place of the label of its single
+field P52. The four labels of 2026-12-21:
 
 | Where | en | fr | de | nl | pl | it |
 |---|---|---|---|---|---|---|

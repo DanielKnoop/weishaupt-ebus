@@ -5,6 +5,14 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## Unreleased
 
+- **Gas boiler automat 03.06 (`ga306`): eight more installer settings, read only**, contributed by
+  DanielKnoop ([pull request](https://github.com/aghulas/ebusd-configuration/pull/4),
+  [record](evidence/wtc15a-sw0306-third-party-reads.md)): `InstallerParameters6` also reads P32, P34, P36
+  and P37, `InstallerParameters7` P20, P38, P50 and P53. The requests are unchanged. **The places of the
+  existing fields move**: `pumprunonheating` and `dhwswitchdiff` are now the 6th and 7th value of
+  `InstallerParameters6` (they were the 2nd and 3rd), `dhwloadtimemax` the 3rd of `InstallerParameters7`
+  (it was the only one). Names, types and values are unchanged: only a client of this
+  automat that reads by position is concerned.
 - **`burnerrunning` of the WTC-A `Status`** (comment and label; name and values unchanged): "Burner
   in operation (heating)". One owner of a WTC 15-A (automat 12.00) reports the bit off while the
   burner ran for hot water. "For heating" is the best fit of what is on record, not established.

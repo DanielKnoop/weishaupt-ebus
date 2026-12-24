@@ -90,6 +90,47 @@ given as those bytes only.
 - The vendor table was not checked for area 3; the four bytes before I40 and the five after it
   are not identified.
 
+## 3b. Eight more parameters of the same two blocks (2026-12-22 and 23)
+
+From the text of [`aghulas/ebusd-configuration#4`](https://github.com/aghulas/ebusd-configuration/pull/4),
+the reporter's pull request of 2026-12-23. The same two requests, sent by the reporter's own ebusd; every
+change was made on the panel. Nothing was sent from here.
+
+**P50, flow excess while the hot water is loaded**, 15 → 14 → 15 K (2026-12-22). `Fachmann2` answers:
+
+- at 14 K: `0d 00 0e 7f 04 00 3c 50 51 34 0f 8f 09 01`
+- at 15 K: `0d 00 0f 7f 04 00 3c 50 51 34 0f 8f 09 01`
+
+Only address `0x23` moved, in K. `0x2b` (P53) stayed `0x0f`.
+
+**P34, burner short-cycle lock**, 15 min → off → 15 min (2026-12-23). `Fachmann1` answers:
+
+- at 15 min: `0d 00 23 02 ef 6e 82 54 54 54 43 1e 3c 62`
+- with the panel showing `---`: `0d 00 23 02 e0 6e 82 54 54 54 43 1e 3c 62`
+
+Restoring 15 min gave the first answer again, byte for byte. Only the low four bits of `0x19` moved,
+the mask `0x0f` the vendor table gives; `---` is 0.
+
+**Bytes given without a whole answer.** The pull request names the byte before and after, not the
+telegrams, and calls them historical observations:
+
+| Parameter | Place | Byte | Panel |
+|---|---|---|---|
+| P32 flow switching difference | `0x18` | none given | 2, 5 and 3 K "in historical readings" |
+| P34 burner short-cycle lock | `0x19` | `e5` → `e6` | 5 → 6 min |
+| P36 minimum rating | `0x1c` | `54` → `5b` | 33 → 36 % |
+| P37 maximum rating, heating | `0x1e` | `54` → `72` | 33 → 45 % |
+| P38 maximum rating, hot water | `0x24` | `7f` → `b2` | 50 → 70 % |
+| P53 hot-water setback | `0x2b` | `0f` → `0d` | −15 → −13 K |
+| P20 outside sensor correction | `0x2e` | `01` → `03` | +1 → +3 K |
+
+**What backs each.** All eight places, masks and signs are those of the vendor table `0003362`
+([catalogue](vendor-tool-window-catalogue.toml), window of board 362), which section 2 already
+confirms on this automat for P31, P41, P51 and P52. P34 and P50 rest on whole answers beside the panel;
+P20, P36, P37, P38 and P53 on the byte that followed the panel. **P32 is the weakest**: the reporter gives
+panel values without bytes; the byte in every answer on record is `02`, inside the table's range of 1 to
+7 K. The range of P53, −20 to −5 K, is the table's.
+
 ## 4. What the definitions take (4.0.0-rc.3)
 
 A file of its own, `08.w.ga306.SW0306` (circuit `ga306`), since ebusd selects a file by one
@@ -105,18 +146,28 @@ this software, and the reporter's warning on area 0 makes that matter.
 | Message | Request | Field | Place | Codec | Basis |
 |---|---|---|---|---|---|
 | `InstallerParameters6` | `d3 b2 17` | `SupplyMaxTemp` (P31) | `0x17` | byte, °C | section 2, three reads |
+| | | `SupplySwitchDiff` (P32) | `0x18` | byte, K | section 3b, panel values without bytes, table |
+| | | `BurnerBlockingTime` (P34) | `0x19`, bits 0-3 | min, 0 = off | section 3b, two answers |
+| | | `LoadMin` (P36) | `0x1c` | list `_ratingPercent` | section 3b, one byte, table |
+| | | `LoadMaxHeating` (P37) | `0x1e` | list `_ratingPercent` | section 3b, one byte, table |
 | | | `PumpRunOnHeating` (P41) | `0x1f`, bits 0-5 | min | section 2, one byte, table mask |
 | | | `DHWSwitchDiff` (P51) | `0x22`, bits 0-3 | list `_dhwSwitchDiffGa` (raw 0 → −3 … 7 → −10 K) | section 2, one byte, table rule |
-| `InstallerParameters7` | `e7 b2 23` | `DHWLoadTimeMax` (P52) | `0x27` | byte, min | section 2, two reads |
+| `InstallerParameters7` | `e7 b2 23` | `DHWBoostTemp` (P50) | `0x23` | byte, K | section 3b, two answers |
+| | | `LoadMaxDHW` (P38) | `0x24` | list `_ratingPercent` | section 3b, one byte, table |
+| | | `DHWLoadTimeMax` (P52) | `0x27` | byte, min | section 2, two reads |
+| | | `DHWSetbackReduction` (P53) | `0x2b` | K, the size of the negative panel value | section 3b, one byte, table |
+| | | `OutsideTempCorrection` (P20) | `0x2e` | signed byte, K | section 3b, one byte, table |
 | `Counters` | `68 b3 f0` | `BurnerStarts` (I40) | `0xf4`-`0xf5` | 2 bytes, big-endian | section 3, two reads |
 | | | `BurnerHours` (I41) | `0xf6` | byte, h | section 3, two reads |
 
 - **P51 on four bits.** The table masks three bits; the TypeSpec library has no three-bit field
   from bit 0, so the field takes four. Bit 3 was 0 in every read; a raw value of 8 or more, which
   the list does not name, would show as a number.
-- **Left out.** P36 (`0x1c`), P37 (`0x1e`), P50 (`0x23`), P38 (`0x24`) and P20 (`0x2e`): the
-  reporter's documentation marks some as confirmed, but no read on record sets one of them beside
-  its panel value. P43 at `0x21`: hidden on that panel. The status broadcast `50 0a` of this
+- **Added after 4.2.0**, by the reporter's own commits: P20, P32, P34, P36, P37, P38, P50 and P53
+  (section 3b). Up to 4.2.0 `InstallerParameters6` held P31, P41 and P51 only, and
+  `InstallerParameters7` P52 only: the new fields stand in memory order, so **the places of P41, P51 and
+  P52 in the answer of ebusd move**. Their names do not.
+- **Left out.** P43 at `0x21`: hidden on that panel. The status broadcast `50 0a` of this
   automat: no telegram of it is on record. The display slot reads (`50 03`) and the RAM
   hypotheses of `08.w.ga315`: software 03.15 only.
 - **At `08`.** Whether a 03.06 automat answers these reads at `08` too, as a 03.15 does, is not
@@ -129,7 +180,7 @@ this software, and the reporter's warning on area 0 makes that matter.
   `InstallerParameters6` and `Counters` entries were proposed on 2026-12-20 and wait for the
   owner's acceptance.
 
-Fixtures: `evidence/fixtures.toml`, block `wtc15a-sw0306-third-party-reads` (six reads).
+Fixtures: `evidence/fixtures.toml`, block `wtc15a-sw0306-third-party-reads` (eight reads).
 Bench: profile `wtc15a-0306`.
 
 ## Equipment

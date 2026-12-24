@@ -66,6 +66,15 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 ## Open
 
+### WTC 15-A with automat 03.06: eight more parameters by their owner (2026-12-23, unreleased)
+
+[Pull request 4](https://github.com/aghulas/ebusd-configuration/pull/4) of DanielKnoop, his three commits
+landed under his name with the messages translated (`docs/outside-commits.txt`), record
+[wtc15a-sw0306-third-party-reads.md](../evidence/wtc15a-sw0306-third-party-reads.md), section 3b. For the
+owner: the places of P41, P51 and P52 in the two messages move (names do not), against the frozen
+structure; accepted as an exception, or left for a 5.0.0; and the label "Hot water and outside
+sensor". To ask the reporter: the bytes behind P32.
+
 ### WTC 15-A with automat 12.00: first reads of the `ga12` hypotheses (2026-12-23, unreleased)
 
 [weishaupt-ebus#17](https://github.com/aghulas/weishaupt-ebus/issues/17), record

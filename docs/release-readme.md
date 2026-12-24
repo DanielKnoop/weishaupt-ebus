@@ -458,9 +458,9 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
 - **Gas boiler automat software 03.06 (`08.w.ga306.SW0306`, from 4.0.0), read only, third-party
   data.** Loaded at `08` for software `0306` (seen on WTC 15-A), in place of upstream's `08..hc`;
   its reads go to `f6`, the automat's second participant. It sends only the three memory
-  reads one WTC 15-A owner sent to `f6`, and reads only what that owner compared with the panel
-  by changing the setting and restoring it: P31, P41, P51, P52 and the counters I40 / I41 (both
-  since a reset; I40 runs to 999, I41 was not seen above 255). No status broadcast of this
+  reads one WTC 15-A owner sent to `f6`, and reads only what that owner compared with the panel:
+  P31, P41, P51, P52, after 4.2.0 also P20, P32, P34, P36, P37, P38, P50 and P53, and the counters
+  I40 / I41 (both since a reset; I40 runs to 999, I41 was not seen above 255). No status broadcast of this
   software is on record, so it has none. On a single boiler without a device that addresses `08`,
   ebusd may not scan `08` at all and so not load the file: start it with `--scanconfig=08` there
   (the same holds for the other WTC-A files).
@@ -1002,7 +1002,7 @@ reviews from their own installations; what they provided is marked as third-part
   ([ebusd-configuration-weishaupt](https://github.com/DanielKnoop/ebusd-configuration-weishaupt)),
   compared with the vendor's RAM map, which the identification of the WRSol 2.40 file rests on;
   and notes on the parameter block of a WTC 15-A (automat software 03.06), compared with the
-  vendor's parameter table.
+  vendor's parameter table, then the definitions of eight more of its installer settings.
 - [kneschi2](https://github.com/kneschi2): the scan result of a second WRSol 2.40 solar
   controller (software 2422) at `fc` and a file of its values
   ([issue 635](https://github.com/john30/ebusd-configuration/issues/635)), compared with the

@@ -3,3 +3,6 @@
 # The commit keeps its author and committer; its message and added lines are checked like any
 # other. Add a line only after reviewing the change, as for a commit of the fork.
 52fbf899d153b8a3b7600f6a52cbb5f5f21abb05  # aghulas/ebusd-configuration#2, Dutch WTC-OB terms from 83314007, reviewed 2026-12-14
+99766dc6283c16995bc3a0b154b801c7dadc6ab3  # aghulas/ebusd-configuration#4, WTC 15-A SW0306 parameters, message translated to English, reviewed 2026-12-24
+1fa940eb2084703d44190422827b0399949c3e41  # aghulas/ebusd-configuration#4, WTC 15-A SW0306 parameters, message translated to English, reviewed 2026-12-24
+98004fac78aea9f0f6f507c682a748dc4373d72c  # aghulas/ebusd-configuration#4, WTC 15-A SW0306 parameters, message translated to English, reviewed 2026-12-24
