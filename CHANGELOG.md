@@ -5,6 +5,12 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## Unreleased
 
+## 4.3.0 (2026-12-24)
+
+4.3.0: nothing public is renamed or removed; every read and write that worked with 4.2.0 still works, and no
+write is added. 21 more installer settings can be read: thirteen on the WTC-GB, eight on the WTC 15-A
+with automat 03.06. There, the places of three existing fields move (below).
+
 - **Gas boiler automat 03.06 (`ga306`): eight more installer settings, read only**, contributed by
   DanielKnoop ([pull request](https://github.com/aghulas/ebusd-configuration/pull/4),
   [record](evidence/wtc15a-sw0306-third-party-reads.md)): `InstallerParameters6` also reads P32, P34, P36
@@ -24,7 +30,7 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   damper the boiler imposes P13, P16 and P17, so `InstallerParameters9` is available only without one. To know,
   ebusd reads `InstallerParameters8` by itself, about one request every 6 s for the whole bus. Read on two
   boilers, both with a damper.
-- **Second byte of `PowerDemand` from a room unit without a cascade manager** (comment only): `03` / `04` is
+- **Second byte of `PowerDemand` from a room unit without a cascade manager** (comment only; values unchanged): `03` / `04` is
   the circulation request off / on, daily program included, reported by DanielKnoop over 32 days
   ([record](evidence/wtc15a-sw0306-third-party-reads.md)).
 - **`burnerrunning` of the WTC-A `Status`** (comment and label; name and values unchanged): "Burner

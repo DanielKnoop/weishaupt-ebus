@@ -459,7 +459,7 @@ not `git pull`. Between releases it may hold changes that passed our checks but 
   data.** Loaded at `08` for software `0306` (seen on WTC 15-A), in place of upstream's `08..hc`;
   its reads go to `f6`, the automat's second participant. It sends only the three memory
   reads one WTC 15-A owner sent to `f6`, and reads only what that owner compared with the panel:
-  P31, P41, P51, P52, after 4.2.0 also P20, P32, P34, P36, P37, P38, P50 and P53, and the counters
+  P31, P41, P51, P52, from 4.3.0 also P20, P32, P34, P36, P37, P38, P50 and P53, and the counters
   I40 / I41 (both since a reset; I40 runs to 999, I41 was not seen above 255). No status broadcast of this
   software is on record, so it has none. On a single boiler without a device that addresses `08`,
   ebusd may not scan `08` at all and so not load the file: start it with `--scanconfig=08` there
@@ -692,6 +692,24 @@ issue or a pull request. A client without texts of its own in a language shows E
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **New in 4.3.0, compatible with 4.2.0:** nothing public is renamed or removed, and no write is
+  added. 21 more installer settings can be read, so Home Assistant discovery may offer them as
+  new entities. On the WTC-GB (`bc1` to `bc4`), four new messages: `InstallerParameters6` (P49, P40,
+  P51), `InstallerParameters7` (P23, P14, P15), `InstallerParameters8` (P11 gas type and flue gas
+  damper, P20, P43, P71) and `InstallerParameters9` (P13, P16, P17). With a flue gas damper the boiler
+  imposes P13, P16 and P17 itself, so `InstallerParameters9` exists only on a boiler without one: with
+  a damper, ebusd does not offer it, which is not a fault. To know, ebusd reads
+  `InstallerParameters8` by itself, about one request every 6 s for the whole bus. Both boilers
+  read here have a damper: `InstallerParameters9` was never seen in use on a real boiler.
+  On the WTC 15-A with automat 03.06 (`ga306`), eight settings contributed by an owner: P32, P34,
+  P36 and P37 in `InstallerParameters6`, P20, P38, P50 and P53 in `InstallerParameters7`. **If you read
+  these two messages by position** (a script on the raw output, not by field name):
+  `pumprunonheating` and `dhwswitchdiff` are now the 6th and 7th value (they were the 2nd and 3rd),
+  `dhwloadtimemax` the 3rd of the other message (it was the only one). Two descriptions are
+  corrected from owners' reports, names and values unchanged: `burnerrunning` of the WTC-A status
+  reads "Burner in operation (heating)", since it stayed off while a burner ran for hot water; the
+  second byte of `PowerDemand` from a room unit without a cascade manager is the circulation
+  request (`03` off, `04` on).
 - **New in 4.2.0, compatible with 4.1.0:** nothing public is renamed, moved or removed, and no write
   is added. 42 read-only messages that were hypotheses are now public, so Home Assistant
   discovery may offer them as new entities: on the heating modules `em2` / `em3` the frost

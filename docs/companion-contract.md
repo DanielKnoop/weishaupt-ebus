@@ -153,7 +153,7 @@ broadcast file with a condition on the scan answer at `15`: without a manager eb
 unavailable and lists it only with `find -a`, never with `find` or `find -f`; `info` is
 unchanged. A consumer that lists a circuit with `find -a` must not take that for a device.
 
-After 4.2.0, `InstallerParameters9` of `bc1` to `bc4` has a condition on a value: ebusd lists it with `find -f`
+From 4.3.0, `InstallerParameters9` of `bc1` to `bc4` has a condition on a value: ebusd lists it with `find -f`
 only once `InstallerParameters8` has been read and gives no flue gas damper. A consumer must not count it as
 missing, and may see it appear some seconds after the start.
 

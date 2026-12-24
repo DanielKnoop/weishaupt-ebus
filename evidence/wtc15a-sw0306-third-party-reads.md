@@ -191,7 +191,7 @@ this software, and the reporter's warning on area 0 makes that matter.
 - **P51 on four bits.** The table masks three bits; the TypeSpec library has no three-bit field
   from bit 0, so the field takes four. Bit 3 was 0 in every read; a raw value of 8 or more, which
   the list does not name, would show as a number.
-- **Added after 4.2.0**, by the reporter's own commits: P20, P32, P34, P36, P37, P38, P50 and P53
+- **Added in 4.3.0**, by the reporter's own commits: P20, P32, P34, P36, P37, P38, P50 and P53
   (section 3b). Up to 4.2.0 `InstallerParameters6` held P31, P41 and P51 only, and
   `InstallerParameters7` P52 only: the new fields stand in memory order, so **the places of P41, P51 and
   P52 in the answer of ebusd move**. Their names do not.

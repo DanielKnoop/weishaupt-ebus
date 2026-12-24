@@ -66,7 +66,7 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 ## Open
 
-### WTC-GB: thirteen installer settings that share a byte (2026-12-24, on `weishaupt`, unreleased)
+### WTC-GB: thirteen installer settings that share a byte (2026-12-24, in 4.3.0)
 
 P14, P15, P23, P40, P49 and P51, read only, in two new messages, record
 [bc-packed-parameters.md](../evidence/bc-packed-parameters.md). They need `BI0_5` and `BI4_4`: library
@@ -84,7 +84,7 @@ condition on the flue gas damper read by the first. P47 is left out (manual rang
 - **Requests:** all four answered on both boilers on 2026-12-24, with the bytes expected.
 - **Labels:** nine new ones accepted by the owner on 2026-12-24 (`evidence/terms.md`).
 
-### WTC 15-A with automat 03.06: eight more parameters by their owner (2026-12-23, unreleased)
+### WTC 15-A with automat 03.06: eight more parameters by their owner (2026-12-23, in 4.3.0)
 
 [Pull request 4](https://github.com/aghulas/ebusd-configuration/pull/4) of DanielKnoop, his three commits
 landed under his name with the messages translated (`docs/outside-commits.txt`), record
@@ -93,7 +93,7 @@ places of P41, P51 and P52 in the two messages move (names do not): accepted by 
 2026-12-24 as an exception to the frozen structure, with the label "Hot water and outside sensor".
 To ask the reporter: the bytes behind P32.
 
-### WTC 15-A with automat 12.00: first reads of the `ga12` hypotheses (2026-12-23, unreleased)
+### WTC 15-A with automat 12.00: first reads of the `ga12` hypotheses (2026-12-23, in 4.3.0)
 
 [weishaupt-ebus#17](https://github.com/aghulas/weishaupt-ebus/issues/17), record
 [wtc15a-sw1200-third-party-reads.md](../evidence/wtc15a-sw1200-third-party-reads.md). RobinSkoge agreed
