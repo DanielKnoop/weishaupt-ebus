@@ -24,6 +24,9 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   damper the boiler imposes P13, P16 and P17, so `InstallerParameters9` is available only without one. To know,
   ebusd reads `InstallerParameters8` by itself, about one request every 6 s for the whole bus. Read on two
   boilers, both with a damper.
+- **Second byte of `PowerDemand` from a room unit without a cascade manager** (comment only): `03` / `04` is
+  the circulation request off / on, daily program included, reported by DanielKnoop over 32 days
+  ([record](evidence/wtc15a-sw0306-third-party-reads.md)).
 - **`burnerrunning` of the WTC-A `Status`** (comment and label; name and values unchanged): "Burner
   in operation (heating)". One owner of a WTC 15-A (automat 12.00) reports the bit off while the
   burner ran for hot water. "For heating" is the best fit of what is on record, not established.

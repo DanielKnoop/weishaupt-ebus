@@ -156,9 +156,8 @@ was sent from here.
 
 Reading: `03` / `04` is circulation request off / on, for the daily program and for the run after the
 legionella charge, also from a room unit without a manager. No circulation pump is fitted there, so
-the request pattern is established, not a relay. Not in the definition yet: the comment on
-`Ukn2` in `wtc_inc.tsp` still says "whether 4 also comes with the daily circulation program is not
-known" (answered: yes) and gives 600 s for the legionella run (3 min here).
+the request pattern is established, not a relay. The comment on `Ukn2` in `wtc_inc.tsp` says so since
+2026-12-24; whether a cascade manager also sends `04` with its daily program is still open.
 
 ## 4. What the definitions take (4.0.0-rc.3)
 
