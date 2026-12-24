@@ -1637,10 +1637,11 @@ Three of them, values of P17, went with that field the same day.
 | entry `bc1/InstallerParameters6` | Pump control, hot-water switching difference | Régulation du circulateur, différentiel ECS | Pumpenregelung, Schaltdifferenz Warmwasser | Pompregeling, schakeldifferentieel warm water | Regulacja pompy, histereza CWU | Regolazione pompa, differenziale ACS |
 | entry `bc1/InstallerParameters7` | Frost protection, inputs and outputs | Hors-gel, entrées et sorties | Frostschutz, Ein- und Ausgänge | Vorstbeveiliging, in- en uitgangen | Ochrona przed zamarzaniem, wejścia i wyjścia | Antigelo, ingressi e uscite |
 
-## WTC-GB, `InstallerParameters8` and `9` of `bc1` to `bc4` (labels proposed 2026-12-24)
+## WTC-GB, `InstallerParameters8` and `9` of `bc1` to `bc4` (labels accepted 2026-12-24)
 
 Record: [bc-packed-parameters.md](bc-packed-parameters.md). The other fields and values take labels accepted for
-other automats; `BurnerLock` was accepted on 2026-12-24 with the field then withdrawn. These nine wait for the owner.
+other automats; `BurnerLock` was accepted on 2026-12-24 with the field then withdrawn. These nine were accepted by the
+owner the same day, on the French texts; the other languages follow them.
 `StandbyFrostProtection` was in the lists of the hypotheses already.
 
 | Where | en | fr | de | nl | pl | it |

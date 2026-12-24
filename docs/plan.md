@@ -14,7 +14,7 @@ Earlier milestones are archived in [plan-archive-2026-11.md](plan-archive-2026-1
 | Repository | Branch / tag | Content |
 |---|---|---|
 | `aghulas/ebusd-configuration` | `weishaupt` (latest release `weishaupt-4.2.0`, 2026-12-23) | Unified `src/wolf/` + `tem/` definitions (`src/main.tsp`), `src/{fr,de,nl,pl,it}.yaml`, `metadata/weishaupt.toml`, library pin `v0.31.0-weishaupt.5` (4.2.0: `.4`), ebusd access levels `install` / `NOT_YET_CONFIRMED` |
-| `aghulas/ebus-typespec` | `weishaupt` (`v0.31.0-weishaupt.5`); `wcrc-decorator` `75c7d58` | `@crc`, `@wcrc`, `@fills`, `BI0_3`, `BI0_4`, `BI0_5`, `BI4_2`, `BI4_4` |
+| `aghulas/ebus-typespec` | `weishaupt` (`v0.31.0-weishaupt.6`); `wcrc-decorator` `75c7d58` | `@crc`, `@wcrc`, `@fills`, `BI0_3`, `BI0_4`, `BI0_5`, `BI4_2`, `BI4_4`, `BI6_2` |
 | `aghulas/ebusd` | `weishaupt` (`v26.1-weishaupt.3`); `crc` `492867d9` | Run-time `[WCRC]` register checksum + extension (`crc`, `fills`, IDs > 7 bytes) |
 | `aghulas/weishaupt2mqtt` | `v0.6.1` (add-on `0.9.0`) | All-in-one MQTT bridge, definitions 4.2.0, `install` access level |
 | `aghulas/ha-weishaupt` | `v2.8.1` | Home Assistant integration, definitions 4.2.0 in 6 languages |
@@ -38,7 +38,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 The two library forks are `aghulas/ebusd` (`weishaupt`: upstream `master` `38db2d28` + 20 commits,
 release `v26.1-weishaupt.2`) and `aghulas/ebus-typespec` (`weishaupt`: upstream `main` `cc6c7ff` +
-9 commits, release `v0.31.0-weishaupt.5`). They are kept small, generic and rebased; upstream
+12 commits, release `v0.31.0-weishaupt.6`). They are kept small, generic and rebased; upstream
 work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 - **Rebase rule.** When upstream publishes a release (ebusd `vNN.N`, a library version on npm) or
@@ -77,14 +77,14 @@ From the same [run on the simulated bus](../evidence/bc-packed-parameters-simula
 `InstallerParameters8` (P11, P20, P43, P71) and `InstallerParameters9` (P13, P16, P17), the second under a
 condition on the flue gas damper read by the first. P47 is left out (manual range wider than the bits found).
 
-- **Library:** `v0.31.0-weishaupt.6`, prepared, not published: `BI6_2`, and two faults of a condition on a
+- **Library:** `v0.31.0-weishaupt.6`, published and pinned: `BI6_2`, and two faults of a condition on a
   message of the same file (field name in mixed case, never true; circuit not named, so that the second boiler
-  tested the damper of the first). The pin of the definitions follows its publication. Both faults are in
+  tested the damper of the first). Both faults are in
   upstream's library too: candidate for a small pull request.
 - **Cost of the condition:** ebusd polls the tested message, about one request every 6 s for the whole bus.
 - **Before the release:** read `f3 32 4b 02 23` once on a WTC-GB. If it is not answered, ebusd logs an error at
   each poll on every installation of this type.
-- **Labels:** nine new ones proposed (`evidence/terms.md`).
+- **Labels:** nine new ones accepted by the owner on 2026-12-24 (`evidence/terms.md`).
 
 ### WTC 15-A with automat 03.06: eight more parameters by their owner (2026-12-23, unreleased)
 
