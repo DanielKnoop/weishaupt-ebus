@@ -4,8 +4,8 @@
 
 - What drives input H1 of the heating modules `51` and `52` (`H1Status`, register 2601) on this
   installation: the demand relay of the thermostatic valves of the module's circuit.
-- Whether a pump runs behind the outputs MFA 1 and MFA 2 of the system manager, seen from the
-  electrical power of the boiler room.
+- What is wired to the outputs MFA 1 and MFA 2 of the system manager (owner), and what the
+  electrical power of the boiler room shows of it.
 - Register 645 of the modules (h439) over a spring of operation.
 
 No definition changes. Nothing here confirms or refutes a hypothesis.
@@ -56,7 +56,7 @@ This answers the open point of
 [boiler-room-readings-2026-12-23.md](boiler-room-readings-2026-12-23.md). Limits: the wire was not traced; on
 2026-12-23 the relay was offline at both switches of H1 (16:45:42, 16:49:25), so that run adds nothing.
 
-## MFA 2: no pump seen
+## MFA 2: no pump connected
 
 `05 07` byte 2 shows the circulation of the legionella protection in 13 windows of ten minutes. In
 five of them no pump bit of the bus changed from the fifth minute to six minutes after the end. Median power
@@ -70,18 +70,25 @@ in W, during (minute 5 to the end) and after (1.5 to 6 min past the end):
 | 06-15 09:23 | 46.7 / 46.1 | 19.3 / 19.7 | 22.5 / 23.3 |
 | 06-22 09:07 | 26.0 / 26.0 | 18.9 / 19.7 | 22.9 / 23.2 |
 
-Nothing stops at the end of a window (on 04-20 phase a rises, for another reason). With the output test of
-2026-12-23, where the relay clicked and no pump started, this says that no pump fed by the measured
-supply runs from MFA 2. A pump on another supply is not excluded. For h012 (2702) it follows that
-a running pump cannot serve as the comparison here; the relay or the `04` window can.
+Nothing stops at the end of a window (on 04-20 phase a rises, for another reason). The reason is known: the
+installation has no circulation loop, and the circulation pump meant for this output is not connected
+(owner, 2026-12-24). The setting "circulation pump" stands without effect. For h012 (2702) it follows
+that a pump cannot serve as the comparison here; the relay, heard in the output test, or the `04`
+window can.
 
-## MFA 1: a small pump at the same time, probably
+## MFA 1: the sludge separator pump
+
+The output is set to "feed pump"; what is wired to it is the pump of the sludge separator (owner, 2026-12-24).
 
 Five switches of the manager's `Pump` bit, which MFA 1 follows, came with no other pump bit changing within four
 minutes. Change of phase b: +18, +21 and +15 W at the start, −19 and −14 W at the stop. In three of them phase
-c changed by about 100 W too, so something else switched as well; the pair of 06-18 (+15, −14 W) is clean. A
-pump of about 15 W thus probably starts with the output. That it is wired to it is not shown: in the
-output test no pump started.
+c changed by about 100 W too, so something else switched as well; the pair of 06-18 (+15, −14 W) is clean. This
+fits a small pump of about 15 W that starts and stops with the output.
+
+Not seen on site: in the output test of 2026-12-23 the question was about a "feed pump" and the answer that
+nothing ran; the separator pump was not named or looked at, so the test says nothing about it. Later
+that day the operator noted that this pump already ran before heating was started again, which is not
+explained. To see it: MFA 1 on, then off, at screen 527, looking at that pump.
 
 ## Register 645 of the modules
 

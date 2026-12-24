@@ -213,9 +213,10 @@ heating run). To read when heating resumes: 2702, 2600, 86 / 87 beside `HcMode`,
 `20 0a` in normal running (`00 00` during this run), 1556 at a value other than 0.
 
 **From recorded histories, 2026-12-24** ([record](../evidence/h1-demand-relays-and-outputs-history.md)):
-H1 of `51` and `52` follows the demand relay of its circuit, nothing left to read there. No pump runs
-from MFA 2, so h012 needs the relay or a `04` window beside 2702, not a pump. 645 (h439) stayed 0
-through a spring of pump runs: not to be settled on this installation. On site: trace the wires of MFA 1 and MFA 2.
+H1 of `51` and `52` follows the demand relay of its circuit, nothing left to read there. MFA 2 has no
+pump connected (no circulation loop), so h012 needs the relay (output test) or a `04` window beside 2702. MFA 1
+drives the pump of the sludge separator (owner, 2026-12-24); optional on site: see it follow the output test.
+645 (h439) stayed 0 through a spring of pump runs: not to be settled on this installation.
 
 **Confirmed 2026-12-23** from the recorded history of spring 2026: h011 (`OutputMFA1State`), h013
 (`OutputVAState`) and h023 (`ErrorStatus` of the room units); byte 2 of `05 07` and the phase of `50 0a`

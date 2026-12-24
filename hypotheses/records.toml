@@ -229,7 +229,7 @@ sources = [
   { kind = "bus-read", ref = "evidence/ebusd-test-session-2026-12-18.md", note = "15 answered 00 00 (0) in three rounds; MFA 2 is set to circulation pump (register 64932)" },
 ]
 expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0" }
-compare = { what = "whether the pump on output MFA 2 (the circulation pump here) runs at the same moment", level = "display", menu = "system manager, inputs and outputs", code = "P522 (function of output MFA 2)" }
+compare = { what = "whether output MFA 2 is on at the same moment: its relay in the output test, or the pump wired to it", level = "display", menu = "system manager, inputs and outputs", code = "P522 (function of output MFA 2)" }
 targets = { devices = ["WCM-KA system manager"], software = ["any"], note = "a reading while the output is on settles it" }
 
 [[hypothesis]]

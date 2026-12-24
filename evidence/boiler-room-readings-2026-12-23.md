@@ -125,8 +125,10 @@ its module (`f0` to `52`, `70` to `51`, `09 03`):
   "Not established") are not explained by this. No definition is made from it.
 - `HcMode` does not follow outputs forced by screen 403, nor does the manager's broadcast follow
   those forced by its screen 527.
-- Screen 527 of the manager: VA starts the hot-water charging pump. MFA 1 and MFA 2 click, no pump
-  starts: what is wired to them is not known.
+- Screen 527 of the manager: VA starts the hot-water charging pump. The relays of MFA 1 and MFA 2 click. For MFA 2 no
+  pump starts, none being connected. For MFA 1 the operator, asked about a feed pump, saw nothing run; the pump
+  wired to it, that of the sludge separator, was not looked at (wiring given by the owner on 2026-12-24,
+  [h1-demand-relays-and-outputs-history.md](h1-demand-relays-and-outputs-history.md)).
 
 ## Date
 
