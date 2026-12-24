@@ -692,6 +692,13 @@ issue or a pull request. A client without texts of its own in a language shows E
 The history of every release is in
 [`CHANGELOG.md`](https://github.com/aghulas/weishaupt-ebus/blob/main/CHANGELOG.md).
 
+- **New in 4.4.0, compatible with 4.3.0:** nothing is renamed or removed, and no write is added.
+  `fs1/RoomSensorCorrection`, the correction of the room sensor of a remote control WCM-FB, in
+  tenths of a kelvin, read only: read by an owner on software 96.34. The file `35.w.fs1` also serves
+  the room units WCM-FS. Those of the test installation answer 0; whether a WCM-FS uses this
+  setting is not known. On the WRSol 2.40 (`wrsol` at `fc`), two hypotheses, hidden like the others:
+  `CollectorPowerRaw` and `ErrorBits` answered zero on the one unit read. If you have such a
+  controller, its display while the collector delivers, or while it shows a fault, would settle them.
 - **New in 4.3.0, compatible with 4.2.0:** nothing public is renamed or removed, and no write is
   added. 21 more installer settings can be read, so Home Assistant discovery may offer them as
   new entities. On the WTC-GB (`bc1` to `bc4`), four new messages: `InstallerParameters6` (P49, P40,
@@ -1021,7 +1028,8 @@ reviews from their own installations; what they provided is marked as third-part
   compared with the vendor's RAM map, which the identification of the WRSol 2.40 file rests on;
   and notes on the parameter block of a WTC 15-A (automat software 03.06), compared with the
   vendor's parameter table, then the definitions of eight more of its installer settings; and
-  the room sensor correction of a WCM-FB remote control (software 96.34).
+  the room sensor correction of a WCM-FB remote control (software 96.34), and the collector power
+  and error words of the WRSol 2.40.
 - [kneschi2](https://github.com/kneschi2): the scan result of a second WRSol 2.40 solar
   controller (software 2422) at `fc` and a file of its values
   ([issue 635](https://github.com/john30/ebusd-configuration/issues/635)), compared with the

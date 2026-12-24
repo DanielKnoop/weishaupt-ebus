@@ -5,11 +5,21 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## Unreleased
 
+## 4.4.0 (2026-12-24)
+
+4.4.0: nothing is renamed or removed; every read and write that worked with 4.3.0 still works, and no
+write is added. One more setting can be read on `fs1`, and two hypotheses join the hidden ones. All three
+messages are contributed by DanielKnoop.
+
 - **Remote control WCM-FB (`fs1`): `RoomSensorCorrection`, read only**, contributed by DanielKnoop
   ([pull request](https://github.com/aghulas/ebusd-configuration/pull/6),
   [record](evidence/wcm-fb-sw9634-2026-12-23.md)): correction of the room sensor in tenths of a kelvin, read on
   software 96.34. The file is shared with the room units WCM-FS, which answer 0 on the test installation; that
   they use the setting is not shown.
+- **Solar controller WRSol 2.40 (`wrsol` at `fc`, software 2422): two hypotheses, read only**, at the level
+  `NOT_YET_CONFIRMED` ([pull request](https://github.com/aghulas/ebusd-configuration/pull/5),
+  [record](evidence/sol-identification.md)): `CollectorPowerRaw` (h442) and `ErrorBits` (h443). Both
+  answered zero on the one unit read: the unit of the power and the meaning of the bits are open.
 
 ## 4.3.0 (2026-12-24)
 

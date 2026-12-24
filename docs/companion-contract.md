@@ -687,7 +687,7 @@ the level. The file has:
   sentence, English), what it reads: `register` (from 4.1.0 with `registers`, the registers of
   one grouped `50 22` read in request order, the first being `register`), or from 4.0.0 `memory` (`area` `ram`,
   `eeprom` or `xram`, `address`, `length`, and `mask` when the claim is about bits of one byte:
-  a range of a boiler automat's memory read with `50 00`, or of the solar controller's RAM read with `09 00`), `expect` (`range` with `unit`, or `values` raw → meaning;
+  a range of a boiler automat's memory read with `50 00`, or, from 4.4.0, of the solar controller's RAM read with `09 00`), `expect` (`range` with `unit`, or `values` raw → meaning;
   `read_here`: what the test installation answered), `compare` (`what` to compare on the panel,
   with `level`, `menu`, `code` where known), `targets` (`devices`, `software`, `note`), and
   `sources` (`kind`: `vendor-tool`, `simulator`, `vendor-memory-map`, `bus-read`, `manual`,

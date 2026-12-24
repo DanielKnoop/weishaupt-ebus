@@ -55,7 +55,7 @@ releases are published and upstream pull requests are cut on demand.
 
 | Release | Content |
 |---|---|
-| [weishaupt-4.3.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-4.3.0) (latest; compatible with 4.0 to 4.2; since 4.0.0, breaking: ebusd access levels `install` on 41 installer write lines and `NOT_YET_CONFIRMED` on hypotheses, two metadata risk classes aligned with the panels, `fb` hardware-conditioned on `fs1`/`fs2`, `pl` and `it` labels; see [CHANGELOG.md](CHANGELOG.md) for 3.x and earlier) | the definitions: compiled ebusd CSV in English, French, German, Dutch, Polish and Italian with the installation notice, and the metadata file (labels in six languages, heating curves); requires integration 2.7.0+ and bridge 0.5.0+ (add-on 0.7.0+); earlier clients stay on 3.9.0 (2.5.1 for pre-3.x) |
+| [weishaupt-4.4.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-4.4.0) (latest; compatible with 4.0 to 4.3; since 4.0.0, breaking: ebusd access levels `install` on 41 installer write lines and `NOT_YET_CONFIRMED` on hypotheses, two metadata risk classes aligned with the panels, `fb` hardware-conditioned on `fs1`/`fs2`, `pl` and `it` labels; see [CHANGELOG.md](CHANGELOG.md) for 3.x and earlier) | the definitions: compiled ebusd CSV in English, French, German, Dutch, Polish and Italian with the installation notice, and the metadata file (labels in six languages, heating curves); requires integration 2.7.0+ and bridge 0.5.0+ (add-on 0.7.0+); earlier clients stay on 3.9.0 (2.5.1 for pre-3.x) |
 | [weishaupt-3.9.0](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-3.9.0) (last of 3.x, for clients before 4.0) | definitions without access levels, in English, French, German and Dutch (integration 2.1.0–2.6.0, bridge 0.2.1–0.4.7) |
 | [weishaupt-2.5.1](https://github.com/aghulas/ebusd-configuration/releases/tag/weishaupt-2.5.1) (last of 2.x, for clients before 3.x) | the definitions: compiled ebusd CSV in English, French, German and Dutch with the installation notice, and the metadata file the Home Assistant integration reads (integration 1.6.0 and later, bridge 0.1.5 and later read the 2.x files) |
 | [ebusd v26.1-weishaupt.3](https://github.com/aghulas/ebusd/releases/tag/v26.1-weishaupt.3) | ebusd with the run-time checksum (john30/ebusd#1825), composite reads and IDs longer than 7 bytes; it computes the checksum, but a stock ebusd 26.1 writes the settings here end to end, so it is not required for writing; two static executables. For Home Assistant the same build is the add-on "eBUSd (Weishaupt CRC)": add `https://github.com/aghulas/ha-addons#weishaupt` in the add-on store (that form is for the store only; to read it in a browser, open [`/tree/weishaupt`](https://github.com/aghulas/ha-addons/tree/weishaupt)) |
@@ -130,7 +130,8 @@ reviews from their own installations; what they provided is marked as third-part
   compared with the vendor's RAM map, which the identification of the WRSol 2.40 file rests on;
   and notes on the parameter block of a WTC 15-A (automat software 03.06), compared with the
   vendor's parameter table, then the definitions of eight more of its installer settings; and
-  the room sensor correction of a WCM-FB remote control (software 96.34).
+  the room sensor correction of a WCM-FB remote control (software 96.34), and the collector power
+  and error words of the WRSol 2.40.
 - [@kneschi2](https://github.com/kneschi2): the scan result of a second WRSol 2.40 solar
   controller (software 2422) at `fc` and a file of its values
   ([issue 635](https://github.com/john30/ebusd-configuration/issues/635)), compared with the

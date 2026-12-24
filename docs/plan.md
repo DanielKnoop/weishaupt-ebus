@@ -66,6 +66,16 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 ## Open
 
+### Three messages by DanielKnoop: WCM-FB room sensor correction, WRSol 2.40 power and error words (2026-12-24, in 4.4.0)
+
+`fs1/RoomSensorCorrection` is public; its scale rests on the vendor tool's list
+([wcm-fb-sw9634-2026-12-23.md](../evidence/wcm-fb-sw9634-2026-12-23.md)). Open: whether a WCM-FS uses the
+register (one step on its display, one read). `wrsol/CollectorPowerRaw` (h442) and `ErrorBits`
+(h443) are hypotheses on software 2422 ([sol-identification.md](../evidence/sol-identification.md)). Open: a
+raw word beside a non-zero power on the display, and an error word beside a fault shown. Owner's
+ruling, same day: a contributor's reported answer counts as the answer on record when it gives the
+bytes ([hypotheses.md](hypotheses.md)).
+
 ### WTC-GB: thirteen installer settings that share a byte (2026-12-24, in 4.3.0)
 
 P14, P15, P23, P40, P49 and P51, read only, in two new messages, record

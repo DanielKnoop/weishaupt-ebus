@@ -34,7 +34,7 @@ A hypothesis is a message that
   for with the range), or from 4.1.0 **several registers in one grouped `50 22` read** (record
   key `registers`, in request order, the first being `register`; the check recomputes the check
   byte, a CRC-8 with polynomial 0x5C over the addresses, and compares the registers);
-  From the release after 4.3.0 also **one range of the solar controller WRSol's RAM** with `09 00`
+  From 4.4.0 also **one range of the solar controller WRSol's RAM** with `09 00`
   (record key `memory`, area `ram`);
 - needs **no prior write**: never the history selector 2970 nor the entries 2971–2979 it
   selects (room unit, system manager, WRSol), nor the WRSol's daily and monthly yields 1620 and

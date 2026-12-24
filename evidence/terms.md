@@ -1655,3 +1655,13 @@ owner the same day, on the French texts; the other languages follow them.
 | field `pumpcontrolmode` | Pump control mode (P43) | Mode de régulation du circulateur (P43) | Art der Pumpenregelung (P43) | Soort pompregeling (P43) | Tryb regulacji pompy (P43) | Modo di regolazione pompa (P43) |
 | entry `bc1/InstallerParameters8` | Gas type, pump control mode, outside sensor correction, eBUS supply | Type de gaz, mode du circulateur, correction de sonde, alimentation eBUS | Gasart, Pumpenregelung, Fühlerkorrektur, eBUS-Speisung | Gassoort, pompregeling, voelercorrectie, eBus-voeding | Rodzaj gazu, regulacja pompy, korekta czujnika, zasilanie eBUS | Tipo di gas, regolazione pompa, correzione sonda, alimentazione eBUS |
 | entry `bc1/InstallerParameters9` | Functions of MFA1, H1 and H2 (without flue-gas damper) | Fonctions de MFA1, H1 et H2 (sans clapet de fumées) | Funktionen MFA1, H1 und H2 (ohne Abgasklappe) | Functies MFA1, H1 en H2 (zonder rookgasklep) | Funkcje MFA1, H1 i H2 (bez klapy spalin) | Funzioni di MFA1, H1 e H2 (senza serranda fumi) |
+
+## Three messages by a contributor (2026-12-24, 4.4.0)
+
+Labels from DanielKnoop's pull requests, in the six languages.
+
+| Where | en | fr | de | nl | pl | it |
+|---|---|---|---|---|---|---|
+| entry `fs1/RoomSensorCorrection` | Room sensor correction | Correction de la sonde d’ambiance | Raumfühlerkorrektur | Correctie ruimtetemperatuursensor | Korekta czujnika pokojowego | Correzione della sonda ambiente |
+| entry `wrsol/CollectorPowerRaw` | Collector power raw value | Puissance capteurs brute | Kollektorleistung (Rohwert) | Collectorvermogen (ruw) | Moc kolektora (surowa) | Potenza collettore (grezza) |
+| entry `wrsol/ErrorBits` | Solar controller error bits | Bits d’erreur du régulateur solaire | Fehlerbits Solarregler | Foutbits zonneregelaar | Bity błędów regulatora solarnego | Bit di errore regolatore solare |
