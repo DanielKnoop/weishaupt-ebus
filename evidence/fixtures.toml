@@ -2964,6 +2964,26 @@ readings = [
   { message = "InstallerParameters6", master = "d3 b2 17", slave = "00 23 02 e0 6e 82 54 54 54 43 1e 3c 62", expect = { firstbyte = 0, supplymaxtemp = 35, burnerblockingtime = 0, loadmin = "33", loadmaxheating = "33", pumprunonheating = 3, dhwswitchdiff = "-5" }, note = "P34 switched off on the panel (---); P36 and P37 as the reporter gives them for these bytes" },
 ]
 
+[[block]]
+evidence = "wtc15a-sw0306-total-counters"
+date = "2026-10-31"
+circuit = "ga306"
+where = "row"
+readings = [
+  { message = "TotalBurnerHours", master = "20 b2 e4", slave = "00 09 00 c0 0a 00 09 00 0e a3 02 54 63", expect = { firstbyte = 0, value = 25428 } },
+  { message = "TotalBurnerStarts", master = "34 b2 f0", slave = "00 dc fb 03 ff ff ff ff ff ff ff ff ff", expect = { firstbyte = 0, value = 261084 } },
+]
+
+[[block]]
+evidence = "wtc15a-sw0306-total-counters"
+date = "2026-12-24"
+circuit = "ga306"
+where = "row"
+readings = [
+  { message = "TotalBurnerHours", master = "20 b2 e4", slave = "00 09 00 d3 0a 00 09 00 1c a8 02 81 64", expect = { firstbyte = 0, value = 25729 } },
+  { message = "TotalBurnerStarts", master = "34 b2 f0", slave = "00 b2 03 04 ff ff ff ff ff ff ff ff ff", expect = { firstbyte = 0, value = 263090 } },
+]
+
 # wtc15a-sw0315-third-party-data: the status broadcast of a gas WTC 15-A (automat software 03.15)
 # with one WCM-FS and no system manager, as Status of 08.w.ga315.SW0315; third-party data posted on
 # aghulas/ebusd-configuration#3. The seven received broadcasts with a verified eBUS check byte;
