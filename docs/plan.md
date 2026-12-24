@@ -13,8 +13,8 @@ Earlier milestones are archived in [plan-archive-2026-11.md](plan-archive-2026-1
 
 | Repository | Branch / tag | Content |
 |---|---|---|
-| `aghulas/ebusd-configuration` | `weishaupt` (latest release `weishaupt-4.2.0`, 2026-12-23) | Unified `src/wolf/` + `tem/` definitions (`src/main.tsp`), `src/{fr,de,nl,pl,it}.yaml`, `metadata/weishaupt.toml`, library pin `v0.31.0-weishaupt.4`, ebusd access levels `install` / `NOT_YET_CONFIRMED` |
-| `aghulas/ebus-typespec` | `weishaupt` (`v0.31.0-weishaupt.4`); `wcrc-decorator` `75c7d58` | `@crc`, `@wcrc`, `@fills`, `BI0_3`, `BI0_4`, `BI4_2` |
+| `aghulas/ebusd-configuration` | `weishaupt` (latest release `weishaupt-4.2.0`, 2026-12-23) | Unified `src/wolf/` + `tem/` definitions (`src/main.tsp`), `src/{fr,de,nl,pl,it}.yaml`, `metadata/weishaupt.toml`, library pin `v0.31.0-weishaupt.5` (4.2.0: `.4`), ebusd access levels `install` / `NOT_YET_CONFIRMED` |
+| `aghulas/ebus-typespec` | `weishaupt` (`v0.31.0-weishaupt.5`); `wcrc-decorator` `75c7d58` | `@crc`, `@wcrc`, `@fills`, `BI0_3`, `BI0_4`, `BI0_5`, `BI4_2`, `BI4_4` |
 | `aghulas/ebusd` | `weishaupt` (`v26.1-weishaupt.3`); `crc` `492867d9` | Run-time `[WCRC]` register checksum + extension (`crc`, `fills`, IDs > 7 bytes) |
 | `aghulas/weishaupt2mqtt` | `v0.6.1` (add-on `0.9.0`) | All-in-one MQTT bridge, definitions 4.2.0, `install` access level |
 | `aghulas/ha-weishaupt` | `v2.8.1` | Home Assistant integration, definitions 4.2.0 in 6 languages |
@@ -38,7 +38,7 @@ responds to #717; their prepared titles and bodies are in `docs/upstream-topics.
 
 The two library forks are `aghulas/ebusd` (`weishaupt`: upstream `master` `38db2d28` + 20 commits,
 release `v26.1-weishaupt.2`) and `aghulas/ebus-typespec` (`weishaupt`: upstream `main` `cc6c7ff` +
-7 commits, release `v0.31.0-weishaupt.4`). They are kept small, generic and rebased; upstream
+9 commits, release `v0.31.0-weishaupt.5`). They are kept small, generic and rebased; upstream
 work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 - **Rebase rule.** When upstream publishes a release (ebusd `vNN.N`, a library version on npm) or
@@ -66,15 +66,13 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 ## Open
 
-### WTC-GB: seven installer settings that share a byte (2026-12-24, local, unreleased)
+### WTC-GB: seven installer settings that share a byte (2026-12-24, on `weishaupt`, unreleased)
 
 P14, P15, P17, P23, P40, P49 and P51, read only, in two new messages, record
-[bc-packed-parameters.md](../evidence/bc-packed-parameters.md). Fork branch `boiler-packed-parameters`; they need
-`BI0_5` and `BI4_4`, on branch `bit-nibble-types` of `aghulas/ebus-typespec`. Order: library release
-`v0.31.0-weishaupt.5`, the pin in `package.json`, then the branch onto `weishaupt`, which does not
-compile with `.4`. Checked with the local library, bench included. Still to do: one read of each request on a
-WTC-GB (`f4 b2 30`, `fa b2 3e`), and the owner's word on the new labels (nine value names, P23, P49 and the
-two entries).
+[bc-packed-parameters.md](../evidence/bc-packed-parameters.md). They need `BI0_5` and `BI4_4`: library
+`v0.31.0-weishaupt.5`, published and pinned. Still to do: one read of each request on a WTC-GB
+(`f4 b2 30`, `fa b2 3e`), and the owner's word on the new labels (nine value names, P23, P49 and the two
+entries). At the next release: the library version in `README.md`.
 
 ### WTC 15-A with automat 03.06: eight more parameters by their owner (2026-12-23, unreleased)
 
