@@ -3,6 +3,15 @@
 Release history of the Weishaupt / Kromschröder ebusd definitions published from
 `aghulas/ebusd-configuration`.
 
+## Unreleased
+
+- **`burnerrunning` of the WTC-A `Status`** (comment and label; name and values unchanged): "Burner
+  in operation (heating)". One owner of a WTC 15-A (automat 12.00) reports the bit off while the
+  burner ran for hot water. "For heating" is the best fit of what is on record, not established.
+- **RAM reads of the automat 12.00 (`ga12`, h044 to h055) reported to answer**, by the same owner
+  ([record](evidence/wtc15a-sw1200-third-party-reads.md)). They stay at the level
+  `NOT_YET_CONFIRMED`: no raw bytes and no panel comparison yet.
+
 ## 4.2.0 (2026-12-23)
 
 4.2.0: nothing public is renamed, moved or removed; every read and write that worked with 4.1.0 still

@@ -141,6 +141,10 @@ reviews from their own installations; what they provided is marked as third-part
   the statistics memory of software 05.10 (service counter, oil consumption, burner hours and starts,
   confirmed in 4.1.0) and the counter, operating phase and flame registers that became alternate
   paths in 4.1.0, and the grouped reads of the three counter pairs, alternate paths in 4.2.0 ([issue 2](https://github.com/B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant/issues/2)).
+- [@RobinSkoge](https://github.com/RobinSkoge): the first reads of the memory of a WTC 15-A with
+  automat software 12.00, compared with its status broadcast, which corrected the description of
+  the status bit `burnerrunning`
+  ([issue 17](https://github.com/aghulas/weishaupt-ebus/issues/17)).
 
 ## License
 

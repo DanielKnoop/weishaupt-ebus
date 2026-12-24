@@ -351,9 +351,11 @@ the workbench.
 Some read-only messages are in the archive at the ebusd access level `NOT_YET_CONFIRMED`: their
 meaning comes from the vendor's service tool alone (its forms and symbol files), and no display
 comparison has established it. Most answered on the test installation. The RAM bytes of the older
-gas automats (`ga315`, software 03.15; `ga12`, 12.00) have **no recorded answer behind them**: no test
-installation has these automats, and the only ground is that they answer the established
-`50 00` reads of their EEPROM. If you own one, your raw bytes beside the panel are wanted. The same holds for the `Fb` reads of
+gas automats (`ga315`, software 03.15; `ga12`, 12.00) have **no recorded bytes behind them**: no test
+installation has these automats, and the ground is that they answer the established `50 00`
+reads of their EEPROM. One owner of a WTC 15-A reports that those of `ga12` answer, most of them in step
+with the status broadcast; those of `ga315` were never read. If you own one, your raw bytes beside the
+panel are wanted. The same holds for the `Fb` reads of
 the remote controls WCM-FB (in `35.w.fs1` and `75.w.fs2`, for hardware `0000` only): no remote control has
 answered them; the FS 2.0 room units answer the same `09 02` requests. ebusd hides them from every client
 not granted that level (`find`, `read`, MQTT, Home Assistant discovery), so an installation sees
@@ -1012,6 +1014,10 @@ reviews from their own installations; what they provided is marked as third-part
   the statistics memory of software 05.10 (service counter, oil consumption, burner hours and starts,
   confirmed in 4.1.0) and the counter, operating phase and flame registers that became alternate
   paths in 4.1.0, and the grouped reads of the three counter pairs, alternate paths in 4.2.0 ([issue 2](https://github.com/B-o-r-i-s-M/Weishaupt-WTC-OB-ebusd-Home-Assistant/issues/2)).
+- [RobinSkoge](https://github.com/RobinSkoge): the first reads of the memory of a WTC 15-A with
+  automat software 12.00, compared with its status broadcast, which corrected the description of
+  the status bit `burnerrunning`
+  ([issue 17](https://github.com/aghulas/weishaupt-ebus/issues/17)).
 
 ## Checked with
 

@@ -66,6 +66,19 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 ## Open
 
+### WTC 15-A with automat 12.00: first reads of the `ga12` hypotheses (2026-12-23, unreleased)
+
+[weishaupt-ebus#17](https://github.com/aghulas/weishaupt-ebus/issues/17), record
+[wtc15a-sw1200-third-party-reads.md](../evidence/wtc15a-sw1200-third-party-reads.md). RobinSkoge agreed
+on 2026-12-23 to the reads being added and credited. The comment and label of `BurnerRunning` now say
+"for heating"; h044 to h055 stay hypotheses, now reported to answer. Open, announced by the reporter:
+
+- raw bytes (`Status` and the `50 00` reads), one `grab` output per state: hot water, heating, burner
+  off, and a burner pause with demand; `AutomatStandby` in each; the flue gas temperature and the H1 / H2
+  settings on the panel. They settle the promotion of hypotheses and the name of `BurnerRunning`
+  (byte 3 bit `40` of `GasAStatus`, a published field: a rename touches 12.00 and 03.15, the metadata,
+  fixtures, translations and clients, and needs a new first number).
+
 ### Batch 6 of hypotheses: the register survey versioned and the cases it unblocks (2026-12-22, released in 4.1.0)
 
 The answers of the register survey of 2026-11-19 were only in the ignored `out/`; they are now

@@ -59,7 +59,7 @@ A hypothesis is a message that
   level and no write line, is no hypothesis, and its entry cites that evidence. It also refuses
   `unread` on a register record, and on a record that cites an answer. This shows the automat
   answers the service, not that the byte means what the tool says: the release notes say these
-  were never read anywhere and ask for reports. First use: batch 4, the automats 03.xx and 12.xx
+  have no recorded bytes and ask for reports. First use: batch 4, the automats 03.xx and 12.xx
   (`ga315`, `ga12`); the automat 04.xx and the controller at `f6` have no definition file and
   stay out.
 

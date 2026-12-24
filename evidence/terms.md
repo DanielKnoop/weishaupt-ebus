@@ -1432,7 +1432,7 @@ German- or Dutch-speaking reader, so they stay `provisional` in the sense of thi
 | ☑ | phase 7, value `GasValve1Check` | Gas valve V1 check | Contrôle de la vanne gaz V1 | Prüfung Gasventil V1 | Controle gasventiel V1 | manual p. 41 |
 | ☑ | phase 8, value `GasValve2Check` | Gas valve V2 check | Contrôle de la vanne gaz V2 | Prüfung Gasventil V2 | Controle gasventiel V2 | manual p. 41 |
 | ☑ | entry `ga12`/`ga315` `Status` | Boiler status | État de la chaudière | Kesselstatus | Ketelstatus | labels of `KaStatus` |
-| ☑ | field `burnerrunning` | Burner in operation | Brûleur en fonctionnement | Brenner in Betrieb | Brander in werking | proposed |
+| ☑ | field `burnerrunning` | Burner in operation (heating) | Brûleur en fonctionnement (chauffage) | Brenner in Betrieb (Heizung) | Brander in werking (verwarming) | proposed |
 | ☑ | field `storagetemp` of `ga_status` | Storage tank temperature | Température du réservoir de stockage | Speichertemperatur | Temperatuur opslagvat | as in the other status messages (above) |
 | ☑ | entry `InstallerParameters` (`ga12`, `ga315`) | Flow limits and pump | Limites de départ et circulateur | Vorlaufgrenzen und Pumpe | Vertrekgrenzen en pomp | proposed |
 | ☑ | field `supplymaxtemp` | Maximum flow temperature (P31) | Température de départ maximale (P31) | Maximale Vorlauftemperatur (P31) | Maximale vertrektemperatuur (P31) | parameter list, manual pp. 42–44 |
@@ -1448,7 +1448,7 @@ Comment strings (translation files of the fork), new in 3.1.0 and not read by th
 | | English | French | German | Dutch |
 |---|---|---|---|---|
 | ☑ | status the gas boiler broadcasts every 30 s | état que la chaudière gaz diffuse toutes les 30 s | Status, den der Gaskessel alle 30 s sendet | status die de gasketel elke 30 s uitzendt |
-| ☑ | on while the burner is in operation (phase 6) | actif pendant que le brûleur est en fonctionnement (phase 6) | an, solange der Brenner in Betrieb ist (Phase 6) | aan zolang de brander in werking is (fase 6) |
+| ☑ | on while the burner is in operation for heating (phase 6) | actif pendant que le brûleur fonctionne pour le chauffage (phase 6) | an, solange der Brenner für die Heizung in Betrieb ist (Phase 6) | aan zolang de brander voor verwarming in werking is (fase 6) |
 | ☑ | heating-specialist parameters … | paramètres du niveau chauffagiste … | Parameter der Fachmann-Ebene … | parameters van het vakmanmenu … |
 | ☑ | minimum / maximum pump rating (parameter P42 / P43) | vitesse minimale / maximale du circulateur | minimale / maximale Pumpendrehzahl | minimaal / maximaal pomptoerental |
 | ☑ | (`PowerRequestTaken`, added) on a single boiler without manager what it follows is not established | sur une chaudière seule sans manager, ce qu'il suit n'est pas établi | bei einem einzelnen Kessel ohne Manager ist nicht ermittelt, was es anzeigt | bij een alleenstaande ketel zonder manager is niet vastgesteld wat het volgt |
