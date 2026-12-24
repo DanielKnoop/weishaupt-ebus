@@ -6,6 +6,7 @@
   installation: the demand relay of the thermostatic valves of the module's circuit.
 - What is wired to the outputs MFA 1 and MFA 2 of the system manager (owner), and what the
   electrical power of the boiler room shows of it.
+- What is wired to output VA of boiler 1 (owner).
 - Register 645 of the modules (h439) over a spring of operation.
 
 No definition changes. Nothing here confirms or refutes a hypothesis.
@@ -89,6 +90,14 @@ Not seen on site: in the output test of 2026-12-23 the question was about a "fee
 nothing ran; the separator pump was not named or looked at, so the test says nothing about it. Later
 that day the operator noted that this pump already ran before heating was started again, which is not
 explained. To see it: MFA 1 on, then off, at screen 527, looking at that pump.
+
+## VA of boiler 1: the pump of heating circuit 1
+
+The pump of heating circuit 1 is wired to output VA of boiler 1 (owner, 2026-12-24). The setting agrees:
+P15 is 7 on both boilers ([bc-installer-parameters.md](bc-installer-parameters.md)), which the boiler manual
+(document 83251704, pages 47 and 58) gives as the heating pump by way of the room unit #1 or #1+2, switched by the
+cascade manager when the boiler has a cascade address (P12 A to E), as both have here. What is
+wired to VA of boiler 2, set alike, was not said. The output was not watched on site.
 
 ## Register 645 of the modules
 
