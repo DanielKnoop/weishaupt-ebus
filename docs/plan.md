@@ -71,8 +71,7 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 P14, P15, P17, P23, P40, P49 and P51, read only, in two new messages, record
 [bc-packed-parameters.md](../evidence/bc-packed-parameters.md). They need `BI0_5` and `BI4_4`: library
 `v0.31.0-weishaupt.5`, published and pinned. Still to do: one read of each request on a WTC-GB
-(`f4 b2 30`, `fa b2 3e`), and the owner's word on the new labels (nine value names, P23, P49 and the two
-entries). At the next release: the library version in `README.md`.
+(`f4 b2 30`, `fa b2 3e`). The new labels were accepted by the owner on 2026-12-24. At the next release: the library version in `README.md`.
 
 ### WTC 15-A with automat 03.06: eight more parameters by their owner (2026-12-23, unreleased)
 

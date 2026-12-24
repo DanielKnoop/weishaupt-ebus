@@ -1615,3 +1615,26 @@ reset", "od resetu", "dall'azzeramento") and "info value" for I40 / I41 (« vale
 d'information », "Anlagenwert", "installatiewaarde", "wartość informacyjna", "valore info"), the
 last as for `i40` / `i41` of `08.w.ob`. No vendor source for "since reset" in any language: the
 reporter's own wording (German "seit Reset"). The six comment strings stay provisional.
+
+## WTC-GB, settings that share a byte, `InstallerParameters6` and `7` of `bc1` to `bc4` (labels accepted 2026-12-24)
+
+Record: [bc-packed-parameters.md](bc-packed-parameters.md). P14, P15, P17 and P40 take the labels accepted for
+`08.w.ob`, P51 that of `ga306`. The thirteen labels below were proposed on 2026-12-24 and accepted by the owner
+the same day, on the French texts. The other languages follow them. The comment strings in `src/<lang>.yaml`
+stay provisional.
+
+| Where | en | fr | de | nl | pl | it |
+|---|---|---|---|---|---|---|
+| value `OperationSignal` | Operation signal | Signal de fonctionnement | Betriebsmeldung | Bedrijfsmelding | Sygnał pracy | Segnale di funzionamento |
+| value `FaultSignal` | Fault signal | Report de défaut | Störmeldung | Storingsmelding | Sygnał usterki | Segnale di guasto |
+| value `HeatingPump` | Heating pump | Circulateur de chauffage | Heizkreispumpe | Verwarmingspomp | Pompa obiegu grzewczego | Pompa riscaldamento |
+| value `CirculationPumpByRoomUnit` | Circulation pump by the room unit | Circulateur de bouclage ECS via WCM-FS | Zirkulationspumpe über WCM-FS | Circulatiepomp via WCM-FS | Pompa cyrkulacyjna przez WCM-FS | Pompa di ricircolo tramite WCM-FS |
+| value `HeatingPumpByRoomUnit` | Heating pump by the room unit | Circulateur de chauffage via WCM-FS | Heizkreispumpe über WCM-FS | Verwarmingspomp via WCM-FS | Pompa obiegu grzewczego przez WCM-FS | Pompa riscaldamento tramite WCM-FS |
+| value `ContinuousVoltage` | Continuous voltage | Tension continue | Dauerspannung | Continue spanning | Napięcie ciągłe | Tensione continua |
+| value `BurnerLock` | Burner lock | Verrouillage brûleur | Brennersperre | Brandervergrendeling | Blokada palnika | Blocco bruciatore |
+| value `FlueGasDamper` | Flue-gas damper | Clapet de fumées | Abgasklappe | Rookgasklep | Klapa spalin | Serranda fumi |
+| value `CondensateNeutraliser` | Condensate neutraliser | Neutralisateur de condensats | Kondensat-Neutralisation | Condensaatneutralisatie | Neutralizator kondensatu | Neutralizzatore di condensa |
+| field `frostprotectiontemp` | Frost protection of the installation (P23) | Protection hors-gel de l'installation (P23) | Anlagenfrostschutz (P23) | Vorstbeveiliging installatie (P23) | Ochrona instalacji przed zamarzaniem (P23) | Protezione antigelo impianto (P23) |
+| field `pumpcontrolinterval` | Pump control interval (P49) | Pas de régulation du circulateur (P49) | Regelintervall Pumpe (P49) | Regelinterval pomp (P49) | Interwał regulacji pompy (P49) | Intervallo regolazione pompa (P49) |
+| entry `bc1/InstallerParameters6` | Pump control, hot-water switching difference | Régulation du circulateur, différentiel ECS | Pumpenregelung, Schaltdifferenz Warmwasser | Pompregeling, schakeldifferentieel warm water | Regulacja pompy, histereza CWU | Regolazione pompa, differenziale ACS |
+| entry `bc1/InstallerParameters7` | Frost protection, inputs and outputs | Hors-gel, entrées et sorties | Frostschutz, Ein- und Ausgänge | Vorstbeveiliging, in- en uitgangen | Ochrona przed zamarzaniem, wejścia i wyjścia | Antigelo, ingressi e uscite |
