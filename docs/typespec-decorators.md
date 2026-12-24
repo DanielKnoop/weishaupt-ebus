@@ -89,6 +89,12 @@ hardware in the file name; conditions act per message after loading.
 Recommendation: keep file splits for whole devices; use `@condition(Id.Id.sw/hw, …)` inside a
 file when only a few messages differ by firmware, as upstream does.
 
+**On a value of the same file** (first use 2026-12-24: `InstallerParameters9` of `bc1` to `bc4`, on
+`InstallerParameters8.FlueGasDamper`). ebusd polls the tested message for good (about one request every 6 s for
+the whole bus), and the conditioned message is absent until it has been read. So: only where showing the value
+would be wrong, not to save a read. Needs library `.6`: earlier builds emit the field name in mixed case and no
+circuit, and the condition is then never true or tests another device.
+
 ## `@maxBits` and `@reverse` (P51 and I40 of `ga306`)
 
 Both are library-internal decorators (namespace `Internal`) on scalars: the library's own types carry them, a definition

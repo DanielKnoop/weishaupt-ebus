@@ -153,6 +153,10 @@ broadcast file with a condition on the scan answer at `15`: without a manager eb
 unavailable and lists it only with `find -a`, never with `find` or `find -f`; `info` is
 unchanged. A consumer that lists a circuit with `find -a` must not take that for a device.
 
+After 4.2.0, `InstallerParameters9` of `bc1` to `bc4` has a condition on a value: ebusd lists it with `find -f`
+only once `InstallerParameters8` has been read and gives no flue gas damper. A consumer must not count it as
+missing, and may see it appear some seconds after the start.
+
 **Who decodes the status broadcast from `f1`** (`50 0a` to `fe`, from 3.1.0;
 `evidence/status-broadcast-owner.md`). `ka/Status`, `ob/Status`, `ga12/Status` and
 `ga315/Status` take the same telegram, and ebusd gives it to one of them; `broadcast/KaStatus`

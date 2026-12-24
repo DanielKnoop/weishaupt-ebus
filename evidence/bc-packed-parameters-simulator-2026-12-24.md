@@ -26,6 +26,10 @@ setting**, not a state or an answer of a real automat.
 | P71 eBUS supply | `0x4e`, 0 | 0 off, 1 on | `54`: 0, `55`: 1 |
 | P12 boiler address | `0x4c`, whole byte | 0 "1", 1 A, 2 B | `00`, `01`, `02` |
 
+P47 is not defined: the manual (83251704, page 48) gives it 1 to 12 K, more than the three bits the tool reads
+(`cc`, whose low half is 12, is shown as 4). The others are, in `InstallerParameters8` and `9`
+([bc-packed-parameters.md](bc-packed-parameters.md)).
+
 In `0x4b`, bits 3 to 5 change nothing on the tab (`c8` to `cf` for bit 3, `f2` for bits 4 and 5).
 
 ## Values of the settings already defined

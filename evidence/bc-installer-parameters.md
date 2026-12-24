@@ -131,8 +131,8 @@ shown. Nothing was written, no history tab was opened.
   several bytes look packed (`HZ_HYS` = `0x44` beside P32 = 4, `PUHZ_DT_REG` = `0x62` beside
   P47 = 2, `WW_HYS` = `0x50` beside P51 = -5), which one read does not prove. P10, P11, P13 to
   P17 are choices held in option bytes (`SEL_IN_*`, `SEL_PR_*`, `KESS_OPT*`), not decoded.
-  **Since 2026-12-24** P14, P15, P23, P40, P49 and P51 are decoded and defined, in two messages of their
-  own: [bc-packed-parameters.md](bc-packed-parameters.md).
+  **Since 2026-12-24** all but P10, P34 and P47 are decoded and defined, in four messages
+  of their own: [bc-packed-parameters.md](bc-packed-parameters.md).
 - **`BoilerAddress`**: 1 and 2 are seen for A and B. The tab offers "1", A, B, C, D, E; the
   values of the others are not seen.
 - **A second installation.** Both boilers are the same model set alike: every value but the

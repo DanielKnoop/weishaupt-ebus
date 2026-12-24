@@ -1,0 +1,52 @@
+# Two WTC-GB boilers (automat 11.04) set differently: boiler A without a flue gas damper (P11 = E),
+# boiler B with one (P11 = EA). Shows what ebusd makes of the condition of InstallerParameters9:
+# available at 08, not at 18.
+#
+# All composed: no answer of a boiler to these two requests is on record. The bytes are the coding
+# found with the vendor tool on the simulated bus (bc-packed-parameters-simulator-2026-12-24); the
+# identifications are those of the two boilers of two-wtc-gb-manager-two-em.
+
+name = "two-wtc-gb-one-damper"
+equipment = "two WTC-GB (automat 11.04), one without and one with a flue gas damper, no system manager"
+
+[[device]]
+slave = "08"
+ident = "0a 50 57 fa 00 19 33 11 04 05 01"
+[[device.answers]]                            # InstallerParameters8: P43 1, P71 1, natural gas, no damper, P20 -3 K
+request = "50 00 05 f3 32 4b 02 23"
+answer = "00 05 01 15 51 fd"
+[[device.answers]]                            # InstallerParameters9: P16 1, P17 0, P13 2 (factory settings)
+request = "50 00 03 4f 12 47"
+answer = "00 41 22"
+[[device]]
+slave = "18"
+ident = "0a 50 57 fa 00 19 13 11 04 05 01"
+[[device.answers]]                            # P43 4, P71 1, natural gas, damper, P20 0 K (the recorded bytes)
+request = "50 00 05 f3 32 4b 02 23"
+answer = "00 c2 01 15 55 00"
+[[device.answers]]
+request = "50 00 03 4f 12 47"
+answer = "00 41 22"
+
+[[traffic]]                                   # a master 00 that asks every slave for its identification,
+scan_cycle = "00"                             # as in two-wtc-gb-manager-two-em: ebusd then scans 08 and 18
+every = 600
+first = 8
+
+[[run]]
+scan = ""                                     # both files loaded: each condition must test its own boiler
+allowed_errors = ['scan config 05: ERR: read timeout']  # the slave address of master 00, not simulated here
+[run.files]
+"08" = "kromschroeder/08.w.bc1.SW1104.csv"
+"18" = "kromschroeder/18.w.bc2.SW1104.csv"
+[run.status]
+message = ""
+[[run.finds]]                                 # no damper: available
+query = "find -f -c bc1 InstallerParameters9"
+lines = 1
+[[run.finds]]                                 # damper: not available,
+query = "find -f -c bc2 InstallerParameters9"
+lines = 0
+[[run.finds]]                                 # but listed as conditional
+query = "find -a -f -c bc2 InstallerParameters9"
+lines = 1

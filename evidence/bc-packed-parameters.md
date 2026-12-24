@@ -1,8 +1,8 @@
-# bc1 to bc4 — six heating-specialist parameters that share a byte
+# bc1 to bc4 — thirteen heating-specialist parameters that share a byte
 
 ## What
 
-`InstallerParameters6` and `InstallerParameters7` of the WTC-GB automat (software 11.04), read only:
+`InstallerParameters6` to `InstallerParameters9` of the WTC-GB automat (software 11.04), read only:
 parameters of the block EEPROM `0x1b` to `0x51` that hold part of a byte only, left out of
 `InstallerParameters1` to `5` ([bc-installer-parameters.md](bc-installer-parameters.md), "Not
 verified").
@@ -15,6 +15,18 @@ verified").
 | `InstallerParameters7` | `fa b2 3e` | `FrostProtectionTemp` | `0x42`, 0 to 4 | P23 frost protection | signed raw + 4 (sign as below), °C |
 | | | `FunctionMFA2` | `0x48`, 4 to 7 | P14 function of output MFA2 | list |
 | | | `FunctionVA1` | `0x49`, 0 to 3 | P15 function of output VA1 | list |
+| `InstallerParameters8` | `f3 32 4b 02 23` | `PumpControlMode` | `0x4b`, 6 and 7 | P43 mode of the pump control | list, raw + 1 |
+| | | `EbusSupply` | `0x4e`, 0 | P71 eBUS supply | 0 off, 1 on |
+| | | `GasType` | `0x4e`, 1 | P11 gas | 0 natural gas, 1 liquid gas |
+| | | `FlueGasDamper` | `0x4e`, 2 | P11 flue gas damper | 0 without, 1 with |
+| | | `OutsideTempCorrection` | `0x23` | P20 outside sensor correction | signed, K |
+| `InstallerParameters9`, only without a flue gas damper | `4f 12 47` | `FunctionH1` | `0x47`, 0 to 3 | P16 function of input H1 | list |
+| | | `FunctionH2` | `0x47`, 4 to 7 | P17 function of input H2 | list |
+| | | `FunctionMFA1` | `0x48`, 0 to 3 | P13 function of output MFA1 | list |
+
+The coding of `InstallerParameters8` and `9` is that of the vendor tool on the simulated bus
+([record](bc-packed-parameters-simulator-2026-12-24.md)); the rest of this section and the next are about
+`InstallerParameters6` and `7`.
 
 ## How it was established
 
@@ -51,8 +63,20 @@ The names of the lists are those of the boiler manual (83251704, 1/2025-01, page
 
 By the same table P13 is `0x48`, bits 0 to 3, P16 is `0x47`, bits 0 to 3, and P17 is `0x47`, bits 4 to 7.
 They hold **2, 1 and 4**, while the display shows **9, 4 and 4**. The manual gives 9, 4 and 4 as fixed
-settings when P11 is "natural gas with flue gas damper", as here. No field is made of them: it would show a
-function that is not in effect.
+settings when P11 is "natural gas with flue gas damper", as here.
+
+They are therefore in a message of their own, `InstallerParameters9`, under an ebusd condition: it is available
+only while `InstallerParameters8` reads `FlueGasDamper` = 0. With a damper, or while that message has not been
+read, ebusd does not offer it. The other choices of the lists (9 for P13, 3 for P16 as the manual numbers it, 4
+for P17: flue gas damper) are therefore not in them.
+
+Tested with ebusd (stock v26.1 and `v26.1-weishaupt.3`) on a simulated bus with two boilers, one without and one
+with a damper (`bench/profiles/two-wtc-gb-one-damper.toml`, answers composed from this coding): the message is
+read on the first and absent on the second.
+
+**Cost.** ebusd polls the message a condition tests: `InstallerParameters8` is read again and again, one request
+about every 6 s for the whole bus, taking the boilers in turn (measured: 5 requests in 30 s with two boilers, at
+ebusd's default poll interval of 5 s). It is the first message of these files that ebusd polls by itself.
 
 **Correction, 2026-12-24, before any release.** `InstallerParameters7` first had a field `FunctionH2` for
 P17, with the list of the manual (4 = flue gas damper), because the stored 4 and the displayed 4 agree. They
@@ -62,14 +86,16 @@ hot water release. The field is removed.
 
 ## Not verified
 
-- **The two requests.** No answer to `f4 b2 30` or `fa b2 3e` is on record, so there is no reading of them in
-  `fixtures.toml`. They have the form (twelve bytes of EEPROM) of `InstallerParameters1` to `4`, which both
+- **The four requests.** No answer to `f4 b2 30`, `fa b2 3e`, `f3 32 4b 02 23` or `4f 12 47` is on record, so
+  there is no reading of them in `fixtures.toml`. If a boiler did not answer the third, ebusd would log an error at
+  each poll. The first two have the form (twelve bytes of EEPROM) of `InstallerParameters1` to `4`, which both
   boilers answer; their check byte is computed by the routine that gives those of the known reads.
 - **One value each on a boiler**, but for P49. Other values, the sign of P23 included, are shown by the
   vendor tool on the simulated bus only ([record](bc-packed-parameters-simulator-2026-12-24.md)).
 - **P40 = 1** would make `InstallerParameters3` show P41 128 too high, since it reads the whole byte `0x38`.
-- **Left out:** P34, seen only as off. P10: bits not found. P11, P20, P43, P47 and P71 were established
-  afterwards on the simulated bus and are not defined yet.
+- **`InstallerParameters9` on a boiler**: both boilers here have a damper, so it cannot be read on them.
+- **Left out:** P34, seen only as off. P10: bits not found. P47: the tool reads three bits (`0x4b`, 0 to 2, at
+  most 7), while the manual (83251704, page 48) gives 1 to 12 K; the coding above 7 K is not known.
 
 ## Equipment
 

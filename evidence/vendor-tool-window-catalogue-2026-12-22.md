@@ -73,7 +73,7 @@ so a byte inside a block read counts as defined even when the definition ignores
 engineer tab this hides at least P10, P11, P13 to P17, P20, P23, P40, P43, P47, P49, P51 and P71, and A codes:
 their bytes are read, no field shows them. The number 129 for `08`, and the totals that
 contain it, are therefore upper bounds; the per-field file keeps the marks as generated. Register fields are not
-concerned. Six of these parameters are defined since: [bc-packed-parameters.md](bc-packed-parameters.md).
+concerned. All of these P parameters but P10 and P47 are defined since: [bc-packed-parameters.md](bc-packed-parameters.md).
 
 ## Read only, and written by the tool
 

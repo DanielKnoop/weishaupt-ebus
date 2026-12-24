@@ -18,6 +18,12 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   P40 continuous run of the pump, P51 hot-water switching difference) and `InstallerParameters7` (P23 frost
   protection, P14 and P15 functions of outputs MFA2 and VA1). No existing message
   changes. The two requests have not been seen answered yet.
+- **WTC-GB (`bc1` to `bc4`): seven further installer settings, read only** (same record):
+  `InstallerParameters8` (P11 gas type and flue gas damper, P20 outside sensor correction, P43 pump control mode,
+  P71 eBUS supply) and `InstallerParameters9` (P13, P16 and P17, functions of MFA1, H1 and H2). With a flue gas
+  damper the boiler imposes P13, P16 and P17, so `InstallerParameters9` is available only without one. To know,
+  ebusd reads `InstallerParameters8` by itself, about one request every 6 s for the whole bus. Neither request
+  has been seen answered yet.
 - **`burnerrunning` of the WTC-A `Status`** (comment and label; name and values unchanged): "Burner
   in operation (heating)". One owner of a WTC 15-A (automat 12.00) reports the bit off while the
   burner ran for hot water. "For heating" is the best fit of what is on record, not established.

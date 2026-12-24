@@ -1636,3 +1636,21 @@ Three of them, values of P17, went with that field the same day.
 | field `pumpcontrolinterval` | Pump control interval (P49) | Pas de régulation du circulateur (P49) | Regelintervall Pumpe (P49) | Regelinterval pomp (P49) | Interwał regulacji pompy (P49) | Intervallo regolazione pompa (P49) |
 | entry `bc1/InstallerParameters6` | Pump control, hot-water switching difference | Régulation du circulateur, différentiel ECS | Pumpenregelung, Schaltdifferenz Warmwasser | Pompregeling, schakeldifferentieel warm water | Regulacja pompy, histereza CWU | Regolazione pompa, differenziale ACS |
 | entry `bc1/InstallerParameters7` | Frost protection, inputs and outputs | Hors-gel, entrées et sorties | Frostschutz, Ein- und Ausgänge | Vorstbeveiliging, in- en uitgangen | Ochrona przed zamarzaniem, wejścia i wyjścia | Antigelo, ingressi e uscite |
+
+## WTC-GB, `InstallerParameters8` and `9` of `bc1` to `bc4` (labels proposed 2026-12-24)
+
+Record: [bc-packed-parameters.md](bc-packed-parameters.md). The other fields and values take labels accepted for
+other automats; `BurnerLock` was accepted on 2026-12-24 with the field then withdrawn. These nine wait for the owner.
+`StandbyFrostProtection` was in the lists of the hypotheses already.
+
+| Where | en | fr | de | nl | pl | it |
+|---|---|---|---|---|---|---|
+| value `HeatingReducedNormal` | Heating reduced / normal | Chauffage réduit / normal | Heizung Absenk / Normal | Verwarming verlaagd / normaal | Ogrzewanie obniżone / normalne | Riscaldamento ridotto / normale |
+| value `StandbyFrostProtection` | Standby with frost protection | Veille avec protection hors-gel | Standby mit Frostschutz | Stand-by met vorstbeveiliging | Czuwanie z ochroną przed zamarzaniem | Standby con protezione antigelo |
+| value `BurnerRating` | By burner rating | Selon la puissance du brûleur | Nach Brennerleistung | Volgens brandervermogen | Według mocy palnika | Secondo la potenza del bruciatore |
+| value `FlowReturnDifference` | By flow / return difference | Selon l'écart départ / retour | Nach Spreizung Vorlauf / Rücklauf | Volgens verschil vertrek / retour | Według różnicy zasilanie / powrót | Secondo la differenza mandata / ritorno |
+| value `LowLossHeader` | By low-loss header | Selon la bouteille de découplage | Nach hydraulischer Weiche | Volgens evenwichtsfles | Według sprzęgła hydraulicznego | Secondo il separatore idraulico |
+| value `PlateHeatExchanger` | By plate heat exchanger | Selon l'échangeur à plaques | Nach Plattenwärmetauscher | Volgens platenwisselaar | Według wymiennika płytowego | Secondo lo scambiatore a piastre |
+| field `pumpcontrolmode` | Pump control mode (P43) | Mode de régulation du circulateur (P43) | Art der Pumpenregelung (P43) | Soort pompregeling (P43) | Tryb regulacji pompy (P43) | Modo di regolazione pompa (P43) |
+| entry `bc1/InstallerParameters8` | Gas type, pump control mode, outside sensor correction, eBUS supply | Type de gaz, mode du circulateur, correction de sonde, alimentation eBUS | Gasart, Pumpenregelung, Fühlerkorrektur, eBUS-Speisung | Gassoort, pompregeling, voelercorrectie, eBus-voeding | Rodzaj gazu, regulacja pompy, korekta czujnika, zasilanie eBUS | Tipo di gas, regolazione pompa, correzione sonda, alimentazione eBUS |
+| entry `bc1/InstallerParameters9` | Functions of MFA1, H1 and H2 (without flue-gas damper) | Fonctions de MFA1, H1 et H2 (sans clapet de fumées) | Funktionen MFA1, H1 und H2 (ohne Abgasklappe) | Functies MFA1, H1 en H2 (zonder rookgasklep) | Funkcje MFA1, H1 i H2 (bez klapy spalin) | Funzioni di MFA1, H1 e H2 (senza serranda fumi) |

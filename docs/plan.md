@@ -66,15 +66,25 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 ## Open
 
-### WTC-GB: six installer settings that share a byte (2026-12-24, on `weishaupt`, unreleased)
+### WTC-GB: thirteen installer settings that share a byte (2026-12-24, on `weishaupt`, unreleased)
 
 P14, P15, P23, P40, P49 and P51, read only, in two new messages, record
 [bc-packed-parameters.md](../evidence/bc-packed-parameters.md). They need `BI0_5` and `BI4_4`: library
 `v0.31.0-weishaupt.5`, published and pinned. Still to do: one read of each request on a WTC-GB
 (`f4 b2 30`, `fa b2 3e`). The new labels were accepted by the owner on 2026-12-24. At the next release: the library version in `README.md`.
 P17 was removed before any release: the tool shows a fixed 4 with a flue gas damper, whatever is stored.
-The same [run on the simulated bus](../evidence/bc-packed-parameters-simulator-2026-12-24.md) gives the bits of
-P11, P20, P43, P47 and P71: not defined yet.
+From the same [run on the simulated bus](../evidence/bc-packed-parameters-simulator-2026-12-24.md), read only:
+`InstallerParameters8` (P11, P20, P43, P71) and `InstallerParameters9` (P13, P16, P17), the second under a
+condition on the flue gas damper read by the first. P47 is left out (manual range wider than the bits found).
+
+- **Library:** `v0.31.0-weishaupt.6`, prepared, not published: `BI6_2`, and two faults of a condition on a
+  message of the same file (field name in mixed case, never true; circuit not named, so that the second boiler
+  tested the damper of the first). The pin of the definitions follows its publication. Both faults are in
+  upstream's library too: candidate for a small pull request.
+- **Cost of the condition:** ebusd polls the tested message, about one request every 6 s for the whole bus.
+- **Before the release:** read `f3 32 4b 02 23` once on a WTC-GB. If it is not answered, ebusd logs an error at
+  each poll on every installation of this type.
+- **Labels:** nine new ones proposed (`evidence/terms.md`).
 
 ### WTC 15-A with automat 03.06: eight more parameters by their owner (2026-12-23, unreleased)
 
