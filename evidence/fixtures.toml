@@ -3432,3 +3432,12 @@ where = "row"
 readings = [
   { message = "ScreedDryingFunction", master = "51 1a 01", slave = "00 00", expect = { value = "DryingOff" } },
 ]
+
+[[block]]
+evidence = "wcm-fb-sw9634-2026-12-23"
+date = "2026-12-23"
+circuit = "fs1"
+where = "row"
+readings = [
+  { message = "RoomSensorCorrection", master = "05 09 01", slave = "ef ff", expect = { value = -1.7 } },
+]
