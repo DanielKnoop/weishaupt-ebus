@@ -634,8 +634,25 @@ def examples_of(folder):
     return found
 
 
+PART = re.compile(r"^\s*(?:@condition\([^)]*\)\s*)?(?:\w+\s*:\s*)?(\w+_inc)\s*[,;]", re.M)
+
+
+def parts_of(folder):
+    """Shared part (a `namespace x_inc`) -> the circuits whose file lists it in a union."""
+    users = {}
+    for path in sorted(glob.glob(os.path.join(folder, "*.tsp"))):
+        text = open(path, encoding="utf-8").read()
+        for m in PART.finditer(text):
+            spaces = list(NAMESPACE.finditer(text, 0, m.start()))
+            if spaces:
+                users.setdefault(m.group(1), set()).add(spaces[-1].group(1))
+    return users
+
+
 def check_examples(items, folder):
-    """Problems of the @example decorators of folder: each must be a reading of items."""
+    """Problems of the @example decorators of folder: each must be a reading of items. An example in
+    a shared part must be a reading of one of the circuits that take the part."""
+    users = parts_of(folder)
     told = {(it["key"].lower(), (it["pbsb"] + it["master"].replace(" ", "")).lower(),
              (it["slave"] or "").replace(" ", "").lower()) for it in items}
     bad = []
@@ -643,7 +660,8 @@ def check_examples(items, folder):
         if key is None:
             bad.append(f"{name}:{line} @example: not in the form @Ebus.example(\"text\", \"hex\", \"hex\"), "
                        f"which this check reads")
-        elif (key.lower(), query, answer) not in told:
+        elif not any((f"{c}/{key.split('/')[1]}".lower(), query, answer) in told
+                     for c in users.get(key.split("/")[0], [key.split("/")[0]])):
             bad.append(f"{name}:{line} @example \"{desc}\" of {key}: not a reading of the fixtures "
                        f"(query PB SB master, answer slave, without length bytes)")
     return bad, len(told)

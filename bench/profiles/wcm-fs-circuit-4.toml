@@ -1,0 +1,24 @@
+# A room unit WCM-FS 2.0 (27.26) at 1c, the address of circuit 4 (larger-cascades). Composed: no room
+# unit was read at this address. It identifies as those of the other circuits and answers with the
+# readings of circuit 3, whose requests are the same. The run checks the selection of 1c.w.fs4: a room
+# unit gets every message of the file; the module that answers at 1c in wtc60-1200-three-em gets only
+# the 11 a module answers or sends.
+
+name = "wcm-fs-circuit-4"
+equipment = "WCM-FS 2.0 27.26 at 1c (circuit 4), alone; composed"
+
+[[device]]
+slave = "1c"
+ident = "0a 50 57 02 00 08 80 27 26 ff ff"   # composed: the answer of the room units at 35 and 75
+circuits = ["fs4=fs3"]                        # answers with the readings of circuit 3: same requests
+
+[[run]]
+scan = "1c"                                   # --scanconfig=1c: alone on the bus, no traffic
+scanned = { "1c" = "Kromschroeder" }
+[run.files]
+"1c" = "kromschroeder/1c.w.fs4.csv"
+[run.status]
+message = ""                                  # no status broadcast: no boiler here
+[[run.finds]]                                 # every message, the hypotheses at their level
+query = "find -f -l * -c fs4"
+lines = 173

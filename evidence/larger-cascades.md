@@ -112,7 +112,13 @@ also seen on a bus, and configured at `53` on a third installation).
   and programs read on that unit), and no register of a unit at `1c` has been read with its
   answer. A file `1c.w.fs4` would take `f5.w.fs3` as its model (a unit for one module circuit);
   it needs a scan answer of `1c` and a few reads with their answers first. *2026-12-24:* both are on
-  record for the module at `1c` (above); a read-only file is proposed there.
+  record for the module at `1c` (above).
+- **Added 2026-12-24: `1c.w.fs4`, read only** (owner's decision). It is built from the shared source of the room
+  units (`room_inc.tsp`). What the module answered at `1c` is available whatever answers. The messages of a
+  room unit are available only where the scan answer is not that of a module (72xx, 32xx): no room unit was
+  read at `1c`, and they rest on circuits 1 to 3, whose requests do not depend on the bus address, as for
+  modules #4 to #8. Not taken: the grouped reads of the holiday dates (read one by one instead) and
+  `FrostProtectionLimitTemp`. No write line.
 - **Solar controller**: one at most, WCM-SOL at `10h` / `F1h`, the same addresses as the system
   manager, "either device" (83272304, p. 7 footnote, p. 40). A larger cascade does not change it.
 
@@ -163,8 +169,8 @@ WCM-KA 3.0 system manager (66.18), WCM-EM 2.1 heating modules (72.03), WCM-FS 2.
 - Automats with other software (`ga12`, `ga315`, `ob`) at `18`, `38`, `78`: the manuals allow them
   in a cascade (P12 = A … E), but their files were established on single boilers at `08`, and they
   carry the status broadcast from `f1`, which in a cascade is the system manager.
-- Room units #4 … #8: addresses of the masters documented; slave `1c` of unit #4 seen in a
-  third-party configuration, without scan or answers; `3c`, `7c`, `fc`, `24` inferred; the contents
+- Room units #4 … #8: addresses of the masters documented; no unit #4 read at `1c`, whose file rests on
+  circuits 1 to 3; `3c`, `7c`, `fc`, `24` inferred; the contents
   of their files not established.
 - Writes of the settings on modules #4 … #8.
 - The two passive messages with a new partner address, `PowerDemand` to `33` / `73` and `HcMode`

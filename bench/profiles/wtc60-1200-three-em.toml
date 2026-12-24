@@ -1,10 +1,11 @@
 # A gas WTC-60 (automat software 12.00, hardware 04.01) with three mixed circuits: modules at 51,
 # 52, 53, room units at 75 and f5 only, no system manager, a WCM-COM (wtc60-sw1200-third-party-log,
-# third-party data: the owner's scan table and a bus log of 165 s). Every byte below is copied from
-# that record, except the identifications marked composed.
+# third-party data: the owner's scan table and two bus logs). Every byte below is copied from
+# that record.
 #
-# - 1c identifies as a module (7203), not as a room unit: module #4 answering for the room unit it
-#   does not have (no room unit: owner's word; the module answering: inferred). No file is made for it: the run asserts that none loads.
+# - 1c identifies as a module (7203), not as a room unit: module #4 answers there for the room unit its
+#   circuit does not have (owner's word; version 372). It loads 1c.w.fs4, read
+#   only, whose room-unit messages stay unavailable (finds; the other case: wcm-fs-circuit-4).
 # - 53: nothing but the owner's adapter (ff) addresses it, so ebusd does not find it by itself.
 #   Run 1 asserts that limit; run 2 names the address.
 # - 0c (no identification) and the 09 02 reads of its master 07: not modelled, as in wtc45a-1200-fs.
@@ -24,25 +25,27 @@ slave = "51"
 ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # raw, answer to 70 51 07 04
 [[device]]
 slave = "52"
-ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # composed: scan table 7203, bytes of 51
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # raw, second log (2026-12-24)
 circuits = ["em3"]
 evidence_only = ["wtc60-sw1200-third-party-log"]
 [[device]]
 slave = "53"
-ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # composed: scan table 7203, bytes of 51
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # raw, second log (2026-12-24)
 circuits = ["em4"]
 evidence_only = ["wtc60-sw1200-third-party-log"]
 [[device]]
 slave = "1c"
-ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # composed: scan table 7203, bytes of 51
+ident = "0a 50 57 03 00 08 00 72 03 ff ff"   # raw, second log (2026-12-24)
+circuits = ["fs4"]
+evidence_only = ["wtc60-sw1200-third-party-log"]
 [[device]]
 slave = "75"
-ident = "0a 50 57 02 00 08 80 27 26 ff ff"   # composed: scan table 2726, bytes 70 broadcasts
+ident = "0a 50 57 02 00 08 80 27 26 ff ff"   # raw, second log (2026-12-24)
 circuits = ["fs2"]
 evidence_only = ["wtc60-sw1200-third-party-log"]
 [[device]]
 slave = "f5"
-ident = "0a 50 57 02 00 08 80 27 26 ff ff"   # composed: scan table 2726, bytes 70 broadcasts
+ident = "0a 50 57 02 00 08 80 27 26 ff ff"   # raw, second log (2026-12-24)
 circuits = ["fs3"]
 evidence_only = ["wtc60-sw1200-third-party-log"]
 
@@ -103,13 +106,10 @@ known_limit = "53 is not scanned without --scanconfig=<address>: only the owner'
 allowed_errors = [
   'scan config f6: no file from kromschroeder with prefix f6 found',  # f6 answers, no file
   'scan config f6: ERR: element not found',
-  'scan config 1c: no file from kromschroeder with prefix 1c found',  # no file for 1c
-  'scan config 1c: ERR: element not found',
 ]
-scanned = { "1c" = "Kromschroeder" }
 [run.files]
 "08" = "kromschroeder/08.w.ga12.SW1200.csv"
-"1c" = ""
+"1c" = "kromschroeder/1c.w.fs4.csv"
 "51" = "kromschroeder/51.w.em2.csv"
 "52" = "kromschroeder/52.w.em3.csv"
 "53" = ""
@@ -118,14 +118,15 @@ scanned = { "1c" = "Kromschroeder" }
 "f6" = ""
 [run.status]
 message = "ga12/Status"
+[[run.finds]]                                 # a module at 1c: only the messages a module answers or sends
+query = "find -f -l * -c fs4"
+lines = 11
 
 [[run]]
 scan = "53"                                   # --scanconfig=53: the module of circuit 4
 allowed_errors = [
   'scan config f6: no file from kromschroeder with prefix f6 found',
   'scan config f6: ERR: element not found',
-  'scan config 1c: no file from kromschroeder with prefix 1c found',
-  'scan config 1c: ERR: element not found',
 ]
 scanned = { "53" = "Kromschroeder" }
 [run.files]

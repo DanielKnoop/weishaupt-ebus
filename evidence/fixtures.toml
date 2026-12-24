@@ -3441,3 +3441,37 @@ where = "row"
 readings = [
   { message = "RoomSensorCorrection", master = "05 09 01", slave = "ef ff", expect = { value = -1.7 } },
 ]
+
+# wtc60-sw1200-third-party-log, second log: the module of heating circuit 4 answers at the room-unit
+# address 1c; its owner changed the normal, reduced and slope settings in the WCM-COM meanwhile
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-24"
+circuit = "fs4"
+where = "row"
+readings = [
+  { message = "RoomNormalTemp", master = "70 05 00", slave = "f0 00", expect = { value = 24.0 }, note = "24 set in the WCM-COM" },
+  { message = "RoomNormalTemp", master = "70 05 00", slave = "fa 00", expect = { value = 25.0 }, note = "25 set in the WCM-COM" },
+  { message = "RoomSetbackTemp", master = "58 08 00", slave = "c8 00", expect = { value = 20.0 }, note = "20 set in the WCM-COM" },
+  { message = "RoomSetbackTemp", master = "58 08 00", slave = "be 00", expect = { value = 19.0 }, note = "19 set in the WCM-COM" },
+  { message = "GradientCurve", master = "cd 0e 01", slave = "37 00", expect = { value = 5.5 }, note = "5.5 set in the WCM-COM" },
+  { message = "GradientCurve", master = "cd 0e 01", slave = "32 00", expect = { value = 5.0 }, note = "5 set in the WCM-COM" },
+  { message = "RoomSetpointTemp", master = "08 12 00", slave = "f0 00", expect = { value = 24.0 } },
+  { message = "RoomSetpointTemp", master = "08 12 00", slave = "fa 00", expect = { value = 25.0 } },
+  { message = "SupplyHCSetTemp", master = "2c 04 00", slave = "3c 01", expect = { value = 31.6 } },
+  { message = "SupplyHCSetTemp", master = "2c 04 00", slave = "4a 01", expect = { value = 33.0 } },
+  { message = "OperatingMode", master = "09 12 01", slave = "0b 00", expect = { value = "HeatingProgram1" } },
+  { message = "RoomFrostProtectionTemp", master = "96 14 0a", slave = "64 00", expect = { value = 10.0 } },
+  { message = "SummerWinterChangeOverTemp", master = "25 16 01", slave = "c8 00", expect = { value = 20.0 } },
+  { message = "SolarSetpointReduction", master = "ac 81 00", slave = "00 00", expect = { value = 0.0 } },
+  { message = "VersionMajor", master = "45 99 01", slave = "74 01", expect = { value = 372 } },
+]
+[[block]]
+evidence = "wtc60-sw1200-third-party-log"
+date = "2026-12-24"
+circuit = "fs4"
+type = "passive"
+qq = "17"
+readings = [
+  { message = "PowerDemand", master = "bb ff 70 02 00 80 ff ff ff", expect = { heatdemandtemp = 39.0 } },
+]

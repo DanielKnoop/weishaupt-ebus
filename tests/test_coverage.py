@@ -370,6 +370,23 @@ namespace ka {
             self.assertIn("15.w.ka.tsp:8", bad[1])
             self.assertIn("not on record", bad[1])
 
+    def test_example_of_a_shared_part(self):
+        """An example of a part is a reading of a circuit that takes the part, not of any other."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in {
+                "room_inc.tsp": "namespace Room_inc {\n"
+                                '  @Ebus.example("v", "50 22 01", "01 00")\n  model Temp is CrcRead<UIN>;\n}\n',
+                "35.w.fs1.tsp": "namespace fs1 {\n  union _includes {\n    Room_inc,\n  }\n}\n",
+                "1c.w.fs4.tsp": "namespace fs4 {\n  union roomunit {\n"
+                                '    @condition(Id.Id.sw, "<=3199", ">7299")\n    reads: Room_inc,\n  }\n}\n',
+            }.items():
+                with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                    f.write(text)
+            self.assertEqual(fx.parts_of(tmp), {"Room_inc": {"fs1", "fs4"}})
+            for circuit, problems in (("fs1", 0), ("fs4", 0), ("ka", 1)):
+                items = [{"key": f"{circuit}/Temp", "pbsb": "5022", "master": "01", "slave": "01 00"}]
+                self.assertEqual(len(fx.check_examples(items, tmp)[0]), problems, circuit)
+
 
 class TestConditionalStatus(unittest.TestCase):
     """From 3.2.0: ka/Status in the broadcast file, conditional on a scan answer at 15, and the

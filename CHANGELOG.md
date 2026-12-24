@@ -10,6 +10,17 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
   4.4.0 is confirmed, in tenths of a kW, from the yield counters of that unit. It takes the name, scale and
   label it has on software 2522. `CollectorPowerRaw` is gone: only a client granted the level
   `NOT_YET_CONFIRMED` could read it. `ErrorBits` (h443) stays a hypothesis.
+- **Heating circuit 4 at the room-unit address `1c` (`1c.w.fs4`, circuit `fs4`), read only**, from the
+  readings of guido4096 ([record](evidence/wtc60-sw1200-third-party-log.md)). On a WTC-60 whose circuit 4 has
+  no room unit, its heating module answers at `1c`, where ebusd finds it by itself, unlike `53`. Eleven
+  messages are available whatever answers: flow setpoint, room setpoint in effect, operating mode, normal,
+  setback and frost protection room temperatures, slope, summer / winter changeover, setpoint reduction with
+  solar yield, version, and the heat demand the circuit sends. The other messages of a room unit are
+  available only where the scan finds no module: none was read at this address, they are those of circuits
+  1 to 3 ([record](evidence/larger-cascades.md)).
+- **Room units (`fs1`, `fs2`, `fs3`): one shared source.** The three files are compiled from the same parts,
+  in `room_inc.tsp`. They hold the same messages as before, in another order. Only the comment of 107 hidden
+  WCM-FB reads of `fs2` changes: it no longer says that the value is that of the unit at `35`.
 
 ## 4.4.0 (2026-12-24)
 

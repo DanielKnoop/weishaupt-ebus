@@ -230,10 +230,10 @@ Log and table of 2026-12-23, recorded the same day. The owner's answer about the
 
 ## Proposals for the owner
 
-1. A file for `1c`, **read only**, with the ten defined values the second log shows there (the table
-   above without the two hypotheses and the register without a value). ebusd finds `1c` by itself; it does not
-   find `53`. Name `1c.w.fs4`: circuit 4 as seen at the room-unit address, whichever device answers, as
-   `f5.w.fs3` already loads for a module that answers at `f5`. The label must not say "room unit". A new
-   circuit concerns the bridge and the integration too, so the name waits for the owner's decision.
+1. Done (2026-12-24, owner's decision): `1c.w.fs4`, circuit `fs4`, **read only**, with the ten defined values
+   the second log shows there (the table above without the two hypotheses and the register without a value)
+   and the heat demand of `17`. The other messages of a room unit are in the file, but available only
+   where the scan finds no module ([larger-cascades.md](larger-cascades.md)). The device is labelled
+   "Heating circuit 4", not "room unit".
 2. Done: fixtures of the rows above and the bench profile `wtc60-1200-three-em`.
 3. Done: the comment of `PowerDemand` byte 1 no longer says that no room unit sends it.

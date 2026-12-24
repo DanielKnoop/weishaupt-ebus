@@ -483,8 +483,8 @@ on 2026-12-22. Short entries; the detail stays where the link points.
   `fc`; the clients' installation reports aim WRSol reads at `15` only. (The WRSol 2.0 registers
   of A 1029 are released since 3.4.0.)
 - **Larger installations** (A 744): the files `53.w.em4` ... `57.w.em8` are released; still open,
-  no file: boiler E (`f3` / `f8`), other automat software in a cascade, room units #4-#8, writes
-  on `em4`-`em8`.
+  no file: boiler E (`f3` / `f8`), other automat software in a cascade, room units #5-#8; writes
+  on `em4`-`em8` and `fs4`. `1c.w.fs4` (2026-12-24, next release): read only, a room unit there not read.
 - **Definition files by device family** (A 460): decided by the owner on 2026-12-23, nothing
   changes. The WCM-FB reads are conditional lines since 4.0.0; the write lines that a WCM-FB
   (`35`, `75`) and a module at `f5` load from the room-unit files stay as they are. Reopen when an
