@@ -1892,6 +1892,31 @@ readings = [
   { message = "InstallerParameters5", master = "ab 62 4b 02 44 02 37", slave = "00 c2 02 15 45 0c 4b c8 0d 19", expect = { firstbyte = 0, boileraddress = 2 } },
 ]
 
+# bc-packed-parameters: InstallerParameters9 was read too (00 41 22), but its condition makes it unavailable here
+[[block]]
+evidence = "bc-packed-parameters"
+date = "2026-12-24"
+circuit = "bc1"
+qq = "31"
+where = "row"
+readings = [
+  { message = "InstallerParameters6", master = "f4 b2 30", slave = "00 32 32 64 62 25 14 28 19 01 3c 1e 50", expect = { firstbyte = 0, pumpcontrolinterval = "4", pumpcontinuous = "off", dhwswitchdiff = "-5" } },
+  { message = "InstallerParameters7", master = "fa b2 3e", slave = "00 17 64 64 03 09 08 0d 21 a1 41 22 a7", expect = { firstbyte = 0, frostprotectiontemp = "5", functionmfa2 = "FeedPump", functionva1 = "HeatingPumpByRoomUnit" } },
+  { message = "InstallerParameters8", master = "f3 32 4b 02 23", slave = "00 c2 01 15 55 00", expect = { firstbyte = 0, pumpcontrolmode = "PlateHeatExchanger", ebussupply = "on", gastype = "naturalGas", fluegasdamper = "on", outsidetempcorrection = 0 } },
+]
+
+[[block]]
+evidence = "bc-packed-parameters"
+date = "2026-12-24"
+circuit = "bc2"
+qq = "31"
+where = "row"
+readings = [
+  { message = "InstallerParameters6", master = "f4 b2 30", slave = "00 32 32 64 62 25 14 28 19 01 3c 1e 50", expect = { firstbyte = 0, pumpcontrolinterval = "4", pumpcontinuous = "off", dhwswitchdiff = "-5" } },
+  { message = "InstallerParameters7", master = "fa b2 3e", slave = "00 17 64 64 03 09 08 0d 21 a1 41 22 a7", expect = { firstbyte = 0, frostprotectiontemp = "5", functionmfa2 = "FeedPump", functionva1 = "HeatingPumpByRoomUnit" } },
+  { message = "InstallerParameters8", master = "f3 32 4b 02 23", slave = "00 c2 02 15 45 00", expect = { firstbyte = 0, pumpcontrolmode = "PlateHeatExchanger", ebussupply = "on", gastype = "naturalGas", fluegasdamper = "on", outsidetempcorrection = 0 } },
+]
+
 # bc-fault-counters: the seven requests as written
 [[block]]
 evidence = "bc-fault-counters"

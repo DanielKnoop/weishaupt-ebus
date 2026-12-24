@@ -116,7 +116,7 @@ telegrams, and calls them historical observations:
 
 | Parameter | Place | Byte | Panel |
 |---|---|---|---|
-| P32 flow switching difference | `0x18` | none given | 2, 5 and 3 K "in historical readings" |
+| P32 flow switching difference | `0x18` | `02`, `05`, `03` (answered 2026-12-24, below) | 2, 5 and 3 K |
 | P34 burner short-cycle lock | `0x19` | `e5` → `e6` | 5 → 6 min |
 | P36 minimum rating | `0x1c` | `54` → `5b` | 33 → 36 % |
 | P37 maximum rating, heating | `0x1e` | `54` → `72` | 33 → 45 % |
@@ -127,9 +127,38 @@ telegrams, and calls them historical observations:
 **What backs each.** All eight places, masks and signs are those of the vendor table `0003362`
 ([catalogue](vendor-tool-window-catalogue.toml), window of board 362), which section 2 already
 confirms on this automat for P31, P41, P51 and P52. P34 and P50 rest on whole answers beside the panel;
-P20, P36, P37, P38 and P53 on the byte that followed the panel. **P32 is the weakest**: the reporter gives
-panel values without bytes; the byte in every answer on record is `02`, inside the table's range of 1 to
+P20, P36, P37, P38 and P53 on the byte that followed the panel. **P32 is the weakest**: asked for the
+byte, the reporter answered on 2026-12-24 ([comment](https://github.com/aghulas/ebusd-configuration/pull/4#issuecomment-8022029770)):
+2 K → `0x02`, 3 K → `0x03`, 5 K → `0x05`, with two whole answers kept for `Fachmann1`
+(`0d 00 23 02 ef 6e 82 54 54 54 43 1e 3c 62` at 2 K, `... 23 03 ef ...` at 3 K, byte 2 of the data
+the only difference) and, for 5 K, 374 consistent readings from 8 to 12 November decoded as an
+unsigned byte, no whole answer kept. The byte equals the panel value, inside the table's range of 1 to
 7 K. The range of P53, −20 to −5 K, is the table's.
+
+## 3c. Byte 2 of `05 07` (`PowerDemand.Ukn2`) on a boiler with a room unit and no manager (2026-12-24)
+
+From [`aghulas/weishaupt-ebus#5`](https://github.com/aghulas/weishaupt-ebus/issues/5#issuecomment-8022561976),
+decoded records of historical ebusd logs, just over 32 days, one WTC 15-A (03.06 / 03.01) with a
+WCM-FB (software 96.34) as the only sender, no cascade manager, direction `30` → `f1`; 138 329
+received `hc1 Set` updates, the old mapping read `03` as stop and `04` as start of the consumer. Nothing
+was sent from here.
+
+- Daily: 96 complete windows of `04` in 32 days (plus one running at the end of the log), three a day
+  of 1 h, 2 h and 2 h, weekends too, the morning window one hour later at weekends; hot-water setpoint
+  55 °C throughout.
+- Weekly: on all four Fridays the setpoint rose to 60 °C at about 22:00 and byte 2 stayed `03` during
+  the charge (310 updates); the first frame back at 40 °C switched to `04`, with 62 °C in the tank and
+  the flame off in the last boiler status before. Each of these four windows held exactly nine `04`
+  updates at 20 s: 179.77, 180.33, 179.82 and 180.29 s, so **3 minutes** here, against 10 minutes on
+  the manager of the other installation.
+- All 28 742 `04` updates fall in these two groups (28 706 scheduled, 36 after the weekly charge); the
+  other 109 587 are `03`; a few gaps in the logs.
+
+Reading: `03` / `04` is circulation request off / on, for the daily program and for the run after the
+legionella charge, also from a room unit without a manager. No circulation pump is fitted there, so
+the request pattern is established, not a relay. Not in the definition yet: the comment on
+`Ukn2` in `wtc_inc.tsp` still says "whether 4 also comes with the daily circulation program is not
+known" (answered: yes) and gives 600 s for the legionella run (3 min here).
 
 ## 4. What the definitions take (4.0.0-rc.3)
 

@@ -84,16 +84,30 @@ agree by chance. On the simulated bus ([record](bc-packed-parameters-simulator-2
 shows 4 for P17 whatever is stored while the damper is set, and without the damper the stored 4 is choice 0,
 hot water release. The field is removed.
 
+## The four requests on both boilers, 2026-12-24
+
+Read-only window through a stock ebusd 26.1 in place of the bridge
+([plan](../docs/ebusd-test-session-2026-12-24/README.md)): 8 messages, no write line, no `--enablehex`, no scan.
+Four rounds, 06:42:03 to 06:43:03, the same bytes in each. One read (`4f 12 47` at `18`, third round) got a NAK and
+was answered in the three others. No restart or fault of a boiler; bridge back with its ten circuits. The bytes
+are from the round-by-round record of the window; ebusd's own log lines of the answers were not kept.
+
+| Message | Request | `08` | `18` | Decoded |
+|---|---|---|---|---|
+| `InstallerParameters6` | `f4 b2 30` | `00 32 32 64 62 25 14 28 19 01 3c 1e 50` | the same | P49 4 s, P40 off, P51 −5 K |
+| `InstallerParameters7` | `fa b2 3e` | `00 17 64 64 03 09 08 0d 21 a1 41 22 a7` | the same | P23 5 °C, P14 feed pump, P15 heating pump by the room unit |
+| `InstallerParameters8` | `f3 32 4b 02 23` | `00 c2 01 15 55 00` | `00 c2 02 15 45 00` | P43 plate heat exchanger, P71 on, natural gas, damper, P20 0 K |
+| `InstallerParameters9` | `4f 12 47` | `00 41 22` | `00 41 22` | not in effect with the damper |
+
+They are the bytes read at these addresses on 2026-11-22. P49 of boiler 2 is back at 4 s after its change of 2026-11-29.
+
 ## Not verified
 
-- **The four requests.** No answer to `f4 b2 30`, `fa b2 3e`, `f3 32 4b 02 23` or `4f 12 47` is on record, so
-  there is no reading of them in `fixtures.toml`. If a boiler did not answer the third, ebusd would log an error at
-  each poll. The first two have the form (twelve bytes of EEPROM) of `InstallerParameters1` to `4`, which both
-  boilers answer; their check byte is computed by the routine that gives those of the known reads.
 - **One value each on a boiler**, but for P49. Other values, the sign of P23 included, are shown by the
   vendor tool on the simulated bus only ([record](bc-packed-parameters-simulator-2026-12-24.md)).
 - **P40 = 1** would make `InstallerParameters3` show P41 128 too high, since it reads the whole byte `0x38`.
-- **`InstallerParameters9` on a boiler**: both boilers here have a damper, so it cannot be read on them.
+- **`InstallerParameters9` in effect on a boiler**: both boilers here have a damper. Its request is answered (above),
+  its values have been compared with a display on none.
 - **Left out:** P34, seen only as off. P10: bits not found. P47: the tool reads three bits (`0x4b`, 0 to 2, at
   most 7), while the manual (83251704, page 48) gives 1 to 12 K; the coding above 7 K is not known.
 
@@ -104,4 +118,5 @@ under a system manager.
 
 ## Date
 
-Readings of 2026-11-22, 2026-11-29 and 2026-12-23; put together on 2026-12-24, nothing read on a boiler for it.
+Readings of 2026-11-22, 2026-11-29 and 2026-12-23; put together on 2026-12-24;
+the four requests read the same day.

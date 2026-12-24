@@ -1,6 +1,7 @@
-# Read-only ebusd window of 2026-12-24, prepared: 8 reads
+# Read-only ebusd window of 2026-12-24: 8 reads
 
-Not run yet. The requests of `InstallerParameters6` to `9` of `bc1` and `bc2`
+Run on 2026-12-24, all answered with the bytes expected: results in
+[bc-packed-parameters.md](../../evidence/bc-packed-parameters.md). What follows is the plan as written before. The requests of `InstallerParameters6` to `9` of `bc1` and `bc2`
 ([bc-packed-parameters.md](../../evidence/bc-packed-parameters.md)) have never been seen answered. ebusd will poll
 `InstallerParameters8` by itself, so its answer is needed before the next release. `InstallerParameters9` is read
 raw here: the condition on the flue gas damper is not in this file.

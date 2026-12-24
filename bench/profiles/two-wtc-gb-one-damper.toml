@@ -2,9 +2,10 @@
 # boiler B with one (P11 = EA). Shows what ebusd makes of the condition of InstallerParameters9:
 # available at 08, not at 18.
 #
-# All composed: no answer of a boiler to these two requests is on record. The bytes are the coding
-# found with the vendor tool on the simulated bus (bc-packed-parameters-simulator-2026-12-24); the
-# identifications are those of the two boilers of two-wtc-gb-manager-two-em.
+# Boiler B answers with the bytes of 18 read on 2026-12-24 (bc-packed-parameters). Those of boiler A are
+# composed from the coding found with the vendor tool on the simulated bus
+# (bc-packed-parameters-simulator-2026-12-24): no boiler without a damper is on record. The identifications
+# are those of the two boilers of two-wtc-gb-manager-two-em.
 
 name = "two-wtc-gb-one-damper"
 equipment = "two WTC-GB (automat 11.04), one without and one with a flue gas damper, no system manager"
@@ -23,7 +24,7 @@ slave = "18"
 ident = "0a 50 57 fa 00 19 13 11 04 05 01"
 [[device.answers]]                            # P43 4, P71 1, natural gas, damper, P20 0 K (the recorded bytes)
 request = "50 00 05 f3 32 4b 02 23"
-answer = "00 c2 01 15 55 00"
+answer = "00 c2 02 15 45 00"
 [[device.answers]]
 request = "50 00 03 4f 12 47"
 answer = "00 41 22"
