@@ -66,6 +66,16 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 ## Open
 
+### WTC-GB: seven installer settings that share a byte (2026-12-24, local, unreleased)
+
+P14, P15, P17, P23, P40, P49 and P51, read only, in two new messages, record
+[bc-packed-parameters.md](../evidence/bc-packed-parameters.md). Fork branch `boiler-packed-parameters`; they need
+`BI0_5` and `BI4_4`, on branch `bit-nibble-types` of `aghulas/ebus-typespec`. Order: library release
+`v0.31.0-weishaupt.5`, the pin in `package.json`, then the branch onto `weishaupt`, which does not
+compile with `.4`. Checked with the local library, bench included. Still to do: one read of each request on a
+WTC-GB (`f4 b2 30`, `fa b2 3e`), and the owner's word on the new labels (nine value names, P23, P49 and the
+two entries).
+
 ### WTC 15-A with automat 03.06: eight more parameters by their owner (2026-12-23, unreleased)
 
 [Pull request 4](https://github.com/aghulas/ebusd-configuration/pull/4) of DanielKnoop, his three commits

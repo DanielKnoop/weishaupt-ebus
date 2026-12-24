@@ -68,6 +68,13 @@ from a bus.
 - **On `hypotheses-4.1` (9 marks).** `35`: 315, 320, 65012. `f5`: 65012. `52`: 320, 384, 1257,
   2661.
 
+**Correction, 2026-12-24: "defined" is too wide for the memory fields of `08`.** They were matched by address,
+so a byte inside a block read counts as defined even when the definition ignores it (`IGN`). On the heating
+engineer tab this hides at least P10, P11, P13 to P17, P20, P23, P40, P43, P47, P49, P51 and P71, and A codes:
+their bytes are read, no field shows them. The number 129 for `08`, and the totals that
+contain it, are therefore upper bounds; the per-field file keeps the marks as generated. Register fields are not
+concerned. Seven of these parameters are defined since: [bc-packed-parameters.md](bc-packed-parameters.md).
+
 ## Read only, and written by the tool
 
 The same marks, split by whether the window can write the field.
