@@ -2,7 +2,7 @@
 
 Read-only observations on one WTC 15-A, identified at 08 with software
 03.06 and hardware 03.01, answering memory reads at f6. The October
-capture was taken around 09:29. The first two December reads were at 11:59:05
+capture was taken around 09:29. The first two December B2 reads were at 11:59:05
 and 11:59:11 respectively (local time). Bus CRCs are omitted.
 Each reply below includes the length (0d) and status (00) before 12 data bytes.
 
@@ -34,6 +34,23 @@ On 2026-12-24 at 12:18, the ebusd cache and Home Assistant both showed
 one more start than at 11:59, and I41 was still 255. This is a check of
 the same two reads through both consumers. The table above contains the
 first four recorded replies used for replay.
+
+## I41 at the byte boundary on 2026-12-24
+
+These two complete replies come from the ebusd cache. The first is an
+earlier reading with I40 at 841 and I41 at 255 h, confirmed for I41 on
+the panel. Only the decoded values survive for the 13:20:45 poll below.
+The second reply shows 863 starts and 0 h after the rollover.
+
+| Date | Request | Reply |
+| --- | --- | --- |
+| 2026-12-24 | 31 f6 50 00 03 68 b3 f0 | 0d 00 03 ff 35 03 03 49 ff 36 0f 00 ff 00 |
+| 2026-12-24 | 31 f6 50 00 03 68 b3 f0 | 0d 00 ff ff 36 03 03 5f 00 0a ff 00 ff 00 |
+
+In the reply after the length byte, bytes 5 and 6 give I40 in big-endian
+order (zero-based, including status at byte 0). Byte 7 gives I41. Here
+`ff` means 255 h. Using `UCH` would lose that reading, so the fixture
+checks that `U1L` preserves it.
 
 ## I43 across the I41 rollover on 2026-12-24
 
