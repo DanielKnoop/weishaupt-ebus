@@ -16,8 +16,8 @@ is implemented. Each proposal names its repository; none changes a definition.
   for WEM. Documented by their manuals, which do not name the WCM-COM.
 - On the eBUS:
   - a master without SYN generator;
-  - its address is "automatic" (documented); seen at **`ff`** on one installation (observed,
-    third party);
+  - its address is "automatic" (documented); seen at **`ff`** on two installations (observed,
+    third party; on the second with its telegrams, 2026-12-24);
   - it reads the same registers as our files;
   - it writes room setpoints to the room unit's **master** address in a 9-byte form (observed,
     third party).

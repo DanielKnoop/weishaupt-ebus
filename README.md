@@ -147,6 +147,11 @@ reviews from their own installations; what they provided is marked as third-part
   automat software 12.00, compared with its status broadcast, which corrected the description of
   the status bit `burnerrunning`
   ([issue 17](https://github.com/aghulas/weishaupt-ebus/issues/17)).
+- [@guido4096](https://github.com/guido4096): the scan answers and two bus logs of a WTC-60
+  (automat software 12.00) with three mixed circuits and a WCM-COM, which became a bench profile;
+  the first answers of a module at `53`; the module that answers at `1c` for a circuit without room
+  unit; and the writes of a WCM-COM with its address
+  ([issue 18](https://github.com/aghulas/weishaupt-ebus/issues/18)).
 
 ## License
 

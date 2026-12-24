@@ -105,12 +105,14 @@ also seen on a bus, and configured at `53` on a third installation).
   the modules (72.03), and only two room units (`75`, `f5`): most likely module #4 answering for the
   room unit it does not have, and `53` answered its flow temperature
   ([wtc60-sw1200-third-party-log.md](wtc60-sw1200-third-party-log.md)). On 2026-12-24 the owner
-  confirmed that circuit 4 has no room unit.
+  confirmed that circuit 4 has no room unit, and a second log shows the version of a module (372) at
+  `1c` and thirteen registers answered there.
 - **No room-unit file is added**, not even at `1c`: the room-unit files differ per unit on the test
   site (`35` and `75` one unit for circuits 1 and 2, `f5` a unit for circuit 3, each with registers
   and programs read on that unit), and no register of a unit at `1c` has been read with its
   answer. A file `1c.w.fs4` would take `f5.w.fs3` as its model (a unit for one module circuit);
-  it needs a scan answer of `1c` and a few reads with their answers first.
+  it needs a scan answer of `1c` and a few reads with their answers first. *2026-12-24:* both are on
+  record for the module at `1c` (above); a read-only file is proposed there.
 - **Solar controller**: one at most, WCM-SOL at `10h` / `F1h`, the same addresses as the system
   manager, "either device" (83272304, p. 7 footnote, p. 40). A larger cascade does not change it.
 

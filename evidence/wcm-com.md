@@ -110,7 +110,7 @@ polling because, in its words, the WCM-COM allows one logged-in user at a time. 
 | On boiler terminal 2 at most two modules (WCM-EM or WCM-COM); more through an external main switch. In context the module supply of the boiler, not the eBUS | documented; the reading "supply" is inferred | home p. 13, expert p. 13 |
 | The Unigate manual: the controllers WCM-FB and WCM-COM cannot be connected to the eBUS, and the vendor's bus interface for its service tool needs a free bus address | documented (2024 edition only) | 83272304 p. 8 |
 | That sentence means "not together with the Unigate": the WCM-COM's own manuals connect it to the eBUS | inferred | the two WCM-COM manuals, p. 8 |
-| Master address **`ff`**, slave `04` by master + 5 | observed (third-party, as the source describes its capture; no telegram with the source byte is published) | wtc-ob-18b-public-repository, section 5 |
+| Master address **`ff`**, slave `04` by master + 5 | observed (third-party, as the source describes its capture; no telegram with the source byte is published); **observed with its telegrams on a second installation on 2026-12-24**: 24 writes from `ff` while its owner changed settings in the WCM-COM | wtc-ob-18b-public-repository, section 5; [wtc60-sw1200-third-party-log.md](wtc60-sw1200-third-party-log.md), "Second log" |
 | Reads with `50 22`, the register and check byte of this project's files (`70 05 00`, `94 1d 0c`, `94 51 00`; read prefixes at `75`: `70 05 00`, `58 08 00`, `09 12 01`, `6c 6d 00`, `08 12 00`) | observed (third-party) | wtc-ob-18b, section 2; third-party-search, section 1 |
 | Writes with `50 23` to the room unit's **master** address (`30`, `70`, `f0`, `17`), 9 data bytes: check byte, register, value, then `5d 01 00 00`; registers `0x0005` and `0x0008` (normal and setback room temperature) | observed (third-party, nine telegrams on two installations, check bytes verified here) | wtc-ob-18b, section 2; third-party-search, section 1 |
 | **Operating-mode writes**: the vendor's app, through the WCM-COM Home, wrote register `0x0112` (`12 01`) of circuit 2 to all seven values 1, 3, 4, 5, 11, 12, 13 (program 1, 2, 3, summer, normal, reduced, standby, back to program 1, about 30 s apart; nine writes with a first standby), each followed by a read at `75` that gave the value written. Target the room unit's master `70`, form `70 50 23 09 <check byte> 12 01 <value lo> 00 5d 01 00 00` (the source's write template `70502309001201` plus the tail of the WCM-COM's writes). The source says all nine check bytes match its routine; it does not publish the nine telegrams | observed (third-party: the source's description of a capture of 2026-10-31, 13:58–14:02; the bytes are not published, see the check below) | esp-ebus `config/wtc60/README.md`, "Selected operating mode"; `wtc60-hc2.json` |
@@ -134,7 +134,9 @@ can be checked:
   with that routine (`60`, `e0`, `d0`, `94`, `c4`, `cc`).
 
 The telegrams the form gives, **computed** with the same routine over the eight bytes after the
-check byte (not captured; for a later comparison with a published capture):
+check byte (not captured; for a later comparison with a published capture). *2026-12-24:* the row of value
+11, sent to `17`, was captured with exactly these bytes
+([wtc60-sw1200-third-party-log.md](wtc60-sw1200-third-party-log.md), "Second log"):
 
 | Value | Mode (value list of `OperatingMode`) | Computed telegram (master part, without source) |
 |---|---|---|

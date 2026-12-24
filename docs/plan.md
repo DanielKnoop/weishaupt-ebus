@@ -476,8 +476,9 @@ on 2026-12-22. Short entries; the detail stays where the link points.
   beside byte 6 settles it. The same read compares h051 (`AutomatSeparatorByte`, `ga12`).
 - **WTC-60 with three circuits** (`aghulas/weishaupt-ebus#18`, guido4096, scan and log of
   2026-12-23, [record](../evidence/wtc60-sw1200-third-party-log.md)): circuit 4 has no wall unit
-  (owner, 2026-12-24). Awaited: the longer log they announced, with the reads of `1c`, then decide
-  on a file for `1c`; i39 beside byte 6; the source address of a WCM-COM write. Credit in the Contributors sections on their yes.
+  (owner, 2026-12-24); the second log shows the module at `1c` (version 372) with ten values we define, and the
+  WCM-COM at `ff`. Proposed: `1c.w.fs4`, read only; the name is the owner's decision. Awaited: i39
+  beside byte 6. Credited in the Contributors sections, on their yes.
 - **WRSol** (A 782): a WRSol 2.1 set to address 6 ... 16 with its scan answer, and the WRSol 2.40 at
   `fc`; the clients' installation reports aim WRSol reads at `15` only. (The WRSol 2.0 registers
   of A 1029 are released since 3.4.0.)

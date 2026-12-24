@@ -45,7 +45,7 @@ answer where the log has it:
 `0a 50 57 03 00 08 40 72 03 ff ff` (a module, 72.03) and `0a 50 57 02 00 08 80 27 26 ff ff` (a room
 unit, 27.26). The module of circuit 2 and its room unit both speak as master `70`.
 
-### `1c` is not a room unit: circuit 4 has none (owner's word); module #4 answers there (inferred)
+### `1c` is not a room unit: circuit 4 has none (owner's word); module #4 answers there
 
 The address `1c` was taken for a fourth room unit (`17` + 5,
 [larger-cascades.md](larger-cascades.md), section 3). Its identification is that of the modules,
@@ -59,8 +59,8 @@ The address `1c` was taken for a fourth room unit (`17` + 5,
   room unit (83277504, pp. 10, 13, 33, 40).
 
 The owner confirmed on 2026-12-24 that circuit 4 has no room unit. So module #4 answers at `1c`
-itself, for the registers a room unit would hold: that part stays inferred, from the identification
-and from the lack of any other device on the circuit. It answered two of them:
+itself, for the registers a room unit would hold. The second log confirms it by the version register
+("Second log" below). In the first log it answered two of them:
 
 | Time | Request to `1c` | Answer data | Reading |
 |---|---|---|---|
@@ -161,24 +161,79 @@ Hot water (byte 7) was at 57 to 56 °C above its setpoint of 50, so the burner r
   does on the test site ([open-findings-batch.md](open-findings-batch.md)).
 - No `50 23` telegram: the log has no write of the WCM-COM.
 
+### Second log (2026-12-24, 11:06:17 to 11:15): circuit 4 changed from the WCM-COM
+
+Given by the owner on the same issue on 2026-12-24 (10:19 UTC). While the log ran, the owner changed three settings
+of circuit 4 in the WCM-COM: normal room temperature 25 → 24 → 25, reduced 19 → 20 → 19, slope of the
+heating curve 5 → 5.5 → 5. Burner off throughout.
+
+**The WCM-COM sends from `ff`**, the address the owner's adapter uses too. The adapter marks its own
+requests in the log; the 24 writes carry no such mark and follow the changes made in the WCM-COM.
+Each change sends the whole page to the master `17`, in the form `50 23` with nine data bytes that
+[wcm-com.md](wcm-com.md) describes. The three pages, check byte first:
+
+| Register | 11:06:38 | 11:07:10 | 11:07:20 | Meaning |
+|---|---|---|---|---|
+| `12 01` | `54 12 01 0b 00 5d 01 00 00` | the same | the same | operating mode 11, heating program 1 |
+| `05 00` | `14 05 00 f0 00 5d 01 00 00` | `c4 05 00 fa 00 5d 01 00 00` | as 11:07:10 | normal 24.0, 25.0 |
+| `08 00` | `54 08 00 c8 00 5d 01 00 00` | `cc 08 00 be 00 5d 01 00 00` | as 11:07:10 | reduced 20.0, 19.0 |
+| `0e 01` | `b4 0e 01 32 00 5d 01 00 00` | `dc 0e 01 37 00 5d 01 00 00` | as 11:06:38 | slope 5.0, 5.5, 5.0 |
+| `14 0a` | `c0 14 0a 64 00 5d 01 00 00` | the same | the same | frost protection 10.0 |
+| `16 01` | `34 16 01 c8 00 5d 01 00 00` | the same | the same | summer / winter changeover 20.0 |
+| `81 00` | `6c 81 00 00 00 5d 01 00 00` | the same | the same | solar setpoint reduction 0; sent twice, not acknowledged |
+
+The first captured telegram of the mode is the one [wcm-com.md](wcm-com.md) had computed.
+
+**What `1c` answers** (request `ff 1c 50 22 03 …`): thirteen registers, every one already defined for
+a room unit or a module, with the same check bytes.
+
+| Request ID | Answer data | Message of our files | Value |
+|---|---|---|---|
+| `45 99 01` | `74 01` | `VersionMajor` | **372, a module** (`51`, `52` and `53` answer the same; the room units `75` and `f5` `47 01`, 327) |
+| `70 05 00` | `f0 00`, then `fa 00` | `RoomNormalTemp` | 24.0, then 25.0: as set in the WCM-COM |
+| `58 08 00` | `c8 00`, then `be 00` | `RoomSetbackTemp` | 20.0, then 19.0: as set |
+| `cd 0e 01` | `32 00`, `37 00`, `32 00` | `GradientCurve` | 5.0, 5.5, 5.0: as set |
+| `08 12 00` | `f0 00`, then `fa 00` | `RoomSetpointTemp` | 24.0, then 25.0: follows the normal temperature |
+| `2c 04 00` | `4a 01`, `3c 01`, `52 01`, `4a 01` | `SupplyHCSetTemp` | 33.0; 31.6 at normal 24; 33.8 at slope 5.5; 33.0 restored |
+| `09 12 01` | `0b 00` | `OperatingMode` | heating program 1 |
+| `96 14 0a` | `64 00` | `RoomFrostProtectionTemp` | 10.0 |
+| `25 16 01` | `c8 00` | `SummerWinterChangeOverTemp` | 20.0 |
+| `ac 81 00` | `00 00` | `SolarSetpointReduction` | 0.0 |
+| `1c 68 00` | `08 00` | `DHWCircuit` (hypothesis) | bit `40` clear: not a hot-water circuit |
+| `45 72 09` | `00 80` | `SwitchOnAdvance` | no value |
+| `be 19 0a` | `00 80` | `DHWSetpointEnable` (hypothesis) | no value |
+
+So `1c` is the module of circuit 4, by its identification (raw this time:
+`0a 50 57 03 00 08 00 72 03 ff ff`) and its version. The three settings were compared with what the owner set in
+the WCM-COM; the flow setpoint moves the right way with each of them. At `53` the log has only the flow
+temperature (`90 0f 00`), the version, and `f0 80 00`, answered `00 80`: whether `53` holds the same
+settings is not in it.
+
+`17` still sends only its heat demand to `f1`: `bb ff 70 02 00 80 ff ff ff`, 39.0 °C, `5a` (37.6) and `7d` (39.8) once each. The
+three are 6.0 K above the flow setpoints of the table (33.0, 31.6, 33.8).
+
+Byte 6 of the status broadcast, burner off, falls from `60` (48.0) to `4a` (37.0) with the flow (byte 5, `5e` to
+`48`), 0 to 1 K above it. i39 is not in the log.
+
 ## Date
 
 Log and table of 2026-12-23, recorded the same day. The owner's answer about the equipment:
-2026-12-24, recorded the same day.
+2026-12-24, recorded the same day, as the second log.
 
 ## Not verified
 
-- That it is module #4 itself that answers at `1c`: inferred (no room unit there: owner's word). Whether the module answers the other room-unit registers
-  there (operating mode, room temperatures, programs) is not in the log.
-- The raw identification of `1c`, `53`, `75`, `f5` and `0c` (table only).
+- Whether the module answers other room-unit registers at `1c` (programs, holiday), and whether `53` holds the
+  same settings.
+- The raw identification of `0c` (table only); the others are in the second log.
 - That the separator sensor is wired to the boiler (B11), and that byte 6 is this sensor.
-- The source address of the WCM-COM's writes and their acknowledgement.
-- No value was compared with a display.
+- No value was compared with a display, except the three settings of circuit 4 set in the WCM-COM.
 
 ## Proposals for the owner
 
-1. No file for `1c` yet (rule 3: two registers answered). With the longer log the owner announced on
-   2026-12-24, if it holds the other registers, a file
-   `1c.w.fs4` could hold what the module answers there; its circuit name should not say "room unit".
+1. A file for `1c`, **read only**, with the ten defined values the second log shows there (the table
+   above without the two hypotheses and the register without a value). ebusd finds `1c` by itself; it does not
+   find `53`. Name `1c.w.fs4`: circuit 4 as seen at the room-unit address, whichever device answers, as
+   `f5.w.fs3` already loads for a module that answers at `f5`. The label must not say "room unit". A new
+   circuit concerns the bridge and the integration too, so the name waits for the owner's decision.
 2. Done: fixtures of the rows above and the bench profile `wtc60-1200-three-em`.
 3. Done: the comment of `PowerDemand` byte 1 no longer says that no room unit sends it.
