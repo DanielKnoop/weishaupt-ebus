@@ -490,7 +490,7 @@
           "type": "array", "minItems": 2, "items": { "type": "integer", "minimum": 0, "maximum": 65535 }
         },
         "memory": {
-          "description": "From 4.0.0: a range of a boiler automat's memory, read with 50 00 in one telegram; mask when the claim is about bits of a single byte.",
+          "description": "From 4.0.0: a range of a boiler automat's memory, read with 50 00 in one telegram, or of the solar controller's RAM, read with 09 00; mask when the claim is about bits of a single byte.",
           "type": "object",
           "required": ["area", "address", "length"],
           "additionalProperties": false,

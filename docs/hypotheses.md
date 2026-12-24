@@ -34,6 +34,8 @@ A hypothesis is a message that
   for with the range), or from 4.1.0 **several registers in one grouped `50 22` read** (record
   key `registers`, in request order, the first being `register`; the check recomputes the check
   byte, a CRC-8 with polynomial 0x5C over the addresses, and compares the registers);
+  From the release after 4.3.0 also **one range of the solar controller WRSol's RAM** with `09 00`
+  (record key `memory`, area `ram`);
 - needs **no prior write**: never the history selector 2970 nor the entries 2971–2979 it
   selects (room unit, system manager, WRSol), nor the WRSol's daily and monthly yields 1620 and
   1640, which the tool reads only after writing a selector (`scripts/hypotheses.py`,
@@ -48,7 +50,9 @@ A hypothesis is a message that
   `weishaupt` directly, without a level;
 - **decodes**: the record cites an answer of a device or of the simulator to that request (a
   bus read of this project, the simulator's log), so that a hypothesis that cannot decode does
-  not ship hidden. The check asks for a source of kind `bus-read` or `simulator`.
+  not ship hidden. The check asks for a source of kind `bus-read` or `simulator`, or for a
+  `report` whose owner gives the bytes their device answered to that very request (source key
+  `answer`; owner, 2026-12-24): a hypothesis on a device this project does not have.
 
   **Exception, memory items of an automat no one has read** (owner, 2026-12-20, "B, en
   expérimental"): a memory record (`50 00`) may stand without an answer when the automat file it
@@ -114,7 +118,7 @@ One `[[hypothesis]]` per hypothesis in `hypotheses/records.toml`:
 | `circuits`, `message` | the ebusd message on `weishaupt` |
 | `register` | the register it reads |
 | `claim` | what is assumed, in one sentence |
-| `sources` | `[{kind, ref, note}]`: `kind` one of the sources above, `ref` a file of this repository, `note` what it says; at least one of `vendor-tool`, `simulator`, `vendor-memory-map` |
+| `sources` | `[{kind, ref, note}]` (and `answer`, the bytes, on a `report`): `kind` one of the sources above, `ref` a file of this repository, `note` what it says; at least one of `vendor-tool`, `simulator`, `vendor-memory-map` |
 | `expect` | `range = [min, max]` with `unit`, or `values = {raw = meaning}`; `read_here`: what this project's installation answered, if it was read |
 | `compare` | `what`: the value on the panel to compare with; `level`, `menu`, `code` (the parameter number of the manual or the tool's form) where known |
 | `targets` | `devices` (equipment, never a site), `software` (`["any"]` when not known), `note`: which installation settles it |

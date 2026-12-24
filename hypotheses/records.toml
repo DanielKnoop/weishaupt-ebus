@@ -3805,3 +3805,38 @@ expect = { values = { 0 = "Off", 1 = "On" }, read_here = "0 on 51; 0 on 52" }
 compare = { what = "whether the circulation pump wired to the module runs at the same moment", level = "display", menu = "room unit, info" }
 targets = { devices = ["WCM-EM heating module behind a WCM-FS room unit"], software = ["any"], note = "a module with a circulation pump settles it, read inside the circulation program" }
 note = "Both answers are 0, burners off: they show that the module holds the register, not what a value means."
+
+# --- batch 8 (2026-12-24): two RAM words of the WRSol 2.40 (09 00), proposed by DanielKnoop
+# (aghulas/ebusd-configuration#5), who read both as zero.
+
+[[hypothesis]]
+id = "h442"
+status = "open"
+batch = 8
+circuits = ["wrsol"]
+message = "CollectorPowerRaw"
+memory = { area = "ram", address = 0xf536, length = 2 }
+claim = "RAM word 0xf536 of the WRSol 2.40 holds the collector power, its unit open."
+sources = [
+  { kind = "vendor-memory-map", ref = "evidence/sol-identification.md", note = "RAM map for internal version 2.40: 0xf536 SolarLeistung1, in kW" },
+  { kind = "report", ref = "evidence/sol-identification.md", answer = "00 00", note = "DanielKnoop's WRSol 2.40 (software 2422) at fc, 2026-12-24: read zero, nothing to compare" },
+]
+expect = { range = [0, 65535], unit = "", read_here = "not read here (no WRSol on this bus)" }
+compare = { what = "the collector power on the display at the same moment", level = "display" }
+targets = { devices = ["WRSol solar controller, internal version 2.40"], software = ["2422"], note = "a read while the collector delivers settles the unit" }
+
+[[hypothesis]]
+id = "h443"
+status = "open"
+batch = 8
+circuits = ["wrsol"]
+message = "ErrorBits"
+memory = { area = "ram", address = 0xf430, length = 2 }
+claim = "RAM word 0xf430 of the WRSol 2.40 holds one bit for each fault present."
+sources = [
+  { kind = "vendor-memory-map", ref = "evidence/sol-identification.md", note = "RAM map for internal version 2.40: 0xf430 ErrorBits" },
+  { kind = "report", ref = "evidence/sol-identification.md", answer = "00 00", note = "DanielKnoop's WRSol 2.40 (software 2422) at fc, 2026-12-24: read zero, nothing to compare" },
+]
+expect = { range = [0, 65535], unit = "", read_here = "not read here (no WRSol on this bus)" }
+compare = { what = "the fault shown on the display, and none when the word is 0", level = "display" }
+targets = { devices = ["WRSol solar controller, internal version 2.40"], software = ["2422"], note = "a read while the controller shows a fault settles a bit" }

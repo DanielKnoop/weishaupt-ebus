@@ -175,6 +175,17 @@ class TestHypotheses(unittest.TestCase):
         self.assertEqual(hy.memory_of({"ids": {"r": "5000d40601d2d8"}}), {(2, a) for a in range(0x1d8, 0x1e6)})
         self.assertIsNone(hy.memory_of({"ids": {"r": "5022091201"}}))
 
+    def test_memory_of_reads_the_solar_controller_ram(self):
+        self.assertEqual(hy.memory_of({"ids": {"r": "090036f502"}}), {(1, 0xf536), (1, 0xf537)})
+
+    def test_a_report_counts_as_an_answer_only_with_its_bytes(self):
+        def problems(answer):
+            source = f'{{ kind = "report", ref = "evidence/sol-identification.md", note = "read zero"{answer} }},'
+            return hy.record_problems(__import__("tomllib").loads(record(answer=source))["hypothesis"][0])
+        self.assertProblem(problems(""), "no answer on record")
+        self.assertProblem(problems(', answer = "zero"'), "sources[2].answer")
+        self.assertEqual(problems(', answer = "00 00"'), [])
+
     # --- decodes: an answer on record, or unread for a memory item (owner, 2026-12-20) ---------
 
     EST_CSV = "r,ka,,Params,parameters,,15,5000,c6b202,value,,UCH,,,,\n"

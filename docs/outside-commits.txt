@@ -8,3 +8,4 @@
 98004fac78aea9f0f6f507c682a748dc4373d72c  # aghulas/ebusd-configuration#4, WTC 15-A SW0306 parameters, message translated to English, reviewed 2026-12-24
 6837782f455eb989fcd60797c351412eef55219e  # aghulas/ebusd-configuration#6, WCM-FB room sensor correction, reviewed 2026-12-24
 d957e0671c8d73764a2f160963d6a7ef824ec5ce  # aghulas/weishaupt-ebus#19, evidence and fixture for ebusd-configuration#6, reviewed 2026-12-24
+d02f4deec532d3c8c65165bd81ddabce735ae1f1  # aghulas/ebusd-configuration#5, WRSol SW2422 raw power and error bits, reviewed 2026-12-24

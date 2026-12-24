@@ -588,6 +588,14 @@ address or software. Checked on the fork branch `wrsol-240` (2026-12-18):
 measures on a given hydraulic variant; whether a WRSol 2.40 sends anything as master `f7` (the
 bench assumes it is found by another master's identification requests).
 
+**Collector power and error bits (2026-12-24).** DanielKnoop read two more addresses of the vendor
+map on a WRSol 2.40 (software 2422) at `fc` ([pull request](https://github.com/aghulas/ebusd-configuration/pull/5)):
+`09 00 36 f5 02` (SolarLeistung1) and `09 00 30 f4 02` (ErrorBits), both answered zero (`00 00`).
+A zero shows that the unit answers the request, not what a value means: the unit of the power is
+open (vendor kW, kneschi2's file ×10, the WRSol 2.0 tenths of a kW) and no fault was seen. They are
+the hypotheses h442 and h443 (`CollectorPowerRaw`, `ErrorBits`), at the level `NOT_YET_CONFIRMED`.
+Settled by: the raw word beside a non-zero power on the display; the error word beside a fault shown.
+
 **What would make it a read.** One unit with software 2422: the raw answer of each of the seven
 addresses (`ebusctl hex fc09000384f402` for `0xf484`, and so on) next to the display, and the
 hydraulic variant number (asked on `aghulas/weishaupt-ebus#13`; a comment on

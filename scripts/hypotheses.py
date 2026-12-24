@@ -18,7 +18,7 @@ uses this module:
 
   - on every run, the records are checked (keys, status, sources that exist in this
     repository, at least one primary source, and an answer on record: a source of kind bus-read
-    or simulator, or for a memory record of an automat never read, `unread`, the established
+    or simulator, or a report that gives the bytes (`answer`), or for a memory record of an automat never read, `unread`, the established
     `50 00` read of the same file that shows the automat answers that service, or for a grouped
     `50 22` record (`registers`, from 4.1.0), `unread` naming the proven single reads of each of
     its registers, which also stands in for the primary source);
@@ -141,11 +141,16 @@ def record_problems(h):
     if not isinstance(sources, list) or not sources:
         bad.append("sources: a list of {kind, ref, note}")
         sources = []
-    kinds = set()
+    kinds, answered = set(), False
     for i, s in enumerate(sources, 1):
         if not isinstance(s, dict) or s.get("kind") not in PRIMARY + SUPPORT or not s.get("ref") or not s.get("note"):
             bad.append(f"sources[{i}]: {{kind = {' | '.join(PRIMARY + SUPPORT)}, ref, note}}"); continue
         kinds.add(s["kind"])
+        if "answer" in s:
+            if s["kind"] != "report" or not re.fullmatch(r"[0-9a-f]{2}( [0-9a-f]{2})*", str(s["answer"])):
+                bad.append(f"sources[{i}].answer: the slave bytes (\"00 00\"), on a source of kind report")
+            else:
+                answered = True
         ref = s["ref"].split("#", 1)[0]
         if os.path.isabs(ref) or ".." in ref.split("/") or not os.path.exists(os.path.join(ROOT, ref)):
             bad.append(f"sources[{i}]: {ref} is not a file of this repository")
@@ -175,10 +180,11 @@ def record_problems(h):
             bad.append("unread: {established = <message of the same file read with 50 00>, evidence, note}")
         elif not os.path.exists(os.path.join(ROOT, "evidence", unread["evidence"] + ".md")):
             bad.append(f"unread.evidence: evidence/{unread['evidence']}.md does not exist")
-        if kinds & {"bus-read", "simulator"}:
+        if answered or kinds & {"bus-read", "simulator"}:
             bad.append("unread: the record cites an answer, so it is read: drop unread")
-    elif sources and not kinds & {"bus-read", "simulator"}:
-        bad.append("sources: no answer on record (a bus-read or simulator source), and no unread")
+    elif sources and not answered and not kinds & {"bus-read", "simulator"}:
+        bad.append("sources: no answer on record (a bus-read or simulator source, or a report with its answer), "
+                   "and no unread")
     expect = h.get("expect")
     if not isinstance(expect, dict) or not ({"range", "values"} & set(expect)):
         bad.append("expect: a table with range = [min, max] (and unit) or values = {raw = meaning}")
@@ -232,8 +238,12 @@ def memory_of(msg):
     """The (area code, address) of every byte a memory read (50 00) of the CSV asks for, or None.
     Its ID is a check byte followed by items "code, address": the code's high nibble is the
     number of bytes minus one, its low nibble the area; code 0x06 sets the high byte of the
-    addresses that follow (src/wolf/wtc_inc.tsp, model memr)."""
+    addresses that follow (src/wolf/wtc_inc.tsp, model memr). Also a RAM read of the solar
+    controller WRSol (09 00, data <address low> <address high> <length>)."""
     rid = msg.get("ids", {}).get("r", "").lower()
+    if rid.startswith("0900") and len(rid) == 10:
+        lo, hi, n = bytes.fromhex(rid[4:])
+        return {(AREAS["ram"], (hi << 8) + lo + i) for i in range(n)}
     if not rid.startswith("5000") or len(rid) < 10 or len(rid) % 2:
         return None
     data = bytes.fromhex(rid[6:])
@@ -328,7 +338,7 @@ def check_entries(side, msgs, resolved):
             if "memory" in h:
                 got = memory_of(m)
                 if got is None:
-                    bad.append(f"{key}: hypothesis {hid} reads memory, the message is no memory read (50 00)")
+                    bad.append(f"{key}: hypothesis {hid} reads memory, the message is no memory read (50 00, 09 00)")
                 elif not memory_problems(h["memory"]) and got != memory_bytes(h["memory"]):
                     bad.append(f"{key}: reads other memory bytes than hypothesis {hid} names")
                 continue
