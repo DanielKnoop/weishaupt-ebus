@@ -134,10 +134,8 @@ def lot_messages(tree):
     """{circuit/name: message} of the release's CSV tree (scripts/metadata.py read_tree), the lot
     folder of an archive (kromschroeder/) or of a compiled tree (wolf/)."""
     lot = "kromschroeder" if os.path.isdir(os.path.join(tree, "kromschroeder")) else "wolf"
-    os.environ["LOT_DIR"] = lot
-    import metadata as md  # noqa: E402  (LOT_DIR is read on import)
-    md.LOT = lot
-    msgs, _, _ = md.read_tree(tree)
+    import metadata as md  # noqa: E402
+    msgs, _, _ = md.read_tree(tree, lot)
     return msgs
 
 

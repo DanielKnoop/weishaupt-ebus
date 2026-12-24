@@ -146,9 +146,9 @@ def own_files(tree):
     return _own_files(tree, OWN)
 
 
-def read_tree(tree):
+def read_tree(tree, lot=None):
     """Messages of the lot files: {key: message}, key = <circuit>/<name>, in file order."""
-    return _read_tree(tree, lot=LOT, lot_broadcast=LOT_BROADCAST, own=OWN, marker=MARKER)
+    return _read_tree(tree, lot=lot or LOT, lot_broadcast=LOT_BROADCAST, own=OWN, marker=MARKER)
 
 
 def label_langs(side):
