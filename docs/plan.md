@@ -70,10 +70,10 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 [Pull request 4](https://github.com/aghulas/ebusd-configuration/pull/4) of DanielKnoop, his three commits
 landed under his name with the messages translated (`docs/outside-commits.txt`), record
-[wtc15a-sw0306-third-party-reads.md](../evidence/wtc15a-sw0306-third-party-reads.md), section 3b. For the
-owner: the places of P41, P51 and P52 in the two messages move (names do not), against the frozen
-structure; accepted as an exception, or left for a 5.0.0; and the label "Hot water and outside
-sensor". To ask the reporter: the bytes behind P32.
+[wtc15a-sw0306-third-party-reads.md](../evidence/wtc15a-sw0306-third-party-reads.md), section 3b. The
+places of P41, P51 and P52 in the two messages move (names do not): accepted by the owner on
+2026-12-24 as an exception to the frozen structure, with the label "Hot water and outside sensor".
+To ask the reporter: the bytes behind P32.
 
 ### WTC 15-A with automat 12.00: first reads of the `ga12` hypotheses (2026-12-23, unreleased)
 
@@ -510,6 +510,7 @@ evening; reopen it only if that log turns up).
   and is decoded by the real `ebusd` binary (`--inject=stop`).
 - **Versions.** Up to 0.6.0, breaking changes bumped the second number. Names, types and the
   metadata structure are frozen since 0.6.0: a breaking change now needs a new first number.
+  One exception (owner, 2026-12-24): fields added inside two messages of `ga306`, which move later fields.
   Renames carry `renamed_from` in metadata.
 - **Notice table.** The table "What can be written" of `docs/release-readme.md` is the output of
   `scripts/settings-table.py` on the release's metadata, pasted between its two markers: run it
