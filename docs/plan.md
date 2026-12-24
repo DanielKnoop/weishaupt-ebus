@@ -70,9 +70,11 @@ work on them waits for the maintainer (`out/contacts/john30.md`, not versioned).
 
 `fs1/RoomSensorCorrection` is public; its scale rests on the vendor tool's list
 ([wcm-fb-sw9634-2026-12-23.md](../evidence/wcm-fb-sw9634-2026-12-23.md)). Open: whether a WCM-FS uses the
-register (one step on its display, one read). `wrsol/CollectorPowerRaw` (h442) and `ErrorBits`
-(h443) are hypotheses on software 2422 ([sol-identification.md](../evidence/sol-identification.md)). Open: a
-raw word beside a non-zero power on the display, and an error word beside a fault shown. Owner's
+register (one step on its display, one read). `wrsol/ErrorBits` (h443) is a
+hypothesis on software 2422 ([sol-identification.md](../evidence/sol-identification.md)); open: an error word
+beside a fault shown. The collector power (h442) was confirmed the same day from its owner's yield counters:
+`CollectorPowerRaw` is `CollectorPower` after 4.4.0 (at the next release, the integration's tests that
+name it change). Open there: a few raw values above 65500, and a display reading. Owner's
 ruling, same day: a contributor's reported answer counts as the answer on record when it gives the
 bytes ([hypotheses.md](hypotheses.md)).
 

@@ -3811,7 +3811,7 @@ note = "Both answers are 0, burners off: they show that the module holds the reg
 
 [[hypothesis]]
 id = "h442"
-status = "open"
+status = "confirmed"
 batch = 8
 circuits = ["wrsol"]
 message = "CollectorPowerRaw"
@@ -3824,6 +3824,7 @@ sources = [
 expect = { range = [0, 65535], unit = "", read_here = "not read here (no WRSol on this bus)" }
 compare = { what = "the collector power on the display at the same moment", level = "display" }
 targets = { devices = ["WRSol solar controller, internal version 2.40"], software = ["2422"], note = "a read while the collector delivers settles the unit" }
+outcome = { date = "2026-12-24", evidence = "sol-identification", by = "DanielKnoop", summary = "tenths of a kW: the power added up over two periods of their logs gives 29.9 and 27.2 kWh, both yield counters rose by 29 and 26 kWh; no display reading, the comparison taken as sufficient by the owner; now CollectorPower, as on software 2522" }
 
 [[hypothesis]]
 id = "h443"
@@ -3835,7 +3836,7 @@ memory = { area = "ram", address = 0xf430, length = 2 }
 claim = "RAM word 0xf430 of the WRSol 2.40 holds one bit for each fault present."
 sources = [
   { kind = "vendor-memory-map", ref = "evidence/sol-identification.md", note = "RAM map for internal version 2.40: 0xf430 ErrorBits" },
-  { kind = "report", ref = "evidence/sol-identification.md", answer = "00 00", note = "DanielKnoop's WRSol 2.40 (software 2422) at fc, 2026-12-24: read zero, nothing to compare" },
+  { kind = "report", ref = "evidence/sol-identification.md", answer = "00 00", note = "DanielKnoop's WRSol 2.40 (software 2422) at fc, 2026-12-24: read zero, nothing to compare; 9,552 readings from 22 November to 24 December, all zero" },
 ]
 expect = { range = [0, 65535], unit = "", read_here = "not read here (no WRSol on this bus)" }
 compare = { what = "the fault shown on the display, and none when the word is 0", level = "display" }

@@ -416,7 +416,8 @@ the pump running in sun, each answer beside the value the controller showed:
 **Software 2422.** `tem/fc..wrsol.SW2422` gets `CollectorPumpAverageSpeed` at `0xf532` (the
 vendor's address, the scale on which the vendor's map and the reads above agree), not read on a
 2.40. Not `CollectorPower`: the vendor's map gives kW, the 2.0 reads tenths, and no 2.40 has been
-read, so the scale on 2.40 is open.
+read, so the scale on 2.40 is open. (Settled on 2026-12-24: tenths of a kW there too, section
+"Collector power of software 2422" below.)
 
 ### Vendor RAM map (chapter 11 of "Implementierte eBUS-Befehle der Weishaupt-Geräte")
 
@@ -593,8 +594,39 @@ map on a WRSol 2.40 (software 2422) at `fc` ([pull request](https://github.com/a
 `09 00 36 f5 02` (SolarLeistung1) and `09 00 30 f4 02` (ErrorBits), both answered zero (`00 00`).
 A zero shows that the unit answers the request, not what a value means: the unit of the power is
 open (vendor kW, kneschi2's file ×10, the WRSol 2.0 tenths of a kW) and no fault was seen. They are
-the hypotheses h442 and h443 (`CollectorPowerRaw`, `ErrorBits`), at the level `NOT_YET_CONFIRMED`.
-Settled by: the raw word beside a non-zero power on the display; the error word beside a fault shown.
+the hypotheses h442 and h443 (`CollectorPowerRaw`, `ErrorBits`), at the level `NOT_YET_CONFIRMED`,
+in 4.4.0. The power was settled the same day (next paragraph); the error word needs a fault shown.
+
+**Collector power of software 2422: tenths of a kW (2026-12-24).** The same owner compared the
+power with the yield counters in the logs of their ebusd
+([comment](https://github.com/aghulas/ebusd-configuration/pull/5#issuecomment-8029073134),
+10:02 UTC; third-party data, decoded values, no raw telegram). Their file reads `36 f5 02` as an
+unsigned word without a scale. They added the power up over time (trapezoidal rule), leaving out gaps
+of more than 10 minutes and pairs with a value above 100, and set the energy beside the increase of
+the partial yield (Gewinn1) and of the total yield:
+
+| Period (2026) | Readings | Energy at 1 kW per count | At 0.1 kW per count | Increase of each counter |
+|---|---|---|---|---|
+| October to November, analysed on 15 November | 24,031 | 299.28 kWh | 29.93 kWh | 29 kWh |
+| 22 November to 24 December | 47,425 | 271.46 kWh | 27.15 kWh | 26 kWh |
+| the same, without the values of 55 | not given | not given | 26.20 kWh | 26 kWh |
+
+- **The scale is ÷ 10, in kW.** Two periods agree with the counters, which count whole kWh, within
+  about 1 kWh; 1 kW per count is ten times too much. It is the scale of the WRSol 2.0, read beside
+  its display ("Average pump speed and collector power" above), and agrees with
+  kneschi2's file (×10 on the same word). The vendor's map ("kW") is wrong by ten here as it is on the 2.0.
+- **What it rests on.** No display was read beside the word. The unit of the counters on a 2422 is
+  that of the manual (83054401: partial yield in kWh). The owner of this project took the
+  comparison as sufficient on 2026-12-24.
+- **Not explained.** In the second period, 1,839 values were not zero: 1,814 from 1 to 24 (0.1 to
+  2.4 kW), fifteen of exactly 55, and ten from 65508 to 65534; the first period had ten above 100, 65524
+  among them. The pump stood still within 60 s of all 25 of the second period. They may be a signed
+  word a little below zero, or bad samples: the word stays unsigned, as on the 2.0, and such a
+  sample would read about 6550 kW.
+- **Definition.** `CollectorPowerRaw` becomes `CollectorPower` (UIN ÷ 10, kW), public, the message of
+  `15..wrsol.SW2522` at its own address. No fixture: the fixtures check reads one file per
+  circuit, the 2522 one for `wrsol`.
+- **`ErrorBits`**: 9,552 readings from 22 November to 24 December, all zero. Still h443.
 
 **What would make it a read.** One unit with software 2422: the raw answer of each of the seven
 addresses (`ebusctl hex fc09000384f402` for `0xf484`, and so on) next to the display, and the

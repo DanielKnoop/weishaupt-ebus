@@ -202,6 +202,11 @@ The record quotes both. Limits: this never confirms the state of a real valve, p
 device takes a write, nor an address: the device itself must have answered the register at the address of
 the message.
 
+**Scale from a counter of the same device** (owner, 2026-12-24, h442). Without a panel reading, the
+scale of a power is confirmed when the power, added up over time, gives the increase of the device's own
+energy counters in at least two periods, and the other candidate scales are far off. The record gives the
+method, the figures and what stays unexplained.
+
 **Refuted** (the panel shows another value, or the device answers in a way the claim excludes):
 the record gets `status = "refuted"` and an `outcome` that names the evidence record of the
 reading; the message, its entry, template and translations leave `weishaupt` in the next

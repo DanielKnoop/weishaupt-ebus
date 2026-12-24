@@ -5,6 +5,12 @@ Release history of the Weishaupt / Kromschröder ebusd definitions published fro
 
 ## Unreleased
 
+- **Solar controller WRSol 2.40 (`wrsol` at `fc`, software 2422): `CollectorPower` in kW, read only**, found
+  by DanielKnoop ([record](evidence/sol-identification.md)): the hypothesis `CollectorPowerRaw` (h442) of
+  4.4.0 is confirmed, in tenths of a kW, from the yield counters of that unit. It takes the name, scale and
+  label it has on software 2522. `CollectorPowerRaw` is gone: only a client granted the level
+  `NOT_YET_CONFIRMED` could read it. `ErrorBits` (h443) stays a hypothesis.
+
 ## 4.4.0 (2026-12-24)
 
 4.4.0: nothing is renamed or removed; every read and write that worked with 4.3.0 still works, and no
