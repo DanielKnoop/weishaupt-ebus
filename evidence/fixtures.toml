@@ -2982,6 +2982,7 @@ where = "row"
 readings = [
   { message = "TotalBurnerHours", master = "20 b2 e4", slave = "00 09 00 d3 0a 00 09 00 1c a8 02 81 64", expect = { firstbyte = 0, value = 25729 } },
   { message = "TotalBurnerStarts", master = "34 b2 f0", slave = "00 b2 03 04 ff ff ff ff ff ff ff ff ff", expect = { firstbyte = 0, value = 263090 } },
+  { message = "TotalBurnerHours", master = "20 b2 e4", slave = "00 09 00 d3 0a 00 09 00 1e a8 02 82 64", expect = { firstbyte = 0, value = 25730 }, note = "First I43 read after I41 rolled over from 255 to 0" },
 ]
 
 # wtc15a-sw0315-third-party-data: the status broadcast of a gas WTC 15-A (automat software 03.15)

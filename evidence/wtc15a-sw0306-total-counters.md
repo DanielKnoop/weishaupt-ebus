@@ -2,7 +2,7 @@
 
 Read-only observations on one WTC 15-A, identified at 08 with software
 03.06 and hardware 03.01, answering memory reads at f6. The October
-capture was taken around 09:29. The December reads were at 11:59:05
+capture was taken around 09:29. The first two December reads were at 11:59:05
 and 11:59:11 respectively (local time). Bus CRCs are omitted.
 Each reply below includes the length (0d) and status (00) before 12 data bytes.
 
@@ -33,7 +33,35 @@ On 2026-12-24 at 12:18, the ebusd cache and Home Assistant both showed
 263091 starts and 25729 h. I40 in the ebusd cache had advanced to 860,
 one more start than at 11:59, and I41 was still 255. This is a check of
 the same two reads through both consumers. The table above contains the
-four recorded replies used for replay.
+first four recorded replies used for replay.
+
+## I43 across the I41 rollover on 2026-12-24
+
+The last I43 reading before the rollover and the first one afterwards
+bracket the change in I41. Times are local (CET). A dash means that the
+counter was not sampled in that observation.
+
+| Time | I40 starts | I41 hours | I43 hours | Source |
+| --- | ---: | ---: | ---: | --- |
+| 13:17:56 | — | — | 25729 | Home Assistant integration, original reading timestamp |
+| 13:20:45 | 863 | 255 | — | ebusd Counters poll |
+| 13:29:46 | 863 | 0 | — | ebusd Counters poll |
+| 13:33:56 | 863 | 0 | — | ebusd Counters poll after restart |
+| 13:45:35 | — | — | 25730 | ebusd TotalBurnerHours read |
+
+I40 remained at 863 across the two polls that bound the rollover.
+The first zero preceded the ebusd restart at 13:33:35. The value of
+25729 h shown again in Home Assistant after reconnection was the earlier
+reading. A fresh read at 13:45:35 returned the following block.
+
+| Date | Request | Reply |
+| --- | --- | --- |
+| 2026-12-24 | 31 f6 50 00 03 20 b2 e4 | 0d 00 09 00 d3 0a 00 09 00 1e a8 02 82 64 |
+
+The last two bytes at B2 EE–EF changed from `81 64` in the 11:59:05
+capture to `82 64` here. Decoded little-endian, I43 advanced by one
+whole hour from 25729 to 25730 across the observed I41 rollover.
+The sampling intervals leave the exact time of the I43 increment open.
 
 This mapping is specific to SW0306. Only the two recorded block requests
 are covered. No write operation is involved.
